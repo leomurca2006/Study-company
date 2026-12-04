@@ -43,7 +43,7 @@ The reference is the latest Boutique items: the rooms (`ROOMS`), the window view
 
 - The site calls no third party except Supabase. `index.html` has a Content-Security-Policy `<meta>`: scripts only from `app.js` (no inline scripts or `on…=` handlers), `connect-src` only the Supabase URL (change it with `CLOUD.url`), media/fonts/images from the site (`data:`/`blob:` for the pixel art). Keep new code inside it.
 - `legal.html` holds the mentions légales (anonymous individual publisher, LCEN) and the privacy policy (what is stored, where, how to export or delete). Update it when the data collected or a third party changes. It is linked from the signup form and the bottom of Réglages.
-- SEO: meta description, canonical, Open Graph (`apercu.png`, 1200×630 screenshot of the room) in `index.html`, and `sitemap.xml`. A project site cannot have a root `robots.txt`, so there is none.
+- The SEO tags, the share image and the sitemap were removed on purpose (last version in commit `d055c46`).
 
 ## Running / checking
 
