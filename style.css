@@ -1,3 +1,5 @@
+/* Nunito servie par le site (police variable, latin) : pas d'appel à Google Fonts, donc pas d'IP envoyée à Google (RGPD). Licence : fonts/OFL.txt */
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format('woff2'); font-weight: 200 1000; font-style: normal; font-display: swap; }
 :root {
   /* palette de la mini ville (voir CLAUDE.md, Design direction) */
   --bg1: #FBE9FF; --bg2: #D9F7FF;
@@ -306,7 +308,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .del { background: none; border: none; font-size: 1.1rem; }
 
 .toast {
-  position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 160%);
+  position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, calc(100% + 2rem));
   background: var(--lav); color: var(--btn-ink); padding: .65rem 1.3rem; border-radius: 999px;
   font-weight: 800; transition: transform .3s; z-index: 10; box-shadow: 0 4px 0 var(--lav-d);
 }
@@ -435,6 +437,7 @@ i.l1 { background: #E7CFF5; } i.l2 { background: #C9A6E4; } i.l3 { background: #
 .deck-btn:not(:disabled):hover { transform: translateY(-2px); }
 body.night .deck-btn:not(:disabled):hover { box-shadow: 0 0 10px rgba(79, 227, 255, .45); }
 #deckDlg { width: min(560px, 94vw); max-width: none; }
+#cardDlg { width: min(420px, 92vw); }
 #deckDlg h2 { padding-right: 2.4rem; }
 .deck-close {
   position: absolute; top: .9rem; right: .9rem; width: 2rem; height: 2rem; border-radius: 50%;
@@ -571,3 +574,9 @@ body.night .lit svg { filter: drop-shadow(0 0 .2em var(--gl, #FFC46B)); }
   80% { opacity: .95; transform: translate(-50%, -50%) scale(1.03); }
 }
 body.night .garland { filter: drop-shadow(0 0 5px #FFD99A) drop-shadow(0 0 10px rgba(255, 143, 230, .6)); }
+a { color: inherit; font-weight: 800; }
+a.pill { text-decoration: none; }
+.legal-links { text-align: center; }
+main.legal { display: grid; gap: 1rem; max-width: 760px; }
+.legal h3 { margin: 1.2rem 0 .3rem; font-size: 1.05rem; }
+.legal p, .legal li { line-height: 1.55; }

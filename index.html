@@ -3,9 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chambre d'Étude</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src https://vyxgjihjbukpwoytomux.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Chambre d'Étude · minuteur de révision pomodoro avec un compagnon</title>
+<meta name="description" content="Révise avec un minuteur pomodoro, un chrono ou un compte à rebours, et un petit compagnon en pixel art. Gagne des pièces, fais éclore des œufs, décore ta chambre, crée tes fiches de révision. Gratuit, sans publicité.">
+<link rel="canonical" href="https://leomurca2006.github.io/Study-company/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Chambre d'Étude">
+<meta property="og:title" content="Chambre d'Étude · minuteur de révision avec un compagnon">
+<meta property="og:description" content="Un minuteur pomodoro et un compagnon en pixel art pour réviser : pièces, œufs à faire éclore, chambre à décorer et fiches de révision.">
+<meta property="og:url" content="https://leomurca2006.github.io/Study-company/">
+<meta property="og:image" content="https://leomurca2006.github.io/Study-company/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBE9FF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -70,6 +83,10 @@
           <option value="perso">Personnalisé</option>
         </select></label>
         <label data-for="pomodoro">Nombre de pomodoros <input type="number" min="1" max="12" data-cfg="rounds"></label>
+        <label data-for="pomodoro">Enchaînement <select id="autoSelect">
+          <option value="">Manuel</option>
+          <option value="1">Automatique</option>
+        </select></label>
         <label data-for="perso">Travail <input type="number" min="1" max="180" data-cfg="work"> min</label>
         <label data-for="perso">Pause <input type="number" min="1" max="30" data-cfg="short"> min</label>
         <label data-for="perso">Grande pause <input type="number" min="5" max="60" data-cfg="long"> min</label>
@@ -244,11 +261,6 @@
       <p class="hint">Fichier d'Anki (Parcourir › Exporter › « Notes en texte brut ») ou tableau en CSV : une fiche par ligne, la question puis la réponse. Les fiches vont dans la matière choisie au-dessus.</p>
       <details><summary id="cardCount"></summary><div id="cardList"></div></details>
     </div>
-    <div class="card">
-      <h2>📝 Bloc-notes</h2>
-      <textarea id="notes" rows="10" placeholder="Une idée, une formule, une question pour le prof…" aria-label="Bloc-notes"></textarea>
-      <p class="hint">Enregistré automatiquement.</p>
-    </div>
   </section>
 
   <!-- RÉGLAGES -->
@@ -266,11 +278,12 @@
       <form id="loginForm" class="stack">
         <p class="hint">Connecte-toi pour sauvegarder ta progression en ligne et la retrouver sur tous tes appareils.</p>
         <input id="loginEmail" type="email" autocomplete="email" maxlength="120" placeholder="E-mail" required aria-label="E-mail">
-        <input id="loginPass" type="password" autocomplete="current-password" minlength="6" maxlength="72" placeholder="Mot de passe (6 caractères min.)" required aria-label="Mot de passe">
+        <input id="loginPass" type="password" autocomplete="current-password" minlength="8" maxlength="72" placeholder="Mot de passe (8 caractères min.)" required aria-label="Mot de passe">
         <div class="row">
           <button class="btn primary">Se connecter</button>
           <button class="btn" type="button" id="signupBtn">Créer un compte</button>
         </div>
+        <p class="hint">Ton e-mail sert seulement à te connecter. Voir la <a href="legal.html#confidentialite">politique de confidentialité</a>. Moins de 15 ans : demande l'accord d'un parent avant de créer un compte.</p>
       </form>
       <div id="cloudIn" hidden>
         <p><b id="cloudWho"></b></p>
@@ -279,6 +292,10 @@
           <button class="btn" id="syncBtn">🔄 Synchroniser</button>
           <button class="btn" id="logoutBtn">Se déconnecter</button>
         </div>
+        <details><summary>Supprimer mon compte</summary>
+          <p class="hint">Efface définitivement ton compte et ta sauvegarde en ligne. Ta progression reste dans ce navigateur.</p>
+          <button class="btn stop" id="deleteAccountBtn">🗑️ Supprimer mon compte</button>
+        </details>
       </div>
     </div>
     <div class="card">
@@ -294,6 +311,7 @@
       <h2>🪙 Historique des pièces</h2>
       <div id="txList"></div>
     </div>
+    <p class="hint legal-links"><a href="legal.html">Mentions légales</a> · <a href="legal.html#confidentialite">Confidentialité</a></p>
   </section>
 </main>
 
@@ -317,6 +335,17 @@
 </dialog>
 
 <dialog id="deckDlg" aria-labelledby="deckTitle"><div id="deckBody"></div></dialog>
+
+<dialog id="cardDlg" aria-labelledby="cardDlgTitle">
+  <h2 id="cardDlgTitle">✏️ Modifier la fiche</h2>
+  <form id="cardEditForm" class="stack">
+    <select id="editSub" aria-label="Matière de la fiche"></select>
+    <textarea id="editQ" rows="3" maxlength="200" placeholder="Question" required aria-label="Question" autofocus></textarea>
+    <textarea id="editA" rows="4" maxlength="300" placeholder="Réponse" required aria-label="Réponse"></textarea>
+    <div class="row choice"><button class="btn primary">Enregistrer</button>
+      <button type="button" class="btn" data-card-cancel>Annuler</button></div>
+  </form>
+</dialog>
 
 <dialog id="quitDlg"aria-labelledby="quitTitle">
   <h2 id="quitTitle">🍅 Abandonner la session ?</h2>

@@ -74,7 +74,7 @@ const DEFAULT = {
   version: 1, // à incrémenter avec une migration quand la forme des données change
   coins: 15,
   subjects: [{ id: 1, name: 'Maths', color: '#FF8FE6', min: 0 }],
-  carry: 0, totalMin: 0, cfg: { preset: 'classique', work: 25, short: 5, long: 15, libre: 45, rounds: 4 }, day: null,
+  carry: 0, totalMin: 0, cfg: { preset: 'classique', work: 25, short: 5, long: 15, libre: 45, rounds: 4, auto: false }, day: null,
   friend: {}, lastStudy: today(), lastStudyAt: null, decayed: 0, boosts: 0, streak: { cur: 0, best: 0, last: null }, sessions: [], alertVol: 0.5,
   owned: [], equip: { tete: null, yeux: null, cou: null }, partnerEquip: { tete: null, yeux: null, cou: null },
   species: 'pingouin', pets: ['pingouin'], names: {}, partner: false,
@@ -131,6 +131,13 @@ async function login(email, password, signup) {
   } catch (e) { toast(`⚠️ ${AUTH_ERR[e.message] || e.message}`); }
 }
 function logout() { setAuth(null); clearTimeout(pushT); cloudMsg = ''; cloudReady = false; renderCloud(); }
+async function deleteAccount() { // droit à l'effacement (RGPD) : fonction delete_account() de supabase.sql ; la sauvegarde en ligne part avec le compte
+  if (!confirm("Supprimer ton compte et ta sauvegarde en ligne ? C'est définitif.\n\nTa progression reste sur cet appareil.")) return;
+  try {
+    await freshAuth(); await sb('/rest/v1/rpc/delete_account', { method: 'POST', body: '{}' });
+    logout(); toast('🗑️ Compte supprimé. Ta progression reste sur cet appareil.');
+  } catch (e) { toast(`⚠️ Suppression impossible pour l'instant (${e.message})`); }
+}
 // La copie la plus récente gagne (base = date de la copie locale à comparer). À la connexion, on demande plutôt,
 // car un appareil neuf a une sauvegarde « récente » mais vide.
 // shortcut: le dernier qui écrit gagne, sans fusion ; à revoir si on joue sur deux appareils ouverts en même temps.
@@ -1508,17 +1515,18 @@ function tick() {
   saveTimer(); renderTimer();
 }
 function phaseEnd() {
-  pause(); beep();
+  pause(); beep(); let next = false;
   if (T.phase === 'work') {
     endFocus(true);
     if (T.mode !== 'pomodoro') setPhase('work');
     else if (++T.count >= S.cfg.rounds) { // tous les pomodoros choisis sont faits : la série s'arrête là
       dayStats().pomos++; T.count = 0; setPhase('work');
       toast(`🎉 Tes ${S.cfg.rounds} pomodoros sont terminés, bravo !`);
-    } else { dayStats().pomos++; setPhase(T.count % 4 ? 'short' : 'long'); }
+    } else { dayStats().pomos++; setPhase(T.count % 4 ? 'short' : 'long'); next = S.cfg.auto; }
     notify('Session terminée ! Pause bien méritée 🌼');
-  } else { setPhase('work'); notify('Fin de la pause. On s\'y remet quand tu veux 🍅'); }
+  } else { setPhase('work'); next = S.cfg.auto; notify(next ? 'Fin de la pause, c\'est reparti 🍅' : 'Fin de la pause. On s\'y remet quand tu veux 🍅'); }
   save(); renderAll();
+  if (next) start(); // enchaînement automatique : la phase suivante démarre seule (jamais après le dernier pomodoro)
 }
 // Abandonner (travail), Terminer (chrono) ou Passer la pause
 function finish() {
@@ -1639,6 +1647,7 @@ function renderStudy() {
     .map(([v, l]) => `<div class="stat"><b>${v}</b>${l}</div>`).join('');
   $$('[data-cfg]').forEach(i => i.value = S.cfg[i.dataset.cfg]);
   $('#presetSelect').value = S.cfg.preset;
+  $('#autoSelect').value = S.cfg.auto ? '1' : '';
   $$('[data-vol]').forEach(r => r.closest('label').hidden = !S.sounds.includes(r.dataset.vol));
   const shown = [T.mode, T.mode === 'pomodoro' && S.cfg.preset === 'perso' && 'perso'];
   $$('[data-for]').forEach(el => el.hidden = !shown.includes(el.dataset.for));
@@ -1729,7 +1738,7 @@ function weekReview(byDay) { // texte du compagnon à partir des stats de la sem
     end[monday % end.length]].filter(Boolean).join(' ');
 }
 
-// ---------- Outils : à faire, fiches, bloc-notes ----------
+// ---------- Outils : à faire, fiches ----------
 // Paquet en cours de révision (fenêtre #deckDlg) : ids = ordre des cartes, i = carte affichée,
 // ko = cartes marquées 💔, ok = nombre de ❤️, flip = carte retournée, back = la réponse s'affiche au recto
 let deck = null;
@@ -1791,7 +1800,14 @@ function renderDeck() {
         <span class="hint">Clique sur la carte pour la retourner</span>
         <button class="heart ok" data-deck-mark="ok" aria-label="Apprise">❤️</button></div>
       <div class="row choice"><button class="btn" data-deck-shuffle>🔀 Mélanger</button>
-        <button class="btn" data-deck-face>🔄 ${d.back ? 'Question au recto' : 'Réponse au recto'}</button></div>`;
+        <button class="btn" data-deck-face>🔄 ${d.back ? 'Question au recto' : 'Réponse au recto'}</button>
+        <button class="btn" data-card-edit="${c.id}">✏️ Modifier</button></div>`;
+}
+let editId = null; // fiche ouverte dans #cardDlg
+function openCard(id) { // depuis « Mes fiches » ou pendant une révision
+  const c = S.cards.find(x => x.id === id); editId = id;
+  $('#editSub').innerHTML = $('#cardSub').innerHTML; $('#editSub').value = subOf(c) || '';
+  $('#editQ').value = c.q; $('#editA').value = c.a; $('#cardDlg').showModal();
 }
 function renderTools() {
   $('#todoList').innerHTML = S.todos.length ? S.todos.map(t => `<div class="todo ${t.done ? 'done' : ''}">
@@ -1809,8 +1825,8 @@ function renderTools() {
     : '<p class="empty-msg">Ajoute ta première fiche : une question d\'un côté, la réponse de l\'autre.</p>';
   $('#cardCount').textContent = `Mes fiches (${S.cards.length})`;
   $('#cardList').innerHTML = S.cards.map(c => `<div class="subject"><span class="name">${esc(c.q)}<br><small>${esc(c.a)}</small></span>
+    <button class="del" data-card-edit="${c.id}" aria-label="Modifier la fiche : ${esc(c.q)}">✏️</button>
     <button class="del" data-card-del="${c.id}" aria-label="Supprimer la fiche : ${esc(c.q)}">🗑️</button></div>`).join('');
-  if (document.activeElement !== $('#notes')) $('#notes').value = S.notes;
 }
 
 // ---------- Réglages ----------
@@ -1936,7 +1952,7 @@ function renderCompanions() {
   $('#bigStage').classList.toggle('locked', !owned);
   $('#bigStage').innerHTML = petsHTML(sel, pvPartner, sel === S.species ? S.equip : {}, S.partnerEquip);
   $('#previewNote').innerHTML = preview === 'pingouine' && !S.partner
-    ? `👀 Aperçu : ${nameOf('pingouine')} · à débloquer pour ${PARTNER_PRICE} 🪙 <button class="link" data-preview="">Revenir</button>` : '';
+    ? `👀 Aperçu : ${esc(nameOf('pingouine'))} · à débloquer pour ${PARTNER_PRICE} 🪙 <button class="link" data-preview="">Revenir</button>` : '';
   $('#nameField').hidden = !owned;
   if (document.activeElement !== $('#petName')) $('#petName').value = nameOf(sel);
 
@@ -1968,10 +1984,10 @@ function renderCompanions() {
       <button class="btn primary" data-hatch="${i}" ${r < 1 ? 'disabled' : ''}>${r < 1 ? 'En couvaison' : 'Faire éclore ✨'}</button></div>`;
   }).join('') : '<p class="empty-msg">Aucun œuf pour l\'instant. Tu peux en acheter à la boutique ou en gagner avec les succès.</p>';
 
-  const pn = nameOf('pingouine');
+  const pn = esc(nameOf('pingouine'));
   $('#partnerCard').innerHTML = `<div class="partner-row"><div class="partner-preview">${previewBtn('pingouine', petSVG('pingouine', S.partnerEquip), pn)}</div><div>
     <p><b>${pn}</b>, la petite amie du pingouin, vient s'installer dans ta pièce et t'encourage pendant tes révisions 💕</p>
-    ${S.partner ? `<label class="field left">Son nom <input id="partnerName" maxlength="20" value="${esc(pn)}"></label>`
+    ${S.partner ? `<label class="field left">Son nom <input id="partnerName" maxlength="20" value="${pn}"></label>`
       : `<button class="btn primary" data-partner ${S.coins < PARTNER_PRICE ? 'disabled' : ''}>Débloquer · ${PARTNER_PRICE} 🪙</button>`}
     </div></div>`;
 }
@@ -2154,9 +2170,12 @@ document.addEventListener('click', e => {
   if ('deckFace' in ds) { deck.back = !deck.back; deck.flip = false; renderDeck(); }
   if ('deckRetry' in ds) openDeck(deck.sub, deck.ko);
   if ('deckStop' in ds) $('#deckDlg').close();
+  if (ds.cardEdit) openCard(+ds.cardEdit);
+  if ('cardCancel' in ds) $('#cardDlg').close();
   if (ds.cardDel) { S.cards = S.cards.filter(c => c.id != ds.cardDel); save(); renderTools(); }
   if (b.id === 'signupBtn' && $('#loginForm').reportValidity()) login($('#loginEmail').value.trim(), $('#loginPass').value, true);
   if (b.id === 'syncBtn') { cloudMsg = ''; renderCloud(); cloudReady ? pullCloud(false) : pullCloud(false, loadedAt); }
+  if (b.id === 'deleteAccountBtn') deleteAccount();
   if (b.id === 'logoutBtn') { logout(); toast('Déconnecté. Tes données restent sur cet appareil.'); }
   if (b.id === 'exportBtn') exportSave();
   if (b.id === 'importBtn') $('#importFile').click();
@@ -2274,9 +2293,15 @@ $('#cardForm').addEventListener('submit', e => {
   S.cards.push({ id: cardId(), sub: +$('#cardSub').value || null, q, a, box: 0 });
   $('#cardQ').value = $('#cardA').value = ''; $('#cardQ').focus(); save(); renderTools();
 });
+$('#cardEditForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#editQ').value.trim(), a = $('#editA').value.trim(); if (!q || !a) return;
+  Object.assign(S.cards.find(c => c.id === editId), { sub: +$('#editSub').value || null, q, a }); // la boîte et la date de révision ne changent pas
+  $('#cardDlg').close(); save(); renderTools(); if (deck) renderDeck();
+  $(`${deck ? '#deckBody' : '#cardList'} [data-card-edit="${editId}"]`)?.focus(); // le bouton vient d'être redessiné
+});
 let notesTimer;
-$$('#notes, #notesQuick').forEach(t => t.addEventListener('input', e => { S.notes = e.target.value; clearTimeout(notesTimer); notesTimer = setTimeout(save, 400); }));
-$('#notesDlg').addEventListener('close', () => { $('#notes').value = S.notes; });
+$('#notesQuick').addEventListener('input', e => { S.notes = e.target.value; clearTimeout(notesTimer); notesTimer = setTimeout(save, 400); });
 $('#deckDlg').addEventListener('close', () => { deck = null; renderTools(); }); // ✕, « M'arrêter là » ou Échap
 $('#loginForm').addEventListener('submit', e => { e.preventDefault(); login($('#loginEmail').value.trim(), $('#loginPass').value, false); });
 addEventListener('visibilitychange', () => { if (document.hidden && pushT) pushCloud(); }); // envoie tout de suite ce qui attendait
@@ -2324,6 +2349,7 @@ $('#presetSelect').addEventListener('change', e => {
   S.cfg.preset = e.target.value; save(); renderStudy();
   if (!T.started) setPhase(T.phase);
 });
+$('#autoSelect').addEventListener('change', e => { S.cfg.auto = !!e.target.value; save(); });
 $$('[data-cfg]').forEach(i => i.addEventListener('change', () => {
   const v = Math.round(+i.value);
   if (!(v >= +i.min && v <= +i.max)) return renderStudy();
@@ -2410,6 +2436,10 @@ if (!THEMES[S.theme]) S.theme = 'lavande';
 // anciennes couleurs pastel des matières -> palette de la ville
 const OLD_PAL = ['#f29bb5', '#93d0b4', '#bba9ea', '#f6c177', '#8fb6ec', '#f5a888'];
 S.subjects.forEach(x => { const i = OLD_PAL.indexOf(String(x.color).toLowerCase()); if (i >= 0) x.color = PALETTE[i]; });
+// sauvegarde importée : les ids et couleurs vont tels quels dans le HTML, on n'accepte que leur forme normale (sinon injection)
+for (const k of ['subjects', 'todos', 'cards', 'exams']) S[k] = S[k].filter(x => x && typeof x === 'object');
+for (const k of ['subjects', 'todos', 'cards', 'exams']) S[k].forEach((x, i) => { if (!Number.isFinite(x.id)) x.id = -1 - i; });
+S.subjects.forEach((x, i) => { if (!/^#[0-9a-f]{6}$/i.test(x.color)) x.color = PALETTE[i % PALETTE.length]; });
 S.rooms = S.rooms.filter(k => ROOMS[k]); if (!ROOMS[S.room]) S.room = 'douce';
 S.views = S.views.filter(k => VIEWS[k]); if (!VIEWS[S.view]) S.view = 'ciel';
 
