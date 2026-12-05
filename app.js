@@ -83,7 +83,7 @@ const DEFAULT = {
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, pos: {},
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, pos: {}, decoPos: {},
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
@@ -617,6 +617,7 @@ const SPR = {
   fleur: ['.p.p.', 'ppppp', '.pyp.', 'ppppp', '.p.p.'],
   tulipeMini: ['p.p.p', 'ppppp', 'pPppp', '.ppp.', '..g..', '.g.g.'],
   petale: ['.rr.', 'rppr', '.rp.'],
+  flocon: ['..C..', 'C.b.C', '.bwb.', 'C.b.C', '..C..'],
   tulipe: ['.k..k..k.', 'kpkkpkkpk', 'kpppppppk', 'kppPpPppk', '.kpppppk.', '..kkkkk..', '....g....', 'kk..g..kk', 'kgk.g.kgk', '.kgkgkgk.', '..kgggk..', '...kgk...', '..kkkkk..', '.kvvvvvk.', '.kLLLLLk.', '..kvvvk..', '..kkkkk..'],
   pousse: ['.gg.gg.', 'gGgkgGg', '.ggkgg.', '...g...', '...g...', '.vvvvv.', 'vVVVVVv'],
   poussin: ['...kkkk...', '..kyyyyk..', '.kyKyyKyk.', '.kyyooyyk.', '.kyyyyyyk.', 'kwkwkwkwkk', 'kwwwwwwwwk', 'kwwlwwwwwk', '.kwwwwwwk.', '..kkkkkk..'],
@@ -640,6 +641,9 @@ const SPR = {
   pomme: ['...kgg..', '...k....', '.kkkkkk.', 'kRRwRRRk', 'kRRRRRRk', 'kRRRRRRk', '.kRRRRk.', '..kkkk..'],
   tasse: ['kkkkkkk..', 'kvvvvvk..', 'kwwwwwkkk', 'kwPwPwk.k', 'kwwwwwkkk', '.kwwwk...', 'kkkkkkk..'],
   tarte: ['..kkkkkkkk..', '.kyoyoyoyok.', 'kyoyoyoyoyok', 'kkkkkkkkkkkk', '.kLLLLLLLLk.', '..kkkkkkkk..'],
+  cheminee: ['kkkkkkkkkkkkkkkkkkkk', 'kvvvvvvvvvvvvvvvvvvk', 'kkkkkkkkkkkkkkkkkkkk', '.kLLLlLLLLLLLLlLLLk.', '.kLLLLLLLLLLLLLLLLk.', '.kLlLkkkkkkkkkkLlLk.',
+    '.kLLLkKKKKKKKKkLLLk.', '.kLlLkKKKKKKKKklLLk.', '.kLLLkKKKoKKKKkLLLk.', '.kLLLkKKoyoKoKkLlLk.', '.klLLkKoyyoKoKkLLLk.', '.kLLLkKoywyooKkLLLk.',
+    '.kLLlkoyywyyoKkLLlk.', '.kLLLkoOyyyOoKkLLLk.', '.kLlLkKOOOOOOKkLlLk.', '.kLLLkOOkOOkOOkLLLk.', 'kvvvvvvvvvvvvvvvvvvk', 'kkkkkkkkkkkkkkkkkkkk'],
   sapin: ['.......y.......', '......yyy......', '.......y.......', '......kGk......', '.....kGgGk.....', '....kGGPGGk....', '...kGgGGGgGk...', '....kkGGGkk....', '....kGgGGGk....', '...kGGcGGgGk...', '..kGgGGGGoGGk..', '.kkkGGGGGgGkkk.', '...kGGGPGGGk...', '..kGGoGGgGcGk..', '.kGgGGGGGGGgGk.', 'kGGGcGGGPGGGgGk', 'kkkkkkkkkkkkkkk', '......kvk......', '......kvk......', '....kkkkkkk....', '....kLLLLLk....', '.....kkkkk.....'],
   cadeau: ['..kk.kk..', '.kPkkkPk.', 'kkkkkkkkk', 'kcccPccck', 'kcccPccck', 'kPPPPPPPk', 'kcccPccck', 'kcccPccck', 'kkkkkkkkk'],
   pereNoel: ['.....kkkk.....', '...kkRRRRk....', '..kRRRRRRRk.kk', '.kRRRRRRRRRkwk', 'kwwwwwwwwwwwkk', 'kwwwwwwwwwwwk.', '.ksssssssssk..', '.ksKssssKssk..', '.kssrsssrsskk.', 'kwwwwRRwwwwwk.', 'kwwwwwwwwwwwk.', '.kwwwwwwwwwk..', '..kwwwwwwwk...', '...kkkkkkk....'],
@@ -717,7 +721,7 @@ const SEASONS = {
   printemps: { name: 'Printemps', icon: '🌸', base: falling([pix('petale'), pix('petale', 3, 'pw'), pix('petale')], 5) },
   ete:       { name: 'Été', icon: '☀️', base: '' },
   automne:   { name: 'Automne', icon: '🍂', base: falling([pix('feuille', 2), pix('erable', 2), pix('feuille', 2, 'oR')], 6) },
-  hiver:     { name: 'Hiver', icon: '❄️', base: '' },
+  hiver:     { name: 'Hiver', icon: '❄️', base: falling([pix('flocon', 2), pix('flocon', 2, 'CL'), pix('flocon')], 9) },
 };
 const SEASON_KEYS = Object.keys(SEASONS);
 
@@ -745,6 +749,13 @@ const note = (g, x, f, k) => { // note de musique qui monte en ondulant et pâli
   NOTE.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(x + i + Math.round(Math.sin((f + k * 3) * .5)), j - (t >> 1) + 2, t < 8 ? '#FF4FD8' : '#F4B5E8')));
 };
 const PXANIM = {
+  cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
+    g.spr('cheminee', 0, 0); g.rect(6, 6, 8, 8, '#150B31');
+    [2, 4, 6, 7, 7, 5, 4, 2].forEach((b, i) => {
+      const h = Math.max(1, Math.min(8, b + [0, 1, 0, -1][(f + i * 5) % 4]));
+      for (let j = 0; j < h; j++) g.p(6 + i, 13 - j, j === h - 1 ? '#FF4FD8' : j >= h - 3 ? '#FFC46B' : '#FFD99A');
+    });
+  } },
   tourneDisque: { w: 18, h: 18, draw(g, f) { // pendant le travail : le disque tourne, des notes s'envolent
     g.spr('tourneDisque', 2, 9);
     if (!studying()) return;
@@ -867,7 +878,7 @@ const DECOR = {
   nounours:    { spot: 'solG', name: 'Nounours', icon: 'nounours', price: 150, html: sp('nounours', 'left:24%;bottom:22px') },
   horloge:     { name: 'Horloge', icon: 'horloge', price: 180, html: sp('horloge', 'left:8%;top:29%') },
   guirlande:   { name: 'Guirlande lumineuse', icon: 'ampoule', price: 220, html: `<div class="d garland">${Array.from({ length: 10 }, (_, i) => pix('perle', 2, i % 2 ? 'Po' : '')).join('')}</div>` },
-  aquarium:    { name: 'Bocal à poisson', icon: 'bocal', price: 260, html: `<div class="d ledge">${lit(pix('bocal'), 'fish')}</div>` }, // sur une tablette au mur : au sol, il cachait Perle ; sur le rebord, la bulle
+  aquarium:    { spot: 'murBas', name: 'Bocal à poisson', icon: 'bocal', price: 260, html: `<div class="d ledge">${lit(pix('bocal'), 'fish')}</div>` }, // sur une tablette au mur : au sol, il cachait Perle ; sur le rebord, la bulle
   rideaux:     { name: 'Rideaux roses', icon: 'rideau', price: 300, html: '<div class="d curtain l"></div><div class="d curtain r"></div>' },
   poster:      { spot: 'murG', name: 'Poster lune', icon: 'lune', price: 130, html: `<span class="d poster">${pix('lune')}</span>` },
   lampe:       { name: 'Lanterne', icon: 'lanterne', price: 160, html: `<span class="d hang" style="right:auto;left:16%">${lit(pix('lanterne'), 'lantern')}</span>` },
@@ -881,6 +892,7 @@ const DECOR = {
   radio:       { spot: 'rebord', name: 'Radio cassette', icon: 'radio', price: 140, html: spa('radio', sillL()) },
   fauteuil:    { spot: 'solG', name: 'Fauteuil', icon: 'fauteuil', price: 170, html: sp('fauteuil', 'left:23%;bottom:20px') },
   pouf:        { spot: 'solG', name: 'Pouf', icon: 'pouf', price: 90, html: sp('pouf', 'left:25%;bottom:18px') },
+  cheminee:    { spot: 'murBas', season: 'hiver', name: 'Cheminée', icon: 'cheminee', price: 260, html: spa('cheminee', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)', 3, 'lit') }, // contre le mur du fond (top:, pas bottom:), donc derrière les compagnons ; même place que le bocal
   monstera:    { spot: 'solD', name: 'Monstera', icon: 'monstera', price: 150, html: spa('monstera', 'right:18%;bottom:26px') },
   telescope:   { spot: 'solD', name: 'Télescope', icon: 'telescope', price: 220, html: spa('telescope', 'right:18%;bottom:24px') },
   borne:       { spot: 'solD', name: "Borne d'arcade", icon: 'arcade', price: 300, html: spa('borne', 'right:18%;bottom:22px', 3, 'lit fish') },
@@ -1200,7 +1212,9 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
   const rug = on.map(id => DECOR[id].rug).find(Boolean);
   // le tapis est posé sur le sol, sous tout le reste ; les objets posés au sol (placés avec bottom:) sont plus près de nous
   // que les compagnons, donc dessinés devant eux : un compagnon ne cache jamais le nounours ou le bocal
-  const floor = id => /bottom:/.test(DECOR[id].html), deco = list => list.map(id => DECOR[id].html || '').join('');
+  // chaque objet est dans un .dk de la taille de la pièce : le déplacer (S.decoPos, en % de la pièce) bouge tous ses dessins ensemble
+  const floor = id => /bottom:/.test(DECOR[id].html), at = p => p ? ` style="translate:${p[0]}% ${p[1]}%"` : '',
+    deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(S.decoPos[id])}>${DECOR[id].html}</div>` : '').join('');
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
     <div class="window">${VIEWS[view].html()}<div class="rain"${view === 'orage' ? ' style="--rain:.9"' : ''}></div><div class="frame"></div></div>${SEASONS[season].base}
     ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}
@@ -1701,7 +1715,7 @@ function renderStats() {
   // examens
   const opts = S.subjects.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
   setOptions($('#examSub'), opts);
-  $('#examDate').min = dayOffset(1);
+  if (!examEdit) $('#examDate').min = dayOffset(1); // en modification, la date d'origine reste acceptée
   $('#examList').innerHTML = S.exams.length ? [...S.exams].sort((a, b) => a.date.localeCompare(b.date)).map(x => {
     const j = daysTo(x.date), goal = x.hours * 60;
     const done = S.sessions.filter(y => y.sub === x.sub && y.date >= x.from && y.date <= x.date).reduce((a, y) => a + y.sec, 0) / 60;
@@ -1713,6 +1727,7 @@ function renderStats() {
       <b>${esc(x.title || subName(x.sub))}</b>${x.title ? ` · ${esc(subName(x.sub))}` : ''} · <small>${dayLabel(x.date, { weekday: 'long', day: 'numeric', month: 'long' })}</small>
       <div class="progress" role="progressbar" aria-label="Révision pour l'examen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r * 100)}"><i style="width:${r * 100}%"></i></div>
       <small>${fmtMin(done)} / ${x.hours} h · ${advice}</small></div>
+      <button class="del" data-exam-edit="${x.id}" aria-label="Modifier l'examen">✏️</button>
       <button class="del" data-exam-del="${x.id}" aria-label="Supprimer l'examen">🗑️</button></div>`;
   }).join('') : '<p class="empty-msg">Aucun examen prévu.</p>';
 
@@ -2147,7 +2162,24 @@ document.addEventListener('click', e => {
   if (ds.dress) { dressing = ds.dress; tryOn = null; renderShop(); }
   if (ds.cat) { shopCat = ds.cat; renderShop(); }
   if (ds.range) { statRange = +ds.range; renderStats(); }
-  if (ds.examDel) { S.exams = S.exams.filter(x => x.id != ds.examDel); save(); renderAll(); }
+  if (ds.examDel) { if (examEdit == ds.examDel) examReset(); S.exams = S.exams.filter(x => x.id != ds.examDel); save(); renderAll(); }
+  if (ds.examEdit) { // remplit le formulaire, qui enregistre alors les changements au lieu d'ajouter
+    const x = S.exams.find(y => y.id == ds.examEdit); if (!x) return;
+    examEdit = x.id; $('#examTitle').value = x.title || ''; $('#examSub').value = x.sub; $('#examDate').value = x.date; $('#examHours').value = x.hours;
+    $('#examDate').min = x.date < dayOffset(1) ? x.date : dayOffset(1);
+    $('#examSave').textContent = 'Enregistrer'; $('[data-exam-cancel]').hidden = false; $('#examTitle').focus();
+  }
+  if ('examCancel' in ds) examReset();
+  if ('decoMove' in ds) {
+    decoMove = !decoMove; $('#decoScene').classList.toggle('moving', decoMove);
+    Object.assign(e.target.closest('button'), { ariaPressed: decoMove, textContent: decoMove ? '✔️ Terminé' : '✥ Déplacer la déco' });
+    if (decoMove) toast('Attrape un objet de la pièce et fais-le glisser ✥');
+  }
+  if ('hidePets' in ds) { // aperçu de la Boutique seulement, pas sauvegardé
+    const off = $('#decoScene').classList.toggle('no-pets');
+    Object.assign(e.target.closest('button'), { ariaPressed: off, textContent: off ? '🐾 Montrer les compagnons' : '🙈 Cacher les compagnons' });
+  }
+  if ('decoReset' in ds) { S.decoPos = {}; save(); renderAll(); toast('La déco a repris sa place ↺'); }
   if (ds.todo) { const t = S.todos.find(t => t.id == ds.todo); t.done = !t.done; save(); renderTools(); }
   if (ds.todoDel) { S.todos = S.todos.filter(t => t.id != ds.todoDel); save(); renderTools(); }
   if (ds.todoGoal) {
@@ -2277,11 +2309,16 @@ $('#examForm').addEventListener('submit', e => {
   e.preventDefault();
   const date = $('#examDate').value, hours = Math.round(+$('#examHours').value), sub = +$('#examSub').value;
   if (!sub) return toast('Ajoute d\'abord une matière (onglet Matières) 📚');
-  if (!date || daysTo(date) < 1) return toast('Choisis une date à partir de demain 📅');
+  const old = examEdit && S.exams.find(x => x.id === examEdit);
+  if (!date || daysTo(date) < 1 && date !== old?.date) return toast('Choisis une date à partir de demain 📅');
   if (!(hours >= 1 && hours <= 200)) return toast('Objectif : entre 1 et 200 heures');
   const title = $('#examTitle').value.trim();
-  S.exams.push({ id: Date.now(), sub, date, hours, from: today(), ...(title && { title }) }); $('#examTitle').value = ''; save(); renderAll();
+  if (old) { Object.assign(old, { sub, date, hours }); if (title) old.title = title; else delete old.title; } // from reste : la progression continue
+  else S.exams.push({ id: Date.now(), sub, date, hours, from: today(), ...(title && { title }) });
+  examReset(); save(); renderAll();
 });
+let examEdit = null; // examen en cours de modification dans #examForm
+function examReset() { examEdit = null; $('#examTitle').value = ''; $('#examSave').textContent = 'Ajouter'; $('[data-exam-cancel]').hidden = true; }
 $('#todoForm').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#todoText').value.trim(); if (!text) return;
@@ -2366,7 +2403,21 @@ function stepSeason(dir) {
 }
 // glisser à gauche / à droite sur une scène change de saison
 let swipeX = null;
-document.addEventListener('pointerdown', e => { swipeX = e.target.closest('.scene') ? e.clientX : null; });
+document.addEventListener('pointerdown', e => { swipeX = e.target.closest('.scene:not(.moving)') ? e.clientX : null; });
+// « Déplacer la déco » (Boutique) : on fait glisser un objet, sa place est gardée en % de la pièce
+let decoMove = false, drag = null;
+const clampPos = v => Math.round(Math.max(-90, Math.min(90, v)) * 10) / 10;
+document.addEventListener('pointerdown', e => {
+  const w = e.target.closest('.moving .dk'); if (!w) return;
+  e.preventDefault(); w.setPointerCapture(e.pointerId);
+  drag = { w, x: e.clientX, y: e.clientY, r: w.getBoundingClientRect(), p: S.decoPos[w.dataset.dk] || [0, 0] };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.now = [clampPos(drag.p[0] + (e.clientX - drag.x) / drag.r.width * 100), clampPos(drag.p[1] + (e.clientY - drag.y) / drag.r.height * 100)];
+  drag.w.style.translate = `${drag.now[0]}% ${drag.now[1]}%`;
+});
+document.addEventListener('pointerup', () => { if (drag?.now) { S.decoPos[drag.w.dataset.dk] = drag.now; save(); renderAll(); } drag = null; });
 document.addEventListener('pointerup', e => {
   if (swipeX === null) return;
   const dx = e.clientX - swipeX; swipeX = null;
@@ -2412,6 +2463,7 @@ console.assert([['commun', 5], ['peuCommun', 5], ['rare', 4], ['epique', 4], ['l
 console.assert(Object.keys(EGGS).every(r => RARITY[r]) && Object.values(STREAK_REWARDS).every(r => !r.pet || SPECIES[r.pet]), 'œufs et paliers de série');
 console.assert(COLL.length === 25 && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
 console.assert(Object.values(EGGS).every(E => Math.abs(Object.values(E.odds).reduce((a, b) => a + b) - 1) < 1e-9), 'probabilités des œufs');
+console.assert(clampPos(500) === 90 && clampPos(-500) === -90 && clampPos(12.345) === 12.3, 'clampPos');
 console.assert(Object.values(DECOR).every(d => d.rug || SPR[d.icon]) && Object.values(SPR).every(r => r.join('').split('').every(ch => ch === '.' || PXC[ch])), 'dessins de la déco');
 console.assert(JSON.stringify(parseCards('#separator:tab\n#html:true\n#tags column:3\nQ1\tR<br>1\ttag\n"a;b"\tc &amp; d\n')) === JSON.stringify([{ q: 'Q1', a: 'R\n1' }, { q: 'a;b', a: 'c & d' }])
   && JSON.stringify(parseCards('Question;Réponse\r\n"x ""y""";z\r\nseule\n')) === JSON.stringify([{ q: 'x "y"', a: 'z' }])
@@ -2428,6 +2480,9 @@ S.owned = S.owned.filter(id => COSMETICS[id]);
 for (const eq of [S.equip, S.partnerEquip]) for (const k in eq) if (eq[k] && !COSMETICS[eq[k]]) eq[k] = null;
 if (!(S.season in SEASONS)) S.season = '';
 S.decor.owned = S.decor.owned.filter(id => DECOR[id]); S.decor.on = S.decor.on.filter(id => DECOR[id]);
+// places de la déco : elles vont dans un attribut style, on ne garde que deux nombres par objet connu
+if (!S.decoPos || typeof S.decoPos !== 'object' || Array.isArray(S.decoPos)) S.decoPos = {};
+for (const k of Object.keys(S.decoPos)) { const v = S.decoPos[k]; if (DECOR[k] && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)) S.decoPos[k] = v.map(clampPos); else delete S.decoPos[k]; }
 S.eggs = S.eggs.filter(e => EGGS[e?.type]); S.sounds = S.sounds.filter(k => AMBIANCES[k]);
 for (const k in S.vol) if (!S.sounds.includes(k)) S.vol[k] = 0; // un son pas acheté ne joue jamais (son curseur est caché ; ancien bug des extraits de la boutique)
 delete S.plots; delete S.inv; delete S.harvested; // l'ancien jardin a été retiré

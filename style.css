@@ -535,6 +535,12 @@ body.night .season-nav { box-shadow: 0 0 8px rgba(255, 79, 216, .45); }
 
 /* chambres de saison : décor (ne capte pas les clics, pour laisser les compagnons cliquables) */
 .sd { position: absolute; line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 0 #0002); }
+.dk { position: absolute; inset: 0; pointer-events: none; } /* un objet de déco ; translate = sa place choisie par le joueur */
+.moving .dk * { pointer-events: auto; cursor: grab; touch-action: none; }
+.moving .dk > * { outline: 2px dashed var(--pink-d); outline-offset: 2px; }
+.moving .dk > *:active { cursor: grabbing; }
+#decoScene.no-pets :is(.pet, .love) { display: none; }
+.deco-tools { flex-wrap: wrap; justify-content: center; margin-top: .6rem; gap: .5rem; }
 .bunting { left: 3%; right: 3%; top: 4px; display: flex; justify-content: space-between; padding-top: 6px; border-top: 2px solid #2D1A62; filter: none; }
 .bunting i { font-style: normal; }
 .bunting.lights b { display: block; width: .5em; height: .625em; border-top: .19em solid #2D1A62; background: var(--c); box-shadow: 0 0 8px var(--c); animation: twinkle 1.6s ease-in-out infinite; }

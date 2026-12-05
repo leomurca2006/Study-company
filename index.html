@@ -116,6 +116,9 @@
       <h2>🛍️ Boutique</h2>
       <p class="hint">Clique sur un dessin pour l'essayer dans ta pièce avant de l'acheter.</p>
       <div class="scene" id="decoScene"><div class="room"></div></div>
+      <div class="row deco-tools"><button class="btn" data-deco-move aria-pressed="false">✥ Déplacer la déco</button>
+        <button class="btn" data-deco-reset>↺ Remettre en place</button>
+        <button class="btn" data-hide-pets aria-pressed="false">🙈 Cacher les compagnons</button></div>
       <p class="preview-note" id="decoNote"></p>
     </div>
     <div class="card">
@@ -189,7 +192,8 @@
           <select id="examSub" aria-label="Matière de l'examen"></select>
           <input id="examDate" type="date" required aria-label="Date de l'examen">
           <label>Objectif <input id="examHours" type="number" min="1" max="200" value="10" aria-label="Heures de révision visées"> h</label>
-          <button class="btn primary">Ajouter</button>
+          <button class="btn primary" id="examSave">Ajouter</button>
+          <button type="button" class="btn" data-exam-cancel hidden>Annuler</button>
         </form>
         <div id="examList"></div>
       </div>
