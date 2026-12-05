@@ -59,9 +59,10 @@
       <label class="field">Objectif <input id="goalInput" maxlength="80" placeholder="facultatif, ex : finir le chapitre 3"></label>
       </div>
       <div class="controls">
-        <button id="startBtn" class="btn primary">Démarrer</button>
+        <button id="startBtn" class="btn primary" title="Raccourci : Espace" aria-keyshortcuts="Space">Démarrer</button>
         <button id="stopBtn" class="btn">Abandonner</button>
-        <button id="focusBtn" class="btn">🎯 Concentration</button>
+        <button id="focusBtn" class="btn" title="Raccourci : F (Échap pour quitter)" aria-keyshortcuts="F">🎯 Concentration</button>
+        <button id="treatBtn" class="btn" title="Ton compagnon est content et son amitié ne baisse pas pendant 15 h">🍪 Friandise · 20 🪙</button>
       </div>
       <div class="settings">
         <label data-for="pomodoro">Rythme <select id="presetSelect">
@@ -173,6 +174,11 @@
     <div class="card">
       <h2 id="reviewTitle"></h2>
       <div class="review-row"><div class="review-pet" id="reviewPet"></div><p id="reviewText"></p></div>
+    </div>
+    <div class="card" id="monthCard" hidden>
+      <h2 id="monthTitle"></h2>
+      <div class="stats wide" id="monthTiles"></div>
+      <p id="monthText"></p>
     </div>
     <div class="card">
       <h2>Mon temps de révision</h2>

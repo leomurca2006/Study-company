@@ -18,6 +18,7 @@ const CFG = {
   examSoon: 14,         // jours : le compagnon parle de l'examen à partir de là
   cardDays: [0, 1, 3, 7, 15], // fiches : jours avant de revoir une carte de la boîte 0 à 4 (répétition espacée)
   cardImportMax: 2000,  // fiches importées au plus d'un coup (la sauvegarde tient dans le navigateur)
+  treatPrice: 20,       // friandise : le compagnon est content et son amitié ne baisse pas pendant CFG.decayHours
 };
 const LEVELS = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900]; // PA cumulés pour atteindre les niveaux 1 à 10 (100 PA = 100 min par niveau)
 // Série = jours d'affilée où le joueur coche « Je suis là » ; récompenses quand la série atteint ces paliers
@@ -83,7 +84,7 @@ const DEFAULT = {
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, pos: {}, decoPos: {},
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, pos: {}, decoPos: {},
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
@@ -574,6 +575,8 @@ const LINES = {
   exam: ["Ton examen de {e} est {quand}, on révise un peu ensemble ? 📅", '{e}, c\'est {quand}. Un petit peu chaque jour, et ça va le faire 💪',
     "L'examen de {e} approche ({quand}) : je crois en toi 🌟", 'Pour {e} ({quand}), on avance pas à pas. Une session ? 🍅',
     "J'ai entouré {e} dans mon calendrier : c'est {quand} ✨"],
+  treat: ['Miam, merci ! C\'est ma friandise préférée 🍪', 'Trop bon ! Je me sens tout léger 💕', 'Une friandise ? Tu es trop gentil·le 🥹',
+    'Miam miam… on révise après ? 📚', 'Merci ! Je garde des forces pour notre prochaine session ✨'],
   level: ['On devient vraiment proches, toi et moi 💗', 'Nouveau niveau d\'amitié ! Trop d\'émotion 🥹',
     'Merci de réviser avec moi, ça compte beaucoup 💕', 'Notre amitié grandit à chaque session 🌷',
     'Je crois que tu es mon meilleur binôme de révision ✨'],
@@ -1636,6 +1639,7 @@ function renderTimer() {
   $('#startBtn').textContent = T.running ? 'Pause' : T.started ? 'Reprendre' : 'Démarrer';
   $('#stopBtn').textContent = T.phase !== 'work' ? 'Passer la pause' : chrono ? 'Terminer' : 'Abandonner';
   $('#stopBtn').disabled = T.phase === 'work' && !T.started;
+  $('#treatBtn').disabled = studying || S.coins < CFG.treatPrice;
   $('#subjectSelect').disabled = $('#goalInput').disabled = T.started && T.phase === 'work';
   const label = T.phase !== 'work' ? 'Pause' : S.subjects.find(s => s.id == T.sub)?.name || 'Révision';
   document.title = T.started ? `${fmt(shown)} – ${label}` : "Chambre d'Étude";
@@ -1755,7 +1759,33 @@ function renderStats() {
   $('#reviewTitle').textContent = `📝 Le bilan de la semaine, par ${nameOf(S.species)}`;
   $('#reviewPet').innerHTML = petSVG(S.species, S.equip);
   $('#reviewText').textContent = weekReview(byDay);
+
+  // bilan du mois dernier
+  const last = prevMonth(month), m = monthStats(S.sessions, last);
+  $('#monthCard').hidden = !m.n;
+  if (!m.n) return;
+  const pm = monthStats(S.sessions, prevMonth(last)), mois = ofMonth(last);
+  $('#monthTitle').textContent = `🗓️ Le bilan ${mois}, par ${nameOf(S.species)}`;
+  $('#monthTiles').innerHTML = [[fmtMin(m.min), 'de révision'], [m.n, `session${m.n > 1 ? 's' : ''}`], [`${m.days} j`, 'jours de révision'],
+    [fmtMin(m.best[1]), `meilleur jour (${dayLabel(m.best[0], { day: 'numeric', month: 'short' })})`], [m.full, 'sessions complètes'],
+    [m.goals ? `${Math.round(m.ok / m.goals * 100)} %` : '–', 'objectifs atteints'],
+  ].map(([v, l]) => `<div class="stat"><b>${v}</b>${l}</div>`).join('');
+  $('#monthText').textContent = [`En ${mois.replace(/^de |^d'/, '')}, tu as révisé ${fmtMin(m.min)}`
+      + (!pm.n ? ' 🎉' : m.min > pm.min ? `, ${fmtMin(m.min - pm.min)} de plus que le mois d'avant 📈` : ', un peu moins que le mois d\'avant, et c\'est très bien aussi 🌱') + '.',
+    `Tes matières : ${m.subs.slice(0, 3).map(([id, v]) => `${subName(+id)} (${fmtMin(v)})`).join(', ')}.`,
+    'Merci d\'avoir révisé avec moi, on s\'attaque à ce nouveau mois ensemble ? 💕'].join(' ');
 }
+// Bilan d'un mois (AAAA-MM) : sessions, minutes, jours, meilleur jour [date, min], minutes par matière triées, objectifs
+function monthStats(sessions, month) {
+  const ss = sessions.filter(x => x.date.startsWith(month)), byDay = {}, bySub = {};
+  for (const x of ss) { byDay[x.date] = (byDay[x.date] || 0) + x.sec / 60; bySub[x.sub || 0] = (bySub[x.sub || 0] || 0) + x.sec / 60; }
+  const goals = ss.filter(x => x.goal && x.result);
+  return { n: ss.length, min: ss.reduce((a, x) => a + x.sec, 0) / 60, days: Object.keys(byDay).length, full: ss.filter(x => x.full).length,
+    best: Object.entries(byDay).sort((a, b) => b[1] - a[1])[0], subs: Object.entries(bySub).sort((a, b) => b[1] - a[1]),
+    goals: goals.length, ok: goals.filter(x => x.result === 'oui').length };
+}
+const prevMonth = m => { const [y, n] = m.split('-').map(Number); return n === 1 ? `${y - 1}-12` : `${y}-${String(n - 1).padStart(2, '0')}`; };
+const ofMonth = m => { const n = new Date(m + '-15T12:00').toLocaleDateString('fr', { month: 'long' }); return (/^[ao]/.test(n) ? 'd\'' : 'de ') + n; }; // « de mai », « d'avril »
 function weekReview(byDay) { // texte du compagnon à partir des stats de la semaine dernière
   const monday = dayNum(today()) - (new Date().getDay() + 6) % 7, inWeek = (x, from) => dayNum(x.date) >= from && dayNum(x.date) < from + 7;
   const ss = S.sessions.filter(x => inWeek(x, monday - 7)), min = ss.reduce((a, x) => a + x.sec, 0) / 60;
@@ -2178,6 +2208,13 @@ document.addEventListener('click', e => {
     if (a) { b.classList.remove(`anim-${a}`); void b.offsetWidth; b.classList.add(`anim-${a}`); setTimeout(() => b.classList.remove(`anim-${a}`), 1300); }
   }
 
+  if (b.id === 'treatBtn' && S.coins >= CFG.treatPrice) { // friandise : joie, et la baisse d'amitié repart de zéro
+    applyDecay(); addCoins(-CFG.treatPrice, `Friandise pour ${nameOf(S.species)}`);
+    S.lastStudyAt = Date.now(); S.decayed = 0; happyUntil = Date.now() + 8000; say('treat');
+    toast(`🍪 ${nameOf(S.species)} est ravi ! Son amitié ne baissera pas pendant ${CFG.decayHours} h`);
+    save(); renderAll();
+    const p = $('#scene .pet.main'); p?.classList.add('anim-calin'); setTimeout(() => p?.classList.remove('anim-calin'), 1300);
+  }
   if ('preview' in ds) { preview = ds.preview || null; renderCompanions(); }
   if (ds.try) { tryOn = tryOn?.id === ds.try && tryOn.who === dressing ? null : { id: ds.try, who: dressing }; renderShop(); }
   if (ds.dress) { dressing = ds.dress; tryOn = null; renderShop(); }
@@ -2382,6 +2419,19 @@ function movable(el, key) {
     e.preventDefault(); place([S.pos[key][0] + d[0], S.pos[key][1] + d[1]]); save();
   });
 }
+// Raccourcis : Espace = démarrer / pause, F = concentration, N = notes pendant le travail, Échap = fermer les notes ou quitter la concentration
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog:modal') || t.closest('input, textarea, select, [contenteditable]')) return;
+  if (t.closest('button, a') && t.matches(':focus-visible')) return; // navigation au clavier : Espace garde son rôle normal sur le bouton
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); $('#startBtn').click(); }
+  else if (k === 'f') $('#focusBtn').click();
+  else if (k === 'n' && T.running && T.phase === 'work') $('#scene .pet.main')?.click();
+  else if (k === 'escape') $('#notesDlg').open ? $('#notesDlg').close() : document.body.classList.contains('focus') && $('#focusBtn').click();
+});
+$('#treatBtn').textContent = `🍪 Friandise · ${CFG.treatPrice} 🪙`;
+$('#treatBtn').title = `Ton compagnon est content et son amitié ne baisse pas pendant ${CFG.decayHours} h`;
 delete S.pos.chambre; // ancienne position de la chambre, qui n'est plus déplaçable
 movable($('#notesDlg'), 'notes');
 $('#weekGoal').addEventListener('change', e => {
@@ -2475,6 +2525,9 @@ $('.petals').innerHTML = Array.from({ length: 14 }, (_, i) =>
 
 // vérifications rapides
 console.assert(new Set(missionsOf('2026-11-23').map(m => m.id)).size === 3, 'missions distinctes');
+console.assert(prevMonth('2027-01') === '2026-12' && prevMonth('2026-11') === '2026-10' && ofMonth('2026-04') === 'd\'avril' && ofMonth('2026-05') === 'de mai', 'prevMonth / ofMonth');
+{ const m = monthStats([{ date: '2026-11-03', sec: 600, sub: 1, full: true }, { date: '2026-11-03', sec: 1200, sub: 2 }, { date: '2026-10-30', sec: 60 }], '2026-11');
+  console.assert(m.n === 2 && m.min === 30 && m.days === 1 && m.best[1] === 30 && m.subs[0][0] === '2' && m.full === 1, 'monthStats'); }
 console.assert(fmt(65) === '01:05' && fmt(3661) === '1:01:01', 'fmt');
 console.assert(levelOf(0) === 1 && levelOf(99) === 1 && levelOf(100) === 2 && levelOf(900) === 10, 'levelOf');
 console.assert(eventOf('2026-11-07') === monthEvent('2026-11-07') && eventOf('2026-11-08') === CALM && monthEvent('2026-11-01') !== monthEvent('2026-12-01'), 'événement mensuel');
@@ -2536,6 +2589,9 @@ if (savedT) {
 if (!bubble) say(absentDays() >= 2 ? 'back' : nextExam() && daysTo(nextExam().date) <= 7 ? 'exam' : 'hello');
 // chaque demi-minute : baisse d'amitié si la page reste ouverte longtemps, et pénalité de pause en cours
 setInterval(() => { if (applyDecay()) renderAll(); if (T.pausedAt) { chargePause(); renderTimer(); } }, 30e3);
+if (S.monthSeen !== today().slice(0, 7) && S.sessions.some(x => x.date.startsWith(prevMonth(today().slice(0, 7))))) { // nouveau mois : bilan du mois dernier
+  S.monthSeen = today().slice(0, 7); bubble = `Ton bilan ${ofMonth(prevMonth(S.monthSeen))} est prêt dans 📊 Stats ! 🗓️`; save();
+}
 if (new Date().getDay() === 1 && S.reviewSeen !== today() && S.sessions.length) { // le lundi, le compagnon annonce son bilan
   S.reviewSeen = today(); bubble = 'J\'ai préparé ton bilan de la semaine, il t\'attend dans 📊 Stats !'; save();
 }
