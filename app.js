@@ -644,6 +644,15 @@ const SPR = {
   cheminee: ['kkkkkkkkkkkkkkkkkkkk', 'kvvvvvvvvvvvvvvvvvvk', 'kkkkkkkkkkkkkkkkkkkk', '.kLLLlLLLLLLLLlLLLk.', '.kLLLLLLLLLLLLLLLLk.', '.kLlLkkkkkkkkkkLlLk.',
     '.kLLLkKKKKKKKKkLLLk.', '.kLlLkKKKKKKKKklLLk.', '.kLLLkKKKoKKKKkLLLk.', '.kLLLkKKoyoKoKkLlLk.', '.klLLkKoyyoKoKkLLLk.', '.kLLLkKoywyooKkLLLk.',
     '.kLLlkoyywyyoKkLLlk.', '.kLLLkoOyyyOoKkLLLk.', '.kLlLkKOOOOOOKkLlLk.', '.kLLLkOOkOOkOOkLLLk.', 'kvvvvvvvvvvvvvvvvvvk', 'kkkkkkkkkkkkkkkkkkkk'],
+  // Saint-Valentin
+  ballonCoeur: ['.kk...kk.', 'kPPk.kPPk', 'kPwPkPPPk', 'kPwPPPPPk', 'kPPPPPPPk', '.kPPPPPk.', '..kPPPk..', '...kPk...', '....k....', '....u....', '...u.....',
+    '...u.....', '....u....', '....u....', '...u.....', '...u.....', '..kkk....', '..kvk....', '..kkk....'],
+  roses: ['.kkk.kkk.kkk.', 'kRrRkRrRkRrRk', 'kRRRkRRRkRRRk', '.kkk.kkk.kkk.', '..g...g...g..', '..gG..g..Gg..', '...g..g..g...', '...g..g..g...',
+    '..kkkkkkkkk..', '..kbgbgbgbk..', '..kbbgggbbk..', '...kbbgbbk...', '...kbbbbbk...', '....kkkkk....'],
+  boiteCoeur: ['.kkk...kkk.', 'kPPPk.kPPPk', 'kPrPPkPPPPk', 'kPPPPyPPPPk', 'kyyyyyyyyyk', '.kPPPyPPPk.', '..kPPyPPk..', '...kPyPk...', '....kkk....'],
+  lettre: ['kkkkkkkkkkkkk', 'kLwwwwwwwwwLk', 'kwLwwwwwwwLwk', 'kwwLwPwPwLwwk', 'kwwwPPPPPwwwk', 'kwwwwPPPwwwwk', 'kwwwwwPwwwwwk', 'kwwwwwwwwwwwk', 'kkkkkkkkkkkkk'],
+  coeurAile: ['kk...kk.kk...kk', 'kwk.kPPkPPk.kwk', 'kwwkPwPPPPPkwwk', '.kwkPPPPPPPkwk.', '..kkkPPPPPkkk..', '.....kPPPk.....', '......kPk......', '.......k.......'],
+  cupcake: ['...k...', '..kRk..', '.kpppk.', 'kppwppk', 'kpppppk', 'kkkkkkk', '.kvVvk.', '.kVvVk.', '.kkkkk.'],
   sapin: ['.......y.......', '......yyy......', '.......y.......', '......kGk......', '.....kGgGk.....', '....kGGPGGk....', '...kGgGGGgGk...', '....kkGGGkk....', '....kGgGGGk....', '...kGGcGGgGk...', '..kGgGGGGoGGk..', '.kkkGGGGGgGkkk.', '...kGGGPGGGk...', '..kGGoGGgGcGk..', '.kGgGGGGGGGgGk.', 'kGGGcGGGPGGGgGk', 'kkkkkkkkkkkkkkk', '......kvk......', '......kvk......', '....kkkkkkk....', '....kLLLLLk....', '.....kkkkk.....'],
   cadeau: ['..kk.kk..', '.kPkkkPk.', 'kkkkkkkkk', 'kcccPccck', 'kcccPccck', 'kPPPPPPPk', 'kcccPccck', 'kcccPccck', 'kkkkkkkkk'],
   pereNoel: ['.....kkkk.....', '...kkRRRRk....', '..kRRRRRRRk.kk', '.kRRRRRRRRRkwk', 'kwwwwwwwwwwwkk', 'kwwwwwwwwwwwk.', '.ksssssssssk..', '.ksKssssKssk..', '.kssrsssrsskk.', 'kwwwwRRwwwwwk.', 'kwwwwwwwwwwwk.', '.kwwwwwwwwwk..', '..kwwwwwwwk...', '...kkkkkkk....'],
@@ -722,6 +731,7 @@ const SEASONS = {
   ete:       { name: 'Été', icon: '☀️', base: '' },
   automne:   { name: 'Automne', icon: '🍂', base: falling([pix('feuille', 2), pix('erable', 2), pix('feuille', 2, 'oR')], 6) },
   hiver:     { name: 'Hiver', icon: '❄️', base: falling([pix('flocon', 2), pix('flocon', 2, 'CL'), pix('flocon')], 9) },
+  valentin:  { name: 'Saint-Valentin', icon: '💘', base: falling([pix('coeurMini', 2), pix('coeurMini', 2, 'Pp'), pix('coeurMini', 2, 'PR')], 7) },
 };
 const SEASON_KEYS = Object.keys(SEASONS);
 
@@ -921,6 +931,12 @@ const DECOR = {
   pereNoel:    { season: 'hiver', name: 'Père Noël', icon: 'pereNoel', price: 130, html: sp('pereNoel', 'right:2%;bottom:20px') },
   bonhomme:    { season: 'hiver', name: 'Bonhomme de neige', icon: 'bonhomme', price: 70, html: sp('bonhomme', 'right:13%;bottom:10px', 2) },
   chaussettes: { season: 'hiver', name: 'Chaussettes et cloche', icon: 'chaussette', price: 60, html: sp('chaussette', 'right:20.5%;top:5%', 2) + sp('chaussette', 'right:17.5%;top:6%', 2, '', 'Rc') + sp('cloche', 'right:7%;top:46%') },
+  coeursGuir:  { season: 'valentin', name: 'Guirlande de cœurs', icon: 'coeurMini', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => pix('coeurMini', 3, ['', 'Pp', 'PR'][i % 3]))) },
+  ballons:     { season: 'valentin', name: 'Ballons cœur', icon: 'ballonCoeur', price: 100, html: sp('ballonCoeur', 'left:2%;bottom:14px') + sp('ballonCoeur', 'left:12%;bottom:8px', 3, '', 'Pp') },
+  roses:       { season: 'valentin', name: 'Roses et chocolats', icon: 'roses', price: 120, html: sp('roses', 'right:2%;bottom:18px') + sp('boiteCoeur', 'right:11.5%;bottom:10px', 2) },
+  lettre:      { season: 'valentin', name: "Lettre d'amour", icon: 'lettre', price: 60, html: sp('lettre', 'right:6%;top:46%') },
+  coeurAile:   { season: 'valentin', name: 'Cœur ailé', icon: 'coeurAile', price: 70, html: sp('coeurAile', 'left:30%;top:13%', 3, 'flutter') },
+  cupcake:     { spot: 'rebord', season: 'valentin', name: 'Cupcake et bougie', icon: 'cupcake', price: 60, html: sp('cupcake', sillL()) + sp('bougie', sillR(), 2, 'lit lantern', 'wp') },
   chocolat:    { spot: 'rebord', season: 'hiver', name: 'Chocolat chaud', icon: 'tasse', price: 80, html: sp('tasse', sillL(), 3, 'cup') + sp('cookie', sillL(1)) + sp('bougie', sillR(), 2, 'lit') },
 };
 
@@ -1141,6 +1157,11 @@ const FLAT_PX = {
   '.scene[data-saison=hiver]': {
     wall: pxTile(16, 16, (x, y) => x === 3 && y === 3 || x === 11 && y === 11 ? '#FFF7FE' : x === 12 && y === 4 ? '#BFF6FF' : '#D9F7FF'),
     floor: boards(6, '#C9A6E4', '#8E5BB5') },
+  '.scene[data-saison=valentin]': {
+    wall: pxTile(24, 24, (x, y) => { // petits cœurs rose et lilas, espacés, sur fond clair
+      for (const [a, b, c] of [[6, 5, '#F4B5E8'], [18, 17, '#E7CFF5']]) { const dx = x - a, dy = y - b; if (dy === 0 && (dx === -1 || dx === 1) || dy === 1 && Math.abs(dx) <= 2 || dy === 2 && Math.abs(dx) <= 1 || dy === 3 && !dx) return c; }
+      return '#FBE9FF'; }),
+    floor: boards(6, '#F4B5E8', '#FF8FE6') },
 };
 // un dessin de SPR en image CSS (pour les ::before / ::after, qui ne peuvent pas contenir de SVG)
 const pxImg = name => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(pix(name, 1).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`;
