@@ -697,6 +697,18 @@ Object.assign(SPR, {
   fauteuil: ['..kkkkkkk..', '.kPPPPPPPk.', '.kPpppppPk.', 'kkPpppppPkk', 'kPkPPPPPkPk', 'kPkpppppkPk', 'kPPPPPPPPPk', 'kkkkkkkkkkk', '.k.......k.'],
   neonTasse: ['..P..P...', '.P..P....', '..P..P...', 'CCCCCCC..', 'C.....CCC', 'C.....C.C', 'C.....CCC', '.C...C...', '..CCC....'],
 });
+// deuxième fournée : objets liés au minuteur et à la journée, et motifs des nouvelles chambres
+Object.assign(SPR, {
+  sablier: ['kkkkkkkkk', 'kOOOOOOOk', '.kbbbbbk.', '.kbbbbbk.', '.kbbbbbk.', '..kbbbk..', '...kbk...', '..kbbbk..', '.kbbbbbk.', '.kbbbbbk.', '.kbbbbbk.', 'kOOOOOOOk', 'kkkkkkkkk'],
+  moka: ['....kk....', '..kkLLkk..', '.kLLLLLLk.', 'kkLlLLLLkkk', '.kLlLLLLk.k', '.kLLLLLLk.k', '..kkkkkk..k', '.kVVVVVVkkk', 'kVvVVVVVVk.', 'kVVVVVVVVk.', 'kkkkkkkkkk.'],
+  nuageLampe: ['....kkkk......', '..kkwwwwkkk...', '.kwwwwwwwwwkk.', 'kwwwwwwwwwwwwk', 'kwwwwwwwwwwwwk', '.kllllllllllk.', '..kkkkkkkkkk..'],
+  ardoise: ['k'.repeat(22), 'k' + 'O'.repeat(20) + 'k', ...Array(8).fill('kO' + 'u'.repeat(18) + 'Ok'), 'kOOOOwwOOOOOOOOOOPPOOk', 'k'.repeat(22)],
+  chevalet: ['.....kk.....', 'kkkkkkkkkkkk', ...Array(7).fill('kwwwwwwwwwwk'), 'kkkkkkkkkkkk', 'kOOOOOOOOOOk', 'kkkkkkkkkkkk', '..kOk..kOk..', '..kOk..kOk..',
+    '.kOk....kOk.', '.kOk....kOk.', '.kOk....kOk.', 'kOk......kOk', 'kOk......kOk', 'kk........kk'],
+  lampadaire: ['..kkkkk..', '.kprrppk.', '.kprpppk.', 'kpppppppk', 'kppppPppk', 'kyyyyyyyk', 'kkkkkkkkk', ...Array(14).fill('...kLk...'), '..kkkkk..', '.kLLLLLk.', 'kkkkkkkkk'],
+  torche: ['..p..', '.pop.', '.oyo.', 'poyop', '.oyo.', 'kkkkk', 'kOOOk', '.kOk.', '.kOk.', '..k..'],
+  neonSucette: ['..PPPP..', '.P....P.', 'P..PP..P', 'P.P..P.P', 'P.P.PP.P', 'P..P...P', '.P....P.', '..PPPP..', '....C...', '....C...', '....C...', '....C...'],
+});
 SPR.nuageOrage =SPR.nuage.map(r => r.replace(/w/g, 'u').replace(/l/g, 'K'));
 const pxCache = {};
 function pix(name, k = 3, swap = '') { // swap = 'ab' : la couleur a devient b (ex. fanions, chaussettes)
@@ -761,6 +773,10 @@ const note = (g, x, f, k) => { // note de musique qui monte en ondulant et pâli
   const t = (f + k * 6) % 12;
   NOTE.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(x + i + Math.round(Math.sin((f + k * 3) * .5)), j - (t >> 1) + 2, t < 8 ? '#FF4FD8' : '#F4B5E8')));
 };
+// part de sable encore en haut du sablier : la phase en cours, ou chaque minute en chrono (0 = tout est tombé)
+const sandOf = (left, total, elapsed, running) => total ? left / total : running ? 1 - elapsed % 60 / 60 : 0;
+const auroreMont = x => Math.min(...[[10, 23], [33, 19], [57, 25], [82, 20]].map(([a, b]) => b + Math.abs(x - a) * .9)); // crêtes de la vue Aurore
+const CHALK = '#FFF7FE';
 const PXANIM = {
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
     g.spr('cheminee', 0, 0); g.rect(6, 6, 8, 8, '#150B31');
@@ -844,6 +860,36 @@ const PXANIM = {
     g.spr('lampeBureau', 2, 3, on ? {} : { y: '#C9A6E4' });
     if (on) for (let i = 0; i < 3; i++) g.p(4 + i, 7 + i, '#FFD99A');
   } },
+  sablier: { w: 9, h: 13, draw(g, f) { // suit la phase du minuteur : le sable tombe pendant qu'il tourne
+    g.spr('sablier', 0, 0);
+    const r = sandOf(T.left, T.total, T.elapsed, T.running), byFloor = (a, b) => b[1] - a[1] || Math.abs(a[0] - 4) - Math.abs(b[0] - 4);
+    const top = cellsOf('sablier', 'b').filter(([, y]) => y <= 6).sort(byFloor), bot = cellsOf('sablier', 'b').filter(([, y]) => y >= 7).sort(byFloor);
+    const nb = Math.round((1 - r) * bot.length);
+    top.slice(0, Math.round(r * top.length)).forEach(([x, y]) => g.p(x, y, '#FFC46B'));
+    bot.slice(0, nb).forEach(([x, y]) => g.p(x, y, '#FFC46B'));
+    if (T.running && r > 0) for (let y = 7; y < (nb ? bot[nb - 1][1] : 11); y++) if ((y + f) % 2) g.p(4, y, '#FFD99A');
+  } },
+  moka: { w: 12, h: 19, draw(g, f, n) { // pendant le travail, le café fume
+    g.spr('moka', 1, 8);
+    if (studying()) for (let k = 0; k < 3; k++) { const t = (f + k * 4) % 12; if (t < 10) g.rect(3 + k + Math.round(Math.sin((f + k * 3) * .5)), 7 - (t * .75 | 0), 2, 1, t < 6 ? (n ? '#E7CFF5' : '#C9A6E4') : (n ? '#8E5BB5' : '#E7CFF5')); }
+  } },
+  nuageLampe: { w: 14, h: 16, draw(g, f, n) { // veilleuse ambrée la nuit ; il pleut dessous quand le son Pluie joue (ou avec la vue Orage)
+    g.spr('nuageLampe', 0, 0, n ? { w: '#FFD99A', l: '#FFC46B' } : {});
+    if (S.vol.rain > 0 || S.view === 'orage') [3, 6, 9, 11].forEach((x, k) => { const t = (f + k * 3) % 8; g.p(x, 8 + t, '#4FE3FF'); if (t < 7) g.p(x, 9 + t, '#8FF0FF'); });
+  } },
+  ardoise: { w: 22, h: 12, draw(g) { // un bâton de craie par pomodoro fini aujourd'hui, barrés par cinq ; un cœur tant qu'il n'y en a aucun
+    g.spr('ardoise', 0, 0);
+    const n = dayStats().pomos;
+    if (!n) return g.spr('coeurMini', 7, 3, { k: CHALK, P: CHALK, w: CHALK });
+    for (let i = 0; i < Math.min(n, 10); i++) { const x0 = 3 + (i / 5 | 0) * 9, j = i % 5; j < 4 ? g.line(x0 + j * 2, 4, x0 + j * 2, 8, CHALK) : g.line(x0 - 1, 8, x0 + 7, 4, CHALK); }
+    if (n > 10) [[19, 2], [18, 3], [19, 3], [20, 3], [19, 4]].forEach(([x, y]) => g.p(x, y, '#FFD99A'));
+  } },
+  chevalet: { w: 12, h: 20, draw(g) { // le tableau se peint touche par touche avec les minutes révisées aujourd'hui (fini à 2 h)
+    g.spr('chevalet', 0, 0);
+    const pic = (x, y) => (x - 7) ** 2 + (y - 1.5) ** 2 <= 2.5 ? '#FFC46B' : x === 2 && y === 5 ? '#FF4FD8' : y >= 4 + Math.round(Math.sin(x * .7)) ? (y === 6 ? '#22A783' : '#4FE3B0') : y < 2 ? '#8FF0FF' : '#BFF6FF';
+    const cells = []; for (let y = 0; y < 7; y++) for (let x = 0; x < 10; x++) cells.push([x, y]);
+    cells.sort((a, b) => hash2(...a) - hash2(...b)).slice(0, Math.round(Math.min(1, dayStats().minutes / 120) * cells.length)).forEach(([x, y]) => g.p(1 + x, 2 + y, pic(x, y)));
+  } },
   // vues : mer = la scène entière ; lucioles et espace = calques transparents par-dessus l'image fixe
   mer: { w: 96, h: 48, fill: true, draw(g, f, n) {
     for (let y = 0; y < 48; y++) g.rect(0, y, 96, 1, (n ? ['#241050', '#201246', '#110927'] : ['#BFF6FF', '#8FF0FF', '#4FE3FF'])[y < 16 ? 0 : y < 32 ? 1 : 2]);
@@ -860,6 +906,29 @@ const PXANIM = {
   espace: { w: 96, h: 48, fill: true, draw(g, f) {
     [[12, 8], [30, 40], [48, 6], [84, 12], [90, 40], [8, 30]].forEach(([x, y], i) => { if ((i + (f >> 2)) % 3) g.p(x, y, '#FFF7FE'); });
     const x = f % 120 - 10; g.rect(x, 8, 2, 2, '#D9BDEE'); g.p(x - 1, 9, '#4FE3FF'); g.p(x + 2, 9, '#4FE3FF'); if (f % 4 < 2) g.p(x, 7, '#FF4FD8');
+  } },
+  aurore: { w: 96, h: 48, fill: true, draw(g, f, n) { // la nuit, des rubans menthe, cyan et magenta ondulent au-dessus des crêtes
+    if (n) for (let x = 0; x < 96; x++) {
+      const c = Math.round(9 + Math.sin(x * .12 + f * .15) * 3 + Math.sin(x * .05 - f * .07) * 2);
+      for (let k = 0; k < 6; k++) if (c + k < auroreMont(x) - 1 && (k || (x + f) % 2)) g.p(x, c + k, k < 2 ? '#4FE3B0' : k < 4 ? '#4FE3FF' : (x + k + f) % 2 ? '#FF4FD8' : '');
+    }
+  } },
+  couchant: { w: 96, h: 48, fill: true, draw(g, f, n) { // reflets qui scintillent et un voilier qui passe
+    for (let y = 30; y < 48; y += 2) { const w = 3 + (y - 28) * .5; g.rect(48 + Math.round(Math.sin(f * .5 + y) * w), y, 2, 1, n ? '#FF8FE6' : '#FFF7FE'); }
+    const x = Math.round(f * .25) % 112 - 8;
+    for (let j = 0; j < 4; j++) g.rect(x + 3 - j, 23 + j, j + 1, 1, n ? '#FF4FD8' : '#FFF7FE'); // voile
+    g.rect(x - 1, 27, 7, 1, '#2D1A62'); g.rect(x, 28, 5, 1, '#2D1A62');
+  } },
+  lavande: { w: 96, h: 48, fill: true, draw(g, f, n) { // papillons le jour, lucioles la nuit
+    if (n) return PXANIM.lucioles.draw(g, f, n);
+    [[20, 30, '#FF4FD8', 0], [60, 36, '#4FE3FF', 5]].forEach(([x0, y0, c, o]) => {
+      const x = x0 + Math.round(Math.sin((f + o) * .12) * 12), y = y0 + Math.round(Math.sin((f + o) * .3) * 2), wing = (f + o) % 4 < 2;
+      g.p(x, y, '#2D1A62'); g.p(x - 1, y - (wing ? 1 : 0), c); g.p(x + 1, y - (wing ? 1 : 0), c);
+    });
+  } },
+  petales: { w: 96, h: 48, fill: true, draw(g, f, n) { // pétales de cerisier qui tombent en tournoyant
+    for (let i = 0; i < 9; i++) { const y = (f * .5 + i * 11) % 50 - 2, x = (i * 23 + 7) % 96 + Math.round(Math.sin(f * .2 + i) * 3);
+      g.p(x, y, n ? '#FF8FE6' : '#FF4FD8'); if ((f + i) % 3) g.p(x + 1, y, n ? '#F4B5E8' : '#FFB8EE'); }
   } },
 };
 const pxa = (id, k = 3) => { const a = PXANIM[id]; return `<canvas class="pxa${a.fill ? ' fill' : ''}" data-anim="${id}" width="${a.w}" height="${a.h}" aria-hidden="true"${a.fill ? '' : ` style="width:${a.w * k / 16}em;height:${a.h * k / 16}em"`}></canvas>`; };
@@ -941,6 +1010,15 @@ const DECOR = {
   coeurAile:   { season: 'valentin', name: 'Cœur ailé', icon: 'coeurAile', price: 70, html: sp('coeurAile', 'left:30%;top:13%', 3, 'flutter') },
   cupcake:     { spot: 'rebord', season: 'valentin', name: 'Cupcake et bougie', icon: 'cupcake', price: 60, html: sp('cupcake', sillL()) + sp('bougie', sillR(), 2, 'lit lantern', 'wp') },
   chocolat:    { spot: 'rebord', season: 'hiver', name: 'Chocolat chaud', icon: 'tasse', price: 80, html: sp('tasse', sillL(), 3, 'cup') + sp('cookie', sillL(1)) + sp('bougie', sillR(), 2, 'lit') },
+  // objets qui réagissent au minuteur et à ta journée
+  sablier:     { spot: 'rebord', name: 'Sablier', icon: 'sablier', price: 140, html: spa('sablier', sillL()) },
+  moka:        { spot: 'bureau', name: 'Cafetière italienne', icon: 'moka', price: 130, html: `<div class="d ledge desk">${pxa('moka')}</div>` },
+  nuageLampe:  { spot: 'plafond', name: 'Lampe nuage', icon: 'nuageLampe', price: 170, html: `<span class="d hang">${lit(pxa('nuageLampe'))}</span>` },
+  ardoise:     { spot: 'murG', name: 'Ardoise des pomodoros', icon: 'ardoise', price: 110, html: spa('ardoise', 'left:5%;top:13%') },
+  chevalet:    { spot: 'solD', name: 'Chevalet de peintre', icon: 'chevalet', price: 200, html: spa('chevalet', 'right:18%;bottom:22px') },
+  lampadaire:  { spot: 'solG', name: 'Lampadaire', icon: 'lampadaire', price: 150, html: sp('lampadaire', 'left:22%;bottom:20px', 3, 'lit') },
+  tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
+  tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
 };
 
 // ---------- Boutique : ambiances et thèmes ----------
@@ -1041,6 +1119,10 @@ const ROOMS = {
   sousmarin: { name: 'Sous-marin', price: 550, desc: 'Métal riveté et fenêtre en laiton' },
   arcade: { name: "Salle d'arcade", price: 550, desc: 'Rayures néon et moquette à confettis' },
   station: { name: 'Station spatiale', price: 600, desc: 'Panneaux blancs et bandes de lumière' },
+  confiserie: { name: 'Confiserie', price: 350, desc: "Rayures sucre d'orge, sol biscuit et sucette en néon" },
+  atelier: { name: "Atelier d'artiste", price: 400, desc: 'Des taches de peinture partout, même sur le parquet' },
+  nuages: { name: 'Chambre dans les nuages', price: 500, desc: 'Des nuages tout doux, étoilés la nuit' },
+  chateau: { name: 'Château de conte', price: 550, desc: 'Pierres lilas, dalles et torches qui brillent la nuit' },
 };
 const sameSpot = (a, b) => a !== b && !!(DECOR[a].rug && DECOR[b].rug || DECOR[a].spot && DECOR[a].spot === DECOR[b].spot); // deux objets qui iraient au même endroit
 // Pixel art des chambres : chaque tuile est dessinée au chargement (t(x, y) = couleur d'un pixel) puis répétée en CSS.
@@ -1133,6 +1215,54 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     wall: pxTile(8, 6, (x, y) => !y ? (n ? '#201246' : '#E8943A') : y === 1 ? (n ? '#4B1A72' : '#FFD99A') : (n ? '#35206F' : '#FFC46B')),
     floor: boards(5, n ? '#2D1A62' : '#E8943A', n ? '#150B31' : '#FFC46B'), plinthe: n ? '#201246' : '#E8943A',
   }),
+  confiserie: n => ({ // rayures sucre d'orge, sol en biscuits, sucette en néon à gauche de la fenêtre
+    wall: pxTile(12, 4, x => x < 4 ? (n ? '#4B1A72' : '#FFB8EE') : x === 4 || x === 11 ? (n ? '#7A2380' : '#FF8FE6') : (n ? '#35206F' : '#FBE9FF')),
+    floor: pxTile(12, 12, (x, y) => !x || !y ? (n ? '#201246' : '#FFC46B') : [[4, 4], [8, 8], [8, 3], [3, 9]].some(([a, b]) => a === x && b === y) ? (n ? '#FFC46B' : '#E8943A') : (n ? '#35206F' : '#FFD99A')),
+    plinthe: n ? '#FF4FD8' : '#FF8FE6', glow: n && 'rgba(255, 79, 216, .6)',
+    extra: sel => `${sel}[data-saison=""] .wall::before { content: ""; position: absolute; left: calc(var(--winL) - 2.4em); top: 30%; width: ${8 * 3 / 16}em; height: ${12 * 3 / 16}em;
+      background: ${pxURL(8, 12, (x, y) => { const ch = SPR.neonSucette[y][x]; return ch === '.' ? '' : ch === 'C' ? '#4FE3FF' : (n ? '#FF4FD8' : '#FF8FE6'); })} 0 0 / 100% 100%; ${n ? 'filter: drop-shadow(0 0 .25em #FF4FD8) drop-shadow(0 0 .6em #FF4FD8);' : ''} }`,
+  }),
+  atelier: n => { // taches de peinture : néon la nuit sur le violet des immeubles
+    const cols = n ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0', '#FF8FE6'] : ['#FF8FE6', '#8FF0FF', '#FFC46B', '#4FE3B0', '#FF4FD8'];
+    const splats = [[6, 7, 2], [27, 12, 1.5], [16, 26, 2], [34, 32, 1.6], [8, 34, 1.2]], drops = [[9, 4, 0], [3, 10, 0], [30, 9, 1], [24, 14, 1], [19, 23, 2], [12, 28, 2], [37, 29, 3], [31, 36, 3], [11, 31, 4]];
+    return {
+      wall: pxTile(40, 40, (x, y) => {
+        const s = splats.findIndex(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 <= r * r), d = drops.find(([a, b]) => a === x && b === y);
+        return s >= 0 ? cols[s] : d ? cols[d[2]] : n ? '#2D1A62' : '#FBE9FF';
+      }),
+      floor: pxTile(28, 12, (x, y) => {
+        const d = [[5, 2, 0], [19, 8, 1], [11, 9, 2], [24, 3, 3]].find(([a, b]) => (x === a || x === a + 1) && y === b);
+        return d ? cols[d[2]] : y % 6 === 5 || x === (y < 6 ? 0 : 13) ? (n ? '#150B31' : '#FFC46B') : (n ? '#241050' : '#FFD99A');
+      }),
+      plinthe: n ? '#FF4FD8' : '#FFF7FE', glow: n && 'rgba(255, 79, 216, .6)',
+    };
+  },
+  nuages: n => ({ // nuages qui se répètent sans couture (distances prises modulo la tuile)
+    wall: pxTile(32, 32, (x, y) => {
+      const wrap = v => ((v % 32) + 48) % 32 - 16;
+      for (const [bx, by, r, base] of [[9, 10, 4, 12], [14, 8, 5, 12], [19, 10, 4, 12], [25, 26, 3, 28], [29, 24, 4, 28], [2, 26, 3, 28]]) { // [x, y, rayon, bas plat]
+        const dx = wrap(x - bx), dy = wrap(y - by), dyBase = wrap(y - base);
+        if (dx * dx + dy * dy <= r * r && dyBase <= 0) return dyBase === 0 ? (n ? '#35206F' : '#D9F7FF') : (n ? '#4B1A72' : '#FFF7FE');
+      }
+      if (n && [[4, 4], [22, 17], [12, 29], [28, 6]].some(([a, b]) => a === x && b === y)) return '#FFD99A';
+      return n ? '#241050' : '#BFF6FF';
+    }),
+    floor: pxTile(16, 8, (x, y) => y <= 5 && Math.abs(Math.hypot(x % 8 - 3.5, y - 5) - 3.5) < .5 ? (n ? '#4B1A72' : '#D9F7FF') : (n ? '#35206F' : '#FFF7FE')),
+    plinthe: n ? '#4FE3FF' : '#D9F7FF', glow: n && 'rgba(79, 227, 255, .55)',
+  }),
+  chateau: n => ({ // pierres taillées en quinconce, grandes dalles, deux torches de part et d'autre de la fenêtre
+    wall: pxTile(24, 12, (x, y) => {
+      const row = y / 6 | 0, off = row % 2 ? 6 : 0, bx = (x + off) % 12;
+      if (y % 6 === 5 || bx === 11) return n ? '#201246' : '#C9A6E4';
+      if (!bx || y % 6 === 0) return n ? '#4B1A72' : '#FBE9FF'; // arête éclairée en haut à gauche
+      return ((((x + off) % 24) / 12 | 0) + row) % 2 ? (n ? '#2D1A62' : '#D9BDEE') : (n ? '#35206F' : '#E7CFF5');
+    }),
+    floor: pxTile(32, 16, (x, y) => y % 8 === 7 || (x + ((y / 8 | 0) % 2 ? 8 : 0)) % 16 === 15 ? (n ? '#150B31' : '#C9A6E4') : (n ? '#201246' : '#D9BDEE')),
+    plinthe: n ? '#FFC46B' : '#8E5BB5', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => `${sel}[data-saison=""] .wall::before, ${sel}[data-saison=""] .wall::after { content: ""; position: absolute; left: calc(var(--winL) - 2.2em); top: 34%; width: ${5 * 4 / 16}em; height: ${10 * 4 / 16}em;
+      background: ${pxURL(5, 10, (x, y) => PXC[SPR.torche[y][x]] || '')} 0 0 / 100% 100%; ${n ? 'filter: drop-shadow(0 0 .3em #FFC46B) drop-shadow(0 0 .8em #FF8FE6);' : ''} }
+      ${sel}[data-saison=""] .wall::after { left: auto; right: calc(var(--winL) - 2.2em); }`,
+  }),
 };
 // Les autres chambres et les saisons : tuiles de jour seulement, la nuit garde le voile violet (style.css).
 // Les saisons gardent leur sélecteur .scene[data-saison=…], plus précis que les chambres, donc leur mur l'emporte.
@@ -1213,6 +1343,48 @@ const VIEW_PX = {
     if (n && y > 18 && hash2(x, y) % 71 === 0) return '#FFD99A'; // lucioles
     return n ? (y < 24 ? '#110927' : '#241050') : (y < 24 ? '#8FF0FF' : '#D9F7FF');
   },
+  aurore: n => (x, y) => { // crêtes enneigées ; l'aurore est animée par-dessus (PXANIM.aurore)
+    const front = 38 + Math.round(Math.sin(x * .15) * 2 + Math.sin(x * .05) * 2);
+    if (y >= front) return hash2(x, y) % 11 === 0 ? (n ? '#4B1A72' : '#E7CFF5') : (n ? '#35206F' : '#FBE9FF');
+    const top = auroreMont(x);
+    if (y >= top) return y < top + 3 + hash2(x, 0) % 2 && top < 30 ? (n ? '#D9BDEE' : '#FFF7FE') : (x % 12 < 6 ? (n ? '#2D1A62' : '#C9A6E4') : (n ? '#201246' : '#D9BDEE'));
+    if (n && hash2(x, y) % 41 === 0) return y % 2 ? '#FFF7FE' : '#BFF6FF';
+    return n ? (y < 16 ? '#110927' : y < 30 ? '#241050' : '#35206F') : (y < 12 ? '#8FF0FF' : y < 24 ? '#BFF6FF' : '#D9F7FF');
+  },
+  couchant: n => (x, y) => { // soleil rayé qui se couche sur la mer (néon la nuit)
+    const d = Math.hypot(x - 48, y - 29);
+    if (y < 28) {
+      if (d < 12 && ![21, 24, 26].includes(y)) return n ? (d < 8 ? '#FFC46B' : '#FF4FD8') : '#FFF7FE';
+      if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
+      return (n ? ['#110927', '#241050', '#4B1A72', '#7A2380', '#7A2380'] : ['#E7CFF5', '#F4B5E8', '#FF8FE6', '#FFD99A', '#FFC46B'])[y < 7 ? 0 : y < 14 ? 1 : y < 20 ? 2 : y < 25 ? 3 : 4];
+    }
+    if (Math.abs(x - 48) < 12 - (y - 28) * .4 && (y + (x >> 1)) % 3 === 0) return n ? '#FF4FD8' : '#FFD99A'; // reflet
+    return y < 34 ? (n ? '#241050' : '#8FF0FF') : (n ? '#150B31' : '#4FE3FF');
+  },
+  lavande: n => (x, y) => { // rangs de lavande vers l'horizon, un arbre et une petite maison
+    const hor = 18 + Math.round(Math.sin(x * .08) * 2);
+    if ((x - 78) ** 2 + (y - 8) ** 2 <= (n ? 9 : 16)) return n ? '#E7CFF5' : '#FFD99A';
+    if ((x - 20) ** 2 + (y - 11) ** 2 <= 10) return n ? '#150B31' : '#22A783';
+    if (x === 20 && y > 11 && y < hor + 2) return n ? '#150B31' : '#74449B';
+    if (x >= 66 && x < 72 && y >= 15 && y < 19) return x === 68 && y === 16 ? (n ? '#FFC46B' : '#BFF6FF') : (n ? '#2D1A62' : '#FFF7FE');
+    if (y >= 13 && y < 15 && Math.abs(x - 68.5) <= 4 - (y - 13) * 2 + 2) return n ? '#4B1A72' : '#FF8FE6';
+    if (y < hor) return n && hash2(x, y) % 43 === 0 ? '#FFF7FE' : n ? (y < 8 ? '#110927' : y < 14 ? '#241050' : '#35206F') : (y < 8 ? '#BFF6FF' : y < 14 ? '#D9F7FF' : '#FBE9FF');
+    if (y < hor + 2) return n ? '#2D1A62' : '#B8F5E0';
+    const u = (x - 48) / (y - 12), row = Math.floor(u * 5 + 100) % 2;
+    if (row) return n ? '#201246' : '#4FE3B0';
+    return hash2(x, y) % 4 === 0 ? (n ? '#7A2380' : '#C9A6E4') : (n ? '#4B1A72' : '#8E5BB5');
+  },
+  cerisier: n => (x, y) => { // cerisier en fleurs sur une colline, pétales au sol (et qui tombent : PXANIM.petales)
+    const hill = 38 + Math.round(Math.sin(x * .06 + 1) * 3);
+    for (const [cx, cy, r] of [[22, 15, 8], [34, 11, 9], [47, 15, 8], [29, 22, 7], [42, 21, 7]]) {
+      const dx = x - cx, dy = y - cy;
+      if (dx * dx + dy * dy <= r * r) return dx + dy > r * .6 ? (n ? '#4B1A72' : '#FF8FE6') : dx + dy < -r * .7 ? (n ? '#F4B5E8' : '#FBE9FF') : hash2(x, y) % 9 === 0 ? (n ? '#FF8FE6' : '#FF4FD8') : (n ? '#7A2380' : '#FFB8EE');
+    }
+    if (y > 20 && y < hill + 1 && Math.abs(x - 33 - (y - 40) * .15) < 1.6 + (y - 20) * .05) return n ? '#150B31' : '#74449B'; // tronc
+    if (y >= hill) return hash2(x, y) % 13 === 0 ? (n ? '#FF8FE6' : '#FFB8EE') : (n ? '#201246' : '#4FE3B0');
+    if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
+    return n ? (y < 14 ? '#110927' : y < 28 ? '#241050' : '#35206F') : (y < 14 ? '#D9F7FF' : y < 28 ? '#FBE9FF' : '#E7CFF5');
+  },
 };
 // Vues de la fenêtre
 const VIEWS = {
@@ -1229,6 +1401,10 @@ const VIEWS = {
   mer: { name: 'Fond marin', icon: '🐠', price: 300, desc: 'Des poissons, des bulles et des algues', html: () => `<div class="sky v-mer">${pxa('mer')}</div>` },
   foret: { name: 'Forêt', icon: '🌲', price: 300, desc: 'Des sapins, et des lucioles la nuit', html: () => `<div class="sky v-foret">${pxa('lucioles')}</div>` },
   espace: { name: 'Espace', icon: '🪐', price: 400, desc: 'Une planète à anneau dans les étoiles', html: () => `<div class="sky v-espace">${pxa('espace')}</div>` },
+  lavande: { name: 'Champ de lavande', icon: '💜', price: 250, desc: 'Des rangs de lavande, papillons le jour et lucioles la nuit', html: () => `<div class="sky v-lavande">${pxa('lavande')}</div>` },
+  couchant: { name: 'Coucher de soleil', icon: '🌅', price: 300, desc: 'Un soleil rayé sur la mer, néon la nuit, et un voilier', html: () => `<div class="sky v-couchant">${pxa('couchant')}</div>` },
+  cerisier: { name: 'Cerisier en fleurs', icon: '🌸', price: 300, desc: 'Un cerisier rose qui perd ses pétales', html: () => `<div class="sky v-cerisier">${pxa('petales')}</div>` },
+  aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit', html: () => `<div class="sky v-aurore">${pxa('aurore')}</div>` },
 };
 function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season) { // trying : objet affiché à l'essai, sans l'acheter
   let on = Object.keys(DECOR).filter(id => S.decor.on.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
@@ -2544,6 +2720,7 @@ console.assert(JSON.stringify(parseCards('#separator:tab\n#html:true\n#tags colu
   && dateIn(0) === today() && dayNum(dateIn(15)) - dayNum(today()) === 15, 'import des fiches et dates');
 console.assert(Object.keys(VIEW_PX).every(k => VIEWS[k]) && Object.keys(DECOR).every(a => Object.keys(DECOR).filter(b => sameSpot(a, b)).every(b => sameSpot(b, a))), 'vues en pixels et emplacements de la déco');
 console.assert(Object.keys(ROOM_PX).every(k => ROOMS[k]) && mixHex('#000000', '#FFFFFF', .5) === '#808080' && luma('#FFFFFF') > 254, 'chambres en pixel art et couleurs');
+console.assert(sandOf(30, 60, 0, true) === .5 && sandOf(0, 0, 90, true) === .5 && sandOf(0, 0, 0, false) === 0 && sandOf(60, 60, 0, false) === 1, 'sablier (sandOf)');
 console.assert(shuffle([1, 2, 3, 4, 5]).sort().join() === '1,2,3,4,5' && shuffle([]).length === 0, 'shuffle garde les cartes');
 console.assert(fmtMin(59) === '59 min' && fmtMin(125) === '2 h 05', 'fmtMin');
 
