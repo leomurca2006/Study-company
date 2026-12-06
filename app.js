@@ -709,6 +709,19 @@ Object.assign(SPR, {
   torche: ['..p..', '.pop.', '.oyo.', 'poyop', '.oyo.', 'kkkkk', 'kOOOk', '.kOk.', '.kOk.', '..k..'],
   neonSucette: ['..PPPP..', '.P....P.', 'P..PP..P', 'P.P..P.P', 'P.P.PP.P', 'P..P...P', '.P....P.', '..PPPP..', '....C...', '....C...', '....C...', '....C...'],
 });
+// Halloween, cinéma, plante de série et aquarium
+Object.assign(SPR, {
+  chauveSouris: ['v.......v', 'vv.v.v.vv', 'vvvvvvvvv', '.v.vvv.v.', '....v....'],
+  toile: ['vwwwvwwwv', '.v..v..v.', '.wvwvwvw.', '..v.v.v..', '..wvvvw..', '...vvv...', '....v....'],
+  araignee: ['...k...', '...k...', '...k...', 'k.kKk.k', '.kKKKk.', 'k.kKk.k'],
+  chaudron: ['.kkkkkkkkkk.', 'kGGGGGGGGGGk', '.kKKKKKKKKk.', 'kKKKKKKKKKKk', 'kKuKKKKKKKKk', 'kKuKKKKKKKKk', '.kKKKKKKKKk.', '..kkkkkkkk..', '..k......k..'],
+  projecteur: ['.kk..kk...', 'kOOkkOOk..', '.kk..kk...', 'kkkkkkkkk.', 'kuuuuuuukk', 'kuPuuuuukC', 'kuuuuuuukk', 'kkkkkkkkk.'],
+  pot: ['kkkkkkkkk', 'kvvvvvvvk', 'kLLLLLLLk', '.kvvvvvk.', '.kvvvvvk.', '..kkkkk..'],
+  planteSerie: ['....P....', '...PyP...', '....P....', '..g.G....', '..ggG.g..', '....Ggg..', '..g.G....', '..ggG....', '....G....',
+    'kkkkkkkkk', 'kvvvvvvvk', 'kLLLLLLLk', '.kvvvvvk.', '.kvvvvvk.', '..kkkkk..'],
+  aquariumSol: ['kkkkkkkkkkkkkkkkkkkk', 'kbbbbbbbbbbbbbbbbbbk', 'kccccccccccccccccbck', 'kcccccccccccccccccck', 'kcPPPcccccccccccccck', 'kccccccccccooocccbck', 'kcccccccccccccccgcck',
+    'kccgcccccccccccgccck', 'kcggcccccccccccgccck', 'kyyyyyyyyyyyyyyyyyyk', 'kkkkkkkkkkkkkkkkkkkk', '.kuk............kuk.'],
+});
 SPR.nuageOrage =SPR.nuage.map(r => r.replace(/w/g, 'u').replace(/l/g, 'K'));
 const pxCache = {};
 function pix(name, k = 3, swap = '') { // swap = 'ab' : la couleur a devient b (ex. fanions, chaussettes)
@@ -745,6 +758,7 @@ const SEASONS = {
   printemps: { name: 'Printemps', icon: '🌸', base: falling([pix('petale'), pix('petale', 3, 'pw'), pix('petale')], 5) },
   ete:       { name: 'Été', icon: '☀️', base: '' },
   automne:   { name: 'Automne', icon: '🍂', base: falling([pix('feuille', 2), pix('erable', 2), pix('feuille', 2, 'oR')], 6) },
+  halloween: { name: 'Halloween', icon: '🎃', base: '' },
   hiver:     { name: 'Hiver', icon: '❄️', base: falling([pix('flocon', 2), pix('flocon', 2, 'CL'), pix('flocon')], 9) },
   valentin:  { name: 'Saint-Valentin', icon: '💘', base: falling([pix('coeurMini', 2), pix('coeurMini', 2, 'Pp'), pix('coeurMini', 2, 'PR')], 7) },
 };
@@ -873,9 +887,9 @@ const PXANIM = {
     g.spr('moka', 1, 8);
     if (studying()) for (let k = 0; k < 3; k++) { const t = (f + k * 4) % 12; if (t < 10) g.rect(3 + k + Math.round(Math.sin((f + k * 3) * .5)), 7 - (t * .75 | 0), 2, 1, t < 6 ? (n ? '#E7CFF5' : '#C9A6E4') : (n ? '#8E5BB5' : '#E7CFF5')); }
   } },
-  nuageLampe: { w: 14, h: 16, draw(g, f, n) { // veilleuse ambrée la nuit ; il pleut dessous quand le son Pluie joue (ou avec la vue Orage)
+  nuageLampe: { w: 14, h: 16, draw(g, f, n) { // veilleuse ambrée la nuit ; il pleut dessous quand le son Pluie joue (ou avec une vue pluvieuse)
     g.spr('nuageLampe', 0, 0, n ? { w: '#FFD99A', l: '#FFC46B' } : {});
-    if (S.vol.rain > 0 || S.view === 'orage') [3, 6, 9, 11].forEach((x, k) => { const t = (f + k * 3) % 8; g.p(x, 8 + t, '#4FE3FF'); if (t < 7) g.p(x, 9 + t, '#8FF0FF'); });
+    if (S.vol.rain > 0 || VIEWS[S.view].rain) [3, 6, 9, 11].forEach((x, k) => { const t = (f + k * 3) % 8; g.p(x, 8 + t, '#4FE3FF'); if (t < 7) g.p(x, 9 + t, '#8FF0FF'); });
   } },
   ardoise: { w: 22, h: 12, draw(g) { // un bâton de craie par pomodoro fini aujourd'hui, barrés par cinq ; un cœur tant qu'il n'y en a aucun
     g.spr('ardoise', 0, 0);
@@ -889,6 +903,43 @@ const PXANIM = {
     const pic = (x, y) => (x - 7) ** 2 + (y - 1.5) ** 2 <= 2.5 ? '#FFC46B' : x === 2 && y === 5 ? '#FF4FD8' : y >= 4 + Math.round(Math.sin(x * .7)) ? (y === 6 ? '#22A783' : '#4FE3B0') : y < 2 ? '#8FF0FF' : '#BFF6FF';
     const cells = []; for (let y = 0; y < 7; y++) for (let x = 0; x < 10; x++) cells.push([x, y]);
     cells.sort((a, b) => hash2(...a) - hash2(...b)).slice(0, Math.round(Math.min(1, dayStats().minutes / 120) * cells.length)).forEach(([x, y]) => g.p(1 + x, 2 + y, pic(x, y)));
+  } },
+  chaudron: { w: 12, h: 17, draw(g, f) { // pendant la pause : la potion bouillonne et des bulles montent
+    g.spr('chaudron', 0, 8);
+    if (!onBreak()) return;
+    for (let x = 1; x < 11; x++) if ((x + f) % 4 === 0) g.p(x, 9, '#B8F5E0');
+    [[3, 0], [6, 3], [8, 6]].forEach(([x, o]) => { const t = (f + o) % 9; if (t < 8) g.p(x + (t >> 2) % 2, 8 - t, t < 5 ? '#4FE3B0' : '#B8F5E0'); });
+    [3, 6, 8].forEach((x, k) => g.p(x, 16, (f + k) % 2 ? '#FFC46B' : '#FF4FD8')); // flammes sous le chaudron
+  } },
+  projecteur: { w: 30, h: 22, draw(g, f, n) { // pendant le travail : les bobines tournent et le faisceau s'allume vers la fenêtre
+    g.spr('projecteur', 0, 0, studying() && f % 2 ? { O: '#FFD99A' } : {});
+    if (!studying()) return;
+    for (let x = 10; x < 30; x++) { const d = x - 9, mid = 5 + d * .5, half = d * .3;
+      for (let y = Math.ceil(mid - half); y <= mid + half; y++) if ((x + y) % 2 && y < 22) g.p(x, y, n ? '#FFC46B' : '#FFD99A'); }
+    [[14, 0], [20, 3], [25, 5]].forEach(([x, o]) => (f + o) % 6 < 3 && g.p(x, Math.round(5 + (x - 9) * .5) + (f + o) % 3 - 1, '#FFF7FE')); // poussière dans la lumière
+  } },
+  planteSerie: { w: 13, h: 26, draw(g) { // une feuille par jour de série (15 au plus, puis une fleur) ; fanée quand la série est cassée
+    const cur = curStreak(), dead = !cur && S.streak.cur > 0, n = Math.min(15, dead ? S.streak.cur : cur);
+    g.spr('pot', 2, 20);
+    if (!n) return g.p(6, 19, '#4FE3B0'); // une graine qui attend
+    const top = 19 - Math.ceil(n * 1.2);
+    for (let y = top; y < 20; y++) g.p(6 + (dead && y < top + 3 ? top + 3 - y : 0), y, dead ? '#8E5BB5' : '#22A783'); // tige (penchée si fanée)
+    for (let i = 0; i < n; i++) {
+      const y = 18 - Math.floor(i * 1.2), s = i % 2 ? 1 : -1;
+      g.p(6 + s, y, dead ? '#C9A6E4' : '#4FE3B0'); g.p(6 + 2 * s, y + (dead ? 1 : -1), dead ? '#8E5BB5' : '#22A783');
+    }
+    if (!dead && n === 15) [[0, -2], [-1, -1], [1, -1], [0, 0]].forEach(([dx, dy], k) => g.p(6 + dx, top + dy, k === 3 ? '#FFD99A' : '#FF4FD8'));
+  } },
+  aquariumSol: { w: 20, h: 12, draw(g, f, n) { // un poisson de plus par œuf éclos (12 au plus)
+    g.spr('aquariumSol', 0, 0);
+    for (let y = 2; y < 9; y++) g.rect(1, y, 18, 1, n ? (y < 5 ? '#241050' : '#201246') : (y < 5 ? '#8FF0FF' : '#4FE3FF'));
+    [[3, 0], [15, 4]].forEach(([x, o]) => { for (let y = 6; y < 9; y++) g.p(x + ((f + o + y) % 4 < 2 ? 0 : 1), y, '#4FE3B0'); }); // algues
+    const cols = ['#FF4FD8', '#FFC46B', '#FF8FE6', '#FF4F6D', '#FFD99A', '#4FE3B0'];
+    for (let i = 0; i < Math.min(12, S.hatched); i++) {
+      const t = (f + i * 11) % 30, right = t < 15, x = 2 + (right ? t : 29 - t), y = 3 + (i * 5) % 6;
+      g.p(x, y, cols[i % cols.length]); g.p(x + 1, y, cols[i % cols.length]); g.p(right ? x - 1 : x + 2, y, n ? '#BFF6FF' : '#FFF7FE');
+    }
+    const b = f % 8; g.p(10 + (b >> 1) % 2, 8 - b, n ? '#4FE3FF' : '#FFF7FE');
   } },
   // vues : mer = la scène entière ; lucioles et espace = calques transparents par-dessus l'image fixe
   mer: { w: 96, h: 48, fill: true, draw(g, f, n) {
@@ -1017,6 +1068,10 @@ const DECOR = {
   ardoise:     { spot: 'murG', name: 'Ardoise des pomodoros', icon: 'ardoise', price: 110, html: spa('ardoise', 'left:5%;top:13%') },
   chevalet:    { spot: 'solD', name: 'Chevalet de peintre', icon: 'chevalet', price: 200, html: spa('chevalet', 'right:18%;bottom:22px') },
   lampadaire:  { spot: 'solG', name: 'Lampadaire', icon: 'lampadaire', price: 150, html: sp('lampadaire', 'left:22%;bottom:20px', 3, 'lit') },
+  planteSerie: { spot: 'solD', name: 'Plante de série', icon: 'planteSerie', price: 120, html: spa('planteSerie', 'right:18.5%;bottom:26px') },
+  aquariumSol: { spot: 'solG', name: 'Aquarium des éclosions', icon: 'aquariumSol', price: 240, html: spa('aquariumSol', 'left:21%;bottom:18px', 2.5, 'lit fish') },
+  toiles:      { season: 'halloween', name: "Toiles d'araignée", icon: 'toile', price: 90, html: bunting('', Array.from({ length: 9 }, (_, i) => pix(i === 2 || i === 6 ? 'araignee' : 'toile'))) },
+  chaudron:    { season: 'halloween', name: 'Chaudron', icon: 'chaudron', price: 120, html: spa('chaudron', 'right:3%;bottom:16px') + sp('citrouille', 'right:13%;bottom:10px', 2) },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
 };
@@ -1123,6 +1178,8 @@ const ROOMS = {
   atelier: { name: "Atelier d'artiste", price: 400, desc: 'Des taches de peinture partout, même sur le parquet' },
   nuages: { name: 'Chambre dans les nuages', price: 500, desc: 'Des nuages tout doux, étoilés la nuit' },
   chateau: { name: 'Château de conte', price: 550, desc: 'Pierres lilas, dalles et torches qui brillent la nuit' },
+  cinema: { name: 'Salle de cinéma', price: 500, desc: 'Rideaux de velours, moquette à motifs et projecteur qui s\'allume pendant le travail',
+    html: spa('projecteur', 'left:calc(var(--winL) - 3.2em);top:8%') }, // html : posé dans la pièce sans saison (roomHTML)
 };
 const sameSpot = (a, b) => a !== b && !!(DECOR[a].rug && DECOR[b].rug || DECOR[a].spot && DECOR[a].spot === DECOR[b].spot); // deux objets qui iraient au même endroit
 // Pixel art des chambres : chaque tuile est dessinée au chargement (t(x, y) = couleur d'un pixel) puis répétée en CSS.
@@ -1249,6 +1306,19 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     }),
     floor: pxTile(16, 8, (x, y) => y <= 5 && Math.abs(Math.hypot(x % 8 - 3.5, y - 5) - 3.5) < .5 ? (n ? '#4B1A72' : '#D9F7FF') : (n ? '#35206F' : '#FFF7FE')),
     plinthe: n ? '#4FE3FF' : '#D9F7FF', glow: n && 'rgba(79, 227, 255, .55)',
+    // arc-en-ciel posé sur le coin gauche de la fenêtre, qui finit dans un nuage : à gauche de la barre du minuteur, jamais dessous
+    extra: sel => `${sel}[data-saison=""] .wall::before { content: ""; position: absolute; left: calc(var(--winL) - 3.6em); top: calc(24% / .74 - 2.1em); /* .wall = 74 % de la pièce */ width: 4em; height: 2.125em;
+      background: ${pxURL(32, 17, (x, y) => {
+        const cl = SPR.nuage[y - 11]?.[x]; if (cl && cl !== '.') return cl === 'w' ? (n ? '#4B1A72' : '#FFF7FE') : (n ? '#35206F' : '#D9F7FF');
+        const d = Math.hypot(x + .5 - 16, y + .5 - 17), b = Math.floor((16 - d) / 2);
+        return d <= 16 && b < 5 ? (n ? ['#FF4FD8', '#FFC46B', '#4FE3B0', '#4FE3FF', '#8E5BB5'] : ['#FF8FE6', '#FFD99A', '#B8F5E0', '#8FF0FF', '#C9A6E4'])[b] : '';
+      })} 0 0 / 100% 100%; ${n ? 'filter: drop-shadow(0 0 .3em #FF4FD8);' : ''} }`,
+  }),
+  cinema: n => ({ // rideaux de velours plissés avec un galon doré, moquette à losanges
+    wall: `linear-gradient(${n ? '#FFC46B' : '#E8943A'} 0 0) 0 0 / 100% ${2 * PX_EM}em no-repeat, `
+      + pxTile(16, 4, x => (n ? ['#201246', '#35206F', '#4B1A72', '#7A2380'] : ['#FF4FD8', '#FF8FE6', '#F4B5E8', '#FFB8EE'])[[0, 1, 1, 2, 2, 2, 3, 3, 3, 2, 2, 2, 1, 1, 1, 0][x]]),
+    floor: pxTile(16, 16, (x, y) => { const d = Math.abs(x - 8) + Math.abs(y - 8); return d === 6 ? '#FFC46B' : d <= 1 || !x && !y ? (n ? '#FF4FD8' : '#4FE3FF') : (n ? '#201246' : '#4B1A72'); }),
+    plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .5)',
   }),
   chateau: n => ({ // pierres taillées en quinconce, grandes dalles, deux torches de part et d'autre de la fenêtre
     wall: pxTile(24, 12, (x, y) => {
@@ -1266,6 +1336,12 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
 };
 // Les autres chambres et les saisons : tuiles de jour seulement, la nuit garde le voile violet (style.css).
 // Les saisons gardent leur sélecteur .scene[data-saison=…], plus précis que les chambres, donc leur mur l'emporte.
+const halloween = n => ({ // chauves-souris et petites étoiles ambrées
+  wall: pxTile(24, 24, (x, y) => {
+    for (const [a, b, c] of n ? [[2, 4, '#110927'], [14, 16, '#150B31']] : [[2, 4, '#8E5BB5'], [14, 16, '#74449B']]) { const ch = SPR.chauveSouris[y - b]?.[x - a]; if (ch && ch !== '.') return c; }
+    return x === 18 && y === 5 || x === 6 && y === 19 ? (n ? '#FFD99A' : '#FFC46B') : n ? '#35206F' : '#E7CFF5'; }),
+  floor: boards(6, n ? '#201246' : '#74449B', n ? '#110927' : '#4B1A72'), night: !n && halloween(true),
+});
 const FLAT_PX = {
   '[data-chambre=fleurie]': {
     wall: pxTile(14, 14, (x, y) => x >= 2 && x < 4 && y >= 2 && y < 4 ? '#FF8FE6' : x >= 9 && x < 11 && y >= 9 && y < 11 ? '#8FF0FF' : '#FBE9FF'),
@@ -1287,6 +1363,7 @@ const FLAT_PX = {
   '.scene[data-saison=automne]': {
     wall: pxTile(16, 16, (x, y) => x === 15 ? '#FFC46B' : y === 15 ? '#F4B5E8' : '#FFE3D3'),
     floor: boards(6, '#8E5BB5', '#74449B') },
+  '.scene[data-saison=halloween]': halloween(false), // la seule saison avec des couleurs de nuit (night) : sous le voile violet, les chauves-souris disparaissaient
   '.scene[data-saison=hiver]': {
     wall: pxTile(16, 16, (x, y) => x === 3 && y === 3 || x === 11 && y === 11 ? '#FFF7FE' : x === 12 && y === 4 ? '#BFF6FF' : '#D9F7FF'),
     floor: boards(6, '#C9A6E4', '#8E5BB5') },
@@ -1300,7 +1377,8 @@ const FLAT_PX = {
 const pxImg = name => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(pix(name, 1).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`;
 function roomCSS() { // une feuille de style générée : jour, puis nuit (body.night, plus précis)
   let css = `:root { --px-coeur: ${pxImg('coeurMini')}; --px-zed: ${pxImg('zed')}; --px-etoile: ${pxImg('etoile')}; }
-` + Object.entries(FLAT_PX).map(([sel, r]) => `${sel} .wall { background: ${r.wall}; } ${sel} .floor { background: ${r.floor}; box-shadow: none; }\n`).join('');
+` + Object.entries(FLAT_PX).map(([sel, r]) => `${sel} .wall { background: ${r.wall}; } ${sel} .floor { background: ${r.floor}; box-shadow: none; }\n`
+    + (r.night ? `body.night ${sel} .wall { background: ${r.night.wall}; } body.night ${sel} .floor { background: ${r.night.floor}; }\n` : '')).join('');
   for (const [id, f] of Object.entries(ROOM_PX)) for (const n of [false, true]) {
     const r = f(n), sel = `${n ? 'body.night ' : ''}[data-chambre=${id}]`;
     css += `${sel} .wall { background: ${r.wall}; } ${sel} .floor { background: linear-gradient(${r.plinthe} 0 0) 0 0 / 100% ${2 * PX_EM}em no-repeat, ${r.floor}; box-shadow: ${r.glow ? `0 -2px 12px ${r.glow}` : 'none'}; } ${r.extra ? r.extra(sel) : ''}\n`;
@@ -1394,10 +1472,12 @@ const VIEWS = {
     html: () => `<div class="sky v-neige">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${4 + (i % 4)}s;animation-delay:-${(i * 0.7).toFixed(1)}s"></i>`).join('')}</div>` },
   etoiles: { name: 'Nuit étoilée', icon: '🌌', price: 250, desc: 'Étoiles qui scintillent et étoiles filantes',
     html: () => `<div class="sky v-etoiles"><span class="stars"></span><span class="stars s2"></span><span class="moon">${pix('croissant')}</span><i class="shoot"></i><i class="shoot s2"></i></div>` },
-  orage: { name: 'Orage', icon: '⛈️', price: 300, desc: 'Pluie battante et éclairs',
+  orage: { name: 'Orage', icon: '⛈️', price: 300, desc: 'Pluie battante et éclairs', rain: .9,
     html: () => `<div class="sky v-orage">${['c1', 'c2', 'c3'].map(c => `<span class="cloud ${c}">${pix('nuageOrage')}</span>`).join('')}<svg class="bolt" viewBox="0 0 20 40" aria-hidden="true"><path d="M12 0L2 22h7L5 40l13-25h-7z" fill="#FFD99A"/></svg><span class="flash"></span></div>` },
   ville: { name: 'Mini ville', icon: '🌃', price: 450, desc: 'Une ville en pixels qui vit la nuit. Clique sur un immeuble !',
     html: () => `<canvas class="ville" width="${VILLE.W}" height="${VILLE.H}" aria-hidden="true"></canvas>` },
+  pluie: { name: 'Pluie en ville', icon: '☔', price: 450, desc: 'La Mini ville sous la pluie, avec des parapluies dans la rue', rain: .5,
+    html: () => `<canvas class="ville" data-pluie width="${VILLE.W}" height="${VILLE.H}" aria-hidden="true"></canvas>` },
   mer: { name: 'Fond marin', icon: '🐠', price: 300, desc: 'Des poissons, des bulles et des algues', html: () => `<div class="sky v-mer">${pxa('mer')}</div>` },
   foret: { name: 'Forêt', icon: '🌲', price: 300, desc: 'Des sapins, et des lucioles la nuit', html: () => `<div class="sky v-foret">${pxa('lucioles')}</div>` },
   espace: { name: 'Espace', icon: '🪐', price: 400, desc: 'Une planète à anneau dans les étoiles', html: () => `<div class="sky v-espace">${pxa('espace')}</div>` },
@@ -1406,7 +1486,7 @@ const VIEWS = {
   cerisier: { name: 'Cerisier en fleurs', icon: '🌸', price: 300, desc: 'Un cerisier rose qui perd ses pétales', html: () => `<div class="sky v-cerisier">${pxa('petales')}</div>` },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit', html: () => `<div class="sky v-aurore">${pxa('aurore')}</div>` },
 };
-function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season) { // trying : objet affiché à l'essai, sans l'acheter
+function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room) { // trying : objet affiché à l'essai, sans l'acheter
   let on = Object.keys(DECOR).filter(id => S.decor.on.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
   if (trying && !on.includes(trying)) on = [...on.filter(id => !sameSpot(trying, id)), trying];
   const rug = on.map(id => DECOR[id].rug).find(Boolean);
@@ -1416,7 +1496,7 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
   const floor = id => /bottom:/.test(DECOR[id].html), at = p => p ? ` style="translate:${p[0]}% ${p[1]}%"` : '',
     deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(S.decoPos[id])}>${DECOR[id].html}</div>` : '').join('');
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
-    <div class="window">${VIEWS[view].html()}<div class="rain"${view === 'orage' ? ' style="--rain:.9"' : ''}></div><div class="frame"></div></div>${SEASONS[season].base}
+    <div class="window">${VIEWS[view].html()}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
     ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}
     <button class="season-nav prev" data-season-step="-1" aria-label="Saison précédente">‹</button><button class="season-nav next" data-season-step="1" aria-label="Saison suivante">›</button>`;
 }
@@ -1549,7 +1629,19 @@ const VILLE = (() => {
     });
     c.globalAlpha = 1;
   }
-  const copier = cvs => cvs.forEach(k => k.getContext('2d').drawImage(off, 0, 0));
+  const PARAPLUIES = [[0, .3, '#FF4FD8'], [55, .22, '#4FE3FF'], [100, -.26, '#FFC46B'], [140, -.18, '#FF8FE6']]; // [départ, vitesse, couleur]
+  function pluie(k) { // vue « Pluie en ville » : averse plus forte, rue mouillée et parapluies qui passent
+    k.fillStyle = '#201246'; k.fillRect(0, H - 2, W, 2);
+    k.fillStyle = 'rgba(191, 246, 255, .45)';
+    for (let i = 0; i < 60; i++) k.fillRect((i * 37 + Math.floor(t * .4)) % W, (i * 53 + Math.floor(t * 3)) % (H + 6) - 6, 1, 3);
+    for (const [x0, v, col] of PARAPLUIES) {
+      const x = Math.floor(((x0 + t * v) % (W + 10) + W + 10) % (W + 10)) - 5, pas = Math.floor(t / 8) % 2;
+      k.fillStyle = col; k.fillRect(x + 1, H - 7, 3, 1); k.fillRect(x, H - 6, 5, 1);
+      k.fillStyle = '#E7CFF5'; k.fillRect(x + 2, H - 5, 1, 2); k.fillRect(x + 1 + pas, H - 3, 1, 1); k.fillRect(x + 3 - pas, H - 3, 1, 1);
+      k.fillStyle = col; k.globalAlpha = .35; k.fillRect(x, H - 1, 5, 1); k.globalAlpha = 1; // reflet dans la flaque
+    }
+  }
+  const copier = cvs => cvs.forEach(k => { const g = k.getContext('2d'); g.drawImage(off, 0, 0); if (k.dataset.pluie != null) pluie(g); });
   function image(now) {
     const cvs = document.querySelectorAll('canvas.ville');
     if (!cvs.length) { raf = 0; return; } // plus aucune fenêtre avec la ville : on s'arrête
@@ -2288,7 +2380,7 @@ function renderShop() {
   // essayer un objet de saison affiche sa saison ; essayer une chambre l'affiche sans saison (le mur de la saison la cacherait)
   const season = DECOR[tryDecor]?.season ?? (tryRoom ? '' : S.season);
   Object.assign($('#decoScene').dataset, { chambre: tryRoom || S.room, saison: season });
-  $('#decoScene .room').innerHTML = roomHTML(tryDecor, withTry(S.equip, 'main'), withTry(S.partnerEquip, 'partner'), tryView || S.view, season);
+  $('#decoScene .room').innerHTML = roomHTML(tryDecor, withTry(S.equip, 'main'), withTry(S.partnerEquip, 'partner'), tryView || S.view, season, tryRoom || S.room);
   VILLE.sync(); PXA.sync();
   const td = tryDecor && DECOR[tryDecor];
   $('#decoNote').innerHTML = [td && `🏠 Essai : ${td.name} <button class="link" data-try-decor="${tryDecor}">Retirer l'essai</button>`,
@@ -2722,6 +2814,7 @@ console.assert(Object.keys(VIEW_PX).every(k => VIEWS[k]) && Object.keys(DECOR).e
 console.assert(Object.keys(ROOM_PX).every(k => ROOMS[k]) && mixHex('#000000', '#FFFFFF', .5) === '#808080' && luma('#FFFFFF') > 254, 'chambres en pixel art et couleurs');
 console.assert(sandOf(30, 60, 0, true) === .5 && sandOf(0, 0, 90, true) === .5 && sandOf(0, 0, 0, false) === 0 && sandOf(60, 60, 0, false) === 1, 'sablier (sandOf)');
 console.assert(shuffle([1, 2, 3, 4, 5]).sort().join() === '1,2,3,4,5' && shuffle([]).length === 0, 'shuffle garde les cartes');
+console.assert(SEASON_KEYS.every(k => !k || FLAT_PX[`.scene[data-saison=${k}]`]) && Object.values(ROOMS).every(r => !r.html || r.html.includes('pxa')), 'saisons et chambres complètes');
 console.assert(fmtMin(59) === '59 min' && fmtMin(125) === '2 h 05', 'fmtMin');
 
 // ids inconnus (sauvegarde importée ou ancienne) : on les retire plutôt que de planter
