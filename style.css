@@ -520,7 +520,7 @@ canvas.ville { position: absolute; inset: 0; width: 100%; height: 100%; image-re
 .window .rain, .window .frame, .flash { pointer-events: none; } /* laisse passer les clics vers la mini ville */
 
 /* saisons : papiers peints en pixel art générés par roomCSS() (FLAT_PX), plus précis que les chambres ; la nuit, voile violet */
-body.night .scene:is([data-saison=printemps], [data-saison=ete], [data-saison=automne], [data-saison=hiver], [data-saison=valentin]) :is(.wall, .floor)::after {
+body.night .scene:is([data-saison=printemps], [data-saison=ete], [data-saison=automne], [data-saison=hiver], [data-saison=valentin], [data-saison=examens], [data-saison=paques], [data-saison=rentree]) :is(.wall, .floor)::after {
   content: ""; position: absolute; inset: 0; background: #5a3a9a; mix-blend-mode: multiply;
 }
 .season-nav { /* tailles divisées par --z : les flèches gardent la même taille à l'écran, même dans l'aperçu réduit */
@@ -586,3 +586,7 @@ a.pill { text-decoration: none; }
 main.legal { display: grid; gap: 1rem; max-width: 760px; }
 .legal h3 { margin: 1.2rem 0 .3rem; font-size: 1.05rem; }
 .legal p, .legal li { line-height: 1.55; }
+
+/* Pâques : les œufs cachés dans la chambre sont des boutons, devant les compagnons */
+.oeuf { position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; translate: -50% -100%; }
+.oeuf:hover, .oeuf:focus-visible { translate: -50% -115%; }

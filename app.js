@@ -18,11 +18,12 @@ const CFG = {
   examSoon: 14,         // jours : le compagnon parle de l'examen à partir de là
   cardDays: [0, 1, 3, 7, 15], // fiches : jours avant de revoir une carte de la boîte 0 à 4 (répétition espacée)
   cardImportMax: 2000,  // fiches importées au plus d'un coup (la sauvegarde tient dans le navigateur)
-  treatPrice: 20,       // friandise : le compagnon est content et son amitié ne baisse pas pendant CFG.decayHours
+  treatPrice: 20,
+  eggHunt: 5,           // Pâques : pièces par œuf trouvé (3 œufs cachés par jour)       // friandise : le compagnon est content et son amitié ne baisse pas pendant CFG.decayHours
 };
 const LEVELS = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900]; // PA cumulés pour atteindre les niveaux 1 à 10 (100 PA = 100 min par niveau)
 // Série = jours d'affilée où le joueur coche « Je suis là » ; récompenses quand la série atteint ces paliers
-const STREAK_REWARDS = { 7: { coins: 50 }, 14: { boost: 1 }, 30: { pet: 'hibou' }, 90: { coins: 500 } };
+const STREAK_REWARDS = { 7: { coins: 50 }, 14: { boost: 1 }, 30: { pet: 'hibou' }, 60: { pet: 'escargot' }, 90: { coins: 500 } };
 const levelOf = pa => LEVELS.filter(x => pa >= x).length;
 const PRESETS = { classique: [25, 5, 15], long: [50, 10, 20], intense: [90, 20, 30] }; // travail, pause, grande pause
 
@@ -84,7 +85,7 @@ const DEFAULT = {
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, pos: {}, decoPos: {},
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, pos: {}, decoPos: {}, oeufs: { d: null, n: [] },
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
@@ -377,6 +378,43 @@ const SPECIES = {
     hair: cells(12, 3, ['..mmmm..', '.mmwmmmm', 'mmmmmmwm', 'mwmmmmmm', '...ss...', '...ss...'], { m: '#FF4FD8', w: '#FFF7FE', s: '#FFF7FE' }), // petit champignon
     belly: tummy('#eafcff') + flowers([[100, 166]]),
     face: '<path d="M90 118Q100 126 110 118" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
+  // compagnons d'événement (month : adoptables seulement pendant l'événement de ce mois) et de série (escargot, 60 jours)
+  luciole: { name: 'Luciole', dflt: 'Lueur', rarity: 'peuCommun', egg: false, month: 7, price: 300, body: '#C9A6E4', feet: '#8E5BB5',
+    story: ["Lueur s'est perdue un soir d'été en suivant la lumière d'une lampe de bureau.", 'Sa lanterne brille plus fort quand quelqu\'un apprend quelque chose de nouveau.', 'Elle dit que chaque heure de révision allume une étoile de plus dans le ciel.'],
+    back: '<ellipse cx="50" cy="118" rx="32" ry="18" transform="rotate(-30 50 118)" fill="#D9F7FF"/><ellipse cx="150" cy="118" rx="32" ry="18" transform="rotate(30 150 118)" fill="#D9F7FF"/><circle cx="160" cy="188" r="18" fill="#FFD99A"/><circle cx="160" cy="188" r="9" fill="#FFF7FE"/>',
+    ears: '<path d="M86 64Q78 38 64 30M114 64Q122 38 136 30" stroke="#2D1A62" stroke-width="5" fill="none"/><circle cx="64" cy="30" r="8" fill="#FFC46B"/><circle cx="136" cy="30" r="8" fill="#FFC46B"/>',
+    belly: tummy('#F2E8FF'),
+    face: '<path d="M93 117Q100 124 107 117" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
+  chauveSouris: { name: 'Chauve-souris', dflt: 'Minuit', rarity: 'rare', egg: false, month: 10, price: 400, body: '#8E5BB5', feet: '#74449B',
+    story: ['Minuit dort la tête en bas dans le clocher, juste au-dessus de la salle d\'étude.', 'Elle révise la nuit et connaît tous les cours par cœur… à l\'envers.', 'Elle t\'a choisi parce que tu travailles même quand il fait nuit dehors.'],
+    back: '<path d="M56 112Q4 76 10 142Q22 128 30 142Q38 128 50 144Z" fill="#74449B"/><path d="M144 112Q196 76 190 142Q178 128 170 142Q162 128 150 144Z" fill="#74449B"/>',
+    ears: '<path d="M56 92L48 28L92 62ZM144 92L152 28L108 62Z" fill="#8E5BB5"/><path d="M60 78L56 44L80 62ZM140 78L144 44L120 62Z" fill="#F4B5E8" stroke-width="2"/>',
+    belly: tummy('#C9A6E4'),
+    face: '<ellipse cx="100" cy="113" rx="5" ry="3.5" fill="#FF8FE6" stroke="#2D1A62" stroke-width="2"/><path d="M90 120L95 131L100 120ZM100 120L105 131L110 120Z" fill="#FFF7FE" stroke="#2D1A62" stroke-width="2"/>' },
+  renardNeige: { name: 'Renard des neiges', dflt: 'Flocon', rarity: 'rare', egg: false, month: 12, price: 400, body: '#EEF3FF',
+    story: ['Flocon est né pendant la plus grande tempête de neige de l\'hiver.', 'Il laisse des traces de pattes partout, même sur tes fiches de révision.', 'Il ne vient qu\'en décembre, quand les premiers flocons tombent.'],
+    back: '<path d="M140 198Q198 198 188 138Q178 108 160 138Q160 178 140 188Z" fill="#EEF3FF"/><path d="M188 138Q178 108 165 128Q174 138 188 138Z" fill="#BFF6FF" stroke-width="2.5"/>',
+    ears: '<path d="M52 96L52 34L96 64ZM148 96L148 34L104 64Z" fill="#EEF3FF"/><path d="M52 54L52 34L69 46ZM148 54L148 34L131 46Z" fill="#BFF6FF" stroke-width="2.5"/>',
+    belly: tummy('#FFFFFF'),
+    face: cells(13, 17, ['.wxxw.', 'wwwwww', '.wwww.'], { w: '#FFFFFF', x: LINE }) },
+  escargot: { name: 'Escargot', dflt: 'Patience', rarity: 'legendaire', egg: false, body: '#B8F5E0', feet: '#4FE3B0',
+    story: ["Patience n'a jamais été le plus rapide, mais il n'a jamais abandonné.", 'Sur sa coquille, chaque tour de spirale est une semaine de révision.', 'Il ne rejoint que les élèves qui reviennent 60 jours de suite : lentement, mais sûrement.'],
+    back: '<circle cx="158" cy="134" r="46" fill="#FFB8EE"/><path d="M158 134m-6 0a6 6 0 1 1 12 0a14 14 0 1 1-26 0a22 22 0 1 1 42 2a30 30 0 1 1-58-2" fill="none" stroke="#FF4FD8" stroke-width="5"/>',
+    ears: '<path d="M84 66L72 28M116 66L128 28" stroke="#B8F5E0" stroke-width="10" stroke-linecap="round"/><circle cx="72" cy="26" r="9" fill="#B8F5E0"/><circle cx="128" cy="26" r="9" fill="#B8F5E0"/>',
+    belly: tummy('#E6FFF6'),
+    face: '<path d="M93 117Q100 124 107 117" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
+  herisson: { name: 'Hérisson', dflt: 'Noisette', rarity: 'peuCommun', egg: false, month: 11, price: 300, body: '#FFE3D3', feet: '#E8943A',
+    story: ['Noisette ramasse les feuilles mortes pour en faire des marque-pages.', "Quand un examen approche, ses piquants se dressent… mais il reste calme pour toi.", "Il ne sort qu'en novembre, quand il fait assez frais pour réviser bien au chaud."],
+    back: '<path d="M36 150L24 128L40 118L28 96L48 88L42 64L66 64L70 40L90 52L100 28L110 52L130 40L134 64L158 64L152 88L172 96L160 118L176 128L164 150Z" fill="#8E5BB5"/>',
+    ears: '<circle cx="64" cy="72" r="11" fill="#FFE3D3"/><circle cx="136" cy="72" r="11" fill="#FFE3D3"/>',
+    belly: tummy('#FFF7FE'),
+    face: '<ellipse cx="100" cy="114" rx="6" ry="4.5" fill="#2D1A62"/>' },
+  meduse: { name: 'Méduse', dflt: 'Opale', rarity: 'epique', egg: false, month: 8, price: 500, body: '#FFB8EE', feet: '#FF8FE6',
+    story: ["Opale vient des abysses, là où la seule lumière est celle qu'on fabrique soi-même.", 'Elle brille un peu plus à chaque pomodoro terminé.', "Elle ne remonte à la surface qu'en août, pour voir le soleil et réviser avec toi."],
+    back: '<path d="M56 140Q18 160 32 202M70 168Q48 192 62 216M130 168Q152 192 138 216M144 140Q182 160 168 202" stroke="#FF4FD8" stroke-width="10" fill="none" stroke-linecap="round"/>',
+    ears: '<path d="M40 100Q100 -10 160 100Z" fill="#FF8FE6"/><circle cx="78" cy="56" r="7" fill="#FFF7FE"/><circle cx="118" cy="48" r="5" fill="#FFF7FE"/><circle cx="132" cy="70" r="6" fill="#FFF7FE"/>',
+    belly: tummy('#FBE9FF'),
+    face: '<path d="M93 117Q100 124 107 117" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
   // la petite amie du pingouin (pas adoptable, se débloque à part)
   pingouine: { name: 'Pingouine', dflt: 'Perle', body: '#cbbde6', feet: '#f9c9a0', belly: pengBelly,
     face: beak + '<path d="M78 100L74 96M81 98L79 93M122 100L126 96M119 98L121 93" stroke="#3b3550" stroke-width="2.2" stroke-linecap="round"/>',
@@ -722,6 +760,33 @@ Object.assign(SPR, {
   aquariumSol: ['kkkkkkkkkkkkkkkkkkkk', 'kbbbbbbbbbbbbbbbbbbk', 'kccccccccccccccccbck', 'kcccccccccccccccccck', 'kcPPPcccccccccccccck', 'kccccccccccooocccbck', 'kcccccccccccccccgcck',
     'kccgcccccccccccgccck', 'kcggcccccccccccgccck', 'kyyyyyyyyyyyyyyyyyyk', 'kkkkkkkkkkkkkkkkkkkk', '.kuk............kuk.'],
 });
+// Nouvel an, examens, décos de suivi (pièces, succès, examens, bougie)
+Object.assign(SPR, {
+  bocalPieces: ['..kkkkk..', '..kvvvk..', '.kkkkkkk.', 'kb.....bk', 'kb.....bk', 'kb..o..bk', 'kb.oOo.bk', 'kbooOoobk', 'kbOooOobk', 'kbooooObk', '.kkkkkkk.'],
+  trophees: ['yoo.lww.sOO', 'ooo.lll.OOO', '.o...l...O.', 'kkk.kkk.kkk', 'vvvvvvvvvvv', '.k.......k.'],
+  tableauExamens: ['kkkkkkkkkk', 'kwwwwwwwwk', 'kwRRwwccwk', 'kwRRwwccwk', 'kwwwwwwwwk', 'kwoowwwwwk', 'kwoowwwwwk', 'kkkkkkkkkk'],
+  bougie: ['..y..', '.yoy.', '..o..', '..k..', '.wwl.', '.wwl.', '.wwl.', '.wwl.', 'ooooo', 'OOOOO'],
+  etoileFete: ['..o..', '.ooo.', 'ooyoo', '.ooo.', '.o.o.'],
+  confetti: ['PP', 'P.'],
+  feuArtifice: ['P..o..C', '.P.o.C.', '..PoC..', 'oooyooo', '..CoP..', '.C.o.P.', 'C..o..P'],
+  chapeauFete: ['.....y.....', '....yoy....', '....PPk....', '...PcPPk...', '...PPPck...', '..PcPPPPk..', '..PPPcPPk..', '.PPPPPPcPk.', '.ooooooooo.'],
+  pileLivres: ['..kkkkkkkk..', '..kPPPPPPk..', '..kwwwwwwk..', '.kkkkkkkkkk.', '.kCCCCCCCCk.', '.kwwwwwwwwk.', 'kkkkkkkkkkk.', 'koooooooook.', 'kwwwwwwwwwk.', '.kkkkkkkkkkk', '.kgggggggggk', '.kkkkkkkkkkk'],
+  tableauRevision: ['kkkkkkkkkkkkkk', 'kwwwwwwwwwwwwk', 'kwCwCCwPwwwwwk', 'kwwwwwwwwwwwwk', 'kwkkwkwkkkwwwk', 'kwwwwwwwwwwwwk', 'kwPPwwCwCCCwwk', 'kwwwwwwwwwwwwk', 'kkkkkkkkkkkkkk', '.k..........k.'],
+});
+SPR.bocalVide = SPR.bocalPieces.map(r => r.replace(/[oO]/g, '.'));
+Object.assign(SPR, { // saisons Pâques, Rentrée, Fête de la musique, Carnaval ; cabine ; enseigne
+  oeufPaques: ['..kk..', '.kppk.', 'kwwwwk', 'kppppk', 'kCwCwk', 'kppppk', '.kkkk.'],
+  panierOeufs: ['...kkkkkk...', '..k......k..', '.k..kk.kk.k.', '.kkkppkggkk.', 'kOOOOOOOOOOk', 'kOyOyOyOyOOk', '.kOOOOOOOOk.', '.kOyOyOyOyk.', '..kkkkkkkk..'],
+  crayon: ['kkk', 'krk', 'kPk', 'kPk', 'kPk', 'kPk', 'kPk', 'kyk', '.y.', '.k.'],
+  cartable: ['....kkkk....', '...k....k...', '.kkkkkkkkkk.', 'kPPPPPPPPPPk', 'kPrrrrrrrrPk', 'kkkkkoOkkkkk', 'kPPPPPPPPPPk', 'kPPPPPPPPPPk', 'kPPPPPPPPPPk', 'kPrPPPPPPrPk', '.kkkkkkkkkk.'],
+  noteMus: ['.PPP', '.P.P', '.P..', 'PP..', 'PP..'],
+  enceinte: ['kkkkkkkk', 'kVVVVVVk', 'kVVkkVVk', 'kVkbbkVk', 'kVVkkVVk', 'kVVVVVVk', 'kVkkkkVk', 'kkVVVVkk', 'kkVCCVkk', 'kkVVVVkk', 'kVkkkkVk', 'kkkkkkkk'],
+  guitare: ['..kk...', '..kk...', '..ok...', '..ok...', '..ok...', '..ok...', '..ok...', '.kOOk..', 'kOOOOk.', 'kOkkOk.', '.kOOk..', 'kOOOOOk', 'kOOkOOk', 'kOOOOOk', '.kOOOk.', '..kkk..'],
+  masque: ['kkk......kkk', 'kPPkkkkkkPPk', 'kPkkPPPPkkPk', 'kPkKkPPkKkPk', '.kPkkPPkkPk.', '..kPPkkPPk..', '...kk..kk...'],
+  losange: ['..k..', '.kPk.', 'kPPPk', 'kPPPk', '.kPk.', '..k..'],
+  hublot: ['...kkkk...', '.kkooookk.', '.kobbbbok.', 'kobwbbbbok', 'kobbbbbbok', 'kobbbbbbok', 'kobbbbbcok', '.kobbbcok.', '.kkooookk.', '...kkkk...'],
+  neonNom: ['CCCCCCCCCCC', 'C.........C', 'C.P.P.PPP.C', 'C.PPP..P..C', 'C.P.P.PPP.C', 'C.........C', 'CCCCCCCCCCC'],
+});
 SPR.nuageOrage =SPR.nuage.map(r => r.replace(/w/g, 'u').replace(/l/g, 'K'));
 const pxCache = {};
 function pix(name, k = 3, swap = '') { // swap = 'ab' : la couleur a devient b (ex. fanions, chaussettes)
@@ -755,11 +820,17 @@ const falling = (items, n) => Array.from({ length: n }, (_, i) =>
 const LIGHTS = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'];
 const SEASONS = {
   '':        { name: 'Ma chambre', icon: '🛏️', base: '' },
+  carnaval:  { name: 'Carnaval', icon: '🎭', base: falling([pix('confetti', 2), pix('losange', 1, 'PC'), pix('confetti', 2, 'Po')], 8) },
   printemps: { name: 'Printemps', icon: '🌸', base: falling([pix('petale'), pix('petale', 3, 'pw'), pix('petale')], 5) },
+  paques:    { name: 'Pâques', icon: '🥚', base: '' }, // + 3 œufs cachés chaque jour (eggHunt)
+  examens:   { name: 'Examens', icon: '📚', base: '' },
+  musique:   { name: 'Fête de la musique', icon: '🎵', base: falling([pix('noteMus', 2), pix('noteMus', 2, 'PC')], 6) },
   ete:       { name: 'Été', icon: '☀️', base: '' },
+  rentree:   { name: 'Rentrée', icon: '🎒', base: '' },
   automne:   { name: 'Automne', icon: '🍂', base: falling([pix('feuille', 2), pix('erable', 2), pix('feuille', 2, 'oR')], 6) },
   halloween: { name: 'Halloween', icon: '🎃', base: '' },
   hiver:     { name: 'Hiver', icon: '❄️', base: falling([pix('flocon', 2), pix('flocon', 2, 'CL'), pix('flocon')], 9) },
+  nouvelAn:  { name: 'Nouvel an', icon: '🎆', base: falling([pix('confetti', 2), pix('confetti', 2, 'PC'), pix('confetti', 2, 'Po')], 8) },
   valentin:  { name: 'Saint-Valentin', icon: '💘', base: falling([pix('coeurMini', 2), pix('coeurMini', 2, 'Pp'), pix('coeurMini', 2, 'PR')], 7) },
 };
 const SEASON_KEYS = Object.keys(SEASONS);
@@ -791,6 +862,7 @@ const note = (g, x, f, k) => { // note de musique qui monte en ondulant et pâli
 const sandOf = (left, total, elapsed, running) => total ? left / total : running ? 1 - elapsed % 60 / 60 : 0;
 const auroreMont = x => Math.min(...[[10, 23], [33, 19], [57, 25], [82, 20]].map(([a, b]) => b + Math.abs(x - a) * .9)); // crêtes de la vue Aurore
 const CHALK = '#FFF7FE';
+const FONT3 = Object.fromEntries('A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N65555 O25552 P65644 Q25563 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247'.split(' ').map(w => [w[0], [...w.slice(1)].map(Number)]));
 const PXANIM = {
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
     g.spr('cheminee', 0, 0); g.rect(6, 6, 8, 8, '#150B31');
@@ -941,7 +1013,148 @@ const PXANIM = {
     }
     const b = f % 8; g.p(10 + (b >> 1) % 2, 8 - b, n ? '#4FE3FF' : '#FFF7FE');
   } },
-  // vues : mer = la scène entière ; lucioles et espace = calques transparents par-dessus l'image fixe
+    bocalPieces: { w: 9, h: 11, draw(g, f) { // se remplit avec les pièces gagnées aujourd'hui, plein au plafond du jour
+    g.spr('bocalVide', 0, 0);
+    const n = Math.round(Math.min(1, dayStats().coins / CFG.coinsPerDay) * 7);
+    for (let j = 0; j < n; j++) for (let x = 2; x < 7; x++) g.p(x, 9 - j, hash2(x, j) % 3 ? '#FFC46B' : '#E8943A');
+    if (n === 7 && f % 8 < 2) g.p(3, 3, '#FFF7FE');
+  } },
+  trophees: { w: 22, h: 10, draw(g, f) { // un trophée par succès débloqué (7 au plus sur l'étagère)
+    g.rect(0, 8, 22, 1, '#8E5BB5'); g.p(2, 9, '#2D1A62'); g.p(19, 9, '#2D1A62');
+    const n = Math.min(7, S.ach.length);
+    for (let i = 0; i < n; i++) {
+      const x = 1 + i * 3, [hi, c] = [['#FFD99A', '#FFC46B'], ['#FFF7FE', '#C9A6E4'], ['#FFE3D3', '#E8943A']][i % 3];
+      g.p(x, 4, hi); g.rect(x + 1, 4, 2, 1, c); g.rect(x, 5, 3, 1, c); g.p(x + 1, 6, c); g.rect(x, 7, 3, 1, '#2D1A62');
+      if (i === n - 1 && f % 16 < 2) g.p(x + 1, 3, '#FFF7FE');
+    }
+  } },
+  tableauExamens: { w: 20, h: 14, draw(g, f) { // un post-it par examen à venir : cyan, ambre à 10 jours, rouge (et qui bouge) à 3 jours
+    g.rect(0, 0, 20, 14, '#2D1A62'); g.rect(1, 1, 18, 12, '#FFF7FE');
+    const d = today(), d0 = dayNum(d);
+    S.exams.filter(e => e.date >= d).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 6).forEach((e, i) => {
+      const left = dayNum(e.date) - d0, x = 2 + (i % 3) * 6, y = 2 + (i / 3 | 0) * 6 - (left <= 3 && f % 8 < 4 ? 1 : 0);
+      g.rect(x, y, 4, 4, left <= 3 ? '#FF4F6D' : left <= 10 ? '#FFC46B' : '#8FF0FF');
+      g.rect(x + 1, y + 2, 2, 1, '#2D1A62'); g.p(x + 1, y, '#FF4FD8');
+    });
+  } },
+  bougie: { w: 7, h: 16, draw(g, f, n) { // fond pendant la phase du minuteur, flamme quand il tourne
+    const h = 1 + Math.round((T.started ? sandOf(T.left, T.total, T.elapsed, T.running) : 1) * 9), top = 14 - h;
+    if (T.running && n) g.halo(3, top - 2, 3, '#7A2380');
+    g.rect(2, top, 3, h, '#FFF7FE'); g.rect(4, top, 1, h, '#E7CFF5'); if (h > 3) g.p(2, top + 1, '#E7CFF5');
+    g.p(3, top - 1, '#2D1A62');
+    if (T.running) { const s = f % 4 < 2 ? 0 : 1; g.p(3, top - 2, '#FFC46B'); g.p(3 - s, top - 3, '#FFD99A'); g.p(3, top - 4 + s, '#FF4FD8'); }
+    g.rect(1, 14, 5, 1, '#FFC46B'); g.rect(0, 15, 7, 1, '#E8943A');
+  } },
+  tasseFumante: { w: SPR.tasse[0].length, h: SPR.tasse.length + 6, draw(g, f, n) { // le café fume en volutes
+    g.spr('tasse', 0, 6);
+    for (let k = 0; k < 2; k++) for (let j = 0; j < 5; j++) { const t = (f + k * 3 + j) % 8; if (t < 5) g.p(2 + k * 2 + Math.round(Math.sin((f + j * 2 + k * 4) * .5)), 5 - j, n ? '#C9A6E4' : '#D9BDEE'); }
+  } },
+  feuxArtifice: { w: 96, h: 48, fill: true, draw(g, f) { // une fusée de temps en temps, un vrai feu d'artifice après une session complète
+    const party = Date.now() < partyUntil, cols = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0', '#FF8FE6'];
+    for (const off of party ? [0, 9, 17] : [0]) {
+      const k = Math.floor((f + off) / 24), t = (f + off) % 24;
+      if (!party && k % 3) continue;
+      const cx = 14 + hash2(k, off) % 68, cy = 8 + hash2(off + 1, k) % 14, c = cols[(k + off) % 5];
+      if (t < 6) { const y = Math.round(47 - (47 - cy) * t / 6); g.p(cx, y, '#FFF7FE'); g.p(cx, y + 1, '#FFC46B'); continue; }
+      const r = t - 6;
+      if (r > 14) continue;
+      for (let a = 0; a < 12; a++) {
+        if (r > 9 && (a + f) % 2) continue;
+        const ang = a * Math.PI / 6;
+        g.p(cx + Math.cos(ang) * r * .8, cy + Math.sin(ang) * r * .6 + r * r * .02, r < 3 ? '#FFF7FE' : c);
+      }
+    }
+  } },
+  foraine: { w: 96, h: 48, fill: true, draw(g, f, n) { // les nacelles s'allument une à une pendant le travail, toutes (et qui clignotent) après une session complète
+    const party = Date.now() < partyUntil, lit = party ? 8 : studying() ? Math.ceil((1 - sandOf(T.left, T.total, T.elapsed, T.running)) * 8) : 0;
+    if (n) for (let j = 0; j < 16; j++) { const a = j * Math.PI / 8; g.p(30 + Math.cos(a) * 15.6, 22 + Math.sin(a) * 15.6, (j + (f >> 1)) % 2 ? '#FFD99A' : '#FF4FD8'); }
+    for (let i = 0; i < 8; i++) {
+      const a = f * .02 + i * Math.PI / 4, x = Math.round(30 + Math.cos(a) * 16), y = Math.round(22 + Math.sin(a) * 16), on = i < lit && (!party || (f + i) % 4 < 3);
+      g.p(x, y, '#2D1A62');
+      g.rect(x - 1, y + 1, 3, 2, on ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'][i % 4] : n ? '#35206F' : '#E7CFF5');
+    }
+  } },
+  gare: { w: 96, h: 48, fill: true, draw(g, f, n) { // un train passe à chaque fin de phase, et toutes les 50 s
+    const ph = T.phase + T.count;
+    if (this.ph !== ph) { if (this.ph != null) this.t0 = f; this.ph = ph; }
+    if (this.t0 == null || f < this.t0 || f - this.t0 > 400) this.t0 = f;
+    const x = 96 - (f - this.t0) * 2;
+    for (let c = 0; c < 4; c++) {
+      const cx = x + c * 21; if (cx > 96 || cx + 20 < 0) continue;
+      g.rect(cx, 24, 20, 1, n ? '#201246' : '#4B1A72'); g.rect(cx, 25, 20, 7, n ? '#35206F' : '#E7CFF5'); g.rect(cx, 30, 20, 1, '#FF4FD8');
+      for (let w = 2; w < 18; w += 4) g.rect(cx + w, 26, 2, 2, n ? '#FFC46B' : '#BFF6FF');
+      g.rect(cx + 2, 32, 2, 1, '#2D1A62'); g.rect(cx + 15, 32, 2, 1, '#2D1A62');
+    }
+    if (x > -20 && x < 98) { g.rect(x - 2, 26, 2, 6, n ? '#35206F' : '#E7CFF5'); g.p(x - 2, 30, '#FFD99A'); } // nez de la locomotive
+  } },
+  abysses: { w: 96, h: 48, fill: true, draw(g, f, n) { // des méduses qui montent en pulsant, avec un halo la nuit
+    [[18, '#FF4FD8', 0], [50, '#4FE3FF', 17], [78, '#FF8FE6', 31]].forEach(([x0, c, o]) => {
+      const y = Math.round(44 - (f * .25 + o) % 52), x = x0 + Math.round(Math.sin((f + o) * .1) * 3), open = (f + o) % 6 < 3;
+      if (n) g.halo(x, y + 1, 5, '#35206F');
+      g.rect(x - 1, y - 1, 3, 1, c); g.rect(x - (open ? 3 : 2), y, open ? 7 : 5, 2, c); g.p(x - 1, y, '#FFF7FE');
+      for (let t = -1; t <= 1; t++) for (let j = 2; j < 6; j++) if ((j + f + t) % 3) g.p(x + t * 2 + ((j + (f >> 1)) % 2), y + j, c);
+    });
+    g.p(60 + Math.round(Math.sin(f * .3)), 47 - f % 48, '#BFF6FF');
+  } },
+  toits: { w: 96, h: 48, fill: true, draw(g, f, n) { // la cheminée fume ; le chat se promène sur le faîte pendant les pauses, sinon il attend
+    const c = n ? '#150B31' : '#2D1A62';
+    for (let j = 0; j < 5; j++) { const t = (f + j * 3) % 15; if (t < 10) g.p(14 + Math.round(Math.sin((f + j * 4) * .3)), 22 - t, n ? '#4B1A72' : '#C9A6E4'); }
+    if (onBreak()) {
+      const x = Math.round(f * .5) % 112 - 8, step = f % 4 < 2;
+      ['....k.k', 'k...kkk', '.kkkkk.', step ? '.k...k.' : '..k.k..'].forEach((r, j) => [...r].forEach((ch, i) => ch === 'k' && g.p(x + i, 26 + j, c)));
+      if (n) g.p(x + 5, 27, '#FFD99A');
+    } else {
+      ['..k.k', '..kkk', '.kkk.', 'kkkk.', 'kkkk.'].forEach((r, j) => [...r].forEach((ch, i) => ch === 'k' && g.p(18 + i, 25 + j, c)));
+      if (n && f % 40 > 3) g.p(21, 26, '#FFD99A'); // il cligne des yeux
+    }
+  } },
+  enceinte: { w: 12, h: 18, draw(g, f) { // la membrane bat et des notes s'envolent quand la musique lofi joue
+    g.spr('enceinte', 2, 6);
+    if (!(S.vol.lofi > 0)) return;
+    if (f % 4 < 2) cellsOf('enceinte', 'V').forEach(([x, y]) => y >= 7 && y <= 9 && g.p(x + 2, y + 6, '#FF4FD8'));
+    note(g, 0, f, 0); note(g, 8, f, 1);
+  } },
+  enseigneNom: { w: 44, h: 9, draw(g, f, n) { // le nom du compagnon en néon ; la nuit, le tube vacille parfois
+    const s = nameOf(S.species).normalize('NFD').toUpperCase().replace(/[^A-Z ]/g, '').trim().slice(0, 10) || 'SALUT', tw = s.length * 4 - 1, x0 = 44 - tw >> 1;
+    const col = n && f % 37 < 2 ? '#7A2380' : '#FF4FD8', fr = '#4FE3FF';
+    g.line(x0 - 2, 0, x0 + tw + 1, 0, fr); g.line(x0 - 2, 8, x0 + tw + 1, 8, fr); g.line(x0 - 2, 0, x0 - 2, 8, fr); g.line(x0 + tw + 1, 0, x0 + tw + 1, 8, fr);
+    [...s].forEach((c, i) => (FONT3[c] || []).forEach((bits, j) => { for (let b = 0; b < 3; b++) if (bits & 4 >> b) g.p(x0 + i * 4 + b, 2 + j, col); }));
+  } },
+  port: { w: 96, h: 48, fill: true, draw(g, f, n) { // un voilier passe ; la nuit, le faisceau du phare balaie la mer
+    if (n) {
+      const a = f * .12, c = Math.cos(a), L = Math.round(Math.abs(c) * 64), s = c < 0 ? -1 : 1;
+      for (let i = 3; i < L; i++) for (let d = -Math.floor(i * .08); d <= i * .08; d++) if ((i + d) % 2 === 0) g.p(14 + s * i, 12 + d, '#FFD99A');
+      g.halo(14, 12, 3, '#FFD99A');
+    }
+    const x = 112 - Math.round(f * .4) % 130, hull = n ? '#7A2380' : '#FF4FD8', sail = n ? '#E7CFF5' : '#FFF7FE';
+    g.line(x + 4, 30, x + 4, 37, '#2D1A62');
+    for (let j = 0; j < 7; j++) { g.rect(x + 5, 31 + j, Math.ceil(j * .6) + 1, 1, sail); if (j > 2) g.rect(x + 3 - Math.ceil((j - 3) * .6), 31 + j, Math.ceil((j - 3) * .6) + 1, 1, sail); }
+    g.rect(x, 38, 10, 1, hull); g.rect(x + 1, 39, 8, 1, hull);
+    if (n) g.p(x + 7, 38, '#FFC46B');
+    else { const m = Math.round(f * .7) % 120 - 10, w = f % 6 < 3 ? 0 : 1; g.p(m, 8 + w, '#2D1A62'); g.p(m + 1, 9 - w, '#2D1A62'); g.p(m + 2, 8 + w, '#2D1A62'); } // une mouette
+  } },
+  desert: { w: 96, h: 48, fill: true, draw(g, f, n) { // la nuit, une étoile filante ; le jour, une boule d'herbe roule sur la dune
+    if (n) {
+      const t = f % 90; if (t < 14) for (let k = 0; k < 5; k++) g.p(10 + t * 5 - k * 2, 4 + t * 1.5 - k * .6, k ? '#BFF6FF' : '#FFF7FE');
+      return;
+    }
+    const x = Math.round(f * .8) % 120 - 10, y = 35 + Math.round(Math.sin((x + 1) * .11 + 2) * 3) - Math.round(Math.abs(Math.sin(f * .5)) * 2), r = f % 4;
+    [[1, 0], [2, 1], [1, 2], [0, 1]].forEach(([dx, dy], i) => g.p(x + dx, y + dy, i === r ? '#FFD99A' : '#E8943A'));
+  } },
+  cafeFace: { w: 96, h: 48, fill: true, draw(g, f, n) { // des passants sur le trottoir, plus nombreux pendant les pauses
+    const k = onBreak() ? 3 : 1;
+    for (let i = 0; i < k; i++) {
+      const d = i % 2 ? -1 : 1, t = Math.round(f * (.5 + i * .15) + i * 37) % 110, x = d > 0 ? t - 8 : 102 - t, step = f % 4 < 2 ? 1 : 0;
+      g.rect(x, 32, 2, 2, n ? '#FFD99A' : '#FFE3D3'); g.rect(x, 34, 2, 4, ['#4FE3FF', '#FF4FD8', '#4FE3B0'][i]);
+      g.p(x, 38 + step, '#2D1A62'); g.p(x + 1, 39 - step, '#2D1A62');
+    }
+  } },
+  montagne: { w: 96, h: 48, fill: true, draw(g, f, n) { // la cabine monte vers le sommet au fil de la phase en cours
+    const p = T.started ? 1 - sandOf(T.left, T.total, T.elapsed, T.running) : 0, cx = Math.round(9 + p * 50), cy = Math.round(40 - (cx - 6) * .5);
+    g.line(cx, cy, cx, cy + 2, '#2D1A62');
+    g.rect(cx - 2, cy + 3, 5, 3, '#FF4FD8'); g.p(cx - 1, cy + 4, n ? '#FFC46B' : '#BFF6FF'); g.p(cx + 1, cy + 4, n ? '#FFC46B' : '#BFF6FF');
+  } },
+// vues : mer = la scène entière ; lucioles et espace = calques transparents par-dessus l'image fixe
   mer: { w: 96, h: 48, fill: true, draw(g, f, n) {
     for (let y = 0; y < 48; y++) g.rect(0, y, 96, 1, (n ? ['#241050', '#201246', '#110927'] : ['#BFF6FF', '#8FF0FF', '#4FE3FF'])[y < 16 ? 0 : y < 32 ? 1 : 2]);
     for (let x = 2; x < 96; x += 5) for (let k = 0; k < 4 + x % 3; k++) g.p(x + Math.round(Math.sin(f * .4 + k * .6 + x) * .7), 47 - k, n ? '#22A783' : '#4FE3B0');
@@ -1072,6 +1285,29 @@ const DECOR = {
   aquariumSol: { spot: 'solG', name: 'Aquarium des éclosions', icon: 'aquariumSol', price: 240, html: spa('aquariumSol', 'left:21%;bottom:18px', 2.5, 'lit fish') },
   toiles:      { season: 'halloween', name: "Toiles d'araignée", icon: 'toile', price: 90, html: bunting('', Array.from({ length: 9 }, (_, i) => pix(i === 2 || i === 6 ? 'araignee' : 'toile'))) },
   chaudron:    { season: 'halloween', name: 'Chaudron', icon: 'chaudron', price: 120, html: spa('chaudron', 'right:3%;bottom:16px') + sp('citrouille', 'right:13%;bottom:10px', 2) },
+  bocalPieces: { spot: 'bureau', name: 'Bocal à pièces', icon: 'bocalPieces', price: 110, html: `<div class="d ledge desk">${pxa('bocalPieces')}</div>` },
+  trophees:    { spot: 'murG', name: 'Étagère à trophées', icon: 'trophees', price: 160, html: spa('trophees', 'left:4%;top:14%') },
+  tableauExamens: { spot: 'murD', name: 'Tableau des examens', icon: 'tableauExamens', price: 120, html: spa('tableauExamens', 'right:5%;top:29%') },
+  bougie:      { spot: 'rebord', name: 'Bougie du pomodoro', icon: 'bougie', price: 90, html: spa('bougie', sillL(), 3, 'lit') },
+  etoilesGuir: { season: 'nouvelAn', name: "Guirlande d'étoiles", icon: 'etoileFete', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('etoileFete', 3, ['', 'oP', 'oC'][i % 3]))) },
+  feuxArtifice:{ season: 'nouvelAn', name: "Feux d'artifice", icon: 'feuArtifice', price: 150, html: `<span class="sd" style="left:var(--winL);right:var(--winL);top:24%;height:35%">${pxa('feuxArtifice')}</span>` },
+  chapeauFete: { season: 'nouvelAn', name: 'Chapeau de fête', icon: 'chapeauFete', price: 60, html: sp('chapeauFete', 'right:3%;bottom:16px') },
+  pileLivres:  { season: 'examens', name: 'Pile de livres', icon: 'pileLivres', price: 80, html: sp('pileLivres', 'left:2%;bottom:14px', 4) },
+  cafeFumant:  { spot: 'rebord', season: 'examens', name: 'Café fumant', icon: 'tasse', price: 60, html: spa('tasseFumante', sillL()) },
+  tableauRevision: { season: 'examens', name: 'Tableau de révision', icon: 'tableauRevision', price: 90, html: sp('tableauRevision', 'right:6%;top:46%') },
+  enseigneNom: { spot: 'enseigne', name: 'Néon prénom', icon: 'neonNom', price: 220, html: spa('enseigneNom', 'right:var(--winL);top:17%', 1.5, 'lit lantern') },
+  oeufsGuir:   { season: 'paques', name: "Guirlande d'œufs", icon: 'oeufPaques', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('oeufPaques', 2, ['','pg','po','pC'][i % 4]))) },
+  panierOeufs: { season: 'paques', name: "Panier d'œufs", icon: 'panierOeufs', price: 100, html: sp('panierOeufs', 'right:2%;bottom:16px') + sp('oeufPaques', 'right:12.5%;bottom:10px', 2, '', 'pg') },
+  oeufsRebord: { spot: 'rebord', season: 'paques', name: 'Œufs peints', icon: 'oeufPaques', price: 50, html: sp('oeufPaques', sillL(), 3, '', 'po') + sp('oeufPaques', sillR(), 3, '', 'pC') },
+  crayonsGuir: { season: 'rentree', name: 'Guirlande de crayons', icon: 'crayon', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('crayon', 2, ['','PC','Pg','Po'][i % 4]))) },
+  cartable:    { season: 'rentree', name: 'Cartable', icon: 'cartable', price: 100, html: sp('cartable', 'left:2%;bottom:14px') },
+  rentreeRebord: { spot: 'rebord', season: 'rentree', name: 'Pomme et cahiers', icon: 'pomme', price: 50, html: sp('livres', sillL()) + sp('pomme', sillR()) },
+  notesGuir:   { season: 'musique', name: 'Guirlande de notes', icon: 'noteMus', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('noteMus', 3, ['','PC','Po'][i % 3]))) },
+  enceinte:    { season: 'musique', name: 'Enceinte', icon: 'enceinte', price: 120, html: spa('enceinte', 'right:2%;bottom:16px') },
+  guitare:     { season: 'musique', name: 'Guitare', icon: 'guitare', price: 110, html: sp('guitare', 'left:2%;bottom:14px') },
+  losangesGuir:{ season: 'carnaval', name: 'Guirlande arlequin', icon: 'losange', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('losange', 3, ['','PC','Po','Pg'][i % 4]))) },
+  masques:     { season: 'carnaval', name: 'Masques', icon: 'masque', price: 100, html: sp('masque', 'right:5%;top:44%', 2) + sp('masque', 'right:7%;top:51%', 2, '', 'PC') },
+  cotillons:   { season: 'carnaval', name: 'Cotillons', icon: 'chapeauFete', price: 70, html: sp('chapeauFete', 'left:2%;bottom:14px') + sp('confetti', 'left:11%;bottom:8px') },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
 };
@@ -1178,6 +1414,9 @@ const ROOMS = {
   atelier: { name: "Atelier d'artiste", price: 400, desc: 'Des taches de peinture partout, même sur le parquet' },
   nuages: { name: 'Chambre dans les nuages', price: 500, desc: 'Des nuages tout doux, étoilés la nuit' },
   chateau: { name: 'Château de conte', price: 550, desc: 'Pierres lilas, dalles et torches qui brillent la nuit' },
+  igloo: { name: 'Igloo', price: 450, desc: 'Blocs de glace et sol de neige, plinthe néon cyan la nuit' },
+  wagon: { name: 'Wagon-lit', price: 500, desc: 'Boiseries, barre en laiton et moquette à motifs, comme dans un train de nuit' },
+  cabine: { name: 'Cabine de bateau', price: 500, desc: 'Planches peintes, hublots en laiton et pont en bois' },
   cinema: { name: 'Salle de cinéma', price: 500, desc: 'Rideaux de velours, moquette à motifs et projecteur qui s\'allume pendant le travail',
     html: spa('projecteur', 'left:calc(var(--winL) - 3.2em);top:8%') }, // html : posé dans la pièce sans saison (roomHTML)
 };
@@ -1320,6 +1559,33 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     floor: pxTile(16, 16, (x, y) => { const d = Math.abs(x - 8) + Math.abs(y - 8); return d === 6 ? '#FFC46B' : d <= 1 || !x && !y ? (n ? '#FF4FD8' : '#4FE3FF') : (n ? '#201246' : '#4B1A72'); }),
     plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .5)',
   }),
+  igloo: n => ({ // blocs de glace en quinconce, neige au sol
+    wall: pxTile(24, 12, (x, y) => {
+      const off = (y / 6 | 0) % 2 ? 12 : 0, bx = (x + off) % 24;
+      if (y % 6 === 5 || bx === 23) return n ? '#201246' : '#8FF0FF';
+      if (y % 6 === 0 || !bx) return n ? '#4B1A72' : '#FFF7FE';
+      return n ? '#35206F' : '#D9F7FF';
+    }),
+    floor: pxTile(16, 8, (x, y) => hash2(x, y) % 13 === 0 ? (n ? '#4B1A72' : '#BFF6FF') : (n ? '#241050' : '#FFF7FE')),
+    plinthe: n ? '#4FE3FF' : '#BFF6FF', glow: n && 'rgba(79, 227, 255, .5)',
+  }),
+  wagon: n => ({ // panneaux de bois moulurés sous une barre en laiton, moquette à losanges
+    wall: `linear-gradient(${n ? '#FFC46B' : '#E8943A'} 0 0) 0 0 / 100% ${2 * PX_EM}em no-repeat, ` + pxTile(20, 20, (x, y) => {
+      if (!x || !y) return n ? '#150B31' : '#74449B';
+      if (x === 1 || y === 1) return n ? '#7A2380' : '#E7CFF5';
+      if (x === 19 || y === 19) return n ? '#201246' : '#8E5BB5';
+      return n ? '#35206F' : '#C9A6E4';
+    }),
+    floor: pxTile(12, 12, (x, y) => (x + y) % 6 === 0 || (x - y + 12) % 6 === 0 ? (n ? '#7A2380' : '#FF8FE6') : (n ? '#4B1A72' : '#F4B5E8')),
+    plinthe: n ? '#FFC46B' : '#74449B', glow: n && 'rgba(255, 196, 107, .5)',
+  }),
+  cabine: n => ({ // planches peintes à l'horizontale, pont en bois, un hublot de chaque côté de la fenêtre
+    wall: pxTile(32, 12, (x, y) => y % 6 === 5 ? (n ? '#110927' : '#BFF6FF') : y % 6 === 0 ? (n ? '#35206F' : '#FFF7FE') : x === (y < 6 ? 7 : 23) ? (n ? '#201246' : '#BFF6FF') : (n ? '#241050' : '#D9F7FF')),
+    floor: boards(5, n ? '#2D1A62' : '#FFC46B', n ? '#150B31' : '#E8943A'), plinthe: n ? '#FFC46B' : '#E8943A', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => `${sel}[data-saison=""] .wall::before, ${sel}[data-saison=""] .wall::after { content: ""; position: absolute; left: calc(var(--winL) - 3.4em); top: 30%; width: ${10 * 4 / 16}em; height: ${10 * 4 / 16}em;
+      background: ${pxURL(10, 10, (x, y) => { const ch = SPR.hublot[y][x]; return ch === '.' ? '' : n && { b: '#241050', c: '#4FE3FF', w: '#BFF6FF' }[ch] || PXC[ch]; })} 0 0 / 100% 100%; }
+      ${sel}[data-saison=""] .wall::after { left: auto; right: calc(var(--winL) - 3.4em); }`,
+  }),
   chateau: n => ({ // pierres taillées en quinconce, grandes dalles, deux torches de part et d'autre de la fenêtre
     wall: pxTile(24, 12, (x, y) => {
       const row = y / 6 | 0, off = row % 2 ? 6 : 0, bx = (x + off) % 12;
@@ -1341,6 +1607,22 @@ const halloween = n => ({ // chauves-souris et petites étoiles ambrées
     for (const [a, b, c] of n ? [[2, 4, '#110927'], [14, 16, '#150B31']] : [[2, 4, '#8E5BB5'], [14, 16, '#74449B']]) { const ch = SPR.chauveSouris[y - b]?.[x - a]; if (ch && ch !== '.') return c; }
     return x === 18 && y === 5 || x === 6 && y === 19 ? (n ? '#FFD99A' : '#FFC46B') : n ? '#35206F' : '#E7CFF5'; }),
   floor: boards(6, n ? '#201246' : '#74449B', n ? '#110927' : '#4B1A72'), night: !n && halloween(true),
+});
+const nouvelAn = n => ({ // petites étoiles ambrées et magenta ; la nuit, un ciel de réveillon
+  wall: pxTile(20, 20, (x, y) => {
+    for (const [a, b, c] of [[5, 5, '#FFC46B'], [15, 14, '#FF4FD8']]) { const dx = Math.abs(x - a), dy = Math.abs(y - b); if (!dx && !dy) return '#FFF7FE'; if (!dx && dy <= 1 || !dy && dx <= 1) return c; }
+    return n ? '#241050' : '#E7CFF5'; }),
+  floor: boards(6, n ? '#201246' : '#C9A6E4', n ? '#150B31' : '#8E5BB5'), night: !n && nouvelAn(true),
+});
+const carnaval = n => ({ // losanges d'arlequin
+  wall: pxTile(16, 16, (x, y) => { const d = (Math.abs(x - 7.5) + Math.abs(y - 7.5)) / 8; return d < .95 ? (n ? '#4B1A72' : '#F4B5E8') : d < 1.1 ? (n ? '#7A2380' : '#FFC46B') : (n ? '#241050' : '#D9F7FF'); }),
+  floor: boards(6, n ? '#201246' : '#C9A6E4', n ? '#150B31' : '#8E5BB5'), night: !n && carnaval(true),
+});
+const musique = n => ({ // notes néon, piste de danse
+  wall: pxTile(20, 20, (x, y) => {
+    for (const [a, b, c] of n ? [[3, 3, '#7A2380'], [13, 12, '#4B1A72']] : [[3, 3, '#F4B5E8'], [13, 12, '#BFF6FF']]) { const ch = SPR.noteMus[y - b]?.[x - a]; if (ch && ch !== '.') return c; }
+    return n ? '#241050' : '#E7CFF5'; }),
+  floor: pxTile(8, 8, (x, y) => ((x >> 2) + (y >> 2)) % 2 ? (n ? '#4B1A72' : '#F4B5E8') : (n ? '#201246' : '#D9F7FF')), night: !n && musique(true),
 });
 const FLAT_PX = {
   '[data-chambre=fleurie]': {
@@ -1367,6 +1649,20 @@ const FLAT_PX = {
   '.scene[data-saison=hiver]': {
     wall: pxTile(16, 16, (x, y) => x === 3 && y === 3 || x === 11 && y === 11 ? '#FFF7FE' : x === 12 && y === 4 ? '#BFF6FF' : '#D9F7FF'),
     floor: boards(6, '#C9A6E4', '#8E5BB5') },
+  '.scene[data-saison=examens]': { // papier quadrillé
+    wall: pxTile(12, 12, (x, y) => x === 11 || y === 11 ? '#D9F7FF' : '#FFF7FE'),
+    floor: boards(6, '#E7CFF5', '#C9A6E4') },
+  '.scene[data-saison=nouvelAn]': nouvelAn(false),
+  '.scene[data-saison=carnaval]': carnaval(false),
+  '.scene[data-saison=paques]': { // petits œufs pastel à rayure ambrée
+    wall: pxTile(24, 24, (x, y) => {
+      for (const [a, b, c] of [[6, 5, '#FF8FE6'], [18, 17, '#8FF0FF']]) { const dx = x - a, dy = y - b; if (dy >= 0 && dy < 4 && (dx === 0 || dx === 1 || dy > 0 && dy < 3 && (dx === -1 || dx === 2))) return dy === 2 ? '#FFD99A' : c; }
+      return '#FBE9FF'; }),
+    floor: boards(6, '#B8F5E0', '#4FE3B0') },
+  '.scene[data-saison=musique]': musique(false),
+  '.scene[data-saison=rentree]': { // cahier à grands carreaux
+    wall: pxTile(8, 8, (x, y) => y === 7 ? '#F4B5E8' : y === 3 || x === 7 ? '#D9F7FF' : '#FFF7FE'),
+    floor: boards(6, '#FFD99A', '#E8943A') },
   '.scene[data-saison=valentin]': {
     wall: pxTile(24, 24, (x, y) => { // petits cœurs rose et lilas, espacés, sur fond clair
       for (const [a, b, c] of [[6, 5, '#F4B5E8'], [18, 17, '#E7CFF5']]) { const dx = x - a, dy = y - b; if (dy === 0 && (dx === -1 || dx === 1) || dy === 1 && Math.abs(dx) <= 2 || dy === 2 && Math.abs(dx) <= 1 || dy === 3 && !dx) return c; }
@@ -1452,6 +1748,108 @@ const VIEW_PX = {
     if (row) return n ? '#201246' : '#4FE3B0';
     return hash2(x, y) % 4 === 0 ? (n ? '#7A2380' : '#C9A6E4') : (n ? '#4B1A72' : '#8E5BB5');
   },
+  foraine: n => (x, y) => { // grande roue et chapiteau rayé (nacelles : PXANIM.foraine)
+    const dx = x - 30, dy = y - 22, d = Math.hypot(dx, dy);
+    if (d < 2) return '#FFC46B';
+    if (d >= 15 && d < 16.5) return n ? '#4B1A72' : '#FFF7FE';
+    if (d < 15 && (!dx || !dy || Math.abs(dx) === Math.abs(dy))) return n ? '#35206F' : '#F4B5E8';
+    if (y > 22 && y < 44 && (Math.abs(x - 30 + (y - 22) * .36) < .7 || Math.abs(x - 30 - (y - 22) * .36) < .7)) return n ? '#2D1A62' : '#C9A6E4';
+    if (x === 75 && y >= 18 && y < 23) return '#2D1A62';
+    if (x > 75 && x < 79 && y >= 18 && y < 20) return '#FF4FD8';
+    if (y >= 23 && y < 31 && Math.abs(x - 75) <= (y - 23) * 1.6 + 1) return (x >> 1) % 2 ? (n ? '#7A2380' : '#FF4FD8') : (n ? '#4B1A72' : '#FFF7FE');
+    if (y >= 31 && y < 44 && x >= 63 && x < 88) return x >= 73 && x < 78 && y >= 36 ? '#2D1A62' : (x >> 2) % 2 ? (n ? '#7A2380' : '#FF8FE6') : (n ? '#4B1A72' : '#FFF7FE');
+    if (y >= 44) return n ? '#150B31' : '#D9BDEE';
+    if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
+    return n ? (y < 15 ? '#110927' : y < 30 ? '#241050' : '#35206F') : (y < 15 ? '#BFF6FF' : y < 30 ? '#D9F7FF' : '#FBE9FF');
+  },
+  gare: n => (x, y) => { // quai, rails et ville au loin (le train : PXANIM.gare)
+    if (y >= 38) return y === 38 ? '#FFC46B' : x % 12 === 0 ? (n ? '#2D1A62' : '#E7CFF5') : (n ? '#35206F' : '#FBE9FF');
+    if (y >= 31) return y === 33 || y === 36 ? (n ? '#7A2380' : '#C9A6E4') : x % 4 === 0 && y > 33 ? (n ? '#150B31' : '#74449B') : (n ? '#201246' : '#8E5BB5');
+    if (x % 32 === 6 && y >= 12) return '#2D1A62'; // poteaux
+    if (y === 13) return n ? '#4B1A72' : '#8E5BB5'; // caténaire
+    if (y >= 19 + hash2(x >> 3, 7) % 7) return n && x % 3 === 1 && y % 3 === 1 && hash2(x, y) % 3 ? '#FFC46B' : n ? '#201246' : '#C9A6E4';
+    if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
+    return n ? (y < 10 ? '#110927' : '#241050') : (y < 10 ? '#BFF6FF' : '#D9F7FF');
+  },
+  abysses: n => (x, y) => { // grand fond : rayons de lumière le jour, plantes lumineuses (méduses : PXANIM.abysses)
+    const floor = 41 + Math.round(Math.sin(x * .2) * 1.5 + Math.sin(x * .07) * 2), top = floor - 6 - hash2(x, 1) % 4;
+    if (x % 13 === 5 && y >= top && y < floor) return y === top ? '#4FE3FF' : (n ? '#FF4FD8' : '#FF8FE6');
+    if (y >= floor) return hash2(x, y) % 9 === 0 ? (n ? '#4B1A72' : '#8E5BB5') : (n ? '#150B31' : '#4B1A72');
+    if (!n && y < 26 && (x + (y >> 1)) % 18 < 2) return '#8FF0FF'; // rayons
+    if (hash2(x, y) % 67 === 0) return n ? '#4B1A72' : '#E7CFF5'; // neige marine
+    return n ? (y < 16 ? '#241050' : y < 32 ? '#150B31' : '#110927') : (y < 12 ? '#4FE3FF' : y < 24 ? '#8E5BB5' : y < 36 ? '#74449B' : '#4B1A72');
+  },
+  toits: n => (x, y) => { // toits de zinc, cheminées, lucarnes et une tour au loin (chat et fumée : PXANIM.toits)
+    if (y >= 30) {
+      if (y === 30) return '#2D1A62';
+      const wx = x % 24;
+      if (wx >= 17 && wx < 22 && y >= 36 && y < 42) return wx === 17 || wx === 21 || y === 36 ? (n ? '#C9A6E4' : '#FFF7FE') : wx === 19 ? (n ? '#E8943A' : '#C9A6E4') : (n ? '#FFC46B' : '#BFF6FF');
+      if (wx >= 16 && wx < 23 && y === 35) return n ? '#4B1A72' : '#8E5BB5';
+      return x % 4 === 0 ? (n ? '#201246' : '#8E5BB5') : (n ? '#2D1A62' : '#C9A6E4');
+    }
+    if (y >= 23 && (x >= 12 && x < 16 || x >= 60 && x < 64)) return y === 23 ? '#E8943A' : (n ? '#4B1A72' : '#FF8FE6'); // cheminées
+    const tw = (y - 5) * .16;
+    if (y > 5 && Math.abs(x - 78) <= tw && (Math.abs(x - 78) > tw - 1 || y % 6 === 0 || y > 24)) return n ? '#4B1A72' : '#D9BDEE';
+    if (n && x === 78 && y === 5) return '#FFC46B';
+    if (y >= 25 + hash2(x >> 3, 3) % 3) return n ? '#201246' : '#E7CFF5'; // toits au loin
+    if (n && (x - 40) ** 2 + (y - 8) ** 2 <= 12 && (x - 42) ** 2 + (y - 7) ** 2 > 9) return '#FFF7FE'; // lune
+    if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
+    return n ? (y < 10 ? '#110927' : y < 20 ? '#241050' : '#35206F') : (y < 10 ? '#BFF6FF' : y < 20 ? '#D9F7FF' : '#FBE9FF');
+  },
+  port: n => (x, y) => { // phare sur son rocher, mer et colline (voilier, mouette et faisceau : PXANIM.port)
+    if (y === 9 && x >= 13 && x <= 16 || y === 10 && x >= 11 && x <= 18) return '#2D1A62';
+    if (y >= 11 && y <= 13 && x >= 12 && x <= 17) return x === 12 || x === 17 ? '#2D1A62' : n ? '#FFC46B' : '#FFD99A';
+    if (y >= 14 && y < 34 && x >= 12 && x <= 17) return (y - 14 >> 2) % 2 ? (n ? '#7A2380' : '#FF4FD8') : (n ? '#C9A6E4' : '#FFF7FE');
+    if (((x - 14) / 12) ** 2 + ((y - 37) / 5) ** 2 <= 1) return n ? '#201246' : '#74449B';
+    if (y >= 32) return y % 2 === 0 && hash2(x, y) % 13 === 0 ? (n ? '#4FE3FF' : '#FFF7FE') : n && x >= 72 && x <= 76 && y % 2 ? '#FFD99A' : n ? (y < 40 ? '#201246' : '#150B31') : (y < 40 ? '#8FF0FF' : '#4FE3FF');
+    if (x > 50 && y >= 24 + Math.abs(x - 82) * .3) return n ? '#201246' : '#C9A6E4';
+    if (n && (x - 74) ** 2 + (y - 8) ** 2 <= 9) return '#FFF7FE';
+    if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
+    return n ? (y < 12 ? '#110927' : y < 24 ? '#241050' : '#35206F') : (y < 12 ? '#BFF6FF' : y < 24 ? '#D9F7FF' : '#FBE9FF');
+  },
+  desert: n => (x, y) => { // dunes, cactus, soleil ou lune (étoile filante, boule d'herbe : PXANIM.desert)
+    const d1 = 28 + Math.round(Math.sin(x * .08) * 3), d2 = 37 + Math.round(Math.sin(x * .11 + 2) * 3);
+    for (const [cx, h] of [[20, 10], [71, 7]]) {
+      const b = 37 + Math.round(Math.sin(cx * .11 + 2) * 3), t = b - h;
+      if ((x === cx || x === cx + 1) && y >= t && y <= b || x === cx - 2 && y >= t + 2 && y <= t + 5 || y === t + 5 && x === cx - 1
+        || x === cx + 3 && y >= t + 1 && y <= t + 4 || y === t + 4 && x === cx + 2) return n ? '#150B31' : '#22A783';
+    }
+    if (y >= d2) return (x * 2 + y * 5) % 13 === 0 ? (n ? '#201246' : '#E8943A') : (n ? '#2D1A62' : '#FFC46B');
+    if (y >= d1) return n ? '#35206F' : '#FFD99A';
+    if ((x - 74) ** 2 + (y - 10) ** 2 <= 16) return n ? ((x - 72) ** 2 + (y - 11) ** 2 <= 1 ? '#E7CFF5' : '#FFF7FE') : '#FFC46B';
+    if (n && hash2(x, y) % 41 === 0) return '#FFF7FE';
+    return n ? (y < 10 ? '#110927' : y < 20 ? '#241050' : '#4B1A72') : (y < 10 ? '#8FF0FF' : y < 20 ? '#BFF6FF' : '#FBE9FF');
+  },
+  cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
+    if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
+    if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
+    if (y >= 43) return y === 45 && x % 10 < 5 ? '#FFD99A' : n ? '#201246' : '#8E5BB5';
+    if (y === 42) return n ? '#4B1A72' : '#C9A6E4';
+    if (y >= 38) return x % 10 === 0 ? (n ? '#201246' : '#D9BDEE') : (n ? '#35206F' : '#E7CFF5');
+    if (y < 5) return n ? (hash2(x, y) % 31 === 0 ? '#FFF7FE' : '#110927') : '#BFF6FF';
+    if (y >= 19 && y <= 22) return (x >> 2) % 2 ? '#FF4FD8' : '#FFF7FE'; // store
+    if (y === 23) return x % 4 < 2 ? '#FF4FD8' : n ? '#4B1A72' : '#F4B5E8';
+    if (y >= 15 && y <= 17 && x >= 36 && x <= 59) return y === 16 && x > 37 && x < 58 && x % 2 ? (n ? '#4FE3FF' : '#8FF0FF') : '#2D1A62'; // enseigne
+    if (y >= 24 && y <= 37 && x >= 44 && x <= 51) return y >= 26 && y <= 32 && x >= 46 && x <= 49 ? (n ? '#FFD99A' : '#BFF6FF') : '#2D1A62'; // porte
+    if (y >= 24 && y <= 37 && x >= 12 && x <= 83) { // vitrine : tables à l'intérieur
+      if (y === 24 || y === 37 || x === 12 || x === 83 || x === 28 || x === 67) return '#2D1A62';
+      if (y === 33 && x % 12 >= 3 && x % 12 <= 8 || y > 33 && (x % 12 === 5)) return n ? '#7A2380' : '#8E5BB5';
+      return n ? '#FFC46B' : '#D9F7FF';
+    }
+    for (const a of [8, 44, 80]) if (y >= 8 && y <= 13 && x >= a && x < a + 8) return x === a || x === a + 7 || y === 8 ? '#2D1A62' : n ? (hash2(a, 2) % 2 ? '#FFC46B' : '#201246') : '#BFF6FF';
+    return y % 4 === 3 || (x + ((y >> 2) % 2) * 4) % 8 === 7 ? (n ? '#35206F' : '#FF8FE6') : (n ? '#4B1A72' : '#F4B5E8'); // briques
+  },
+  montagne: n => (x, y) => { // sommets enneigés, câble du téléphérique et chalet (la cabine : PXANIM.montagne)
+    const ridge = Math.min(...[[20, 14], [62, 8], [88, 18]].map(([a, b]) => b + Math.abs(x - a) * .8)), hill = 40 + Math.round(Math.sin(x * .15) * 1.5);
+    if (x >= 59 && x <= 65 && y >= 9 && y <= 12 || x >= 4 && x <= 9 && y >= 38 && y <= 42) return y === 9 || y === 38 ? '#2D1A62' : '#E8943A'; // gares
+    if (x >= 6 && x <= 62 && y === Math.round(40 - (x - 6) * .5)) return n ? '#7A2380' : '#2D1A62'; // câble
+    if (x === 34 && y > 26 && y < hill) return n ? '#7A2380' : '#2D1A62'; // pylône
+    if (x >= 78 && x <= 86 && y >= 34 && y < hill) return y === 34 || x === 78 || x === 86 ? '#2D1A62' : x === 82 && y === 36 ? (n ? '#FFC46B' : '#BFF6FF') : '#FFC46B'; // chalet
+    if (y >= hill) return (x % 7 === 3 && y < hill + 3) ? (n ? '#22A783' : '#22A783') : n ? '#150B31' : '#4FE3B0';
+    if (y >= ridge) return y < ridge + 3 ? (n ? '#E7CFF5' : '#FFF7FE') : n ? '#2D1A62' : '#D9BDEE';
+    if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
+    return n ? (y < 12 ? '#110927' : y < 24 ? '#241050' : '#35206F') : (y < 12 ? '#8FF0FF' : y < 24 ? '#BFF6FF' : '#D9F7FF');
+  },
   cerisier: n => (x, y) => { // cerisier en fleurs sur une colline, pétales au sol (et qui tombent : PXANIM.petales)
     const hill = 38 + Math.round(Math.sin(x * .06 + 1) * 3);
     for (const [cx, cy, r] of [[22, 15, 8], [34, 11, 9], [47, 15, 8], [29, 22, 7], [42, 21, 7]]) {
@@ -1484,8 +1882,29 @@ const VIEWS = {
   lavande: { name: 'Champ de lavande', icon: '💜', price: 250, desc: 'Des rangs de lavande, papillons le jour et lucioles la nuit', html: () => `<div class="sky v-lavande">${pxa('lavande')}</div>` },
   couchant: { name: 'Coucher de soleil', icon: '🌅', price: 300, desc: 'Un soleil rayé sur la mer, néon la nuit, et un voilier', html: () => `<div class="sky v-couchant">${pxa('couchant')}</div>` },
   cerisier: { name: 'Cerisier en fleurs', icon: '🌸', price: 300, desc: 'Un cerisier rose qui perd ses pétales', html: () => `<div class="sky v-cerisier">${pxa('petales')}</div>` },
+  foraine: { name: 'Fête foraine', icon: '🎡', price: 400, desc: "Une grande roue dont les nacelles s'allument une à une pendant le travail", html: () => `<div class="sky v-foraine">${pxa('foraine')}</div>` },
+  gare: { name: 'Quai de gare', icon: '🚆', price: 350, desc: 'Un train passe à chaque fin de phase, fenêtres ambrées la nuit', html: () => `<div class="sky v-gare">${pxa('gare')}</div>` },
+  abysses: { name: 'Abysses', icon: '🪼', price: 400, desc: 'Le grand fond, avec des méduses qui brillent la nuit', html: () => `<div class="sky v-abysses">${pxa('abysses')}</div>` },
+  toits: { name: 'Toits de Paris', icon: '🐈', price: 350, desc: 'Toits de zinc et un chat qui se promène pendant les pauses', html: () => `<div class="sky v-toits">${pxa('toits')}</div>` },
+  port: { name: 'Port et phare', icon: '⚓', price: 350, desc: 'Des voiliers passent, et le phare balaie la mer la nuit', html: () => `<div class="sky v-port">${pxa('port')}</div>` },
+  desert: { name: 'Désert', icon: '🏜️', price: 300, desc: 'Des dunes et des cactus, des étoiles filantes la nuit', html: () => `<div class="sky v-desert">${pxa('desert')}</div>` },
+  cafeFace: { name: "Café d'en face", icon: '☕', price: 350, desc: 'Une vitrine animée, et plus de passants pendant les pauses', html: () => `<div class="sky v-cafeFace">${pxa('cafeFace')}</div>` },
+  montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance', html: () => `<div class="sky v-montagne">${pxa('montagne')}</div>` },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit', html: () => `<div class="sky v-aurore">${pxa('aurore')}</div>` },
 };
+// Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
+const EGG_SPOTS = [[5, 90], [26, 96], [33, 74], [72, 97], [90, 93], [9, 66], [93, 64]];
+function eggHunt() {
+  const d = today(), found = S.oeufs.d === d ? S.oeufs.n : [], a = hash2(+d.replace(/-/g, ''), 5) % EGG_SPOTS.length;
+  return [0, 1, 2].filter(i => !found.includes(i)).map(i => { const [x, y] = EGG_SPOTS[(a + i * 2) % EGG_SPOTS.length];
+    return `<button class="oeuf" data-oeuf="${i}" style="left:${x}%;top:${y}%" aria-label="Œuf caché">${pix('oeufPaques', 2, ['pg', 'po', 'pC'][i])}</button>`; }).join('');
+}
+function findEgg(i) {
+  const d = today(); if (S.oeufs.d !== d) S.oeufs = { d, n: [] };
+  if (S.oeufs.n.includes(i) || i < 0 || i > 2) return;
+  S.oeufs.n.push(i); addCoins(CFG.eggHunt, 'Œuf de Pâques trouvé');
+  toast(`🥚 Œuf trouvé ! +${CFG.eggHunt} 🪙 (${S.oeufs.n.length}/3 aujourd'hui)`); save(); renderAll();
+}
 function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room) { // trying : objet affiché à l'essai, sans l'acheter
   let on = Object.keys(DECOR).filter(id => S.decor.on.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
   if (trying && !on.includes(trying)) on = [...on.filter(id => !sameSpot(trying, id)), trying];
@@ -1497,7 +1916,7 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
     deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(S.decoPos[id])}>${DECOR[id].html}</div>` : '').join('');
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
     <div class="window">${VIEWS[view].html()}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
-    ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}
+    ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
     <button class="season-nav prev" data-season-step="-1" aria-label="Saison précédente">‹</button><button class="season-nav next" data-season-step="1" aria-label="Saison suivante">›</button>`;
 }
 
@@ -2254,10 +2673,12 @@ let shopCat = 'oeufs';  // catégorie affichée dans la boutique
 const selPet = () => preview && SPECIES[preview]?.rarity ? preview : S.species; // compagnon affiché dans la fiche
 const card = (pv, name, desc, action, cls = '') => `<div class="item ${cls}">${pv}<b>${name}</b>${desc ? `<small>${desc}</small>` : ''}${action}</div>`;
 const buyBtn = (attr, price) => `<button class="btn primary" ${attr} ${S.coins < price ? 'disabled' : ''}>${price} 🪙</button>`;
+const petOpen = P => !P.month || eventOf(today()) !== CALM && +today().slice(5, 7) === P.month; // compagnon d'événement : seulement pendant l'événement de son mois
 function howToGet(k) {
   const P = SPECIES[k], a = ACH.find(a => a.reward.pet === k), st = Object.keys(STREAK_REWARDS).find(n => STREAK_REWARDS[n].pet === k);
   if (a) return `succès « ${a.name} »`;
   if (st) return `${st} jours de série (exclusif)`;
+  if (P.month) return `${P.price} 🪙, seulement du 1er au ${CFG.eventDays} ${new Date(2000, P.month - 1, 15).toLocaleDateString('fr', { month: 'long' })} (événement)`;
   const eggs = Object.keys(EGGS).filter(e => EGGS[e].odds[P.rarity]).map(e => EGGS[e].name.toLowerCase());
   return [P.price != null && `${P.price} 🪙`, ...eggs].filter(Boolean).join(' ou ');
 }
@@ -2299,7 +2720,7 @@ function renderCompanions() {
       <div class="progress" role="progressbar" aria-label="Amitié" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${hi ? Math.round((pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100) : 100}"><i style="width:${hi ? (pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100 : 100}%"></i></div>
       <small class="hint">${hi ? `${pa - LEVELS[lv - 1]} / ${hi - LEVELS[lv - 1]} PA avant le niveau ${lv + 1}` : 'Amitié maximale ✨'}</small>${story}
       ${sel === S.species ? `<p>👗 Porte : ${esc(worn)}</p><p class="active-tag">✓ Compagnon actif</p>` : `<button class="btn primary wide" data-adopt="${sel}">Choisir comme compagnon actif</button>`}`
-    : `<p>Obtenu avec : ${howToGet(sel)}</p>` + (P.price != null ? `<button class="btn primary wide" data-adopt="${sel}" ${S.coins < P.price ? 'disabled' : ''}>Adopter · ${P.price} 🪙</button>` : ''));
+    : `<p>Obtenu avec : ${howToGet(sel)}</p>` + (P.price != null && petOpen(P) ? `<button class="btn primary wide" data-adopt="${sel}" ${S.coins < P.price ? 'disabled' : ''}>Adopter · ${P.price} 🪙</button>` : ''));
 
   $('#collCount').textContent = `${S.pets.length} / ${COLL.length}`;
   $('#adopt').innerHTML = COLL.map(k => {
@@ -2584,7 +3005,7 @@ document.addEventListener('click', e => {
   if (ds.adopt) {
     const k = ds.adopt, P = SPECIES[k];
     if (!S.pets.includes(k)) {
-      if (P.price == null || !buy(P.price, P.name)) return;
+      if (P.price == null || !petOpen(P) || !buy(P.price, P.name)) return;
       S.pets.push(k); toast(`Bienvenue à ${nameOf(k)} ! 🎉`);
     }
     S.species = k; preview = null; talk(); save(); renderAll();
@@ -2596,6 +3017,7 @@ document.addEventListener('click', e => {
     save(); renderAll();
   }
   if (ds.seasonStep) stepSeason(+ds.seasonStep);
+  if (ds.oeuf) findEgg(+ds.oeuf);
   if (ds.tryDecor) { tryDecor = tryDecor === ds.tryDecor ? null : ds.tryDecor; renderShop(); }
   if (ds.decor) {
     tryDecor = null;
@@ -2803,7 +3225,8 @@ console.assert(decayAfter(100, 1) === 75 && decayAfter(100, 2) === 56 && decayAf
 const perRarity = r => COLL.filter(k => SPECIES[k].rarity === r && SPECIES[k].egg !== false).length;
 console.assert([['commun', 5], ['peuCommun', 5], ['rare', 4], ['epique', 4], ['legendaire', 3], ['mythique', 3]].every(([r, n]) => perRarity(r) === n) && SPECIES.hibou.egg === false, 'compagnons par rareté');
 console.assert(Object.keys(EGGS).every(r => RARITY[r]) && Object.values(STREAK_REWARDS).every(r => !r.pet || SPECIES[r.pet]), 'œufs et paliers de série');
-console.assert(COLL.length === 25 && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
+console.assert(Object.keys(FONT3).length === 26 && FONT3.A.length === 5, 'police de l\'enseigne');
+console.assert(COLL.length === 31 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
 console.assert(Object.values(EGGS).every(E => Math.abs(Object.values(E.odds).reduce((a, b) => a + b) - 1) < 1e-9), 'probabilités des œufs');
 console.assert(clampPos(500) === 90 && clampPos(-500) === -90 && clampPos(12.345) === 12.3, 'clampPos');
 console.assert(Object.values(DECOR).every(d => d.rug || SPR[d.icon]) && Object.values(SPR).every(r => r.join('').split('').every(ch => ch === '.' || PXC[ch])), 'dessins de la déco');
@@ -2831,6 +3254,7 @@ S.eggs = S.eggs.filter(e => EGGS[e?.type]); S.sounds = S.sounds.filter(k => AMBI
 for (const k in S.vol) if (!S.sounds.includes(k)) S.vol[k] = 0; // un son pas acheté ne joue jamais (son curseur est caché ; ancien bug des extraits de la boutique)
 delete S.plots; delete S.inv; delete S.harvested; // l'ancien jardin a été retiré
 S.ach = S.ach.filter(id => ACH.some(a => a.id === id)); // succès retirés (ex. « Main verte » du jardin)
+if (!S.oeufs || typeof S.oeufs !== 'object' || !Array.isArray(S.oeufs.n)) S.oeufs = { d: null, n: [] };
 if (!THEMES[S.theme]) S.theme = 'lavande';
 // anciennes couleurs pastel des matières -> palette de la ville
 const OLD_PAL = ['#f29bb5', '#93d0b4', '#bba9ea', '#f6c177', '#8fb6ec', '#f5a888'];
