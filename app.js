@@ -843,7 +843,7 @@ const sp = (name, style, k = 3, cls = '', swap = '') => `<span class="sd ${cls}"
 const SILL = 'top:calc(59% - 6px);transform:translateY(-100%)';
 const sillL = (i = 0) => `left:calc(var(--winL) + ${2.5 + i * 2.2}em);${SILL}`, sillR = (i = 0) => `right:calc(var(--winL) + ${1 + i * 2.2}em);${SILL}`;
 
-// ---------- Saisons : base (murs, sol, ce qui tombe) choisie avec les flèches de la scène ----------
+// ---------- Saisons : base (murs, sol, ce qui tombe) choisie avec le menu de la scène ----------
 // '' = la chambre achetée, sans saison. Les murs et sols sont en CSS (.scene[data-saison=…]).
 const bunting = (cls, items) => `<div class="sd bunting ${cls}">${items.map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}</div>`;
 const falling = (items, n) => Array.from({ length: n }, (_, i) =>
@@ -2070,7 +2070,7 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
     <div class="window">${VIEWS[view].html()}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
     ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
-    <button class="season-nav prev" data-season-step="-1" aria-label="Saison précédente">‹</button><button class="season-nav next" data-season-step="1" aria-label="Saison suivante">›</button>`;
+    <select class="season-pick" data-season-pick aria-label="Saison de la chambre">${SEASON_KEYS.map(k => `<option value="${k}"${k === season ? ' selected' : ''}>${SEASONS[k].icon} ${SEASONS[k].name}</option>`).join('')}</select>`;
 }
 
 // ---------- Vue « Mini ville » : la ville en pixel-art du portfolio, en petit ----------
@@ -2927,7 +2927,7 @@ const SHOP = {
         }).join('') + '</div>').join('');
   },
   decor: () => '<div class="grid">' + Object.entries(DECOR).filter(([, d]) => !d.season).map(decorItem).join('') + '</div>',
-  saisons: () => '<p class="hint">Ces objets n\'apparaissent que pendant leur saison. Change de saison avec les flèches ‹ › de ta chambre.</p>' +
+  saisons: () => '<p class="hint">Ces objets n\'apparaissent que pendant leur saison. Change de saison avec le menu en bas à gauche de ta chambre.</p>' +
     SEASON_KEYS.filter(Boolean).map(k => `<h3 class="slot-title">${SEASONS[k].icon} ${SEASONS[k].name}</h3><div class="grid">` +
       Object.entries(DECOR).filter(([, d]) => d.season === k).map(decorItem).join('') + '</div>').join(''),
   ambiances: () => '<p class="hint">Clique sur une icône pour écouter un extrait. Le volume se règle dans l\'onglet Outils.</p><div class="grid">' +
@@ -3170,7 +3170,6 @@ document.addEventListener('click', e => {
     bubble = `${nameOf('pingouine')} est là ! Je suis trop content 💕`; toast(`${nameOf('pingouine')} a rejoint ta pièce 💕`);
     save(); renderAll();
   }
-  if (ds.seasonStep) stepSeason(+ds.seasonStep);
   if (ds.oeuf) findEgg(+ds.oeuf);
   if (ds.mail != null && !b.closest('#decoScene')) { // boîte aux lettres : ouvre le bilan du mois
     if (mailWaiting()) { S.mailRead = today().slice(0, 7); PXANIM.boite.w = false; save(); }
@@ -3317,14 +3316,6 @@ $$('[data-cfg]').forEach(i => i.addEventListener('change', () => {
 
 document.addEventListener('click', e => e.target.matches('canvas.ville') && VILLE.click(e));
 { const ro = new ResizeObserver(fitScene); ro.observe($('#scene')); ro.observe($('#decoScene')); } addEventListener('resize', fitScene);
-function stepSeason(dir) {
-  const i = SEASON_KEYS.indexOf(S.season), n = SEASON_KEYS.length;
-  S.season = SEASON_KEYS[(i + dir + n) % n]; save(); renderAll();
-  toast(`${SEASONS[S.season].icon} ${SEASONS[S.season].name}`);
-}
-// glisser à gauche / à droite sur une scène change de saison
-let swipeX = null;
-document.addEventListener('pointerdown', e => { swipeX = e.target.closest('.scene:not(.moving)') ? e.clientX : null; });
 // « Déplacer la déco » (Boutique) : on fait glisser un objet, sa place est gardée en % de la pièce
 let decoMove = false, drag = null;
 const clampPos = v => Math.round(Math.max(-90, Math.min(90, v)) * 10) / 10;
@@ -3339,13 +3330,9 @@ document.addEventListener('pointermove', e => {
   drag.w.style.translate = `${drag.now[0]}% ${drag.now[1]}%`;
 });
 document.addEventListener('pointerup', () => { if (drag?.now) { S.decoPos[drag.w.dataset.dk] = drag.now; save(); renderAll(); } drag = null; });
-document.addEventListener('pointerup', e => {
-  if (swipeX === null) return;
-  const dx = e.clientX - swipeX; swipeX = null;
-  if (Math.abs(dx) > 60) stepSeason(dx < 0 ? 1 : -1);
-});
 
 document.addEventListener('change', e => {
+  if ('seasonPick' in e.target.dataset && e.target.value in SEASONS) { S.season = e.target.value; save(); return renderAll(); }
   const ds = e.target.dataset, sub = S.subjects.find(s => s.id == (ds.subName || ds.subColor));
   if (sub) {
     if (ds.subName) sub.name = e.target.value.trim() || sub.name; else sub.color = e.target.value;
