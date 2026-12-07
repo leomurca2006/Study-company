@@ -19,6 +19,7 @@ const CFG = {
   cardDays: [0, 1, 3, 7, 15], // fiches : jours avant de revoir une carte de la boîte 0 à 4 (répétition espacée)
   cardImportMax: 2000,  // fiches importées au plus d'un coup (la sauvegarde tient dans le navigateur)
   treatPrice: 20,
+  favMax: 10,           // chambres préférées enregistrées au plus (Collection)
   eggHunt: 5,           // Pâques : pièces par œuf trouvé (3 œufs cachés par jour)       // friandise : le compagnon est content et son amitié ne baisse pas pendant CFG.decayHours
 };
 const LEVELS = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900]; // PA cumulés pour atteindre les niveaux 1 à 10 (100 PA = 100 min par niveau)
@@ -85,7 +86,7 @@ const DEFAULT = {
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, mailRead: null, pos: {}, decoPos: {}, oeufs: { d: null, n: [] },
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], oeufs: { d: null, n: [] },
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
@@ -2893,6 +2894,13 @@ function renderCompanions() {
       <button class="btn primary" data-hatch="${i}" ${r < 1 ? 'disabled' : ''}>${r < 1 ? 'En couvaison' : 'Faire éclore ✨'}</button></div>`;
   }).join('') : '<p class="empty-msg">Aucun œuf pour l\'instant. Tu peux en acheter à la boutique ou en gagner avec les succès.</p>';
 
+  const cur = favKey(favOf());
+  $('#favList').innerHTML = S.favRooms.length ? S.favRooms.map(p => `<div class="todo">
+      <span><b>${esc(p.name)}</b><br><small class="hint">${ROOMS[p.room].name} · ${VIEWS[p.view].icon} ${VIEWS[p.view].name}${p.season ? ` · ${SEASONS[p.season].icon} ${SEASONS[p.season].name}` : ''} · ${p.on.length} déco</small></span>
+      ${favKey(p) === cur ? '<button class="btn" disabled>✓ Installée</button>' : `<button class="btn primary" data-fav-use="${p.id}" aria-label="Installer : ${esc(p.name)}">Installer</button>`}
+      <button class="del" data-fav-del="${p.id}" aria-label="Supprimer : ${esc(p.name)}">🗑️</button></div>`).join('')
+    : "<p class='empty-msg'>Aucune chambre enregistrée pour l'instant.</p>";
+
   const pn = esc(nameOf('pingouine'));
   $('#partnerCard').innerHTML = `<div class="partner-row"><div class="partner-preview">${previewBtn('pingouine', petSVG('pingouine', S.partnerEquip), pn)}</div><div>
     <p><b>${pn}</b>, la petite amie du pingouin, vient s'installer dans ta pièce et t'encourage pendant tes révisions 💕</p>
@@ -3080,6 +3088,11 @@ document.addEventListener('click', e => {
     const off = $('#decoScene').classList.toggle('no-pets');
     Object.assign(e.target.closest('button'), { ariaPressed: off, textContent: off ? '🐾 Montrer les compagnons' : '🙈 Cacher les compagnons' });
   }
+  if (ds.favUse) useFav(S.favRooms.find(p => p.id == ds.favUse));
+  if (ds.favDel) {
+    const p = S.favRooms.find(p => p.id == ds.favDel);
+    if (p && confirm(`Supprimer la chambre « ${p.name} » ?`)) { S.favRooms = S.favRooms.filter(x => x !== p); save(); renderCompanions(); }
+  }
   if ('decoReset' in ds) { S.decoPos = {}; save(); renderAll(); toast('La déco a repris sa place ↺'); }
   if (ds.todo) { const t = S.todos.find(t => t.id == ds.todo); t.done = !t.done; save(); renderTools(); }
   if (ds.todoDel) { S.todos = S.todos.filter(t => t.id != ds.todoDel); save(); renderTools(); }
@@ -3226,6 +3239,23 @@ $('#examForm').addEventListener('submit', e => {
 });
 let examEdit = null; // examen en cours de modification dans #examForm
 function examReset() { examEdit = null; $('#examTitle').value = ''; $('#examSave').textContent = 'Ajouter'; $('[data-exam-cancel]').hidden = true; }
+// chambres préférées (Collection) : chambre, vue, saison, déco posée et places de la déco, remises d'un clic
+const favOf = () => ({ room: S.room, view: S.view, season: S.season, on: [...S.decor.on], pos: structuredClone(S.decoPos) });
+const favKey = p => JSON.stringify([p.room, p.view, p.season, [...p.on].sort(), Object.entries(p.pos).sort()]);
+function useFav(p) {
+  if (!p) return;
+  if (S.rooms.includes(p.room)) S.room = p.room;
+  if (S.views.includes(p.view)) S.view = p.view;
+  S.season = p.season; S.decor.on = p.on.filter(id => S.decor.owned.includes(id)); S.decoPos = structuredClone(p.pos);
+  tryRoom = tryView = tryDecor = null; save(); renderAll(); toast(`🏠 « ${p.name} » est installée`);
+}
+$('#favForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#favName').value.trim() || `Chambre ${S.favRooms.length + 1}`, old = S.favRooms.find(p => p.name === name);
+  if (!old && S.favRooms.length >= CFG.favMax) return toast(`Tu as déjà ${CFG.favMax} chambres enregistrées : supprimes-en une d'abord 🗑️`);
+  if (old) Object.assign(old, favOf()); else S.favRooms.push({ id: Date.now(), name, ...favOf() });
+  $('#favName').value = ''; save(); renderCompanions(); toast(`🏠 « ${name} » est ${old ? 'mise à jour' : 'enregistrée'}`);
+});
 $('#todoForm').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#todoText').value.trim(); if (!text) return;
@@ -3395,8 +3425,15 @@ for (const eq of [S.equip, S.partnerEquip]) for (const k in eq) if (eq[k] && !CO
 if (!(S.season in SEASONS)) S.season = '';
 S.decor.owned = S.decor.owned.filter(id => DECOR[id]); S.decor.on = S.decor.on.filter(id => DECOR[id]);
 // places de la déco : elles vont dans un attribut style, on ne garde que deux nombres par objet connu
-if (!S.decoPos || typeof S.decoPos !== 'object' || Array.isArray(S.decoPos)) S.decoPos = {};
-for (const k of Object.keys(S.decoPos)) { const v = S.decoPos[k]; if (DECOR[k] && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)) S.decoPos[k] = v.map(clampPos); else delete S.decoPos[k]; }
+const cleanPos = o => Object.fromEntries(Object.entries(o && typeof o === 'object' && !Array.isArray(o) ? o : {})
+  .filter(([k, v]) => Object.hasOwn(DECOR, k) && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)).map(([k, v]) => [k, v.map(clampPos)]));
+S.decoPos = cleanPos(S.decoPos);
+console.assert(JSON.stringify(cleanPos({ etagere: [200, 5], inconnu: [1, 1], plante: [1, 'x'] })) === '{"etagere":[90,5]}' && JSON.stringify(cleanPos([1])) === '{}', 'cleanPos');
+// chambres préférées : mêmes règles que la chambre en cours (ids connus seulement, nom coupé et échappé à l'affichage)
+S.favRooms = (Array.isArray(S.favRooms) ? S.favRooms : []).filter(p => p && typeof p === 'object' && Object.hasOwn(ROOMS, p.room)
+  && Object.hasOwn(VIEWS, p.view) && SEASON_KEYS.includes(p.season) && Array.isArray(p.on)).slice(0, CFG.favMax)
+  .map((p, i) => ({ id: Number.isFinite(p.id) ? p.id : -1 - i, name: String(p.name || 'Ma chambre').slice(0, 20), room: p.room, view: p.view,
+    season: p.season, on: p.on.filter(id => Object.hasOwn(DECOR, id)), pos: cleanPos(p.pos) }));
 S.eggs = S.eggs.filter(e => EGGS[e?.type]); S.sounds = S.sounds.filter(k => AMBIANCES[k]);
 for (const k in S.vol) if (!S.sounds.includes(k)) S.vol[k] = 0; // un son pas acheté ne joue jamais (son curseur est caché ; ancien bug des extraits de la boutique)
 delete S.plots; delete S.inv; delete S.harvested; // l'ancien jardin a été retiré
