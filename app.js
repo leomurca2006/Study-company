@@ -2059,15 +2059,15 @@ function findEgg(i) {
   S.oeufs.n.push(i); addCoins(CFG.eggHunt, 'Œuf de Pâques trouvé');
   toast(`🥚 Œuf trouvé ! +${CFG.eggHunt} 🪙 (${S.oeufs.n.length}/3 aujourd'hui)`); save(); renderAll();
 }
-function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room) { // trying : objet affiché à l'essai, sans l'acheter
-  let on = Object.keys(DECOR).filter(id => S.decor.on.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
+function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room, decoOn = S.decor.on, pos = S.decoPos) { // trying : objet affiché à l'essai, sans l'acheter
+  let on = Object.keys(DECOR).filter(id => decoOn.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
   if (trying && !on.includes(trying)) on = [...on.filter(id => !sameSpot(trying, id)), trying];
   const rug = on.map(id => DECOR[id].rug).find(Boolean);
   // le tapis est posé sur le sol, sous tout le reste ; les objets posés au sol (placés avec bottom:) sont plus près de nous
   // que les compagnons, donc dessinés devant eux : un compagnon ne cache jamais le nounours ou le bocal
   // chaque objet est dans un .dk de la taille de la pièce : le déplacer (S.decoPos, en % de la pièce) bouge tous ses dessins ensemble
   const floor = id => /bottom:/.test(DECOR[id].html), at = p => p ? ` style="translate:${p[0]}% ${p[1]}%"` : '',
-    deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(S.decoPos[id])}>${DECOR[id].html}</div>` : '').join('');
+    deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(pos[id])}>${DECOR[id].html}</div>` : '').join('');
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
     <div class="window">${VIEWS[view].html()}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
     ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
@@ -2895,11 +2895,14 @@ function renderCompanions() {
   }).join('') : '<p class="empty-msg">Aucun œuf pour l\'instant. Tu peux en acheter à la boutique ou en gagner avec les succès.</p>';
 
   const cur = favKey(favOf());
-  $('#favList').innerHTML = S.favRooms.length ? S.favRooms.map(p => `<div class="todo">
+  // aperçu : la même chambre de 900 de large, réduite (voir .fav-thumb), inerte pour qu'on ne clique pas dedans
+  $('#favList').innerHTML = S.favRooms.length ? S.favRooms.map(p => `<div class="todo fav">
+      <div class="scene fav-thumb${S.partner ? ' has-partner' : ''}" data-chambre="${p.room}" data-saison="${p.season}" inert aria-hidden="true"><div class="room">${roomHTML(null, S.equip, S.partnerEquip, p.view, p.season, p.room, p.on, p.pos)}</div></div>
       <span><b>${esc(p.name)}</b><br><small class="hint">${ROOMS[p.room].name} · ${VIEWS[p.view].icon} ${VIEWS[p.view].name}${p.season ? ` · ${SEASONS[p.season].icon} ${SEASONS[p.season].name}` : ''} · ${p.on.length} déco</small></span>
       ${favKey(p) === cur ? '<button class="btn" disabled>✓ Installée</button>' : `<button class="btn primary" data-fav-use="${p.id}" aria-label="Installer : ${esc(p.name)}">Installer</button>`}
       <button class="del" data-fav-del="${p.id}" aria-label="Supprimer : ${esc(p.name)}">🗑️</button></div>`).join('')
     : "<p class='empty-msg'>Aucune chambre enregistrée pour l'instant.</p>";
+  VILLE.sync(); PXA.sync();
 
   const pn = esc(nameOf('pingouine'));
   $('#partnerCard').innerHTML = `<div class="partner-row"><div class="partner-preview">${previewBtn('pingouine', petSVG('pingouine', S.partnerEquip), pn)}</div><div>

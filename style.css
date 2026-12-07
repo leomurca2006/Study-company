@@ -174,13 +174,13 @@ body.night .cloud { opacity: .2; }
   font-size: 16px; --winL: max(22%, calc(50% - 240px)); /* em = taille des dessins ; --winL = mur à gauche (et à droite) de la fenêtre */
 }
 /* l'aperçu de la boutique (#decoScene) est une copie réduite de la chambre de l'onglet Réviser (voir fitScene) */
-:is(#scene, #decoScene) { height: calc(var(--H, 400px) * var(--z, 1)); }
-:is(#scene, #decoScene) .room { font-size: var(--fs, 35.2px); } /* taille des dessins : 2,2 × 16 px pour une chambre de 900 de large, proportionnelle en dessous (fitScene) */
+:is(#scene, #decoScene, .fav-thumb) { height: calc(var(--H, 400px) * var(--z, 1)); }
+:is(#scene, #decoScene, .fav-thumb) .room { font-size: var(--fs, 35.2px); } /* taille des dessins : 2,2 × 16 px pour une chambre de 900 de large, proportionnelle en dessous (fitScene) */
 /* compagnons et tapis en em, comme la déco : tout garde les mêmes proportions quelle que soit la taille de l'écran */
-:is(#scene, #decoScene) .pet { width: min(6.25em, 36%); } :is(#scene, #decoScene) .pet.partner { width: min(4.55em, 27%); }
-:is(#scene, #decoScene) .rug { width: min(9.1em, 50%); height: 1.6em; } :is(#scene, #decoScene).has-partner .rug { width: min(13em, 72%); }
-:is(#scene, #decoScene).has-partner { --px: 42%; } /* deux compagnons : un peu plus proches et plus petits pour laisser la déco visible */
-:is(#scene, #decoScene).has-partner .pet { width: min(5.4em, 34%); } :is(#scene, #decoScene).has-partner .pet.partner { left: 61%; width: min(4em, 25%); }
+:is(#scene, #decoScene, .fav-thumb) .pet { width: min(6.25em, 36%); } :is(#scene, #decoScene, .fav-thumb) .pet.partner { width: min(4.55em, 27%); }
+:is(#scene, #decoScene, .fav-thumb) .rug { width: min(9.1em, 50%); height: 1.6em; } :is(#scene, #decoScene, .fav-thumb).has-partner .rug { width: min(13em, 72%); }
+:is(#scene, #decoScene, .fav-thumb).has-partner { --px: 42%; } /* deux compagnons : un peu plus proches et plus petits pour laisser la déco visible */
+:is(#scene, #decoScene, .fav-thumb).has-partner .pet { width: min(5.4em, 34%); } :is(#scene, #decoScene, .fav-thumb).has-partner .pet.partner { left: 61%; width: min(4em, 25%); }
 .scene { --px: 50%; }
 .scene.has-partner { --px: 40%; }
 .d { position: absolute; }
@@ -423,8 +423,8 @@ i.l1 { background: #E7CFF5; } i.l2 { background: #C9A6E4; } i.l3 { background: #
 /* outils */
 #outils.active, #settings.active { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 .todo { display: flex; align-items: center; gap: .5rem; padding: .45rem 0; border-bottom: 2px dashed var(--line); }
-.todo span { flex: 1; }
-.todo.done span { text-decoration: line-through; color: var(--soft); }
+.todo > span { flex: 1; }
+.todo.done > span { text-decoration: line-through; color: var(--soft); }
 .check { border: none; background: none; font-size: 1.2rem; padding: 0; }
 /* fiches : liste des matières, puis paquet de cartes dans #deckDlg */
 .deck-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
@@ -538,6 +538,10 @@ body.night .season-pick { box-shadow: 0 0 8px rgba(255, 79, 216, .45); }
 .moving .dk > * { outline: 2px dashed var(--pink-d); outline-offset: 2px; }
 .moving .dk > *:active { cursor: grabbing; }
 #decoScene.no-pets :is(.pet, .love) { display: none; }
+/* chambres préférées (Collection) : aperçu de 200 px, la chambre de 900 de large réduite comme celle de la boutique */
+.fav { flex-wrap: wrap; }
+.fav-thumb { --z: .2222; --H: 648px; --fs: 35.2px; width: 200px; flex: none; border-radius: 10px; }
+.fav-thumb .season-pick { display: none; }
 .deco-tools { flex-wrap: wrap; justify-content: center; margin-top: .6rem; gap: .5rem; }
 .bunting { left: 3%; right: 3%; top: 4px; display: flex; justify-content: space-between; padding-top: 6px; border-top: 2px solid #2D1A62; filter: none; }
 .bunting i { font-style: normal; }
