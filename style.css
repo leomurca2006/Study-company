@@ -541,7 +541,7 @@ body.night .season-pick { box-shadow: 0 0 8px rgba(255, 79, 216, .45); }
 /* chambres préférées (Collection) : aperçu de 200 px, la chambre de 900 de large réduite comme celle de la boutique */
 .fav { flex-wrap: wrap; }
 .fav-thumb { --z: .2222; --H: 648px; --fs: 35.2px; width: 200px; flex: none; border-radius: 10px; }
-.fav-thumb .season-pick { display: none; }
+:is(.fav-thumb, #decoScene) .season-pick { display: none; } /* la boutique a son menu sous l'aperçu (#shopSeason) */
 .deco-tools { flex-wrap: wrap; justify-content: center; margin-top: .6rem; gap: .5rem; }
 .bunting { left: 3%; right: 3%; top: 4px; display: flex; justify-content: space-between; padding-top: 6px; border-top: 2px solid #2D1A62; filter: none; }
 .bunting i { font-style: normal; }

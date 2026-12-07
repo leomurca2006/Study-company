@@ -126,7 +126,8 @@
       <h2>🛍️ Boutique</h2>
       <p class="hint">Clique sur un dessin pour l'essayer dans ta pièce avant de l'acheter.</p>
       <div class="scene" id="decoScene"><div class="room"></div></div>
-      <div class="row deco-tools"><button class="btn" data-deco-move aria-pressed="false">✥ Déplacer la déco</button>
+      <div class="row deco-tools"><select id="shopSeason" data-season-pick aria-label="Saison de la chambre"></select>
+        <button class="btn" data-deco-move aria-pressed="false">✥ Déplacer la déco</button>
         <button class="btn" data-deco-reset>↺ Remettre en place</button>
         <button class="btn" data-hide-pets aria-pressed="false">🙈 Cacher les compagnons</button></div>
       <p class="preview-note" id="decoNote"></p>

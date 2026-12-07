@@ -1361,13 +1361,13 @@ const DECOR = {
   lampeLave:   { spot: 'rebord', name: 'Lampe à lave', icon: 'lampeLave', price: 160, html: spa('lampeLave', sillL(), 3, 'lit lantern') },
   bonsai:      { spot: 'rebord', name: 'Bonsaï', icon: 'bonsai', price: 120, html: spa('bonsai', sillL()) },
   radio:       { spot: 'rebord', name: 'Radio cassette', icon: 'radio', price: 140, html: spa('radio', sillL()) },
-  fauteuil:    { spot: 'solG', name: 'Fauteuil', icon: 'fauteuil', price: 170, html: sp('fauteuil', 'left:23%;bottom:20px') },
-  pouf:        { spot: 'solG', name: 'Pouf', icon: 'pouf', price: 90, html: sp('pouf', 'left:25%;bottom:18px') },
+  fauteuil:    { spot: 'solG', name: 'Fauteuil', icon: 'fauteuil', price: 170, html: sp('fauteuil', 'left:17%;bottom:20px', 5) },
+  pouf:        { spot: 'solG', name: 'Pouf', icon: 'pouf', price: 90, html: sp('pouf', 'left:18%;bottom:18px', 5) },
   cheminee:    { spot: 'murBas', season: 'hiver', name: 'Cheminée', icon: 'cheminee', price: 260, html: spa('cheminee', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)', 3, 'lit') }, // contre le mur du fond (top:, pas bottom:), donc derrière les compagnons ; même place que le bocal
   monstera:    { spot: 'solD', name: 'Monstera', icon: 'monstera', price: 150, html: spa('monstera', 'right:18%;bottom:26px') },
   telescope:   { spot: 'solD', name: 'Télescope', icon: 'telescope', price: 220, html: spa('telescope', 'right:18%;bottom:24px') },
-  borne:       { spot: 'solD', name: "Borne d'arcade", icon: 'arcade', price: 300, html: spa('borne', 'right:18%;bottom:22px', 3, 'lit fish') },
-  biblio:      { spot: 'murG', name: 'Bibliothèque', icon: 'biblio', price: 240, html: sp('biblio', 'left:5%;top:9%') },
+  borne:       { spot: 'solD', name: "Borne d'arcade", icon: 'arcade', price: 300, html: spa('borne', 'right:17%;bottom:22px', 5, 'lit fish') },
+  biblio:      { spot: 'murG', name: 'Bibliothèque', icon: 'biblio', price: 240, html: sp('biblio', 'left:4%;top:9%', 5) },
   liege:       { spot: 'murD', name: 'Tableau de liège', icon: 'liege', price: 110, html: sp('liege', 'right:5%;top:30%') },
   calendrier:  { spot: 'murD', name: 'Calendrier', icon: 'calendrier', price: 70, html: spa('calendrier', 'right:7%;top:29%') },
   neonLune:    { spot: 'enseigne', name: 'Néon lune', icon: 'neonLune', price: 200, html: spa('neonLune', 'right:calc(var(--winL) + 1em);top:8%', 4, 'lit lantern') },
@@ -2059,6 +2059,7 @@ function findEgg(i) {
   S.oeufs.n.push(i); addCoins(CFG.eggHunt, 'Œuf de Pâques trouvé');
   toast(`🥚 Œuf trouvé ! +${CFG.eggHunt} 🪙 (${S.oeufs.n.length}/3 aujourd'hui)`); save(); renderAll();
 }
+const seasonOpts = cur => SEASON_KEYS.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${SEASONS[k].icon} ${SEASONS[k].name}</option>`).join('');
 function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room, decoOn = S.decor.on, pos = S.decoPos) { // trying : objet affiché à l'essai, sans l'acheter
   let on = Object.keys(DECOR).filter(id => decoOn.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
   if (trying && !on.includes(trying)) on = [...on.filter(id => !sameSpot(trying, id)), trying];
@@ -2071,7 +2072,7 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
     <div class="window">${VIEWS[view].html()}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
     ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
-    <select class="season-pick" data-season-pick aria-label="Saison de la chambre">${SEASON_KEYS.map(k => `<option value="${k}"${k === season ? ' selected' : ''}>${SEASONS[k].icon} ${SEASONS[k].name}</option>`).join('')}</select>`;
+    <select class="season-pick" data-season-pick aria-label="Saison de la chambre">${seasonOpts(season)}</select>`;
 }
 
 // ---------- Vue « Mini ville » : la ville en pixel-art du portfolio, en petit ----------
@@ -2938,7 +2939,7 @@ const SHOP = {
         }).join('') + '</div>').join('');
   },
   decor: () => '<div class="grid">' + Object.entries(DECOR).filter(([, d]) => !d.season).map(decorItem).join('') + '</div>',
-  saisons: () => '<p class="hint">Ces objets n\'apparaissent que pendant leur saison. Change de saison avec le menu en bas à gauche de ta chambre.</p>' +
+  saisons: () => '<p class="hint">Ces objets n\'apparaissent que pendant leur saison. Change de saison avec le menu sous l\'aperçu de ta chambre.</p>' +
     SEASON_KEYS.filter(Boolean).map(k => `<h3 class="slot-title">${SEASONS[k].icon} ${SEASONS[k].name}</h3><div class="grid">` +
       Object.entries(DECOR).filter(([, d]) => d.season === k).map(decorItem).join('') + '</div>').join(''),
   ambiances: () => '<p class="hint">Clique sur une icône pour écouter un extrait. Le volume se règle dans l\'onglet Outils.</p><div class="grid">' +
@@ -2967,6 +2968,7 @@ function renderShop() {
   const season = DECOR[tryDecor]?.season ?? (tryRoom ? '' : S.season);
   Object.assign($('#decoScene').dataset, { chambre: tryRoom || S.room, saison: season });
   $('#decoScene .room').innerHTML = roomHTML(tryDecor, withTry(S.equip, 'main'), withTry(S.partnerEquip, 'partner'), tryView || S.view, season, tryRoom || S.room);
+  $('#shopSeason').innerHTML = seasonOpts(season);
   VILLE.sync(); PXA.sync();
   const td = tryDecor && DECOR[tryDecor];
   $('#decoNote').innerHTML = [td && `🏠 Essai : ${td.name} <button class="link" data-try-decor="${tryDecor}">Retirer l'essai</button>`,
@@ -3365,7 +3367,7 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerup', () => { if (drag?.now) { S.decoPos[drag.w.dataset.dk] = drag.now; save(); renderAll(); } drag = null; });
 
 document.addEventListener('change', e => {
-  if ('seasonPick' in e.target.dataset && e.target.value in SEASONS) { S.season = e.target.value; save(); return renderAll(); }
+  if ('seasonPick' in e.target.dataset && SEASON_KEYS.includes(e.target.value)) { S.season = e.target.value; tryDecor = tryRoom = null; save(); return renderAll(); }
   const ds = e.target.dataset, sub = S.subjects.find(s => s.id == (ds.subName || ds.subColor));
   if (sub) {
     if (ds.subName) sub.name = e.target.value.trim() || sub.name; else sub.color = e.target.value;
