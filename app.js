@@ -85,7 +85,7 @@ const DEFAULT = {
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, pos: {}, decoPos: {}, oeufs: { d: null, n: [] },
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, mailRead: null, pos: {}, decoPos: {}, oeufs: { d: null, n: [] },
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
@@ -787,6 +787,37 @@ Object.assign(SPR, { // saisons Pâques, Rentrée, Fête de la musique, Carnaval
   hublot: ['...kkkk...', '.kkooookk.', '.kobbbbok.', 'kobwbbbbok', 'kobbbbbbok', 'kobbbbbbok', 'kobbbbbcok', '.kobbbcok.', '.kkooookk.', '...kkkk...'],
   neonNom: ['CCCCCCCCCCC', 'C.........C', 'C.P.P.PPP.C', 'C.PPP..P..C', 'C.P.P.PPP.C', 'C.........C', 'CCCCCCCCCCC'],
 });
+Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
+  grue: ['P...P', 'PP.PP', '.PPP.', '..P..'],
+  carte: ['kkkkkkkkkkkkkkkkkkkkkk', 'kbbbbbbbbbbbbbbbbbbbbk', 'kbbhhhbbbbbbbhhhhbbbbk', 'kbhhhhhbbbbbhhhhhhhbbk', 'kbhhhhbbbbbbbhhhhhhhbk', 'kbbhhbbbbbbbbhhhbhhbbk', 'kbbbhhbbbbbbbbhhbbbbbk',
+    'kbbbbhhbbbbbbbhbbbhhbk', 'kbbbbhhhbbbbbbbbbhhhbk', 'kbbbbbhbbbbbbbbbbbhbbk', 'kbbbbbhbbbbhhbbbbbbbbk', 'kbbbbbbbbbbbbbbbbbbbbk', 'kkkkkkkkkkkkkkkkkkkkkk'],
+  polaroid: ['..o...', 'kkkkkk', 'kwwwwk', 'kwPPwk', 'kwkkwk', 'kwPPwk', 'kwwwwk', 'kwwwwk', 'kkkkkk'],
+  coucou: ['.....k.....', '....kOk....', '...kOOOk...', '..kOOOOOk..', '.kOOOOOOOk.', 'kkkkkkkkkkk', '.kyyyyyyyk.', '.kyykkkyyk.', '.kyykKkyyk.', '.kyyyyyyyk.',
+    '.kywwwwwyk.', '.kywwkwwyk.', '.kywwkkwyk.', '.kywwwwwyk.', '.kyyyyyyyk.', '.kkkkkkkkk.'],
+  metronome: ['....k....', '...kVk...', '...kVk...', '..kVVVk..', '..kVVVk..', '..kVVVk..', '.kVVVVVk.', '.kVVVVVk.', '.kVVVVVk.', 'kVVVVVVVk', 'kOOOOOOOk', 'kkkkkkkkk'],
+  bouilloire: ['....kk.....', '...kkkk....', '..kCCCCk...', '.kCbCCCCk.k', '.kCbCCCCkkk', '.kCCCCCCkk.', '.kCCCCCCk..', '..kkkkkk...'],
+  consoleTv: ['..k.......k...', '...k.....k....', '....k...k.....', '.kkkkkkkkkkkk.', 'kVVVVVVVVVVVVk', 'kVkkkkkkkkkVVk', 'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk',
+    'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk', 'kVkkkkkkkkkVVk', 'kVVVVVVVVVVVVk', '.kkkkkkkkkkkk.', '.kk........kk.'],
+  carillon: ['...k...', 'VVVVVVV', 'C.C.C.C', 'C.C.C.C', 'C.C.C.C', 'C.CLC.C', '..CLC..', '...P...'],
+  champignon: ['...kkkk...', '.kkPPPPkk.', 'kPPwPPwPPk', 'kPwwPPPPPk', 'kPPPPwPPPk', '.kkkkkkkk.', '...klwk...', '...kllk...', '...kllk...', '..kkkkkk..'],
+  carnivoreBouche: ['.....GG..', '.w.wGggG.', 'GGGGgggG.', 'RRRRRggG.', 'GGGGgggG.', '.w.wGggG.', '.....GG..'],
+  carnivoreFermee: ['.........', '.....GG..', '.GGGGggG.', 'GgwgwggG.', '.GGGGggG.', '.....GG..', '.........'],
+  carnivoreTige: ['.....gG..', '....G....', '.gG.G....', '..GGG.Gg.', '.kkkkkkk.', '.kOOOOOk.', '..kkkkk..'],
+  boite: ['..kkkkkkkk..', '.kPPPPPPPPk.', 'kPPPPPPPPPPk', 'kPrrrrrrrrPk', 'kPkkkkkkkkPk', 'kPPPPPPPPPPk', 'kPPPPPPPPPPk', 'kPPPPPPPPPPk', 'kPPPPPPPPPPk', '.kkkkkkkkkk.',
+    '....kVVk....', '....kVVk....', '....kVVk....', '...kkkkkk...'],
+  maneki: ['.k....k.', 'kpk..kpk', 'kwwkkwwk', 'kwwwwwwk', 'kwkwwkwk', 'kwwwrwwk', '.kkkkkk.', 'kwwPPwwk', 'kwwwowwk', 'kwwwwwwk', 'kwwwwwwk', '.kkkkkk.'],
+  poissonPapier: ['..kkkk.k.', '.kCCCCkCk', 'kCkCCCCCk', '.kCCCCkCk', '..kkkk.k.'],
+  crepes: ['....RR....', '.kkkkkkkk.', 'kyyyyyyyyk', 'kOOOOOOOOk', 'kyyyyyyyyk', 'kOOOOOOOOk', '.kkkkkkkk.', 'kwwwwwwwwk', '.kkkkkkkk.'],
+  poele: ['.kkkkkk.......', 'kKKKKKKk......', 'kKyyyyKkkkkkkk', 'kKKKKKKkOOOOOk', '.kkkkkk.kkkkkk'],
+  coussins: (() => { // trois coussins, celui du milieu posé sur les deux autres
+    const g = Array.from({ length: 8 }, () => Array(19).fill('.'));
+    const put = (x0, y0, c, h) => ['.kkkkk.', `k${c.repeat(5)}k`, `k${h}${c.repeat(4)}k`, `k${c.repeat(5)}k`, `k${c.repeat(5)}k`, '.kkkkk.']
+      .forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && (g[y0 + j][x0 + i] = ch)));
+    put(0, 2, 'P', 'r'); put(12, 2, 'C', 'b'); put(6, 0, 'o', 'y');
+    return g.map(r => r.join(''));
+  })(),
+});
+SPR.carnivore = [...SPR.carnivoreBouche, ...SPR.carnivoreTige];
 SPR.nuageOrage =SPR.nuage.map(r => r.replace(/w/g, 'u').replace(/l/g, 'K'));
 const pxCache = {};
 function pix(name, k = 3, swap = '') { // swap = 'ab' : la couleur a devient b (ex. fanions, chaussettes)
@@ -821,7 +852,9 @@ const LIGHTS = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'];
 const SEASONS = {
   '':        { name: 'Ma chambre', icon: '🛏️', base: '' },
   carnaval:  { name: 'Carnaval', icon: '🎭', base: falling([pix('confetti', 2), pix('losange', 1, 'PC'), pix('confetti', 2, 'Po')], 8) },
+  chandeleur:{ name: 'Chandeleur', icon: '🥞', base: '' },
   printemps: { name: 'Printemps', icon: '🌸', base: falling([pix('petale'), pix('petale', 3, 'pw'), pix('petale')], 5) },
+  avril:     { name: "Poisson d'avril", icon: '🐟', base: '' },
   paques:    { name: 'Pâques', icon: '🥚', base: '' }, // + 3 œufs cachés chaque jour (eggHunt)
   examens:   { name: 'Examens', icon: '📚', base: '' },
   musique:   { name: 'Fête de la musique', icon: '🎵', base: falling([pix('noteMus', 2), pix('noteMus', 2, 'PC')], 6) },
@@ -840,6 +873,9 @@ const SEASON_KEYS = Object.keys(SEASONS);
 // pxa() pose le canvas (taille en em comme pix(), k = taille d'un pixel), PXA.sync() lance la boucle après un rendu ;
 // elle s'arrête seule quand plus aucun canvas.pxa n'est affiché. Avec « réduire les animations », une seule image fixe.
 let partyUntil = 0, checkedAt = 0; // fête après une session complète (boule disco), moment où « Je suis là » a été coché (calendrier)
+let phaseAt = 0, coinAt = 0; // dernière fin de phase (coucou), dernières pièces gagnées (chat porte-bonheur)
+const weekFrom = () => { const d = new Date(); d.setDate(d.getDate() - 6); return d.toLocaleDateString('sv'); }; // premier des 7 derniers jours
+const mailWaiting = () => { const m = today().slice(0, 7); return S.mailRead !== m && monthStats(S.sessions, prevMonth(m)).n > 0; }; // lettre du bilan pas encore lue
 const studying = () => T.running && T.phase === 'work', onBreak = () => T.running && T.phase !== 'work';
 const NOTE = ['.PPP', '.P.P', '.P..', 'PP..', 'PP..'];
 function pxCtx(cv) { // petites fonctions de dessin au pixel sur un canvas
@@ -1108,6 +1144,94 @@ const PXANIM = {
       if (n && f % 40 > 3) g.p(21, 26, '#FFD99A'); // il cligne des yeux
     }
   } },
+  grues: { w: 25, h: 18, draw(g, f) { // une grue en papier par session complète des 7 derniers jours
+    g.rect(2, 1, 20, 1, '#8E5BB5'); g.p(12, 0, '#2D1A62');
+    const n = Math.min(7, S.sessions.filter(x => x.full && x.date >= weekFrom()).length);
+    for (let i = 0; i < n; i++) {
+      const x = 3 + i * 3, len = i % 2 ? 9 : 4, sw = Math.round(Math.sin(f * .15 + i) * .6);
+      g.line(x, 2, x + sw, 1 + len, '#C9A6E4');
+      g.spr('grue', x + sw - 2, 2 + len, { P: ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'][i % 4] });
+    }
+  } },
+  carte: { w: 22, h: 13, draw(g) { // une punaise par matière révisée cette semaine, plus grosse avec les minutes
+    g.spr('carte', 0, 0);
+    const from = weekFrom(), min = {};
+    S.sessions.forEach(x => { if (x.date >= from && x.sub) min[x.sub] = (min[x.sub] || 0) + x.sec / 60; });
+    S.subjects.forEach(su => {
+      const m = min[su.id]; if (!m) return;
+      const h = hash2(su.id, 7), x = 3 + h % 15, y = 3 + (h >> 8) % 6;
+      g.p(x, y + 1, '#2D1A62'); g.p(x, y, su.color);
+      if (m >= 60) { g.p(x + 1, y, su.color); g.p(x, y - 1, su.color); g.p(x + 1, y - 1, su.color); }
+      if (m >= 180) g.p(x, y - 1, '#FFF7FE');
+    });
+  } },
+  polaroids: { w: 32, h: 12, draw(g) { // une photo par compagnon adopté (les 6 derniers), à la couleur de sa rareté
+    const sag = x => 1 + Math.round(Math.sin(Math.PI * x / 31) * 2);
+    for (let x = 0; x < 32; x++) g.p(x, sag(x), '#8E5BB5');
+    S.pets.slice(-6).forEach((k, i) => {
+      const x0 = 1 + i * 5, y0 = sag(x0 + 2) + 1, c = RARITY[SPECIES[k]?.rarity]?.color || '#E7CFF5';
+      g.rect(x0 + 1, y0 + 1, 4, 6, '#C9A6E4'); g.rect(x0, y0, 4, 6, '#FFF7FE');
+      g.rect(x0 + 1, y0 + 1, 2, 3, c); g.p(x0 + 1, y0 + 2, '#2D1A62'); g.p(x0 + 2, y0 + 2, '#2D1A62'); g.p(x0 + 1, y0 - 1, '#FFC46B');
+    });
+  } },
+  coucou: { w: 11, h: 23, draw(g, f) { // l'oiseau sort à chaque fin de phase ; le balancier bat quand le minuteur tourne
+    const s = T.running ? [-2, -1, 0, 1, 2, 1, 0, -1][f % 8] : 0;
+    g.line(5, 16, 5 + s, 20, '#8E5BB5'); g.rect(4 + s, 20, 2, 2, '#FFC46B');
+    g.spr('coucou', 0, 0);
+    if (Date.now() - phaseAt < 4000) { const b = f % 4 < 2 ? 0 : 1; g.rect(4, 6 + b, 3, 2, '#FF4FD8'); g.p(4, 6 + b, '#2D1A62'); g.p(5, 8 + b, '#FFC46B'); }
+  } },
+  metronome: { w: 9, h: 12, draw(g, f) { // le bras bat pendant le travail
+    g.spr('metronome', 0, 0);
+    const s = studying() ? [-3, -2, 0, 2, 3, 2, 0, -2][f % 8] : 0;
+    g.line(4, 9, 4 + s, 1, '#FFF7FE'); g.p(4 + Math.round(s * .5), 5, '#FFC46B');
+  } },
+  bouilloire: { w: 12, h: 17, draw(g, f, n) { // elle fume pendant les pauses
+    g.spr('bouilloire', 0, 9);
+    if (onBreak()) for (let k = 0; k < 3; k++) { const t = (f + k * 4) % 12; if (t < 10) g.rect(9 + Math.round(Math.sin((f + k * 3) * .5)), 10 - (t * .9 | 0), 2, 1, t < 6 ? (n ? '#E7CFF5' : '#C9A6E4') : (n ? '#8E5BB5' : '#E7CFF5')); }
+  } },
+  consoleRetro: { w: 14, h: 14, draw(g, f) { // l'écran ne s'allume que pendant les pauses : un petit bonhomme saute un bloc
+    g.spr('consoleTv', 0, 0);
+    if (!onBreak()) return g.p(4, 6, '#4B1A72');
+    g.rect(3, 6, 7, 4, '#241050'); g.rect(3, 9, 7, 1, '#4FE3B0'); g.p(7, 8, '#FFC46B');
+    const x = 3 + f % 7, up = x >= 6 && x <= 8;
+    g.p(x, up ? 6 : 7, '#FF4FD8'); g.p(x, up ? 7 : 8, '#FF4FD8');
+  } },
+  carillon: { w: 11, h: 15, draw(g, f) { // il bouge et tinte quand le son Vent est allumé
+    const w = S.vol.wind > 0;
+    g.p(5, 0, '#2D1A62'); g.rect(1, 1, 9, 1, '#8E5BB5');
+    [[2, 6], [4, 8], [6, 7], [8, 5]].forEach(([x, l], i) => {
+      const s = w && Math.sin(f * .6 + i * 1.7) > .3 ? 1 : 0;
+      g.p(x, 2, '#C9A6E4'); g.rect(x + s, 3, 1, l, '#4FE3FF'); g.p(x + s, 3, '#BFF6FF'); g.p(x + s, 2 + l, '#2D1A62');
+    });
+    const c = w ? Math.round(Math.sin(f * .5)) : 0;
+    g.line(5, 2, 5 + c, 11, '#C9A6E4'); g.rect(4 + c, 12, 3, 2, '#FF4FD8');
+    if (w && f % 6 < 2) g.p(1 + f * 7 % 9, f % 3, '#FFC46B');
+  } },
+  veilleuse: { w: 16, h: 15, draw(g, f, n) { // elle s'allume quand le compagnon dort
+    const on = petState() === 'sleeping';
+    if (on) g.halo(8, 8, 7 + (f % 16 < 8 ? 0 : 1), n ? '#4B1A72' : '#BFF6FF');
+    g.spr('champignon', 3, 4, on ? { P: '#4FE3FF', w: '#FFF7FE' } : {});
+  } },
+  carnivore: { w: 14, h: 14, draw(g, f) { // elle croque une mouche à chaque pomodoro fini
+    const n = dayStats().pomos;
+    if (this.n !== n) { if (this.n != null) this.t0 = f; this.n = n; }
+    const eat = this.t0 != null && f >= this.t0 && f - this.t0 < 16;
+    g.spr('carnivoreTige', 3, 7);
+    g.spr(eat && f % 4 < 2 ? 'carnivoreFermee' : 'carnivoreBouche', 3, 0);
+    if (!eat) { const x = 1 + Math.round(1 + Math.sin(f * .4)), y = 1 + Math.round(1.5 + Math.cos(f * .55) * 1.5); g.p(x, y, '#2D1A62'); if (f % 2) g.p(x, y - 1, '#BFF6FF'); }
+  } },
+  boite: { w: 15, h: 14, draw(g, f) { // drapeau levé et lettre qui dépasse quand le bilan du mois attend
+    if (f % 16 === 0 || this.w == null) this.w = mailWaiting();
+    g.spr('boite', 0, 0); g.rect(13, 3, 1, 7, '#2D1A62');
+    if (!this.w) return g.rect(13, 8, 2, 2, '#C9A6E4');
+    g.rect(13, 2, 2, 2, '#FF4F6D');
+    const b = f % 8 < 4 ? 0 : 1; g.rect(3, 1 + b, 6, 3, '#FFF7FE'); g.p(5, 2 + b, '#FF4FD8'); g.p(6, 2 + b, '#FF4FD8');
+  } },
+  maneki: { w: 11, h: 12, draw(g, f) { // il agite la patte quand tu gagnes des pièces
+    g.spr('maneki', 0, 0);
+    const y = Date.now() - coinAt < 3000 ? (f % 4 < 2 ? 1 : 3) : 2;
+    g.rect(7, y, 4, 4, '#2D1A62'); g.rect(8, y + 1, 2, 2, '#FFF7FE');
+  } },
   enceinte: { w: 12, h: 18, draw(g, f) { // la membrane bat et des notes s'envolent quand la musique lofi joue
     g.spr('enceinte', 2, 6);
     if (!(S.vol.lofi > 0)) return;
@@ -1308,8 +1432,28 @@ const DECOR = {
   losangesGuir:{ season: 'carnaval', name: 'Guirlande arlequin', icon: 'losange', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('losange', 3, ['','PC','Po','Pg'][i % 4]))) },
   masques:     { season: 'carnaval', name: 'Masques', icon: 'masque', price: 100, html: sp('masque', 'right:5%;top:44%', 2) + sp('masque', 'right:7%;top:51%', 2, '', 'PC') },
   cotillons:   { season: 'carnaval', name: 'Cotillons', icon: 'chapeauFete', price: 70, html: sp('chapeauFete', 'left:2%;bottom:14px') + sp('confetti', 'left:11%;bottom:8px') },
+  // déco vivante : elle suit ta semaine, le minuteur, les sons et ton compagnon
+  grues:       { spot: 'plafond', name: 'Grues en papier', icon: 'grue', price: 150, html: `<span class="d hang">${pxa('grues')}</span>` },
+  carte:       { spot: 'murD', name: 'Carte et punaises', icon: 'carte', price: 160, html: spa('carte', 'right:5%;top:29%') },
+  polaroids:   { spot: 'murG', name: 'Polaroïds', icon: 'polaroid', price: 140, html: spa('polaroids', 'left:3%;top:14%') },
+  coucou:      { spot: 'murG', name: 'Coucou', icon: 'coucou', price: 180, html: spa('coucou', 'left:6%;top:9%') },
+  metronome:   { spot: 'bureau', name: 'Métronome', icon: 'metronome', price: 110, html: `<div class="d ledge desk">${pxa('metronome')}</div>` },
+  bouilloire:  { spot: 'bureau', name: 'Bouilloire', icon: 'bouilloire', price: 100, html: `<div class="d ledge desk">${pxa('bouilloire')}</div>` },
+  maneki:      { spot: 'bureau', name: 'Chat porte-bonheur', icon: 'maneki', price: 140, html: `<div class="d ledge desk">${pxa('maneki')}</div>` },
+  consoleRetro:{ spot: 'solD', name: 'Console rétro', icon: 'consoleTv', price: 220, html: spa('consoleRetro', 'right:18%;bottom:22px') },
+  carillon:    { spot: 'plafond', name: 'Carillon à vent', icon: 'carillon', price: 130, html: `<span class="d hang">${pxa('carillon')}</span>` },
+  veilleuse:   { spot: 'solG', name: 'Veilleuse champignon', icon: 'champignon', price: 120, html: spa('veilleuse', 'left:23%;bottom:20px') },
+  carnivore:   { spot: 'rebord', name: 'Plante carnivore', icon: 'carnivore', price: 120, html: spa('carnivore', sillL()) },
+  boite:       { spot: 'murD', name: 'Boîte aux lettres', icon: 'boite', price: 150, html: `<button class="d boite" data-mail style="right:6%;top:30%" aria-label="Boîte aux lettres : le bilan du mois">${pxa('boite')}</button>` },
+  coussins:    { spot: 'solG', name: 'Coussins de sol', icon: 'coussins', price: 90, html: sp('coussins', 'left:22%;bottom:16px') },
+  poissonsGuir:{ season: 'avril', name: 'Guirlande de poissons', icon: 'poissonPapier', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('poissonPapier', 3, ['', 'CP', 'Co', 'Cg'][i % 4]))) },
+  poissonDos:  { season: 'avril', name: 'Poisson farceur', icon: 'poissonPapier', price: 40, html: sp('poissonPapier', 'left:calc(var(--px) + 1.2em);bottom:calc(24px + 1.4em)', 3, '', 'CP') }, // collé sur le compagnon (bottom: = dessiné devant lui)
+  crepes:      { spot: 'rebord', season: 'chandeleur', name: 'Pile de crêpes', icon: 'crepes', price: 60, html: sp('crepes', sillL()) },
+  poele:       { season: 'chandeleur', name: 'Poêle à crêpes', icon: 'poele', price: 70, html: sp('poele', 'left:5%;top:46%') },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
+  tapisArc:    { name: 'Tapis arc-en-ciel', price: 150, rug: 'arcEnCiel' },
+  tapisDamier: { name: 'Tapis damier néon', price: 150, rug: 'damier' },
 };
 
 // ---------- Boutique : ambiances et thèmes ----------
@@ -1634,6 +1778,12 @@ const FLAT_PX = {
   '[data-chambre=zen]': {
     wall: pxTile(14, 14, (x, y) => x === 13 || y === 13 ? '#F4B5E8' : '#FBE9FF'),
     floor: pxTile(24, 12, (x, y) => x === 23 || y === 11 ? '#8FF0FF' : '#BFF6FF') },
+  '.scene[data-saison=chandeleur]': { // carreaux de cuisine
+    wall: pxTile(10, 10, (x, y) => x === 9 || y === 9 ? '#FFD99A' : x === 1 && y === 1 ? '#FFF7FE' : '#FBE9FF'),
+    floor: boards(6, '#FFC46B', '#E8943A') },
+  '.scene[data-saison=avril]': { // petits poissons de papier
+    wall: pxTile(24, 24, (x, y) => { const ch = SPR.poissonPapier[y - 9]?.[x - 7]; return ch && ch !== '.' ? (ch === 'k' ? '#F4B5E8' : '#FBE9FF') : '#D9F7FF'; }),
+    floor: boards(6, '#E7CFF5', '#D9BDEE') },
   '.scene[data-saison=printemps]': {
     wall: pxTile(16, 16, (x, y) => { // petites fleurs : cœur ambre, pétales roses
       for (const [a, b, c] of [[4, 4, '#FF8FE6'], [12, 12, '#FFB8EE']]) { const d = Math.abs(x - a) + Math.abs(y - b); if (!d) return '#FFD99A'; if (d === 1) return c; }
@@ -1687,7 +1837,10 @@ function roomCSS() { // une feuille de style générée : jour, puis nuit (body.
 const rugCache = {};
 const rugBg = c => `background: ${rugCache[c] ||= pxURL(60, 12, (x, y) => { // tapis rond en pixels : bord, liseré clair, centre
   const d = ((x + .5 - 30) / 30) ** 2 + ((y + .5 - 6) / 6) ** 2, e = ((x + .5 - 30) / 25) ** 2 + ((y + .5 - 6) / 4.2) ** 2, f = ((x + .5 - 30) / 22) ** 2 + ((y + .5 - 6) / 3.2) ** 2;
-  return d > 1 ? '' : e > 1 ? mixHex(c, LINE, .35) : f > 1 ? mixHex(c, '#FFFFFF', .5) : c;
+  if (d > 1) return '';
+  if (c === 'arcEnCiel') return e > 1 ? '#2D1A62' : ['#8E5BB5', '#4FE3FF', '#4FE3B0', '#FFC46B', '#FF4FD8'][Math.min(4, (1 - Math.sqrt(e)) * 5 | 0)];
+  if (c === 'damier') return e > 1 ? '#4FE3FF' : ((x >> 2) + (y >> 1)) % 2 ? '#241050' : '#FF4FD8';
+  return e > 1 ? mixHex(c, LINE, .35) : f > 1 ? mixHex(c, '#FFFFFF', .5) : c;
 })} center / 100% 100% no-repeat`;
 // Vues en une seule image de pixels (96 × 48, étirée à la taille de la fenêtre), dessinées par roomCSS : t(x, y) = couleur
 const hash2 = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return (h ^ h >>> 16) >>> 0; }; // pseudo-hasard sans motif visible
@@ -2164,6 +2317,7 @@ function setVol(k, v, keep = true) { // keep = false : extrait de la boutique, l
 // ---------- Gains ----------
 function addCoins(n, why) { // toute variation de pièces passe par ici (historique dans Réglages)
   if (!n) return;
+  if (n > 0) coinAt = Date.now();
   S.coins += n; S.tx.unshift({ at: Date.now(), n, why });
   S.tx.length = Math.min(S.tx.length, CFG.txMax);
 }
@@ -2240,7 +2394,7 @@ function tick() {
   saveTimer(); renderTimer();
 }
 function phaseEnd() {
-  pause(); beep(); let next = false;
+  pause(); beep(); let next = false; phaseAt = Date.now();
   if (T.phase === 'work') {
     endFocus(true);
     if (T.mode !== 'pomodoro') setPhase('work');
@@ -3018,6 +3172,12 @@ document.addEventListener('click', e => {
   }
   if (ds.seasonStep) stepSeason(+ds.seasonStep);
   if (ds.oeuf) findEgg(+ds.oeuf);
+  if (ds.mail != null && !b.closest('#decoScene')) { // boîte aux lettres : ouvre le bilan du mois
+    if (mailWaiting()) { S.mailRead = today().slice(0, 7); PXANIM.boite.w = false; save(); }
+    $('.tabs [data-tab="statsTab"]').click();
+    if ($('#monthCard').hidden) toast(`📭 Pas de lettre pour l'instant : ${nameOf(S.species)} t'écrira ton bilan au début du mois.`);
+    else $('#monthCard').scrollIntoView({ behavior: 'smooth' });
+  }
   if (ds.tryDecor) { tryDecor = tryDecor === ds.tryDecor ? null : ds.tryDecor; renderShop(); }
   if (ds.decor) {
     tryDecor = null;
