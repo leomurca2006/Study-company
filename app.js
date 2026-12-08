@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 // ---------- Équilibrage (toutes les valeurs de gains, plafonds et seuils) ----------
 const CFG = {
-  minSession: 5,        // min : en dessous, une session abandonnée garde ses pièces mais n'entre pas dans l'historique
+  minSession: 5,        // min : en dessous, une session abandonnée compte dans les stats mais n'ouvre pas le bilan
   chronoFull: 25,       // min : un chrono terminé compte comme session complète à partir de là
   coinsFull: 10,        // pièces bonus par session complète (sans abandon)
   coinsPerDay: 300,     // plafond de pièces gagnées en révisant, par jour
@@ -2421,8 +2421,9 @@ function endFocus(full) { // fin d'une session de concentration : gains, histori
   const sec = T.pending; T.pending = 0;
   const long = sec >= CFG.minSession * 60;
   credit(sec, full && long, T.sub); // abandonner garde toujours ce qui a été gagné
-  if (!full && !long) return; // trop court pour l'historique et le bilan
-  S.sessions.push({ at: Date.now(), date: today(), sec: Math.round(sec), sub: +T.sub || null, goal: T.goal, full, result: null, feel: null });
+  // toute minute travaillée (chrono, pomodoro, temps libre) entre dans l'historique, d'où viennent les stats semaine/mois/matières
+  if (sec >= 60 || full) S.sessions.push({ at: Date.now(), date: today(), sec: Math.round(sec), sub: +T.sub || null, goal: T.goal, full, result: null, feel: null });
+  if (!full && !long) return; // trop court pour le bilan
   $('#goalInput').value = '';
   happyUntil = Date.now() + 8000; if (full) partyUntil = Date.now() + 30000; say('end'); openDebrief();
 }

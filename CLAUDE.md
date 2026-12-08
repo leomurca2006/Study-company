@@ -95,7 +95,7 @@ Single script, organised top to bottom:
    - It ticks with `Date.now()` deltas, so throttled background tabs stay accurate. `phaseEnd()` handles the pomodoro work/short/long cycle.
    - Notifications (end of a phase, only when the tab is hidden) are asked for once per device, on the first start of a timer: `localStorage['jardin_notif']` records that the question was asked, so it never comes back, even if the browser forgets the answer.
    - It is saved separately in `localStorage['jardin_timer']` on every tick. On load, a running countdown resumes and its first tick catches up the time spent closed. A running chrono is restored paused.
-   - `endFocus(full)` ends a focus session. It always credits the time (abandoning keeps what was earned). Under `CFG.minSession` minutes an abandoned session stops there; otherwise it logs to `S.sessions` and opens the `#debrief` dialog.
+   - `endFocus(full)` ends a focus session. It always credits the time (abandoning keeps what was earned). Every session of at least 1 minute (any mode: chrono, pomodoro, libre) is logged to `S.sessions`, which feeds the week/month/heatmap/subject/exam stats. Only full sessions or those of `CFG.minSession` minutes or more open the `#debrief` dialog.
    - Pomodoro: `T.count` counts finished pomodoros of the series; `phaseEnd()` stops the series at `S.cfg.rounds`, and abandoning resets it. Pauses during work are tracked in `T.pauseSec` / `T.pausedAt`, and `T.charged` holds the coins already taken by `chargePause()`. `setPhase()` resets all three.
    - The companion's dialogue comes from `LINES` through `say(kind)` (no consecutive repeat). Its animation state is `data-state` on `.pet.main`, from `petState()`.
 7. **Rendering**:
