@@ -577,15 +577,16 @@ function addPA(n) { // annonce les nouveaux niveaux
   if (lv > levelOf(pa)) { say('level'); toast(`💗 Niveau ${lv} d'amitié avec ${nameOf(sp)} ! Débloqué : ${unlockText(LEVEL_UNLOCKS[lv])}`); }
   return n;
 }
-// -25 % des PA du compagnon actif par tranche de 15 h sans réviser (S.decayed = tranches déjà retirées)
-const decayAfter = (pa, n) => Math.floor(pa * (1 - CFG.decayRate) ** n);
+// -25 % des PA du compagnon actif par tranche de 15 h sans réviser (S.decayed = tranches déjà retirées),
+// sans jamais redescendre sous le début du niveau atteint
+const decayAfter = (pa, n) => Math.max(LEVELS[levelOf(pa) - 1], Math.floor(pa * (1 - CFG.decayRate) ** n));
 function applyDecay() {
   const due = Math.floor((Date.now() - S.lastStudyAt) / (CFG.decayHours * 36e5)) - S.decayed;
   if (!(due > 0)) return false;
   S.decayed += due;
   const pa = S.friend[S.species] || 0;
   S.friend[S.species] = decayAfter(pa, due);
-  if (pa) toast(`💔 ${nameOf(S.species)} se sentait seul : l'amitié a baissé de ${pa - S.friend[S.species]} PA. Une session et ça repart !`);
+  if (pa > S.friend[S.species]) toast(`💔 ${nameOf(S.species)} se sentait seul : l'amitié a baissé de ${pa - S.friend[S.species]} PA. Une session et ça repart !`);
   save(); return true;
 }
 const daysTo = d => dayNum(d) - dayNum(today());
@@ -2773,7 +2774,7 @@ function renderTuto() {
     `<h2 id="tutoTitle">🌷 Bienvenue dans la Chambre d'Étude</h2>
       <p>Ici, tu révises avec un minuteur et un petit compagnon qui t'encourage.</p>
       <p>⏱️ Chaque minute de révision rapporte des pièces 🪙, fait couver tes œufs 🥚 et renforce votre amitié 💗.</p>
-      <p>💗 10 min de révision = 10 % d'un niveau d'amitié. Mais attention : après ${CFG.decayHours} h sans réviser, ton compagnon perd ${CFG.decayRate * 100} % de son amitié.</p>
+      <p>💗 10 min de révision = 10 % d'un niveau d'amitié. Mais attention : après ${CFG.decayHours} h sans réviser, ton compagnon perd ${CFG.decayRate * 100} % de son amitié, sans jamais redescendre de niveau.</p>
       <p>🔥 Coche « Je suis là » chaque jour pour faire grandir ta série et gagner des cadeaux.</p>`,
     `<h2 id="tutoTitle">🐾 Choisis ton premier compagnon</h2>
       <div class="grid tuto-picks">${['pingouin', 'chat', 'lapin'].map(k => `<button class="coll ${tuto.pick === k ? 'sel' : ''}" data-tuto-pick="${k}" aria-pressed="${tuto.pick === k}" style="--r:${RARITY.commun.color}">${petSVG(k)}<b>${SPECIES[k].name}</b></button>`).join('')}</div>
@@ -3404,7 +3405,7 @@ console.assert(prevMonth('2027-01') === '2026-12' && prevMonth('2026-11') === '2
 console.assert(fmt(65) === '01:05' && fmt(3661) === '1:01:01', 'fmt');
 console.assert(levelOf(0) === 1 && levelOf(99) === 1 && levelOf(100) === 2 && levelOf(900) === 10, 'levelOf');
 console.assert(eventOf('2026-11-07') === monthEvent('2026-11-07') && eventOf('2026-11-08') === CALM && monthEvent('2026-11-01') !== monthEvent('2026-12-01'), 'événement mensuel');
-console.assert(decayAfter(100, 1) === 75 && decayAfter(100, 2) === 56 && decayAfter(0, 3) === 0, 'baisse d\'amitié');
+console.assert(decayAfter(90, 1) === 67 && decayAfter(90, 2) === 50 && decayAfter(0, 3) === 0 && decayAfter(590, 1) === 500 && decayAfter(500, 3) === 500, 'baisse d\'amitié');
 const perRarity = r => COLL.filter(k => SPECIES[k].rarity === r && SPECIES[k].egg !== false).length;
 console.assert([['commun', 5], ['peuCommun', 5], ['rare', 4], ['epique', 4], ['legendaire', 3], ['mythique', 3]].every(([r, n]) => perRarity(r) === n) && SPECIES.hibou.egg === false, 'compagnons par rareté');
 console.assert(Object.keys(EGGS).every(r => RARITY[r]) && Object.values(STREAK_REWARDS).every(r => !r.pet || SPECIES[r.pet]), 'œufs et paliers de série');
