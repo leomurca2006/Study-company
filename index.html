@@ -8,6 +8,8 @@
 <title>Chambre d'Étude</title>
 <meta name="theme-color" content="#FBE9FF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -51,6 +53,7 @@
         <button class="badge" id="streakBadge" title="Série : coche ta présence chaque jour. 7 j : 50 🪙 · 14 j : accélérateur d'œuf · 30 j : compagnon exclusif · 90 j : 500 🪙"></button>
         <div class="bubble" id="bubble"></div>
       </div>
+      <div class="room-strip" id="roomStrip" aria-live="off" hidden></div>
 
       <div class="study-row">
       <div class="friend"><div class="friend-head"><b></b><span></span></div><div class="progress" role="progressbar" aria-label="Amitié" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>
@@ -61,6 +64,8 @@
       <div class="controls">
         <button id="startBtn" class="btn primary" title="Raccourci : Espace" aria-keyshortcuts="Space">Démarrer</button>
         <button id="stopBtn" class="btn">Abandonner</button>
+        <button id="breakCardsBtn" class="btn" hidden>📇 Réviser</button>
+        <button id="gameBtn" class="btn" hidden title="Mini-jeu de la pause : attrape les étoiles avec ton compagnon">🎮 Jouer</button>
         <button id="focusBtn" class="btn" title="Raccourci : F (Échap pour quitter)" aria-keyshortcuts="F">🎯 Concentration</button>
         <button id="treatBtn" class="btn" title="Ton compagnon est content et son amitié ne baisse pas pendant 15 h">🍪 Friandise · 20 🪙</button>
       </div>
@@ -114,6 +119,24 @@
         <p class="hint">Enregistre ta chambre actuelle (chambre, vue, saison et déco à sa place) pour la remettre d'un clic.</p>
       </div>
       <div class="card">
+        <h2>🔗 Chambres d'amis</h2>
+        <div id="shareBox"></div>
+        <form id="visitForm" class="row">
+          <input id="visitCode" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code d'une chambre" aria-label="Code de la chambre à visiter">
+          <button class="btn primary">👀 Visiter</button>
+        </form>
+        <p class="hint">Ton ami·e voit ta chambre et ton compagnon, jamais ton nom ni tes révisions.</p>
+      </div>
+      <div class="card">
+        <h2>👥 Salle d'étude</h2>
+        <div id="roomBox"></div>
+        <form id="roomForm" class="row">
+          <input id="roomCodeIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code d'une salle" aria-label="Code de la salle d'étude à rejoindre">
+          <button class="btn">🚪 Rejoindre</button>
+        </form>
+        <p class="hint">Révisez « ensemble » : chacun voit les compagnons de la salle et s'ils révisent ou font une pause, rien d'autre (ni nom, ni message).</p>
+      </div>
+      <div class="card">
         <h2>💕 La petite amie du pingouin</h2>
         <div id="partnerCard"></div>
       </div>
@@ -129,7 +152,8 @@
       <div class="row deco-tools"><select id="shopSeason" data-season-pick aria-label="Saison de la chambre"></select>
         <button class="btn" data-deco-move aria-pressed="false">✥ Déplacer la déco</button>
         <button class="btn" data-deco-reset>↺ Remettre en place</button>
-        <button class="btn" data-hide-pets aria-pressed="false">🙈 Cacher les compagnons</button></div>
+        <button class="btn" data-hide-pets aria-pressed="false">🙈 Cacher les compagnons</button>
+        <button class="btn" data-photo>📸 Photo</button></div>
       <p class="preview-note" id="decoNote"></p>
     </div>
     <div class="card">
@@ -147,6 +171,15 @@
     <div class="card">
       <h2>Missions du jour</h2>
       <div id="missionList"></div>
+    </div>
+    <div class="card">
+      <h2>Quête de la semaine</h2>
+      <div id="questList"></div>
+    </div>
+    <div class="card" id="adventCard" hidden>
+      <h2>Calendrier de l'Avent</h2>
+      <p class="hint">Une case par jour de révision, du 1er au 24 décembre. Un jour révisé mais oublié s'ouvre encore plus tard.</p>
+      <div id="adventGrid" class="advent"></div>
     </div>
   </section>
 
@@ -185,6 +218,9 @@
       <h2 id="reviewTitle"></h2>
       <div class="review-row"><div class="review-pet" id="reviewPet"></div><p id="reviewText"></p></div>
     </div>
+    <div class="card year-card" id="yearCard" hidden>
+      <button class="btn primary wide" data-year-open id="yearBtn"></button>
+    </div>
     <div class="card" id="monthCard" hidden>
       <h2 id="monthTitle"></h2>
       <div class="stats wide" id="monthTiles"></div>
@@ -218,6 +254,7 @@
       <div class="card-head"><h2>📈 Temps de révision</h2>
         <div class="modes"><button data-range="7">7 jours</button><button data-range="30">30 jours</button></div></div>
       <div class="week" id="weekBars"></div>
+      <p class="hint" id="bestHours" hidden></p>
     </div>
     <div class="card">
       <h2>🗓️ Mon année</h2>
@@ -241,6 +278,7 @@
         <label>🚗 Voitures <input type="range" min="0" max="1" step="0.01" data-vol="cars"></label>
         <label>☕ Café <input type="range" min="0" max="1" step="0.01" data-vol="cafe"></label>
         <label>🌲 Forêt <input type="range" min="0" max="1" step="0.01" data-vol="foret"></label>
+        <label>🔥 Feu de cheminée <input type="range" min="0" max="1" step="0.01" data-vol="feu"></label>
         <label>🔔 Alerte de fin <input type="range" min="0" max="1" step="0.01" id="alertVol"></label>
       </div>
       <button id="nightBtn2" class="btn wide">🌙 Passer en mode nuit</button>
@@ -278,6 +316,8 @@
       <label class="field left">Taille du texte <select id="fontSize">
         <option value="0.9">Petite</option><option value="1">Normale</option><option value="1.15">Grande</option><option value="1.3">Très grande</option>
       </select></label>
+      <label class="field left"><input id="autoNight" type="checkbox"> 🌙 Nuit automatique (de 20 h à 7 h)</label>
+      <button class="btn" id="installBtn" hidden>📲 Installer l'appli</button>
       <p class="hint">Le mode nuit se change avec le bouton 🌙 en haut, les sons et le son de fin dans l'onglet Outils, les thèmes de couleurs dans la Boutique.</p>
     </div>
     <div class="card">
@@ -378,6 +418,24 @@
   <div class="hatch-stage" id="hatchStage"></div>
   <p id="hatchMsg" class="hatch-msg" role="status"></p>
   <button class="btn primary wide" data-hatch-ok>Super !</button>
+</dialog>
+
+<dialog id="gameDlg" aria-labelledby="gameTitle">
+  <button class="deck-close" data-game-close aria-label="Fermer le mini-jeu">✕</button>
+  <h2 id="gameTitle">⭐ Attrape les étoiles</h2>
+  <p class="game-info"><b id="gameScore"></b><b id="gameLeft"></b></p>
+  <div class="game" id="gameField" tabindex="0" aria-label="Terrain : déplace ton compagnon avec les flèches (ou A/Q et D), ou en glissant le doigt"></div>
+  <p id="gameMsg" class="hatch-msg" role="status"></p>
+  <button id="gameAgain" class="btn primary wide" hidden>Rejouer</button>
+</dialog>
+
+<dialog id="yearDlg" class="year-dlg" aria-labelledby="yearTitle"><div id="yearBody"></div></dialog>
+
+<dialog id="friendDlg" aria-labelledby="friendTitle">
+  <button class="deck-close" data-friend-close aria-label="Fermer la chambre">✕</button>
+  <h2 id="friendTitle">🏠 Chambre de ton ami·e</h2>
+  <div class="scene friend-room" id="friendScene" inert aria-hidden="true"><div class="room"></div></div>
+  <p class="hint" id="friendWhen"></p>
 </dialog>
 
 <div id="toast" class="toast" role="status"></div>

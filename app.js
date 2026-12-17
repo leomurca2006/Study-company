@@ -18,13 +18,30 @@ const CFG = {
   examSoon: 14,         // jours : le compagnon parle de l'examen à partir de là
   cardDays: [0, 1, 3, 7, 15], // fiches : jours avant de revoir une carte de la boîte 0 à 4 (répétition espacée)
   cardImportMax: 2000,  // fiches importées au plus d'un coup (la sauvegarde tient dans le navigateur)
+  breakCards: 5,        // fiches à revoir proposées au début d'une pause de pomodoro
   treatPrice: 20,
+  tabAway: 20,          // s : onglet quitté pendant le travail au moins ce temps → le compagnon le remarque au retour (sans pénalité)
   favMax: 10,           // chambres préférées enregistrées au plus (Collection)
+  roomBeat: 20, roomIdle: 300, roomMax: 8, // salle d'étude : un envoi + une lecture toutes les 20 s ; onglet caché 5 min hors minuteur → en veille ; 8 compagnons au plus (comme limit 8 dans room_members())
+  shinyOdds: 0.02, shinyDupOdds: 0.15, // œuf : nouveau compagnon chromatique ; doublon qui rend chromatique un compagnon déjà là (sinon remboursé)
+  nightFrom: 20, nightTo: 7, // h : nuit automatique (Réglages) de 20 h à 7 h
+  earlyHour: 9,         // mission « Réviser avant 9 h » : une session commencée avant cette heure
+  bestHourMin: 120,     // min sur 30 jours : en dessous, pas de « meilleure heure » dans les Stats (trop peu de données)
+  questReward: 120,     // pièces de la quête de la semaine (en plus d'un accélérateur d'œuf)
+  gameSec: 30, gameStars: 5, gameMaxCoins: 3, // mini-jeu de la pause : 30 s au plus, 1 pièce toutes les 5 étoiles, 3 au plus (une partie récompensée par pause, jamais d'amitié)
+  adventSpare: 50,      // Calendrier de l'Avent : pièces à la place d'un gel (réserve pleine) ou d'un objet déjà possédé
   eggHunt: 5,           // Pâques : pièces par œuf trouvé (3 œufs cachés par jour)       // friandise : le compagnon est content et son amitié ne baisse pas pendant CFG.decayHours
 };
 const LEVELS = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900]; // PA cumulés pour atteindre les niveaux 1 à 10 (100 PA = 100 min par niveau)
 // Série = jours d'affilée où le joueur coche « Je suis là » ; récompenses quand la série atteint ces paliers
 const STREAK_REWARDS = { 7: { coins: 50 }, 14: { boost: 1 }, 30: { pet: 'hibou' }, 60: { pet: 'escargot' }, 90: { coins: 500 } };
+// Calendrier de l'Avent (décembre) : récompense de la case du jour 1 à 24 ; les objets de déco sont exclusifs (lock dans DECOR)
+const ADVENT = [{ coins: 20 }, { coins: 25 }, { coins: 30 }, { decor: 'bouleNeige' }, { coins: 25 }, { boost: 1 }, { coins: 35 }, { decor: 'sucresOrge' },
+  { coins: 30 }, { freeze: 1 }, { coins: 40 }, { decor: 'couronneNoel' }, { coins: 30 }, { coins: 35 }, { coins: 40 }, { decor: 'renne' },
+  { coins: 35 }, { boost: 1 }, { coins: 40 }, { decor: 'painEpice' }, { coins: 45 }, { freeze: 1 }, { coins: 50 }, { decor: 'etoileNoel' }];
+// cases qu'on peut ouvrir à la date du jour : jours de décembre déjà arrivés où au moins une session est enregistrée
+const adventOpenable = (sessions, date) => date.slice(5, 7) !== '12' ? [] : [...new Set(sessions.map(x => x.date)
+  .filter(d => d && d.slice(0, 8) === date.slice(0, 8) && d <= date).map(d => +d.slice(8)).filter(n => n >= 1 && n <= 24))].sort((x, y) => x - y);
 const levelOf = pa => LEVELS.filter(x => pa >= x).length;
 const PRESETS = { classique: [25, 5, 15], long: [50, 10, 20], intense: [90, 20, 30] }; // travail, pause, grande pause
 
@@ -46,6 +63,26 @@ const MISSION_POOL = [
   { id: 'pomo2',  text: 'Terminer 2 pomodoros',            key: 'pomos',    goal: 2,   reward: 20 },
   { id: 'pomo4',  text: 'Terminer 4 pomodoros',            key: 'pomos',    goal: 4,   reward: 40 },
   { id: 'subj2',  text: 'Réviser 2 matières différentes',  key: 'subjects', goal: 2,   reward: 25 },
+  { id: 'cards10', text: 'Réviser 10 fiches',              key: 'cards',    goal: 10,  reward: 20 },
+  { id: 'todo3',  text: 'Cocher 3 tâches',                 key: 'todos',    goal: 3,   reward: 20 },
+  { id: 'clean1', text: 'Finir une série sans pause payante', key: 'cleanSeries', goal: 1, reward: 40 },
+  { id: 'early',  text: `Réviser avant ${CFG.earlyHour} h`, key: 'early',   goal: 1,   reward: 30 },
+];
+// Quête de la semaine : 5 étapes du lundi au dimanche, mesurées sur les sessions de la semaine (ss) ; d = rang de difficulté (le week-end toujours en dernier)
+const qMin = ss => ss.reduce((a, s) => a + s.sec, 0) / 60, qDays = ss => new Set(ss.map(s => s.date)).size;
+const qSubs = ss => new Set(ss.map(s => s.sub).filter(Boolean)).size, qFull = ss => ss.filter(s => s.full).length;
+const QUEST_POOL = [
+  { id: 'q2sub',    d: 1, goal: 2,   val: qSubs, text: 'Réviser 2 matières différentes' },
+  { id: 'q5ses',    d: 2, goal: 5,   val: ss => ss.length, text: 'Faire 5 sessions' },
+  { id: 'q2h',      d: 2, goal: 120, val: qMin, min: true, text: 'Réviser 2 h cette semaine' },
+  { id: 'q3days',   d: 3, goal: 3,   val: qDays, text: 'Réviser 3 jours différents' },
+  { id: 'q3full',   d: 3, goal: 3,   val: qFull, text: 'Terminer 3 sessions complètes' },
+  { id: 'qweekend', d: 8, goal: 1,   val: ss => +ss.some(s => (dayNum(s.date) + 3) % 7 >= 5), text: 'Réviser le week-end' },
+  { id: 'q3sub',    d: 4, goal: 3,   val: qSubs, text: 'Réviser 3 matières différentes' },
+  { id: 'q50',      d: 5, goal: 50,  val: ss => Math.max(0, ...ss.map(s => s.sec)) / 60, min: true, text: "Une session de 50 min d'affilée" },
+  { id: 'q4h',      d: 6, goal: 240, val: qMin, min: true, text: 'Réviser 4 h cette semaine' },
+  { id: 'q5days',   d: 7, goal: 5,   val: qDays, text: 'Réviser 5 jours différents' },
+  { id: 'q6full',   d: 7, goal: 6,   val: qFull, text: 'Terminer 6 sessions complètes' },
 ];
 
 const today = () => new Date().toLocaleDateString('sv'); // AAAA-MM-JJ, heure locale
@@ -57,6 +94,15 @@ function missionsOf(d) { // 3 missions différentes, les mêmes toute la journé
   for (let i = 0; i < 3; i++) { n = (n * 9301 + 49297) % 233280; out.push(pool.splice(n % pool.length, 1)[0]); }
   return out;
 }
+const mondayOf = d => { const n = dayNum(d); return new Date((n - (n + 3) % 7) * 864e5).toISOString().slice(0, 10); }; // le 1er janvier 1970 était un jeudi
+function questOf(monday) { // 5 étapes différentes, les mêmes toute la semaine, de la plus facile à la plus dure
+  let n = dayNum(monday); const pool = [...QUEST_POOL], out = [];
+  for (let i = 0; i < 5; i++) { n = (n * 9301 + 49297) % 233280; out.push(pool.splice(n % pool.length, 1)[0]); }
+  return out.sort((a, b) => a.d - b.d);
+}
+const questVal = (step, sessions, monday) => step.val(sessions.filter(s => s.date >= monday && dayNum(s.date) - dayNum(monday) < 7));
+// une étape n'est finie que si la précédente l'est aussi (les étapes déjà remplies se valident en cascade)
+const questDone = (steps, sessions, monday) => { let ok = true; return steps.map(st => ok = ok && questVal(st, sessions, monday) >= st.goal); };
 const dayOffset = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString('sv'); }; // setDate : juste même aux changements d'heure
 const fmt = s => {
   s = Math.max(0, Math.round(s));
@@ -82,16 +128,17 @@ const DEFAULT = {
   owned: [], equip: { tete: null, yeux: null, cou: null }, partnerEquip: { tete: null, yeux: null, cou: null },
   species: 'pingouin', pets: ['pingouin'], names: {}, partner: false,
   decor: { owned: ['etagere', 'plante', 'tapisLav'], on: ['etagere', 'plante', 'tapisLav'] },
-  night: matchMedia('(prefers-color-scheme: dark)').matches, vol: { lofi: 0, rain: 0, wind: 0, cars: 0, cafe: 0, foret: 0 },
+  night: matchMedia('(prefers-color-scheme: dark)').matches, vol: { lofi: 0, rain: 0, wind: 0, cars: 0, cafe: 0, foret: 0, feu: 0 },
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], oeufs: { d: null, n: [] },
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, yearSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], shiny: [], quest: null, questsDone: 0, advent: null, oeufs: { d: null, n: [] }, autoNight: false, share: null, studyRoom: null,
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
 try { S = { ...structuredClone(DEFAULT), ...JSON.parse(rawSave || '{}') }; }
 catch { S = structuredClone(DEFAULT); store.set('jardin_corrompu', rawSave); } // garde une copie avant d'écraser
+S.autoNight = S.autoNight === true;
 S.cfg = { ...DEFAULT.cfg, ...S.cfg }; S.vol = { ...DEFAULT.vol, ...S.vol }; delete S.mood; delete S.moodAt; // anciens formats de sauvegarde
 const loadedAt = S.savedAt || 0; // date de la copie chargée, avant toute modification au démarrage
 let saveWarned = false;
@@ -106,13 +153,14 @@ const save = () => { // localStorage peut être plein ou indisponible (navigatio
 const CLOUD = { url: 'https://vyxgjihjbukpwoytomux.supabase.co', key: 'sb_publishable_ydN79sJDSeJltvu5yjneWw_GGN8B6aq' }; // clé publique : faite pour être visible
 const cloudOn = () => !!(CLOUD.url && CLOUD.key);
 let auth = null, pushT = null, cloudMsg = ''; // auth = session { access, refresh, exp, email, id }, gardée dans localStorage['jardin_auth']
+let roomT = null, roomSent = null, roomList = [], roomHidAt = 0, roomErr = '', roomKey = ''; // salle d'étude (voir roomBeat) : prochain battement, état envoyé, compagnons présents
 let cloudReady = false; // aucun envoi avant d'avoir comparé avec la copie en ligne (sinon un appareil en retard l'écraserait)
 try { auth = cloudOn() && JSON.parse(store.raw('jardin_auth')) || null; } catch {}
 async function sb(path, opts = {}) { // requête vers Supabase ; le jeton de session est joint quand on est connecté
   const headers = { apikey: CLOUD.key, 'Content-Type': 'application/json', ...(auth && !opts.anon ? { Authorization: `Bearer ${auth.access}` } : {}), ...opts.headers };
   const r = await fetch(CLOUD.url.replace(/\/$/, '') + path, { ...opts, headers });
   const body = await r.json().catch(() => null);
-  if (!r.ok) throw Object.assign(new Error(body?.msg || body?.error_description || body?.message || `erreur ${r.status}`), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(body?.msg || body?.error_description || body?.message || `erreur ${r.status}`), { status: r.status, code: body?.code });
   return body;
 }
 function setAuth(t) { // t = réponse de /auth/v1/token ou /auth/v1/signup ; null = déconnexion
@@ -129,7 +177,7 @@ async function login(email, password, signup) {
   try {
     const t = await sb(signup ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: JSON.stringify({ email, password }) });
     if (!t.access_token) return toast('📧 Compte créé ! Clique sur le lien reçu par e-mail, puis connecte-toi.'); // confirmation d'e-mail activée
-    setAuth(t); $('#loginPass').value = ''; toast(`☁️ Connecté : ${auth.email}`);
+    setAuth(t); $('#loginPass').value = ''; toast(`☁️ Connecté : ${auth.email}`); roomBeat();
     await pullCloud(true);
   } catch (e) { toast(`⚠️ ${AUTH_ERR[e.message] || e.message}`); }
 }
@@ -181,11 +229,12 @@ function cloudFail(e) { // session refusée : on se déconnecte ; sinon (hors li
 function renderCloud() {
   $('#cloudOff').hidden = cloudOn(); $('#loginForm').hidden = !cloudOn() || !!auth; $('#cloudIn').hidden = !auth;
   if (auth) { $('#cloudWho').textContent = `Connecté : ${auth.email}`; $('#cloudStatus').textContent = cloudMsg || 'Synchronisation…'; }
+  renderShare(); renderRoom();
 }
 function dayStats() {
   const d = today();
   if (!S.day || S.day.date !== d) S.day = { date: d, minutes: 0, pomos: 0, subjects: [], claimed: [] };
-  S.day.coins ??= 0; S.day.sessions ??= 0;
+  S.day.coins ??= 0; S.day.sessions ??= 0; S.day.cards ??= 0; if (!Array.isArray(S.day.todos)) S.day.todos = []; S.day.cleanSeries ??= 0; S.day.early ??= 0; // sauvegarde importée : entrée non fiable
   return S.day;
 }
 
@@ -214,6 +263,7 @@ const COSMETICS = {
   aureole: { slot: 'tete', name: 'Auréole étoilée', lock: 'Amitié niveau 9', svg: `<ellipse cx="100" cy="36" rx="34" ry="9" fill="none" stroke="#f3c95e" stroke-width="6"/><path d="${star(60, 48, 9)}" fill="#fde49a"/><path d="${star(142, 44, 7)}" fill="#fde49a"/>` },
   amitie: { slot: 'cou', name: "Écharpe de l'amitié", lock: 'Amitié niveau 3', svg: `<path d="M46 126Q100 146 154 126L152 144Q100 164 48 144Z" fill="#f9cdd9"/><path d="M100 152V160" stroke-width="2"/><path d="${heart(100, 168)}" fill="#f2a3bb"/>` },
   colEtoile: { slot: 'cou', name: 'Col étoilé', lock: 'Succès « Un mois de constance »', svg: `<path d="M50 124Q100 150 150 124L146 140Q100 166 54 140Z" fill="#7d89c9"/><path d="${star(76, 141, 6)}" fill="#fde49a"/><path d="${star(100, 148, 7)}" fill="#fde49a"/><path d="${star(124, 141, 6)}" fill="#fde49a"/>` },
+  medaille: { slot: 'cou', name: 'Médaille de quête', lock: 'Succès « Quêteur »', svg: `<path d="M76 124L90 124L106 158L96 163Z" fill="#FF4FD8"/><path d="M124 124L110 124L94 158L104 163Z" fill="#4FE3FF"/><circle cx="100" cy="170" r="15" fill="#FFC46B"/><path d="${star(100, 170, 9)}" fill="#FFD99A"/>` },
   arcEnCiel: { slot: 'yeux', name: 'Lunettes arc-en-ciel', lock: 'Succès « Collection complète »', svg: `<g fill="#ffffff33" stroke-width="4"><circle cx="84" cy="104" r="12" stroke="#f2a3bb"/><circle cx="116" cy="104" r="12" stroke="#93d0b4"/></g><path d="M96 104Q100 99 104 104" stroke="#bba9ea" stroke-width="3" fill="none"/>` },
 };
 
@@ -429,14 +479,15 @@ const RARITY = {
 const RARITY_KEYS = Object.keys(RARITY);
 const COLL = Object.keys(SPECIES).filter(k => SPECIES[k].rarity) // la collection (sans Perle), rangée par rareté
   .sort((a, b) => RARITY_KEYS.indexOf(SPECIES[a].rarity) - RARITY_KEYS.indexOf(SPECIES[b].rarity));
+// px : couleurs du dessin de l'œuf (swap de pix : coquille, bord, taches)
 // Un œuf par rareté : il éclot après min minutes de révision (cumulées sur tous les œufs à la fois) et donne un compagnon de cette rareté
 const EGGS = {
-  commun:     { name: 'Œuf commun',     price: 100, min: 180,  color: RARITY.commun.color,     odds: { commun: 1 } },
-  peuCommun:  { name: 'Œuf peu commun', price: 180, min: 360,  color: RARITY.peuCommun.color,  odds: { peuCommun: 1 } },
-  rare:       { name: 'Œuf rare',       price: 300, min: 600,  color: RARITY.rare.color,       odds: { rare: 1 } },
-  epique:     { name: 'Œuf épique',     price: 450, min: 900,  color: RARITY.epique.color,     odds: { epique: 1 } },
-  legendaire: { name: 'Œuf légendaire', price: 650, min: 1200, color: RARITY.legendaire.color, odds: { legendaire: 1 } },
-  mythique:   { name: 'Œuf mythique',   price: 900, min: 1440, color: RARITY.mythique.color,   odds: { mythique: 1 } },
+  commun:     { name: 'Œuf commun',     price: 100, min: 180,  color: RARITY.commun.color,     odds: { commun: 1 }, px: 'lbLcyC' },
+  peuCommun:  { name: 'Œuf peu commun', price: 180, min: 360,  color: RARITY.peuCommun.color,  odds: { peuCommun: 1 }, px: 'lcLCyb' },
+  rare:       { name: 'Œuf rare',       price: 300, min: 600,  color: RARITY.rare.color,       odds: { rare: 1 }, px: 'lCLvyb' },
+  epique:     { name: 'Œuf épique',     price: 450, min: 900,  color: RARITY.epique.color,     odds: { epique: 1 }, px: 'lPLVyy' },
+  legendaire: { name: 'Œuf légendaire', price: 650, min: 1200, color: RARITY.legendaire.color, odds: { legendaire: 1 }, px: 'loLOyw' },
+  mythique:   { name: 'Œuf mythique',   price: 900, min: 1440, color: RARITY.mythique.color,   odds: { mythique: 1 }, px: 'lpLPyC' },
 };
 // Chaque niveau d'amitié ajoute une réplique, et un souvenir (histoire), un accessoire ou une animation
 const LEVEL_UNLOCKS = {
@@ -527,10 +578,19 @@ function pxRects(g) { // une <rect> par suite de pixels identiques sur une ligne
   }
   return s;
 }
-async function pixPet(sp, eq) {
+// Chromatique : chaque couleur du corps prend la couleur de la ville de même luminosité (violets → magenta → cyan) ;
+// si elle change à peine (chat cosmique, déjà violet), elle vire au cyan néon
+const SHINY_RAMP = [[0, '#150B31'], [60, '#4B1A72'], [110, '#7A2380'], [160, '#FF4FD8'], [205, '#FF8FE6'], [235, '#BFF6FF'], [256, '#D9F7FF']];
+function shinyHex(c) {
+  const l = luma(c), i = SHINY_RAMP.findIndex(([v]) => v > l), [a, ca] = SHINY_RAMP[i - 1], [b, cb] = SHINY_RAMP[i], s = mixHex(ca, cb, (l - a) / (b - a));
+  const far = [1, 3, 5].reduce((t, k) => t + Math.abs(parseInt(c.slice(k, k + 2), 16) - parseInt(s.slice(k, k + 2), 16)), 0);
+  return far < 90 ? mixHex(c, '#4FE3FF', .55) : s;
+}
+async function pixPet(sp, eq, shiny) {
   const [base, cos, book] = await Promise.all(['base', 'cos', 'book'].map(async l =>
     petCells(await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(petVec(sp, eq, l))))));
-  const W = PET_N + 2, g = softPx(base, true), set = (i, j, c) => { if (g[j * W + i]) g[j * W + i] = c; };
+  // recoloré avant softPx, pour que le bord, l'ombre et le reflet suivent ; l'encre du visage (LINE) ne bouge pas
+  const W = PET_N + 2, g = softPx(shiny ? base.map(c => c && c !== MAGIC && c !== LINE ? shinyHex(c) : c) : base, true), set = (i, j, c) => { if (g[j * W + i]) g[j * W + i] = c; };
   const px = X => 1 + Math.floor(X * PET_N / 200), py = Y => 1 + Math.floor(Y * PET_M / 220);
   const ex = px(84), ey = py(104), kx = px(68), ky = py(122), shut = g.map(() => null);
   for (const x0 of [ex - 1, W - 1 - ex]) { // yeux 2 × 2 avec un reflet ; clairs sur une tache foncée (panda, raton)
@@ -552,12 +612,12 @@ async function pixPet(sp, eq) {
 }
 // Les compagnons sont dessinés une fois pour toutes (en tâche de fond) : en attendant, une case vide de la même taille.
 const pxPets = {}, pxWait = new Set();
-function petSVG(sp, eq = {}) {
-  const key = [sp, eq.tete, eq.yeux, eq.cou].join('|');
+function petSVG(sp, eq = {}, shiny = S.shiny.includes(sp)) {
+  const key = [sp, eq.tete, eq.yeux, eq.cou, shiny ? 'chroma' : ''].join('|');
   if (pxPets[key]) return pxPets[key];
   if (!pxWait.has(key)) {
     pxWait.add(key);
-    pixPet(sp, eq).catch(() => // navigateur qui refuse de relire le canvas : le dessin vectoriel d'origine
+    pixPet(sp, eq, shiny).catch(() => // navigateur qui refuse de relire le canvas : le dessin vectoriel d'origine (sans chromatique)
       `<svg viewBox="0 0 200 220" aria-hidden="true">${(petVec(sp, eq, 'base', false) + petVec(sp, eq, 'cos', false)).replaceAll(MAGIC, LINE)}<circle cx="84" cy="104" r="4.5" fill="${LINE}"/><circle cx="116" cy="104" r="4.5" fill="${LINE}"/><g class="book">${petVec(sp, eq, 'book', false).replaceAll(MAGIC, LINE)}</g></svg>`).then(svg => {
       pxPets[key] = svg; pxWait.delete(key);
       document.querySelectorAll(`svg[data-pk="${CSS.escape(key)}"]`).forEach(el => { el.outerHTML = svg; });
@@ -565,7 +625,7 @@ function petSVG(sp, eq = {}) {
   }
   return `<svg data-pk="${esc(key)}" viewBox="0 0 ${PET_N + 2} ${PET_M + 2}" aria-hidden="true"></svg>`;
 }
-const petsHTML = (sp = S.species, partner = S.partner, eqMain = S.equip, eqPartner = S.partnerEquip) => `<button class="pet main" data-talk aria-label="Parler à ${esc(nameOf(sp))}">${petSVG(sp, eqMain)}</button>` +
+const petsHTML = (sp = S.species, partner = S.partner, eqMain = S.equip, eqPartner = S.partnerEquip, shiny = S.shiny) => `<button class="pet main" data-talk aria-label="Parler à ${esc(nameOf(sp))}">${petSVG(sp, eqMain, shiny.includes(sp))}</button>` +
   (partner ? `<div class="pet partner">${petSVG('pingouine', eqPartner)}</div><span class="love" aria-hidden="true"></span>` : '');
 
 // ---------- Amitié (points d'amitié = PA, par compagnon) ----------
@@ -617,6 +677,9 @@ const LINES = {
     "J'ai entouré {e} dans mon calendrier : c'est {quand} ✨"],
   treat: ['Miam, merci ! C\'est ma friandise préférée 🍪', 'Trop bon ! Je me sens tout léger 💕', 'Une friandise ? Tu es trop gentil·le 🥹',
     'Miam miam… on révise après ? 📚', 'Merci ! Je garde des forces pour notre prochaine session ✨'],
+  tabBack: ['Ah, te revoilà ! On reprend ? 📚', 'Oh… je crois que je somnolais un peu 😴 On s\'y remet ?',
+    'Tu étais parti·e faire un tour ? Je t\'ai gardé la page ✨', 'Re-coucou ! Allez, on se reconcentre ensemble 🌱',
+    'Je t\'attendais sagement… on continue ? 🍵', 'Hop, retour au livre ! Tu vas gérer 💪'],
   level: ['On devient vraiment proches, toi et moi 💗', 'Nouveau niveau d\'amitié ! Trop d\'émotion 🥹',
     'Merci de réviser avec moi, ça compte beaucoup 💕', 'Notre amitié grandit à chaque session 🌷',
     'Je crois que tu es mon meilleur binôme de révision ✨'],
@@ -703,6 +766,13 @@ const SPR = {
   chaussette: ['kkkkk..', 'kwwwk..', 'kkkkk..', 'kRRRk..', 'kRwRk..', 'kRRRk..', 'kRRRRkk', 'kRwRRRk', 'kRRRRRk', '.kkkkk.'],
   cloche: ['....k....', '...kok...', '..kyyok..', '.kyyyyok.', '.kyyyyok.', '.kyyyyok.', 'kyyyyyyok', 'kkkkkkkkk', '...kok...', '....k....'],
   cookie: ['..kkk..', '.kooKk.', 'kKooook', 'kooKook', 'koooKok', '.kKook.', '..kkk..'],
+  // Calendrier de l'Avent (objets exclusifs)
+  bouleNeige: ['...kkkkk...', '..kbbwbbk..', '.kbwbbbbbk.', 'kbbbbGbbwbk', 'kbwbGGGbbbk', 'kbbGGGGGbwk', 'kbbbbObbbbk', 'kwwwwwwwwwk', '.kwwwwwwwk.', 'kkkkkkkkkkk', 'kPPyPPPyPPk', 'kkkkkkkkkkk'],
+  sucresOrge: ['.kkk...kkk.', 'kRwRk.kwRwk', 'kwkRk.kRkwk', 'kkkwk.kwkkk', '..kRk.kRk..', '..kwk.kwk..', '.kkkkkkkkk.', '.kbRbbbRbk.', 'kbbwbbbwbbk', 'kbbRbbbRbbk', 'kPPPPPPPPPk', 'kbbbbbbbbbk', '.kbbbbbbbk.', '..kkkkkkk..'],
+  couronneNoel: ['....kkkkk....', '..kkGgGgGkk..', '.kGgRGgGoGgk.', '.kgGkkkkkGGk.', 'kGgk.....kgGk', 'kgok.....kGgk', 'kGgk.....koGk', 'kGRk.....kgGk', '.kgGkkkkkGRk.', '.kGgGkPkGgGk.', '..kkkPPPkkk..', '....kPkPk....', '...kPk.kPk...', '...kk...kk...'],
+  renne: ['k.k......k.k', 'kykk....kkyk', '.kyk....kyk.', '..kykkkkyk..', '.kkOOOOOOkk.', 'kOkOKOOKOkOk', '.kkOOyyOOkk.', '..kOyRRyOk..', '..kkOyyOkk..', '.kPPPPPPPPk.', 'kOkPyyyyOkOk', '.kkOyyyyOkk.', '.kOOOOOOOOk.', 'kyyOk..kOyyk', 'kkkk....kkkk'],
+  painEpice: ['......k......', '.....kwk.....', '....kwPwk....', '...kwOOOwk...', '..kwOOcOOwk..', '.kwOOOOOOOwk.', 'kwwwwwwwwwwwk', '.kOOOOOOOOOk.', '.kOyykOkyyOk.', '.kOyykPkyyOk.', '.kOOOkOkOOOk.', '.kwPwkOkwPwk.', 'kkkkkkkkkkkkk'],
+  etoileNoel: ['.....k.....', '....kyk....', '....kyk....', 'kkkkyyykkkk', '.kyyywyyyk.', '..kyyyyyk..', '...kyoyk...', '..kyokoyk..', '.kyok.koyk.', '.kok...kok.', '.kk.....kk.'],
 };
 SPR.cadre[1] = SPR.cadre[10] = 'k' + 'o'.repeat(12) + 'k';
 SPR.cadeau2 = SPR.cadeau.map(r => r.replace(/c/g, 'y').replace(/P/g, 'g'));
@@ -821,11 +891,19 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
 });
 SPR.carnivore = [...SPR.carnivoreBouche, ...SPR.carnivoreTige];
 SPR.nuageOrage =SPR.nuage.map(r => r.replace(/w/g, 'u').replace(/l/g, 'K'));
+// éclosion : l = coquille, L = son bord, y = taches (recolorés par EGGS[…].px), puis fissure en zigzag et les deux moitiés
+SPR.oeuf = ['.....LLLL.....', '....LllllL....', '...LlwllllL...', '..LlwllllllL..', '..LlwlllyylL..', '.LlwlllllyllL.', '.LllllllllllL.', '.LllllllllllL.', 'LlllllllllllLL', 'LllyylllllllLL', 'LlllylllllllLL', 'LllllllllyylLL', 'LllllllllylLLL', '.LlllllllllLL.', '.LllllyyllLLL.', '..LllllylLLL..', '...LllLLLLL...', '....LLLLLL....'];
+const zig = x => 8 + [0, 1, 2, 1][x % 4], eggPart = f => SPR.oeuf.map((r, y) => r.replace(/./g, (c, x) => c === '.' ? '.' : f(x, y, c)));
+SPR.fente1 = eggPart((x, y) => y === zig(x) && x < 8 ? 'k' : '.');
+SPR.fente2 = eggPart((x, y) => y === zig(x) ? 'k' : '.');
+SPR.coqHaut = eggPart((x, y, c) => y < zig(x) ? c : '.');
+SPR.coqBas = eggPart((x, y, c) => y > zig(x) ? c : '.');
 const pxCache = {};
-function pix(name, k = 3, swap = '') { // swap = 'ab' : la couleur a devient b (ex. fanions, chaussettes)
+function pix(name, k = 3, swap = '') { // swap = 'ab' : la couleur a devient b (ex. fanions, chaussettes) ; 'abcd' : a→b et c→d
   const key = `${name}|${k}|${swap}`;
   if (pxCache[key]) return pxCache[key];
-  const rows = SPR[name].map(r => swap ? r.split(swap[0]).join(swap[1]) : r);
+  const sw = Object.fromEntries((swap.match(/../g) || []).map(p => [...p]));
+  const rows = SPR[name].map(r => r.replace(/./g, c => sw[c] ?? c));
   const w = Math.max(...rows.map(r => r.length)), h = rows.length;
   let rects = '';
   rows.forEach((row, y) => {
@@ -905,7 +983,7 @@ const PXANIM = {
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
     g.spr('cheminee', 0, 0); g.rect(6, 6, 8, 8, '#150B31');
     [2, 4, 6, 7, 7, 5, 4, 2].forEach((b, i) => {
-      const h = Math.max(1, Math.min(8, b + [0, 1, 0, -1][(f + i * 5) % 4]));
+      const h = Math.max(1, Math.min(8, b + [0, 1, 0, -1][(f + i * 5) % 4] * (S.vol.feu > 0 ? 2 : 1))); // flammes plus vives avec le son Feu
       for (let j = 0; j < h; j++) g.p(6 + i, 13 - j, j === h - 1 ? '#FF4FD8' : j >= h - 3 ? '#FFC46B' : '#FFD99A');
     });
   } },
@@ -1452,6 +1530,13 @@ const DECOR = {
   poissonDos:  { season: 'avril', name: 'Poisson farceur', icon: 'poissonPapier', price: 40, html: sp('poissonPapier', 'left:calc(var(--px) + 1.2em);bottom:calc(24px + 1.4em)', 3, '', 'CP') }, // collé sur le compagnon (bottom: = dessiné devant lui)
   crepes:      { spot: 'rebord', season: 'chandeleur', name: 'Pile de crêpes', icon: 'crepes', price: 60, html: sp('crepes', sillL()) },
   poele:       { season: 'chandeleur', name: 'Poêle à crêpes', icon: 'poele', price: 70, html: sp('poele', 'left:5%;top:46%') },
+  // exclusifs du Calendrier de l'Avent (lock) : jamais vendus, gagnés en ouvrant une case ; pas de saison, ils restent toute l'année
+  bouleNeige:  { spot: 'bureau', lock: "Calendrier de l'Avent, jour 4", name: 'Boule à neige', icon: 'bouleNeige', price: 0, html: `<div class="d ledge desk">${pix('bouleNeige')}</div>` },
+  sucresOrge:  { spot: 'rebord', lock: "Calendrier de l'Avent, jour 8", name: "Bocal de sucres d'orge", icon: 'sucresOrge', price: 0, html: sp('sucresOrge', sillL()) },
+  couronneNoel:{ spot: 'murD', lock: "Calendrier de l'Avent, jour 12", name: 'Couronne de houx', icon: 'couronneNoel', price: 0, html: sp('couronneNoel', 'right:6%;top:30%') },
+  renne:       { spot: 'solG', lock: "Calendrier de l'Avent, jour 16", name: 'Renne en peluche', icon: 'renne', price: 0, html: sp('renne', 'left:23%;bottom:20px') },
+  painEpice:   { spot: 'solD', lock: "Calendrier de l'Avent, jour 20", name: "Maison en pain d'épices", icon: 'painEpice', price: 0, html: sp('painEpice', 'right:18.5%;bottom:24px', 3, 'lit') },
+  etoileNoel:  { spot: 'plafond', lock: "Calendrier de l'Avent, jour 24", name: "Étoile de l'Avent", icon: 'etoileNoel', price: 0, html: `<span class="d hang">${lit(pix('etoileNoel'))}</span>` },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
   tapisArc:    { name: 'Tapis arc-en-ciel', price: 150, rug: 'arcEnCiel' },
@@ -1466,6 +1551,7 @@ const AMBIANCES = {
   cars: { name: 'Voitures', icon: '🚗', price: 0, desc: 'La circulation en ville' },
   cafe: { name: 'Café animé', icon: '☕', price: 150, desc: 'Brouhaha et tasses qui tintent' },
   foret: { name: 'Forêt', icon: '🌲', price: 200, desc: "Feuillage et chants d'oiseaux" },
+  feu: { name: 'Feu de cheminée', icon: '🔥', price: 200, desc: 'Un feu qui ronronne et crépite' },
 };
 const THEMES = {
   lavande: { name: 'Lavande', price: 0, color: '#C9A6E4' }, peche: { name: 'Pêche', price: 200, color: '#FFC46B' },
@@ -1506,7 +1592,9 @@ const ACH = [
   { id: 'coll12', icon: '💯', name: 'Collection complète', desc: `Réunir les ${COLL.length} compagnons`, val: () => S.pets.length, goal: COLL.length, reward: { cos: 'arcEnCiel' } },
   { id: 'friend5', icon: '💗', name: 'Grands amis', desc: "Atteindre le niveau 5 d'amitié", val: maxLevel, goal: 5, reward: { coins: 80 } },
   { id: 'friend10', icon: '💞', name: 'Amis pour la vie', desc: "Atteindre le niveau 10 d'amitié", val: maxLevel, goal: 10, reward: { egg: 'epique' } },
+  { id: 'shiny1', icon: '✨', name: 'Éclat rare', desc: 'Obtenir un compagnon chromatique', val: () => S.shiny.length, goal: 1, reward: { coins: 80 } },
   { id: 'shop', icon: '🛍️', name: 'Première emplette', desc: 'Acheter un objet en boutique', val: () => S.bought, goal: 1, reward: { coins: 20 } },
+  { id: 'quest1', icon: '🗺️', name: 'Quêteur', desc: 'Réussir une quête de la semaine', val: () => S.questsDone, goal: 1, reward: { cos: 'medaille' } },
 ];
 const rewardText = r => r.coins ? `${r.coins} 🪙` : r.egg ? EGGS[r.egg].name : r.boost ? `${r.boost} accélérateur d'œuf ⚡` : r.pet ? `Compagnon exclusif : ${SPECIES[r.pet].name}` : `Accessoire : ${COSMETICS[r.cos].name}`;
 function grant(r, why) {
@@ -2061,7 +2149,7 @@ function findEgg(i) {
   toast(`🥚 Œuf trouvé ! +${CFG.eggHunt} 🪙 (${S.oeufs.n.length}/3 aujourd'hui)`); save(); renderAll();
 }
 const seasonOpts = cur => SEASON_KEYS.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${SEASONS[k].icon} ${SEASONS[k].name}</option>`).join('');
-function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room, decoOn = S.decor.on, pos = S.decoPos) { // trying : objet affiché à l'essai, sans l'acheter
+function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room, decoOn = S.decor.on, pos = S.decoPos, sp = S.species, partner = S.partner, shiny = S.shiny) { // trying : objet affiché à l'essai, sans l'acheter ; sp, partner, shiny : les compagnons d'une chambre d'ami
   let on = Object.keys(DECOR).filter(id => decoOn.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
   if (trying && !on.includes(trying)) on = [...on.filter(id => !sameSpot(trying, id)), trying];
   const rug = on.map(id => DECOR[id].rug).find(Boolean);
@@ -2072,7 +2160,7 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
     deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(pos[id])}>${DECOR[id].html}</div>` : '').join('');
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
     <div class="window">${VIEWS[view].html()}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
-    ${deco(on.filter(id => !floor(id)))}${petsHTML(S.species, S.partner, eqMain, eqPartner)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
+    ${deco(on.filter(id => !floor(id)))}${petsHTML(sp, partner, eqMain, eqPartner, shiny)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
     <select class="season-pick" data-season-pick aria-label="Saison de la chambre">${seasonOpts(season)}</select>`;
 }
 
@@ -2297,6 +2385,27 @@ const SOUNDS = {
     };
     chirp();
   } },
+  feu: { gain: 1, build: out => {
+    const a = ctx(), f = filt('lowpass', 260, 0.7), g = a.createGain(); g.gain.value = 0.7;
+    noise(true).connect(f).connect(g).connect(out); lfo(0.13, 0.2, g.gain); lfo(0.07, 60, f.frequency); // grondement qui respire
+    const n = a.sampleRate * 0.05, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const pop = (s, big) => { // un craquement : 5 à 40 ms de bruit filtré, jamais très aigu
+      const src = a.createBufferSource(), e = a.createGain(), len = big ? 0.02 + Math.random() * 0.02 : 0.004 + Math.random() * 0.01;
+      src.buffer = b; src.playbackRate.value = 0.7 + Math.random() * 0.6;
+      e.gain.setValueAtTime((big ? 0.25 : 0.08) * (0.3 + Math.random() * 0.7), s); e.gain.exponentialRampToValueAtTime(0.0001, s + len);
+      src.connect(filt('bandpass', big ? 500 + Math.random() * 700 : 1000 + Math.random() * 2200, 1.2)).connect(e).connect(out);
+      src.start(s); src.stop(s + len + 0.01);
+    };
+    const crackle = () => { // une seule boucle par construction ; rien n'est créé tant que le volume est à 0
+      if (out.gain.value > 0.001) {
+        const t = a.currentTime, k = Math.random() < 0.2 ? 2 + Math.floor(Math.random() * 4) : 1; // parfois une petite salve
+        for (let i = 0; i < k; i++) pop(t + i * (0.02 + Math.random() * 0.06), Math.random() < 0.12);
+      }
+      setTimeout(crackle, 80 + Math.random() * 700);
+    };
+    crackle();
+  } },
 };
 function track(files) { // un fichier en boucle, ou plusieurs enchaînés dans un ordre tiré au hasard
   const el = new Audio(), list = shuffle(files); let i = 0;
@@ -2345,7 +2454,7 @@ function credit(sec, full, subId) { // full : session complète (bonus)
 // ---------- Minuteur ----------
 // État sauvegardé à part (clé 'jardin_timer') pour survivre à un rechargement de page.
 const T = { mode: 'pomodoro', phase: 'work', running: false, started: false, left: 0, total: 0, elapsed: 0, pending: 0, count: 0, last: 0, id: null, sub: '', goal: '', midSaid: false,
-  pauseSec: 0, pausedAt: 0, charged: 0 }; // pauses prises pendant le travail de la session, et pièces déjà retirées pour elles
+  pauseSec: 0, pausedAt: 0, charged: 0, paid: false, played: false }; // played : le mini-jeu de cette pause a déjà rapporté ses pièces // pauses prises pendant le travail de la session, pièces déjà retirées pour elles, et si la série en a coûté
 const PHASE_LABEL = { work: 'Concentration', short: 'Petite pause', long: 'Grande pause' };
 const saveTimer = () => store.set('jardin_timer', JSON.stringify({ ...T, id: null }));
 const minutesOf = p => { // durée d'une phase selon le rythme choisi
@@ -2357,21 +2466,21 @@ const minutesOf = p => { // durée d'une phase selon le rythme choisi
 function setPhase(p) {
   T.phase = p; T.started = false;
   T.total = T.mode === 'chrono' ? 0 : 60 * minutesOf(p);
-  T.left = T.total; T.elapsed = 0; T.pauseSec = T.pausedAt = T.charged = 0;
+  T.left = T.total; T.elapsed = 0; T.pauseSec = T.pausedAt = T.charged = 0; T.played = false;
   saveTimer(); renderTimer();
 }
 const pauseTotal = () => T.pauseSec + (T.pausedAt ? (Date.now() - T.pausedAt) / 1000 : 0); // secondes de pause dans cette session de travail
 function chargePause() { // au-delà de CFG.pauseFree min de pause dans la session : -1 pièce par minute, retirée au fil de l'eau
   const due = Math.floor(pauseTotal() / 60 - CFG.pauseFree) * CFG.pausePenalty - T.charged;
   if (!(due > 0)) return;
-  T.charged += due; addCoins(-Math.min(due, S.coins), 'Pause trop longue');
+  T.charged += due; T.paid = true; addCoins(-Math.min(due, S.coins), 'Pause trop longue');
   toast(`⏸️ Pause de plus de ${CFG.pauseFree} min : -${due} 🪙`); saveTimer(); save(); renderHeader();
 }
 function start() {
   if (T.running) return pause();
   if (T.pausedAt) { chargePause(); T.pauseSec = pauseTotal(); T.pausedAt = 0; }
   if (!T.started) {
-    if (T.phase === 'work') { T.sub = $('#subjectSelect').value; T.goal = $('#goalInput').value.trim(); T.midSaid = false; }
+    if (T.phase === 'work') { T.sub = $('#subjectSelect').value; T.goal = $('#goalInput').value.trim(); T.midSaid = false; if (!T.count) T.paid = false; } // 1er pomodoro : nouvelle série
     say(T.phase === 'work' ? 'start' : 'pause');
     // demandé une seule fois sur cet appareil (après un clic) : même si le navigateur oublie la réponse ou si la fenêtre est fermée sans choisir
     if (window.Notification?.permission === 'default' && !store.raw('jardin_notif')) { store.set('jardin_notif', '1'); Notification.requestPermission().catch(() => {}); }
@@ -2402,13 +2511,65 @@ function phaseEnd() {
     endFocus(true);
     if (T.mode !== 'pomodoro') setPhase('work');
     else if (++T.count >= S.cfg.rounds) { // tous les pomodoros choisis sont faits : la série s'arrête là
-      dayStats().pomos++; T.count = 0; setPhase('work');
+      dayStats().pomos++; if (!T.paid) dayStats().cleanSeries++; T.count = 0; setPhase('work');
       toast(`🎉 Tes ${S.cfg.rounds} pomodoros sont terminés, bravo !`);
     } else { dayStats().pomos++; setPhase(T.count % 4 ? 'short' : 'long'); next = S.cfg.auto; }
     notify('Session terminée ! Pause bien méritée 🌼');
   } else { setPhase('work'); next = S.cfg.auto; notify(next ? 'Fin de la pause, c\'est reparti 🍅' : 'Fin de la pause. On s\'y remet quand tu veux 🍅'); }
+  breakIds = T.phase === 'work' ? [] : breakPick(S.cards, CFG.breakCards);
   save(); renderAll();
   if (next) start(); // enchaînement automatique : la phase suivante démarre seule (jamais après le dernier pomodoro)
+  if (breakIds.length) { // après start() : sa réplique « pause » ne doit pas cacher la proposition
+    bubble = `${breakIds.length} fiche${breakIds.length > 1 ? 's' : ''} à revoir pendant la pause ? 📇`; bubbleAt = Date.now(); renderTimer();
+  }
+}
+// Fiches de la pause : seulement celles à revoir aujourd'hui, les plus en retard d'abord (rien n'est proposé si aucune n'est due)
+let breakIds = [];
+const breakPick = (cards, n) => cards.filter(isDue).sort((a, b) => (a.due || '').localeCompare(b.due || '')).slice(0, n).map(c => c.id);
+// Mini-jeu de la pause « Attrape les étoiles » : quelques pièces (première partie de chaque pause), jamais d'amitié (1 PA = 1 min de révision)
+const gameCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gameStars));
+let game = null; // partie en cours (pas sauvegardée) : x / to = compagnon et cible du pointeur en % du terrain, dir = flèches, stars = étoiles qui tombent
+function openGame() {
+  const f = $('#gameField');
+  f.innerHTML = `<div class="game-pet">${petSVG(S.species, S.equip)}</div>`;
+  game = { end: Date.now() + Math.min(CFG.gameSec, Math.max(1, T.left)) * 1000, x: 50, to: null, dir: 0, n: 0, stars: [], next: 0, last: 0, pet: f.firstChild };
+  $('#gameAgain').hidden = true;
+  $('#gameMsg').textContent = T.played ? 'Partie pour le plaisir : tu as déjà gagné les pièces de cette pause.'
+    : `1 🪙 toutes les ${CFG.gameStars} étoiles (${CFG.gameMaxCoins} 🪙 au plus), une partie récompensée par pause.`;
+  if (!$('#gameDlg').open) $('#gameDlg').showModal();
+  f.focus(); game.raf = requestAnimationFrame(gameLoop);
+}
+function gameLoop(now) {
+  const g = game; if (!g) return;
+  g.raf = requestAnimationFrame(gameLoop);
+  if (now - g.last < 33) return; // ~30 images par seconde
+  const dt = Math.min(.1, g.last ? (now - g.last) / 1000 : 0), left = (g.end - Date.now()) / 1000; g.last = now;
+  if (left <= 0) return gameOver();
+  const step = 70 * dt; // % du terrain par seconde
+  if (g.to !== null) g.x += Math.max(-step, Math.min(step, g.to - g.x)); else g.x += g.dir * step;
+  g.x = Math.max(10, Math.min(90, g.x));
+  if (now >= g.next) { // une nouvelle étoile, un peu plus vite au fil de la partie
+    const el = document.createElement('span'); el.className = 'game-star'; el.innerHTML = pix('etoile', 5);
+    $('#gameField').append(el); g.stars.push({ x: 8 + Math.random() * 84, y: -6, v: 35 + Math.random() * 20 + (CFG.gameSec - left) * 1.2, el });
+    g.next = now + 450 + Math.random() * 450;
+  }
+  g.stars = g.stars.filter(s => {
+    s.y += s.v * dt;
+    const caught = s.y > 74 && s.y < 92 && Math.abs(s.x - g.x) < 11;
+    if (caught) g.n++;
+    if (caught || s.y > 106) { s.el.remove(); return false; }
+    s.el.style.left = `${s.x}%`; s.el.style.top = `${s.y}%`; return true;
+  });
+  g.pet.style.left = `${g.x}%`;
+  $('#gameScore').textContent = `⭐ ${g.n}`; $('#gameLeft').textContent = `⏱️ ${Math.ceil(left)} s`;
+}
+function gameOver() {
+  const g = game; cancelAnimationFrame(g.raf); g.stars.forEach(s => s.el.remove()); g.stars = [];
+  const paid = !T.played, coins = paid ? gameCoins(g.n) : 0;
+  if (paid) { T.played = true; addCoins(coins, 'Mini-jeu de la pause'); saveTimer(); save(); renderHeader(); }
+  $('#gameLeft').textContent = '⏱️ 0 s';
+  $('#gameMsg').textContent = `${g.n} étoile${g.n > 1 ? 's' : ''}, +${coins} 🪙${paid ? '' : ' (partie pour le plaisir)'}`;
+  $('#gameAgain').hidden = false; $('#gameAgain').focus(); game = null;
 }
 // Abandonner (travail), Terminer (chrono) ou Passer la pause
 function finish() {
@@ -2423,6 +2584,7 @@ function endFocus(full) { // fin d'une session de concentration : gains, histori
   const long = sec >= CFG.minSession * 60;
   credit(sec, full && long, T.sub); // abandonner garde toujours ce qui a été gagné
   // toute minute travaillée (chrono, pomodoro, temps libre) entre dans l'historique, d'où viennent les stats semaine/mois/matières
+  if ((sec >= 60 || full) && new Date(Date.now() - sec * 1000).getHours() < CFG.earlyHour) dayStats().early = 1; // commencée avant 9 h (les pauses la font commencer plus tôt encore)
   if (sec >= 60 || full) S.sessions.push({ at: Date.now(), date: today(), sec: Math.round(sec), sub: +T.sub || null, goal: T.goal, full, result: null, feel: null });
   if (!full && !long) return; // trop court pour le bilan
   $('#goalInput').value = '';
@@ -2485,11 +2647,23 @@ function renderTimer() {
   $('#stopBtn').textContent = T.phase !== 'work' ? 'Passer la pause' : chrono ? 'Terminer' : 'Abandonner';
   $('#stopBtn').disabled = T.phase === 'work' && !T.started;
   $('#treatBtn').disabled = studying || S.coins < CFG.treatPrice;
+  $('#breakCardsBtn').hidden = T.phase === 'work' || !breakIds.length;
+  $('#gameBtn').hidden = T.phase === 'work';
+  if (T.phase === 'work' && $('#gameDlg').open) $('#gameDlg').close(); // la pause est finie (ou passée) : le mini-jeu se ferme
   $('#subjectSelect').disabled = $('#goalInput').disabled = T.started && T.phase === 'work';
   const label = T.phase !== 'work' ? 'Pause' : S.subjects.find(s => s.id == T.sub)?.name || 'Révision';
   document.title = T.started ? `${fmt(shown)} – ${label}` : "Chambre d'Étude";
+  if (S.studyRoom && auth && roomSent !== roomState()) roomBeat(); // la salle voit tout de suite le changement de phase
+}
+let awayAt = 0, wakeAt = 0; // onglet caché pendant le travail : heure du départ ; puis le compagnon se réveille jusqu'à wakeAt
+function tabAway(hidden, now = Date.now()) { // seulement du ressenti : ni pièces, ni PA, ni stats
+  const working = T.running && T.phase === 'work';
+  if (hidden) { awayAt = working ? now : 0; return; }
+  if (awayAt && working && now - awayAt >= CFG.tabAway * 1000) { wakeAt = now + 2500; say('tabBack'); renderTimer(); }
+  awayAt = 0;
 }
 function petState() { // repos, révise, pause, content, endormi, triste doux
+  if (T.running && T.phase === 'work' && (awayAt || Date.now() < wakeAt)) return 'sleeping'; // il somnole pendant que tu es ailleurs
   if (T.running) return T.phase === 'work' ? 'studying' : 'resting';
   if (Date.now() < happyUntil) return 'happy';
   if (absentDays() >= 3) return 'sad';
@@ -2508,6 +2682,11 @@ function renderFriend() {
   });
 }
 
+const isNightHour = h => CFG.nightFrom > CFG.nightTo ? h >= CFG.nightFrom || h < CFG.nightTo : h >= CFG.nightFrom && h < CFG.nightTo;
+function syncNight() { // nuit automatique : S.night suit l'heure ; ne sauve et ne redessine que si ça change
+  if (!S.autoNight || S.night === isNightHour(new Date().getHours())) return false;
+  S.night = !S.night; save(); renderHeader(); return true;
+}
 function renderHeader() {
   $('#coins').textContent = S.coins;
   document.documentElement.style.fontSize = `${S.font * 100}%`;
@@ -2569,6 +2748,9 @@ function renderStats() {
   $('#weekBars').classList.toggle('r30', statRange === 30);
   $('#weekBars').innerHTML = days.map(([d, v]) => `<div class="col" title="${dayLabel(d, { day: 'numeric', month: 'short' })} : ${fmtMin(v)}" aria-label="${dayLabel(d, { weekday: 'long', day: 'numeric' })} : ${fmtMin(v)}"><i style="height:${v / max * 100}%"></i>
     <small>${statRange === 7 ? dayLabel(d, { weekday: 'short' }) : d.slice(8)}</small></div>`).join('');
+  const bh = bestHours(S.sessions);
+  $('#bestHours').hidden = !bh;
+  if (bh) $('#bestHours').textContent = `⏰ Tu es le plus concentré·e entre ${bh.from} h et ${bh.to} h (${fmtMin(bh.min)} ces 30 derniers jours).`;
 
   // heatmap : 53 colonnes de 7 jours (lundi en haut), 4 niveaux d'intensité
   const n = 52 * 7 + (new Date().getDay() + 6) % 7 + 1;
@@ -2605,6 +2787,11 @@ function renderStats() {
   $('#reviewPet').innerHTML = petSVG(S.species, S.equip);
   $('#reviewText').textContent = weekReview(byDay);
 
+  // « Ton année » : en décembre et en janvier seulement
+  const yr = recapYear(today());
+  $('#yearCard').hidden = !(yr && yearStats(S.sessions, yr).n);
+  $('#yearBtn').textContent = `🎉 Ton année ${yr}${yr === month.slice(0, 4) ? ' (jusqu\'ici)' : ''}`;
+
   // bilan du mois dernier
   const last = prevMonth(month), m = monthStats(S.sessions, last);
   $('#monthCard').hidden = !m.n;
@@ -2620,6 +2807,21 @@ function renderStats() {
     `Tes matières : ${m.subs.slice(0, 3).map(([id, v]) => `${subName(+id)} (${fmtMin(v)})`).join(', ')}.`,
     'Merci d\'avoir révisé avec moi, on s\'attaque à ce nouveau mois ensemble ? 💕'].join(' ');
 }
+// Meilleur créneau de 2 h (heure locale) sur les 30 derniers jours : { from, to, min }, ou null sous CFG.bestHourMin minutes au total.
+// Une session est répartie heure par heure depuis son début (at - sec). Les vieilles sessions sans `at` sont ignorées.
+function bestHours(sessions, now = Date.now()) {
+  const h = Array(24).fill(0);
+  for (const x of sessions) {
+    if (!(x.at > now - 30 * 864e5 && x.sec > 0)) continue;
+    for (let t = x.at - x.sec * 1000; t < x.at;) {
+      const d = new Date(t), hr = d.getHours(), next = Math.min(x.at, d.setMinutes(60, 0, 0));
+      h[hr] += (next - t) / 6e4; t = next;
+    }
+  }
+  if (h.reduce((a, v) => a + v, 0) < CFG.bestHourMin) return null;
+  const from = h.reduce((b, _, i) => h[i] + h[(i + 1) % 24] > h[b] + h[(b + 1) % 24] ? i : b, 0);
+  return { from, to: (from + 2) % 24, min: h[from] + h[(from + 1) % 24] };
+}
 // Bilan d'un mois (AAAA-MM) : sessions, minutes, jours, meilleur jour [date, min], minutes par matière triées, objectifs
 function monthStats(sessions, month) {
   const ss = sessions.filter(x => x.date.startsWith(month)), byDay = {}, bySub = {};
@@ -2631,6 +2833,39 @@ function monthStats(sessions, month) {
 }
 const prevMonth = m => { const [y, n] = m.split('-').map(Number); return n === 1 ? `${y - 1}-12` : `${y}-${String(n - 1).padStart(2, '0')}`; };
 const ofMonth = m => { const n = new Date(m + '-15T12:00').toLocaleDateString('fr', { month: 'long' }); return (/^[ao]/.test(n) ? 'd\'' : 'de ') + n; }; // « de mai », « d'avril »
+// Bilan d'une année (AAAA) : les champs de monthStats, plus le mois record [AAAA-MM, min]
+function yearStats(sessions, year) {
+  const byMonth = {};
+  for (const x of sessions) if (x.date.startsWith(year)) byMonth[x.date.slice(0, 7)] = (byMonth[x.date.slice(0, 7)] || 0) + x.sec / 60;
+  return { ...monthStats(sessions, year), month: Object.entries(byMonth).sort((a, b) => b[1] - a[1])[0] };
+}
+// Année à montrer dans « Ton année » : l'année en cours en décembre, la précédente en janvier, sinon null
+const recapYear = d => d.slice(5, 7) === '12' ? d.slice(0, 4) : d.slice(5, 7) === '01' ? String(d.slice(0, 4) - 1) : null;
+let yearPage = 0; // page affichée dans #yearDlg (pas sauvegardée)
+function renderYear() {
+  const yr = recapYear(today()), y = yearStats(S.sessions, yr), name = nameOf(S.species), sofar = yr === today().slice(0, 4);
+  const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('fr', o), mois = m => ofMonth(m).replace(/^de |^d'/, '');
+  const [bk, bpa] = Object.entries(S.friend).filter(([k]) => S.pets.includes(k)).sort((a, b) => b[1] - a[1])[0] || [S.species, 0];
+  const pet = (k, eq) => `<div class="year-pet">${petSVG(k, eq)}</div>`, sub = y.subs[0];
+  const pages = [ // [petit titre, grand chiffre, phrase, image]
+    [`🎉 Ton année ${yr}${sofar ? ' (jusqu\'ici)' : ''}`, '', `${name} a préparé le récap de ton année. On regarde ça ensemble ?`, pet(S.species, S.equip)],
+    ['⏳ Temps de révision', fmtMin(y.min), `passées à réviser en ${yr}. Chaque minute compte !`],
+    ['📚 Sessions', y.n, `session${y.n > 1 ? 's' : ''} de révision, dont ${y.full} terminée${y.full > 1 ? 's' : ''} sans abandonner.`],
+    ['🗓️ Ton mois record', mois(y.month[0]), `${fmtMin(y.month[1])} de révision ce mois-là.`],
+    ['🔥 Ton jour record', day(y.best[0], { day: 'numeric', month: 'long' }), `${fmtMin(y.best[1])} de révision en une seule journée.`],
+    ['🏅 Ta matière n°1', esc(subName(+sub[0])), `${fmtMin(sub[1])} passées dessus.`],
+    ['⚡ Ta plus longue série, au total', `${S.streak.best} j`, `de suite à valider « Je suis là ».`],
+    ['💗 Ton compagnon le plus proche, au total', esc(nameOf(bk)), `niveau d'amitié ${levelOf(bpa)}.`, pet(bk, bk === S.species ? S.equip : undefined)],
+    ['🐣 Éclosions, au total', S.hatched, `œuf${S.hatched > 1 ? 's' : ''} éclos dans ta couveuse.`],
+    [`💕 Merci !`, '', `Merci d'avoir révisé avec moi${sofar ? ' cette année' : ` en ${yr}`}. On continue ensemble ? — ${name}`, pet(S.species, S.equip)],
+  ];
+  yearPage = Math.max(0, Math.min(pages.length - 1, yearPage));
+  const [t, big, txt, img = ''] = pages[yearPage], last = yearPage === pages.length - 1;
+  $('#yearBody').innerHTML = `<h2 id="yearTitle">${t}</h2>${img}${big !== '' ? `<b class="year-big">${big}</b>` : ''}<p>${esc(txt)}</p>
+    <div class="year-nav"><button class="btn" data-year-page="-1" ${yearPage ? '' : 'disabled'}>← Précédent</button>
+    <small>${yearPage + 1} / ${pages.length}</small>
+    <button class="btn primary" ${last ? 'data-year-close' : 'data-year-page="1"'}>${last ? 'Fermer' : 'Suivant →'}</button></div>`;
+}
 function weekReview(byDay) { // texte du compagnon à partir des stats de la semaine dernière
   const monday = dayNum(today()) - (new Date().getDay() + 6) % 7, inWeek = (x, from) => dayNum(x.date) >= from && dayNum(x.date) < from + 7;
   const ss = S.sessions.filter(x => inWeek(x, monday - 7)), min = ss.reduce((a, x) => a + x.sec, 0) / 60;
@@ -2696,11 +2931,11 @@ function openDeck(sub, ids) { // sans ids : les cartes du jour, ou toutes si le 
 }
 function renderDeck() {
   const d = deck, c = S.cards.find(x => x.id === d.ids[d.i]);
-  const head = `<button class="deck-close" data-deck-stop aria-label="Fermer les fiches">✕</button><h2 id="deckTitle">🃏 ${esc(d.sub ? subName(d.sub) : 'Sans matière')}`;
+  const head = `<button class="deck-close" data-deck-stop aria-label="Fermer les fiches">✕</button><h2 id="deckTitle">🃏 ${esc(d.sub === null ? 'Fiches de la pause' : d.sub ? subName(d.sub) : 'Sans matière')}`;
   const next = deckCards(d.sub).map(c => c.due || today()).sort()[0], days = next ? dayNum(next) - dayNum(today()) : 0;
   $('#deckBody').innerHTML = !c
     ? `${head}</h2><p class="deck-end">Paquet terminé ! ❤️ ${d.ok} apprise${d.ok > 1 ? 's' : ''} · 💔 ${d.ko.length} à revoir</p>
-      <p class="hint">Prochaine révision de ce paquet : ${days <= 0 ? "aujourd'hui" : days === 1 ? 'demain' : `dans ${days} jours`}</p>
+      ${d.sub === null ? '' : `<p class="hint">Prochaine révision de ce paquet : ${days <= 0 ? "aujourd'hui" : days === 1 ? 'demain' : `dans ${days} jours`}</p>`}
       <div class="row choice">${d.ko.length ? `<button class="btn primary" data-deck-retry>💔 Réviser les cartes non apprises (${d.ko.length})</button>` : ''}
       <button class="btn" data-deck-stop>M'arrêter là</button></div>`
     : `${head} <small class="hint">${d.i + 1} / ${d.ids.length}${d.free ? " · révision libre, rien n'est à revoir aujourd'hui" : ''}</small></h2>
@@ -2742,7 +2977,7 @@ function renderTools() {
 
 // ---------- Réglages ----------
 function renderSettings() {
-  $('#fontSize').value = S.font; renderCloud();
+  $('#fontSize').value = S.font; $('#autoNight').checked = S.autoNight; renderCloud();
   $('#txList').innerHTML = S.tx.length ? S.tx.slice(0, 100).map(t => `<div class="tx"><small>${new Date(t.at).toLocaleString('fr', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
     <span>${esc(t.why)}</span><b>${t.n > 0 ? '+' : '−'}${Math.abs(t.n)} 🪙</b></div>`).join('')
     : '<p class="empty-msg">Aucune transaction pour l\'instant.</p>';
@@ -2752,6 +2987,37 @@ function exportSave() {
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
   a.download = `chambre-etude-${today()}.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// Photo de la chambre (📸 de la Boutique) : la pièce de l'onglet Réviser (sans essais), copiée avec les règles CSS de la page
+// dans un SVG <foreignObject>, dessinée en 1800 × 1296 sur un canvas, puis téléchargée en PNG.
+// En file://, Chrome refuse de lire les règles de style.css (cssRules) : la photo échoue avec un toast.
+async function roomPhoto() {
+  const W = 900, H = 648, k = 2, sc = $('#scene'), src = sc.querySelector('.room'), room = src.cloneNode(true);
+  try {
+    room.querySelectorAll('.season-pick').forEach(e => e.remove());
+    const cvs = src.querySelectorAll('canvas'); // objets animés et mini ville : leur image du moment
+    room.querySelectorAll('canvas').forEach((c, i) => {
+      const img = new Image(); img.src = cvs[i].toDataURL(); img.className = c.className; img.style.cssText = c.style.cssText;
+      if (c.classList.contains('ville')) img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated';
+      c.replaceWith(img);
+    });
+    const body = document.createElement('body'), st = document.createElement('style'), box = document.createElement('div');
+    st.textContent = [...document.styleSheets].map(s => [...s.cssRules].map(r => r.cssText).join('\n')).join('\n');
+    body.className = document.body.className; body.style.cssText = `${document.body.style.cssText};margin:0;padding:0;background:none`;
+    box.id = 'scene'; box.className = sc.className; Object.assign(box.dataset, sc.dataset);
+    box.style.cssText = `width:${W}px;--z:1;--H:${H}px;--fs:35.2px;border-radius:0`;
+    box.append(room); body.append(st, box);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * k}" height="${H * k}" viewBox="0 0 ${W} ${H}"><foreignObject width="${W}" height="${H}">${new XMLSerializer().serializeToString(body)}</foreignObject></svg>`;
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+    const cv = Object.assign(document.createElement('canvas'), { width: W * k, height: H * k }), g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    if (!blob) throw new Error('toBlob');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `chambre-${today()}.png`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Photo enregistrée 📸');
+  } catch (err) { console.warn('photo', err); toast('La photo n\'a pas marché sur ce navigateur'); }
 }
 async function importSave(file) {
   let data;
@@ -2797,7 +3063,7 @@ function renderMissions() {
   $('#eventCard').innerHTML = `<p class="event-big">${ev.icon} ${ev.name}</p><p>${ev.desc}</p>
     <p class="hint">Un événement par mois, du 1er au ${CFG.eventDays}.</p>`;
   $('#missionList').innerHTML = missionsOf(d.date).map(m => {
-    const val = m.key === 'subjects' ? d.subjects.length : d[m.key];
+    const val = Array.isArray(d[m.key]) ? d[m.key].length : d[m.key]; // subjects, todos : listes d'ids du jour
     const done = val >= m.goal, claimed = d.claimed.includes(m.id);
     const reward = m.reward * (ev.missionMult || 1);
     return `<div class="mission"><div class="info"><b>${m.text}</b> · ${reward} 🪙
@@ -2805,6 +3071,39 @@ function renderMissions() {
       <small>${Math.min(val, m.goal)} / ${m.goal}</small></div>
       ${claimed ? '<span>✅ Réclamé</span>' : `<button class="btn primary" data-claim="${m.id}" ${done ? '' : 'disabled'}>Réclamer</button>`}</div>`;
   }).join('');
+  const wk = mondayOf(d.date), steps = questOf(wk), ok = questDone(steps, S.sessions, wk), cur = ok.indexOf(false);
+  $('#questList').innerHTML = steps.map((st, i) => {
+    const v = questVal(st, S.sessions, wk), f = x => st.min ? fmtMin(x) : Math.floor(x);
+    return `<div class="mission${cur >= 0 && i > cur ? ' locked' : ''}"><div class="info"><b>${ok[i] ? '✅' : i === cur ? `${i + 1}.` : '🔒'} ${st.text}</b>
+      ${i === cur ? `<div class="progress"><i style="width:${Math.min(100, v / st.goal * 100)}%"></i></div><small>${f(Math.min(v, st.goal))} / ${f(st.goal)}</small>` : ''}</div></div>`;
+  }).join('') + `<div class="mission"><div class="info"><b>Récompense</b> · ${CFG.questReward} 🪙 + 1 accélérateur d'œuf ⚡
+      <small class="hint">${S.questsDone ? '' : 'La première quête réussie débloque un accessoire exclusif. '}Nouvelle quête chaque lundi.</small></div>
+    ${S.quest?.week === wk && S.quest.claimed ? '<span>✅ Réclamé</span>' : `<button class="btn primary" data-quest-claim ${cur < 0 ? '' : 'disabled'}>Réclamer</button>`}</div>`;
+  $('#adventCard').hidden = d.date.slice(5, 7) !== '12';
+  if ($('#adventCard').hidden) return;
+  const ok2 = adventOpenable(S.sessions, d.date), opened = adventOf().opened, day = +d.date.slice(8);
+  $('#adventGrid').innerHTML = ADVENT.map((r, i) => {
+    const n = i + 1, label = `Case ${n}`;
+    if (opened.includes(n)) return `<button class="adv open${adventJust === n ? ' just' : ''}" disabled aria-label="${label} : ouverte">${r.decor ? thumb(DECOR[r.decor].icon) : r.coins ? `<b>${r.coins}</b>🪙` : r.boost ? '⚡' : '🧊'}</button>`;
+    if (ok2.includes(n)) return `<button class="adv ready" data-advent="${n}" aria-label="${label} : à ouvrir">${n}</button>`;
+    return n < day ? `<button class="adv missed" disabled aria-label="${label} : pas de révision ce jour-là">${n}<i>✕</i></button>`
+      : `<button class="adv soon" disabled aria-label="${label} : ${n === day ? 'révise aujourd\'hui pour l\'ouvrir' : 'pas encore'}">${n}</button>`;
+  }).join('');
+  adventJust = null;
+}
+// Calendrier de l'Avent : remis à zéro chaque année
+let adventJust = null; // case qui vient d'être ouverte (animation)
+const adventOf = () => { const y = +today().slice(0, 4); return S.advent?.year === y ? S.advent : (S.advent = { year: y, opened: [] }); };
+function openAdvent(n) {
+  const a = adventOf(), r = ADVENT[n - 1];
+  if (a.opened.includes(n) || !adventOpenable(S.sessions, today()).includes(n)) return;
+  a.opened.push(n); adventJust = n;
+  const why = "Calendrier de l'Avent";
+  if (r.decor && !S.decor.owned.includes(r.decor)) { S.decor.owned.push(r.decor); toast(`🎄 Case ${n} : ${DECOR[r.decor].name}, un objet exclusif ! Place-le depuis Boutique › Décor`); }
+  else if (r.boost) { S.boosts += r.boost; toast(`🎄 Case ${n} : un accélérateur d'œuf ⚡`); }
+  else if (r.freeze && S.freezes < CFG.freezeMax) { S.freezes++; toast(`🎄 Case ${n} : un gel de série 🧊`); }
+  else { const c = r.coins || CFG.adventSpare; addCoins(c, why); toast(`🎄 Case ${n} : +${c} 🪙`); } // gel en trop ou objet déjà gagné : des pièces
+  save(); renderAll();
 }
 
 function renderSubjects() {
@@ -2856,7 +3155,7 @@ function fitScene() {
 }
 
 function renderCompanions() {
-  $$('.scene').forEach(s => s.classList.toggle('has-partner', S.partner));
+  $$('.scene:not(.friend-room)').forEach(s => s.classList.toggle('has-partner', S.partner));
   $('#scene').dataset.chambre = S.room; $('#scene').dataset.saison = S.season;
   $('#scene .room').innerHTML = roomHTML();
   VILLE.sync(); PXA.sync();
@@ -2876,7 +3175,7 @@ function renderCompanions() {
   $('#petDetail').innerHTML = `<h2>${owned ? esc(nameOf(sel)) : '???'} <span class="rarity" style="--r:${Rr.color}">${Rr.name}</span></h2>` + (owned
     ? `<p class="hint">${P.name} · Niveau ${lv} d'amitié</p>
       <div class="progress" role="progressbar" aria-label="Amitié" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${hi ? Math.round((pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100) : 100}"><i style="width:${hi ? (pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100 : 100}%"></i></div>
-      <small class="hint">${hi ? `${pa - LEVELS[lv - 1]} / ${hi - LEVELS[lv - 1]} PA avant le niveau ${lv + 1}` : 'Amitié maximale ✨'}</small>${story}
+      <small class="hint">${hi ? `${pa - LEVELS[lv - 1]} / ${hi - LEVELS[lv - 1]} PA avant le niveau ${lv + 1}` : 'Amitié maximale ✨'}</small>${S.shiny.includes(sel) ? '<p>✨ Chromatique</p>' : ''}${story}
       ${sel === S.species ? `<p>👗 Porte : ${esc(worn)}</p><p class="active-tag">✓ Compagnon actif</p>` : `<button class="btn primary wide" data-adopt="${sel}">Choisir comme compagnon actif</button>`}`
     : `<p>Obtenu avec : ${howToGet(sel)}</p>` + (P.price != null && petOpen(P) ? `<button class="btn primary wide" data-adopt="${sel}" ${S.coins < P.price ? 'disabled' : ''}>Adopter · ${P.price} 🪙</button>` : ''));
 
@@ -2884,7 +3183,7 @@ function renderCompanions() {
   $('#adopt').innerHTML = COLL.map(k => {
     const own = S.pets.includes(k), Rk = RARITY[SPECIES[k].rarity];
     return `<button class="coll ${own ? '' : 'locked'} ${k === sel ? 'sel' : ''}" data-preview="${k}" style="--r:${Rk.color}" aria-label="${own ? esc(nameOf(k)) : 'Compagnon mystère'}, ${Rk.name}">
-      ${petSVG(k, k === S.species ? S.equip : {})}<b>${own ? esc(nameOf(k)) : '???'}</b>
+      ${petSVG(k, k === S.species ? S.equip : {})}<b>${own ? esc(nameOf(k)) : '???'}${S.shiny.includes(k) ? ' <span aria-label="chromatique">✨</span>' : ''}</b>
       <small>${own ? (k === S.species ? '✓ Actif' : Rk.name) : `Obtenu avec : ${howToGet(k)}`}</small></button>`;
   }).join('');
 
@@ -2918,8 +3217,7 @@ function renderCompanions() {
 let tryRoom = null, tryView = null; // chambre et vue essayées dans la boutique
 // thèmes, chambres, vues : « ✓ Actif », « Utiliser » ou le prix
 const useBtn = (owned, active, attr, price) => active ? '<span class="owned">✓ Actif</span>' : owned ? `<button class="btn" ${attr}>Utiliser</button>` : buyBtn(attr, price);
-const decorItem = ([id, d]) =>
-  shopItem(`<button class="preview-btn ${tryDecor === id ? 'trying' : ''}" data-try-decor="${id}" aria-label="Essayer : ${d.name}">${d.rug ? `<span class="rug-swatch" style="${rugBg(d.rug)}"></span>` : `<span class="thumb">${thumb(d.icon)}</span>`}</button>`,
+const decorItem = ([id, d]) => (d.lock && !S.decor.owned.includes(id) ? (pv, name) => card(pv, name, `🎄 ${d.lock}`, '', 'locked-item') : shopItem)(`<button class="preview-btn ${tryDecor === id ? 'trying' : ''}" data-try-decor="${id}" aria-label="Essayer : ${d.name}">${d.rug ? `<span class="rug-swatch" style="${rugBg(d.rug)}"></span>` : `<span class="thumb">${thumb(d.icon)}</span>`}</button>`,
       d.name, `data-decor="${id}"`, S.decor.owned.includes(id), S.decor.on.includes(id), d.price, 'Ranger', 'Placer');
 const SHOP_CATS = { oeufs: '🥚 Œufs', accessoires: '👗 Accessoires', decor: '🏠 Décor', saisons: '🍂 Saisons', chambres: '🛏️ Chambres', vues: '🪟 Vues', ambiances: '🎧 Ambiances', utilitaires: '🧰 Utilitaires' };
 const SHOP = {
@@ -3005,19 +3303,40 @@ function hatch(i) { // tire une rareté, puis un compagnon pas encore possédé
   let roll = Math.random();
   const rar = Object.keys(E.odds).find(r => (roll -= E.odds[r]) < 0) ?? Object.keys(E.odds).at(-1);
   const pool = free(rar).length ? free(rar) : Object.keys(E.odds).flatMap(free); // rareté complète : une autre de l'œuf
-  const k = pool[Math.floor(Math.random() * pool.length)];
+  let k = pool[Math.floor(Math.random() * pool.length)], msg;
   S.eggs.splice(i, 1); S.hatched++;
-  let msg;
-  if (k) { S.pets.push(k); msg = `Bienvenue à ${nameOf(k)} ! (${SPECIES[k].name}, ${RARITY[SPECIES[k].rarity].name})`; }
-  else { const back = Math.round(E.price / 2); addCoins(back, `${E.name} : doublon remboursé`); msg = `Tous les compagnons de cet œuf sont déjà avec toi : +${back} 🪙`; }
+  const dull = COLL.filter(x => SPECIES[x].rarity === rar && S.pets.includes(x) && !S.shiny.includes(x)); // doublon : un compagnon déjà là peut devenir chromatique
+  if (k) {
+    S.pets.push(k); msg = `Bienvenue à ${nameOf(k)} ! (${SPECIES[k].name}, ${RARITY[SPECIES[k].rarity].name})`;
+    if (Math.random() < CFG.shinyOdds) { S.shiny.push(k); msg = `✨ Chromatique ! ${msg}`; }
+  } else if (dull.length && Math.random() < CFG.shinyDupOdds) {
+    k = dull[Math.floor(Math.random() * dull.length)]; S.shiny.push(k);
+    msg = `✨ Chromatique ! ${nameOf(k)} brille de nouvelles couleurs (${SPECIES[k].name}, ${RARITY[SPECIES[k].rarity].name})`;
+  } else { const back = Math.round(E.price / 2); addCoins(back, `${E.name} : doublon remboursé`); msg = `Tous les compagnons de cet œuf sont déjà avec toi : +${back} 🪙`; }
   save(); renderAll();
-  $('#hatchStage').innerHTML = `<span class="egg-icon big shake" style="--r:${E.color}">🥚</span>`;
+  hatchScene(E, k, msg);
+}
+let hatchRun = 0; // une éclosion relancée avant la fin annule les étapes de la précédente
+function hatchScene(E, k, msg) { // l'œuf tremble, se fend deux fois, éclate en deux moitiés, et le compagnon apparaît dans un halo de sa rareté
+  const R = k && RARITY[SPECIES[k].rarity], fx = $('#hatchStage'), run = ++hatchRun;
+  const stars = [[12, 18], [80, 12], [8, 70], [86, 64]].map(([x, y], j) => `<span class="hatch-star" style="left:${x}%;top:${y}%;--d:${j * .3}s">${pix('etoile', 5)}</span>`).join('');
+  fx.style.setProperty('--r', R ? R.color : E.color);
+  fx.className = 'hatch-fx';
+  fx.innerHTML = `<i class="rays"></i>${stars}
+    <div class="hatch-egg">${pix('oeuf', 8, E.px)}<span class="fente f1">${pix('fente1', 8)}</span><span class="fente f2">${pix('fente2', 8)}</span></div>
+    <div class="shell top">${pix('coqHaut', 8, E.px)}</div><div class="shell bot">${pix('coqBas', 8, E.px)}</div>
+    <div class="hatch-pet">${k ? petSVG(k) : '<span class="hatch-coin">🪙</span>'}</div>`;
   $('#hatchMsg').textContent = 'Il se passe quelque chose…';
   $('#hatchDlg').showModal();
-  setTimeout(() => {
-    $('#hatchStage').innerHTML = k ? `<div class="pop">${petSVG(k)}</div>` : '<span class="pop">🪙</span>';
-    $('#hatchMsg').textContent = msg;
-  }, 1600);
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, step = (ms, f) => setTimeout(() => run === hatchRun && f(), rm ? 0 : ms);
+  step(800, () => fx.classList.add('f1'));
+  step(1600, () => fx.classList.add('f2'));
+  step(2300, () => {
+    fx.classList.add('open');
+    $('#hatchMsg').innerHTML = k
+      ? `<b class="hatch-name">${esc(nameOf(k))}</b><span class="hatch-tag" style="--r:${R.color}">${R.name}</span>${S.shiny.includes(k) ? '<span class="hatch-tag shiny">✨ Chromatique</span>' : ''}<br><small>${esc(msg)}</small>`
+      : esc(msg);
+  });
 }
 
 function renderAll() { checkAch(); renderHeader(); renderStudy(); renderCompanions(); renderShop(); renderMissions(); renderSubjects(); renderStats(); renderAch(); renderTools(); renderSettings(); renderFriend(); renderTimer(); }
@@ -3037,9 +3356,19 @@ document.addEventListener('click', e => {
     setPhase('work'); renderStudy();
   }
   if (b.id === 'startBtn') start();
+  if (b.id === 'gameBtn' || b.id === 'gameAgain') openGame();
+  if ('gameClose' in ds) $('#gameDlg').close();
+  if (b.id === 'breakCardsBtn') { openDeck(null, breakIds); breakIds = []; renderTimer(); } // null : fiches de plusieurs matières
   if (b.id === 'stopBtn') T.phase !== 'work' || T.mode === 'chrono' ? finish() : $('#quitDlg').showModal(); // abandonner demande confirmation
   if ('quitYes' in ds) { $('#quitDlg').close(); finish(); }
   if ('quitNo' in ds) $('#quitDlg').close();
+  if ('share' in ds) shareRoom();
+  if ('shareCopy' in ds) copyShareCode();
+  if ('shareStop' in ds) unshareRoom();
+  if ('roomNew' in ds) joinRoom(newShareCode(), true);
+  if ('roomCopy' in ds) copyShareCode($('#roomCode'));
+  if ('roomLeave' in ds) leaveRoom();
+  if ('friendClose' in ds) $('#friendDlg').close();
   if (b.id === 'streakBadge') checkIn();
   if (b.id === 'focusBtn') {
     const on = document.body.classList.toggle('focus');
@@ -3055,7 +3384,11 @@ document.addEventListener('click', e => {
   }
   if ('debriefOk' in ds) $('#debrief').close();
   if ('notesClose' in ds) $('#notesDlg').close();
-  if (b.id.startsWith('nightBtn')) { S.night = !S.night; save(); renderHeader(); }
+  if (b.id.startsWith('nightBtn')) {
+    S.night = !S.night;
+    if (S.autoNight) { S.autoNight = false; renderSettings(); toast('🌙 Nuit automatique désactivée'); }
+    save(); renderHeader();
+  }
   if ('talk' in ds && T.running && T.phase === 'work') { // fenêtre libre (pas modale) : la chambre et le minuteur restent utilisables
     const d = $('#notesDlg');
     if (d.open) d.close(); else { $('#notesQuick').value = S.notes; d.show(); $('#notesQuick').focus(); }
@@ -3100,8 +3433,13 @@ document.addEventListener('click', e => {
     const p = S.favRooms.find(p => p.id == ds.favDel);
     if (p && confirm(`Supprimer la chambre « ${p.name} » ?`)) { S.favRooms = S.favRooms.filter(x => x !== p); save(); renderCompanions(); }
   }
+  if ('photo' in ds) roomPhoto();
   if ('decoReset' in ds) { S.decoPos = {}; save(); renderAll(); toast('La déco a repris sa place ↺'); }
-  if (ds.todo) { const t = S.todos.find(t => t.id == ds.todo); t.done = !t.done; save(); renderTools(); }
+  if (ds.todo) {
+    const t = S.todos.find(t => t.id == ds.todo), d = dayStats(); t.done = !t.done;
+    if (t.done && !d.todos.includes(t.id)) d.todos.push(t.id); // décocher puis recocher ne compte qu'une fois
+    save(); renderTools(); renderMissions();
+  }
   if (ds.todoDel) { S.todos = S.todos.filter(t => t.id != ds.todoDel); save(); renderTools(); }
   if (ds.todoGoal) {
     if (T.started && T.phase === 'work') return toast('Une session est déjà en cours : termine-la d\'abord 🍅');
@@ -3117,7 +3455,7 @@ document.addEventListener('click', e => {
     const c = S.cards.find(x => x.id === deck.ids[deck.i]);
     if (ds.deckMark === 'ko') { c.box = 0; c.due = today(); deck.ko.push(c.id); } // ratée : elle revient tout de suite
     else { deck.ok++; if (isDue(c)) { c.box = Math.min(c.box + 1, 4); c.due = dateIn(CFG.cardDays[c.box]); } } // réussie en avance : rien ne change
-    deck.i++; deck.flip = false; save(); renderDeck();
+    dayStats().cards++; deck.i++; deck.flip = false; save(); renderDeck(); renderMissions();
   }
   if ('deckShuffle' in ds) { deck.ids = [...deck.ids.slice(0, deck.i), ...shuffle(deck.ids.slice(deck.i))]; deck.flip = false; renderDeck(); toast('🔀 Cartes mélangées'); }
   if ('deckFace' in ds) { deck.back = !deck.back; deck.flip = false; renderDeck(); }
@@ -3131,6 +3469,7 @@ document.addEventListener('click', e => {
   if (b.id === 'deleteAccountBtn') deleteAccount();
   if (b.id === 'logoutBtn') { logout(); toast('Déconnecté. Tes données restent sur cet appareil.'); }
   if (b.id === 'exportBtn') exportSave();
+  if (b.id === 'installBtn' && installEvt) { installEvt.prompt(); installEvt = null; b.hidden = true; }
   if (b.id === 'importBtn') $('#importFile').click();
   if (b.id === 'importCardsBtn') $('#importCards').click();
   if (ds.tutoPick) { tuto.pick = ds.tutoPick; tuto.name = null; renderTuto(); }
@@ -3145,6 +3484,9 @@ document.addEventListener('click', e => {
   }
   if (ds.hatch) hatch(+ds.hatch);
   if ('hatchOk' in ds) $('#hatchDlg').close();
+  if ('yearOpen' in ds) { yearPage = 0; renderYear(); $('#yearDlg').showModal(); }
+  if (ds.yearPage) { yearPage += +ds.yearPage; renderYear(); $('#yearBody .year-nav .primary').focus(); }
+  if ('yearClose' in ds) $('#yearDlg').close();
   if (ds.listen) { // extrait de 4 s, puis retour au volume du joueur (relu à la fin : un second clic ne le fige plus)
     const k = ds.listen; clearTimeout(listenT[k]); setVol(k, 0.6, false);
     listenT[k] = setTimeout(() => setVol(k, S.vol[k] || 0), 4000);
@@ -3202,7 +3544,7 @@ document.addEventListener('click', e => {
     tryDecor = null;
     const id = ds.decor, d = DECOR[id];
     if (!S.decor.owned.includes(id)) {
-      if (!buy(d.price, d.name)) return;
+      if (d.lock || !buy(d.price, d.name)) return; // exclusif : seulement par le Calendrier de l'Avent
       S.decor.owned.push(id); toast(`${d.name} acheté !`);
     } else if (S.decor.on.includes(id)) { S.decor.on = S.decor.on.filter(x => x !== id); save(); return renderAll(); }
     const gone = S.decor.on.filter(x => sameSpot(id, x)); // un seul tapis, un seul objet par emplacement
@@ -3217,6 +3559,14 @@ document.addEventListener('click', e => {
     const gain = m.reward * (eventOf(today()).missionMult || 1);
     addCoins(gain, `Mission : ${m.text}`); d.claimed.push(m.id);
     toast(`Mission accomplie ! +${gain} 🪙`); save(); renderAll();
+  }
+  if (ds.advent) openAdvent(+ds.advent);
+  if ('questClaim' in ds) {
+    const wk = mondayOf(today());
+    if (S.quest?.week === wk && S.quest.claimed || questDone(questOf(wk), S.sessions, wk).includes(false)) return;
+    S.quest = { week: wk, claimed: true }; S.questsDone++; S.boosts++;
+    addCoins(CFG.questReward, 'Quête de la semaine');
+    toast(`🗺️ Quête de la semaine réussie ! +${CFG.questReward} 🪙 et 1 accélérateur d'œuf ⚡`); save(); renderAll();
   }
   if (ds.del) {
     const s = S.subjects.find(x => x.id == ds.del);
@@ -3263,6 +3613,147 @@ $('#favForm').addEventListener('submit', e => {
   if (old) Object.assign(old, favOf()); else S.favRooms.push({ id: Date.now(), name, ...favOf() });
   $('#favName').value = ''; save(); renderCompanions(); toast(`🏠 « ${name} » est ${old ? 'mise à jour' : 'enregistrée'}`);
 });
+
+// ---------- Visiter la chambre d'un ami (table shared_rooms et get_shared_room() de supabase.sql) ----------
+// La copie partagée ne contient que la chambre et les compagnons (ni nom, ni stats, ni texte du joueur).
+const SHARE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 signes sans 0/O ni 1/I : un octet % 32 reste uniforme
+const newShareCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => SHARE_ABC[b % 32]).join('');
+const shareCodeOf = s => { const c = String(s ?? '').trim().toUpperCase().replace(/[\s-]/g, ''); return /^[A-HJ-NP-Z2-9]{8}$/.test(c) ? c : null; };
+const roomSnap = () => ({ ...favOf(), sp: S.species, eq: { ...S.equip }, chroma: S.shiny.includes(S.species), partner: S.partner ? { ...S.partnerEquip } : null });
+const cleanEq = e => Object.fromEntries(['tete', 'yeux', 'cou'].map(k => [k, e && typeof e === 'object' && Object.hasOwn(COSMETICS, e[k]) && COSMETICS[e[k]].slot === k ? e[k] : null]));
+function cleanSnap(d) { // copie venue du serveur : entrée non fiable, comme une sauvegarde importée
+  if (!d || typeof d !== 'object' || !Object.hasOwn(ROOMS, d.room) || !Object.hasOwn(VIEWS, d.view) || !SEASON_KEYS.includes(d.season)
+    || !Array.isArray(d.on) || !(Object.hasOwn(SPECIES, d.sp) && SPECIES[d.sp].rarity)) return null;
+  return { room: d.room, view: d.view, season: d.season, on: d.on.filter(id => Object.hasOwn(DECOR, id)), pos: cleanPos(d.pos),
+    sp: d.sp, eq: cleanEq(d.eq), chroma: d.chroma === true, partner: d.partner && typeof d.partner === 'object' ? cleanEq(d.partner) : null };
+}
+function shareFail(e) { // table ou fonction pas encore créées sur le serveur (SQL non appliqué) : 404 / PGRST202 / PGRST205
+  toast(e.status === 404 || /^PGRST20[25]$|^42P01$/.test(e.code) ? '⚠️ Le partage n\'est pas encore activé sur le serveur' : `⚠️ Partage impossible pour l'instant (${e.message})`);
+}
+async function shareRoom() { // partager ou mettre à jour : on garde le code déjà donné aux amis
+  if (!auth) return toast('Connecte-toi (Réglages › Compte) pour partager ta chambre');
+  try {
+    await freshAuth();
+    const [row] = await sb('/rest/v1/shared_rooms?select=code');
+    for (let retry = !row; ; retry = false) { // nouveau code : un second essai si le premier est déjà pris
+      const code = row?.code || newShareCode();
+      try {
+        await sb('/rest/v1/shared_rooms?on_conflict=owner', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ owner: auth.id, code, data: roomSnap(), updated_at: new Date().toISOString() }) });
+        S.share = { code, by: auth.id }; save(); renderShare(); return toast(row ? '🏠 Chambre partagée mise à jour' : `🏠 Chambre partagée ! Code : ${code}`);
+      } catch (e) { if (!retry || e.code !== '23505') throw e; } // code déjà pris (rarissime) : un autre, une fois
+    }
+  } catch (e) { shareFail(e); }
+}
+async function unshareRoom() {
+  if (!auth || !confirm('Ne plus partager ta chambre ? Le code ne marchera plus.')) return;
+  try {
+    await freshAuth(); await sb(`/rest/v1/shared_rooms?owner=eq.${auth.id}`, { method: 'DELETE' });
+    S.share = null; save(); renderShare(); toast('🔒 Ta chambre n\'est plus partagée');
+  } catch (e) { shareFail(e); }
+}
+async function visitRoom(input) {
+  const code = shareCodeOf(input);
+  if (!code) return toast('Le code fait 8 lettres et chiffres (ex : K7QM2XPA)');
+  try {
+    const r = await sb('/rest/v1/rpc/get_shared_room', { method: 'POST', anon: true, body: JSON.stringify({ p_code: code }) });
+    const room = cleanSnap(r?.data);
+    if (!room) return toast('🔎 Aucune chambre avec ce code');
+    showFriendRoom(room, r.at);
+  } catch (e) { shareFail(e); }
+}
+function showFriendRoom(r, at) { // lecture seule : scène inerte, compagnons de l'ami (pas les tiens)
+  const sc = $('#friendScene'), dlg = $('#friendDlg');
+  sc.dataset.chambre = r.room; sc.dataset.saison = r.season; sc.classList.toggle('has-partner', !!r.partner);
+  sc.querySelector('.room').innerHTML = roomHTML(null, r.eq, r.partner || {}, r.view, r.season, r.room, r.on, r.pos, r.sp, !!r.partner, r.chroma ? [r.sp] : []);
+  const d = new Date(at);
+  $('#friendWhen').textContent = isNaN(d) ? '' : `Mise à jour le ${d.toLocaleDateString('fr', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  if (!dlg.open) dlg.showModal();
+  sc.style.setProperty('--z', (sc.clientWidth / 900).toFixed(3)); // même chambre de 900 de large, réduite (comme l'aperçu de la boutique)
+  VILLE.sync(); PXA.sync();
+}
+function renderShare() {
+  const mine = auth && S.share?.by === auth.id ? S.share.code : null;
+  $('#shareBox').innerHTML = !auth ? '<p class="hint">Connecte-toi (Réglages › Compte) pour partager ta chambre.</p>'
+    : mine ? `<p>Code de ta chambre : <output class="share-code" id="shareCode">${mine}</output></p>
+      <div class="row"><button class="btn primary" data-share-copy>📋 Copier</button><button class="btn" data-share>🔄 Mettre à jour</button><button class="btn" data-share-stop>Ne plus partager</button></div>
+      <p class="hint">« Mettre à jour » envoie ta chambre telle qu'elle est maintenant ; le code ne change pas.</p>`
+    : '<button class="btn primary" data-share>🔗 Partager ma chambre</button>';
+}
+async function copyShareCode(el = $('#shareCode')) {
+  if (!el) return;
+  try { await navigator.clipboard.writeText(el.textContent); toast('📋 Code copié'); }
+  catch { getSelection().selectAllChildren(el); toast('Code sélectionné : fais Ctrl+C (ou appui long › Copier)'); } // presse-papiers refusé (file://…)
+}
+$('#visitForm').addEventListener('submit', e => { e.preventDefault(); visitRoom($('#visitCode').value); });
+
+// ---------- Salle d'étude partagée (table study_presence et room_members() de supabase.sql) ----------
+// Aucun texte libre (ni chat, ni pseudo) : seulement le compagnon et l'état du minuteur. Sondage toutes les CFG.roomBeat s
+// (la CSP n'autorise que des requêtes vers Supabase, pas de websocket temps réel).
+const ROOM_STATE = { work: '📖 révise', pause: '☕ pause', idle: '💤 absent' };
+function roomState() { return studying() ? 'work' : onBreak() ? 'pause' : 'idle'; }
+const cleanMembers = rows => (Array.isArray(rows) ? rows : []).flatMap(r => { // réponse du serveur : entrée non fiable
+  const p = r?.pet;
+  return p && typeof p === 'object' && Object.hasOwn(SPECIES, p.sp) && SPECIES[p.sp].rarity && Object.hasOwn(ROOM_STATE, r.state)
+    ? [{ sp: p.sp, eq: cleanEq(p.eq), chroma: p.chroma === true, state: r.state, me: r.me === true }] : [];
+}).slice(0, CFG.roomMax);
+async function roomBeat(hello) { // ma présence (upsert de ma ligne), puis qui est là ; recommence tant que je suis dans la salle
+  clearTimeout(roomT); roomT = null; roomSent = roomState();
+  const code = S.studyRoom;
+  if (!code || !auth || !cloudOn()) return renderRoom();
+  if (document.hidden && !T.running && Date.now() - roomHidAt > CFG.roomIdle * 1000) return; // onglet oublié : en veille jusqu'au retour
+  try {
+    await freshAuth();
+    await sb('/rest/v1/study_presence?on_conflict=owner', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ owner: auth.id, room: code, pet: { sp: S.species, eq: { ...S.equip }, chroma: S.shiny.includes(S.species) }, state: roomSent }) });
+    const rows = document.hidden ? null : await sb('/rest/v1/rpc/room_members', { method: 'POST', body: JSON.stringify({ p_room: code }) }); // caché : personne ne regarde
+    if (S.studyRoom !== code) return; // quittée entre-temps
+    if (rows) roomList = cleanMembers(rows);
+    roomErr = ''; if (hello) toast(hello);
+  } catch (e) {
+    if (S.studyRoom !== code) return;
+    if (e.status === 404 || /^PGRST20[25]$|^42P01$|^42883$/.test(e.code)) { // SQL pas encore appliqué : on arrête là (une seule fois)
+      S.studyRoom = null; roomList = []; save(); toast('⚠️ La salle d\'étude n\'est pas encore activée sur le serveur'); return renderRoom();
+    }
+    if (e.status === 401 || /refresh token|JWT/i.test(e.message)) return cloudFail(e); // session expirée : déconnexion
+    roomErr = 'connexion perdue, nouvel essai…';
+  }
+  if (!roomT) roomT = setTimeout(roomBeat, CFG.roomBeat * 1000);
+  renderRoom();
+}
+function joinRoom(input, created) {
+  if (!auth) return toast('Connecte-toi (Réglages › Compte) pour réviser avec tes amis');
+  const code = shareCodeOf(input);
+  if (!code) return toast('Le code fait 8 lettres et chiffres (ex : K7QM2XPA)');
+  S.studyRoom = code; roomList = []; roomErr = ''; $('#roomCodeIn').value = ''; save();
+  roomBeat(created ? `✨ Salle créée ! Donne le code ${code} à tes amis` : `👥 Tu es dans la salle ${code}`);
+}
+async function leaveRoom() {
+  clearTimeout(roomT); roomT = null; S.studyRoom = null; roomList = []; roomErr = ''; save(); renderRoom(); toast('👋 Tu as quitté la salle d\'étude');
+  if (auth) try { await freshAuth(); await sb(`/rest/v1/study_presence?owner=eq.${auth.id}`, { method: 'DELETE' }); } catch {} // sinon elle disparaît de la salle d'elle-même après 90 s
+}
+function renderRoom() { // carte de la Collection et bandeau sous la chambre (redessinés seulement si quelque chose change)
+  const code = auth ? S.studyRoom : null, n = roomList.length, key = JSON.stringify([!!auth, code, roomList, roomErr]);
+  if (key === roomKey) return; roomKey = key;
+  $('#roomForm').hidden = !auth || !!code;
+  $('#roomBox').innerHTML = !auth ? '<p class="hint">Connecte-toi (Réglages › Compte) pour réviser avec tes amis.</p>'
+    : code ? `<p>Salle <output class="share-code" id="roomCode">${code}</output> · ${n} présent${n > 1 ? 's' : ''}</p>
+      <div class="row"><button class="btn primary" data-room-copy>📋 Copier le code</button><button class="btn" data-room-leave>👋 Quitter</button></div>`
+    : '<button class="btn primary" data-room-new>✨ Créer une salle</button>';
+  const st = $('#roomStrip'); st.hidden = !code;
+  st.innerHTML = !code ? '' : `<b>👥 Salle ${code} · ${n}</b>${roomErr ? ` <small>${roomErr}</small>` : ''}<ul>${roomList.map(m => {
+    const what = `${SPECIES[m.sp].name}${m.me ? ' (toi)' : ''} : ${ROOM_STATE[m.state].split(' ')[1]}`;
+    return `<li class="${m.me ? 'me' : ''}" data-st="${m.state}" title="${what}">${petSVG(m.sp, m.eq, m.chroma)}<i aria-hidden="true">${ROOM_STATE[m.state].split(' ')[0]}</i><span class="sr">${what}</span></li>`;
+  }).join('')}</ul>`;
+}
+$('#roomForm').addEventListener('submit', e => { e.preventDefault(); joinRoom($('#roomCodeIn').value); });
+addEventListener('visibilitychange', () => { // retour sur l'onglet : la salle reprend tout de suite (elle était peut-être en veille)
+  if (document.hidden) roomHidAt = Date.now(); else if (S.studyRoom && auth) roomBeat();
+});
+{ const ok = { pet: { sp: 'chat', eq: { tete: 'inconnu', cou: 'bonnet' }, chroma: true }, state: 'work', me: 1 };
+  const m = cleanMembers([ok, { ...ok, state: 'dort' }, { ...ok, pet: { sp: 'pingouine' } }, null, 'x', ...Array(9).fill({ ...ok, me: true })]);
+  console.assert(m.length === CFG.roomMax && m[0].sp === 'chat' && m[0].chroma && m[0].me === false && m[0].eq.tete === null && m[7].me
+    && cleanMembers(null).length === 0 && cleanMembers({}).length === 0, 'cleanMembers'); }
 $('#todoForm').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#todoText').value.trim(); if (!text) return;
@@ -3284,8 +3775,16 @@ $('#cardEditForm').addEventListener('submit', e => {
 let notesTimer;
 $('#notesQuick').addEventListener('input', e => { S.notes = e.target.value; clearTimeout(notesTimer); notesTimer = setTimeout(save, 400); });
 $('#deckDlg').addEventListener('close', () => { deck = null; renderTools(); }); // ✕, « M'arrêter là » ou Échap
+$('#gameDlg').addEventListener('close', () => { if (game) { cancelAnimationFrame(game.raf); game = null; } }); // partie quittée avant la fin : rien n'est gagné
+// mini-jeu : flèches ou A/Q-D (clavier), ou le compagnon suit le doigt / la souris sur le terrain
+const GAME_KEYS = { arrowleft: -1, a: -1, q: -1, arrowright: 1, d: 1 };
+$('#gameDlg').addEventListener('keydown', e => { const d = GAME_KEYS[e.key.toLowerCase()]; if (d && game) { e.preventDefault(); game.dir = d; game.to = null; } });
+$('#gameDlg').addEventListener('keyup', e => { if (game && GAME_KEYS[e.key.toLowerCase()] === game.dir) game.dir = 0; });
+const gameAim = e => { if (!game || !(e.buttons || e.type === 'pointerdown')) return; const r = $('#gameField').getBoundingClientRect(); game.to = (e.clientX - r.left) / r.width * 100; };
+$('#gameField').addEventListener('pointerdown', e => { $('#gameField').setPointerCapture(e.pointerId); gameAim(e); });
+$('#gameField').addEventListener('pointermove', gameAim);
 $('#loginForm').addEventListener('submit', e => { e.preventDefault(); login($('#loginEmail').value.trim(), $('#loginPass').value, false); });
-addEventListener('visibilitychange', () => { if (document.hidden && pushT) pushCloud(); }); // envoie tout de suite ce qui attendait
+addEventListener('visibilitychange', () => { if (document.hidden && pushT) pushCloud(); tabAway(document.hidden); }); // envoie tout de suite ce qui attendait
 
 // ---------- Bloc-notes déplaçable : on l'attrape n'importe où sur son cadre (position sauvegardée) ----------
 if (!S.pos || typeof S.pos !== 'object') S.pos = {};
@@ -3326,6 +3825,7 @@ $('#weekGoal').addEventListener('change', e => {
   renderStats();
 });
 $('#fontSize').addEventListener('change', e => { S.font = +e.target.value; save(); renderHeader(); });
+$('#autoNight').addEventListener('change', e => { S.autoNight = e.target.checked; if (!syncNight()) save(); });
 $('#importCards').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const sub = +$('#cardSub').value || null, key = c => c.q + '\n' + c.a, have = new Set(S.cards.filter(c => c.sub === sub).map(key));
@@ -3399,9 +3899,15 @@ $('.petals').innerHTML = Array.from({ length: 14 }, (_, i) =>
 
 // vérifications rapides
 console.assert(new Set(missionsOf('2026-11-23').map(m => m.id)).size === 3, 'missions distinctes');
+console.assert(MISSION_POOL.every(m => m.key in dayStats()) && new Set(MISSION_POOL.map(m => m.id)).size === MISSION_POOL.length, 'chaque mission a son compteur du jour et un id unique');
+console.assert(breakPick([{ id: 1, due: '2999-01-01' }, { id: 2, due: '2000-01-02' }, { id: 3 }, { id: 4, due: '2000-01-01' }], 2).join() === '3,4'
+  && !breakPick([{ id: 1, due: '2999-01-01' }], 5).length, 'breakPick : fiches dues, les plus en retard d\'abord, plafonnées');
 console.assert(prevMonth('2027-01') === '2026-12' && prevMonth('2026-11') === '2026-10' && ofMonth('2026-04') === 'd\'avril' && ofMonth('2026-05') === 'de mai', 'prevMonth / ofMonth');
 { const m = monthStats([{ date: '2026-11-03', sec: 600, sub: 1, full: true }, { date: '2026-11-03', sec: 1200, sub: 2 }, { date: '2026-10-30', sec: 60 }], '2026-11');
   console.assert(m.n === 2 && m.min === 30 && m.days === 1 && m.best[1] === 30 && m.subs[0][0] === '2' && m.full === 1, 'monthStats'); }
+{ const y = yearStats([{ date: '2026-11-03', sec: 600, sub: 1, full: true }, { date: '2026-11-03', sec: 1200, sub: 2 }, { date: '2026-03-30', sec: 1500, sub: 1 }, { date: '2025-12-30', sec: 60 }], '2026');
+  console.assert(y.n === 3 && y.min === 55 && y.month[0] === '2026-11' && y.month[1] === 30 && y.best[0] === '2026-11-03' && y.subs[0][0] === '1' && y.subs[0][1] === 35 && y.full === 1, 'yearStats'); }
+console.assert(recapYear('2026-12-17') === '2026' && recapYear('2027-01-02') === '2026' && recapYear('2026-06-01') === null, 'recapYear');
 console.assert(fmt(65) === '01:05' && fmt(3661) === '1:01:01', 'fmt');
 console.assert(levelOf(0) === 1 && levelOf(99) === 1 && levelOf(100) === 2 && levelOf(900) === 10, 'levelOf');
 console.assert(eventOf('2026-11-07') === monthEvent('2026-11-07') && eventOf('2026-11-08') === CALM && monthEvent('2026-11-01') !== monthEvent('2026-12-01'), 'événement mensuel');
@@ -3413,6 +3919,7 @@ console.assert(Object.keys(FONT3).length === 26 && FONT3.A.length === 5, 'police
 console.assert(COLL.length === 31 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
 console.assert(Object.values(EGGS).every(E => Math.abs(Object.values(E.odds).reduce((a, b) => a + b) - 1) < 1e-9), 'probabilités des œufs');
 console.assert(clampPos(500) === 90 && clampPos(-500) === -90 && clampPos(12.345) === 12.3, 'clampPos');
+console.assert(Object.values(EGGS).every(E => /^([a-zA-Z]{2}){3}$/.test(E.px) && [...E.px].every(ch => PXC[ch])) && SPR.coqHaut.join('').replace(/\./g, '').length + SPR.coqBas.join('').replace(/\./g, '').length < SPR.oeuf.join('').replace(/\./g, '').length, 'œufs en pixels');
 console.assert(Object.values(DECOR).every(d => d.rug || SPR[d.icon]) && Object.values(SPR).every(r => r.join('').split('').every(ch => ch === '.' || PXC[ch])), 'dessins de la déco');
 console.assert(JSON.stringify(parseCards('#separator:tab\n#html:true\n#tags column:3\nQ1\tR<br>1\ttag\n"a;b"\tc &amp; d\n')) === JSON.stringify([{ q: 'Q1', a: 'R\n1' }, { q: 'a;b', a: 'c & d' }])
   && JSON.stringify(parseCards('Question;Réponse\r\n"x ""y""";z\r\nseule\n')) === JSON.stringify([{ q: 'x "y"', a: 'z' }])
@@ -3422,11 +3929,32 @@ console.assert(Object.keys(ROOM_PX).every(k => ROOMS[k]) && mixHex('#000000', '#
 console.assert(sandOf(30, 60, 0, true) === .5 && sandOf(0, 0, 90, true) === .5 && sandOf(0, 0, 0, false) === 0 && sandOf(60, 60, 0, false) === 1, 'sablier (sandOf)');
 console.assert(shuffle([1, 2, 3, 4, 5]).sort().join() === '1,2,3,4,5' && shuffle([]).length === 0, 'shuffle garde les cartes');
 console.assert(SEASON_KEYS.every(k => !k || FLAT_PX[`.scene[data-saison=${k}]`]) && Object.values(ROOMS).every(r => !r.html || r.html.includes('pxa')), 'saisons et chambres complètes');
+console.assert(isNightHour(20) && isNightHour(23) && isNightHour(0) && isNightHour(6) && !isNightHour(7) && !isNightHour(19) && !isNightHour(12), 'isNightHour (passage de minuit)');
+console.assert(shinyHex('#a9b4d4') !== '#a9b4d4' && shinyHex('#4B1A72') !== '#4b1a72' && /^#[0-9a-f]{6}$/.test(shinyHex('#ffffff')) && /^#[0-9a-f]{6}$/.test(shinyHex('#000000')), 'shinyHex');
+{ const q = questOf('2026-12-14');
+  console.assert(q.length === 5 && new Set(q.map(x => x.id)).size === 5 && q.every((x, i) => !i || q[i - 1].d <= x.d) && questOf('2026-12-14').map(x => x.id).join() === q.map(x => x.id).join()
+    && new Set(QUEST_POOL.map(x => x.id)).size === QUEST_POOL.length, 'questOf : 5 étapes distinctes, triées, stables'); }
+{ const ss = [{ date: '2026-12-14', sec: 3000, sub: 1, full: true }, { date: '2026-12-19', sec: 1800, sub: 2 }, { date: '2026-12-21', sec: 9000, sub: 3, full: true }], id = k => QUEST_POOL.find(x => x.id === k), wk = '2026-12-14';
+  console.assert(mondayOf('2026-12-17') === wk && mondayOf('2026-12-14') === wk && mondayOf('2026-12-20') === wk && mondayOf('2026-12-21') === '2026-12-21'
+    && questVal(id('q2h'), ss, wk) === 80 && questVal(id('qweekend'), ss, wk) === 1 && questVal(id('q3days'), ss, wk) === 2 && questVal(id('q50'), ss, wk) === 50
+    && questVal(id('q2sub'), ss, wk) === 2 && questVal(id('q3full'), ss, wk) === 1 && questVal(id('qweekend'), ss.slice(0, 1), wk) === 0
+    && questDone([id('q2sub'), id('q3full'), id('q50')], ss, wk).join() === 'true,false,false', 'questVal / questDone / mondayOf'); }
+console.assert(gameCoins(0) === 0 && gameCoins(CFG.gameStars * 2 + 1) === 2 && gameCoins(999) === CFG.gameMaxCoins, 'gameCoins');
+console.assert(ADVENT.length === 24 && ADVENT.every(r => !r.decor || DECOR[r.decor]?.lock) && Object.values(DECOR).filter(d => d.lock).length === ADVENT.filter(r => r.decor).length
+  && adventOpenable([{ date: '2026-12-03' }, { date: '2026-12-03' }, { date: '2026-12-01' }, { date: '2026-12-20' }, { date: '2025-12-05' }, { date: '2026-11-30' }, { date: '2026-12-25' }, {}], '2026-12-17').join() === '1,3'
+  && adventOpenable([{ date: '2026-12-26' }, { date: '2026-12-24' }], '2026-12-31').join() === '24' && adventOpenable([{ date: '2026-12-01' }], '2027-01-02').length === 0, 'adventOpenable');
 console.assert(fmtMin(59) === '59 min' && fmtMin(125) === '2 h 05', 'fmtMin');
+{ // bestHours : 9 h 30-11 h 30 (30/60/30 min) et 23 h-1 h (60/60) → le créneau qui passe minuit gagne ; < 120 min ou > 30 jours → null
+  const at = (d, h, m = 0) => new Date(2026, 0, d, h, m).getTime(), now = at(10, 12);
+  const ss = [{ at: at(5, 11, 30), sec: 7200 }, { at: at(6, 1), sec: 7200 }, { at: at(1, 12) - 31 * 864e5, sec: 36000 }, { date: '2026-01-05', sec: 9000 }];
+  const b = bestHours(ss, now);
+  console.assert(b && b.from === 23 && b.to === 1 && Math.round(b.min) === 120 && bestHours([{ at: now, sec: 3600 }], now) === null && bestHours([], now) === null, 'bestHours');
+}
 
 // ids inconnus (sauvegarde importée ou ancienne) : on les retire plutôt que de planter
 S.pets = S.pets.filter(k => SPECIES[k]?.rarity); if (!S.pets.length) S.pets = ['pingouin'];
 if (!S.pets.includes(S.species)) S.species = S.pets[0];
+S.shiny = [...new Set(Array.isArray(S.shiny) ? S.shiny : [])].filter(k => S.pets.includes(k));
 S.owned = S.owned.filter(id => COSMETICS[id]);
 for (const eq of [S.equip, S.partnerEquip]) for (const k in eq) if (eq[k] && !COSMETICS[eq[k]]) eq[k] = null;
 if (!(S.season in SEASONS)) S.season = '';
@@ -3436,17 +3964,29 @@ const cleanPos = o => Object.fromEntries(Object.entries(o && typeof o === 'objec
   .filter(([k, v]) => Object.hasOwn(DECOR, k) && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)).map(([k, v]) => [k, v.map(clampPos)]));
 S.decoPos = cleanPos(S.decoPos);
 console.assert(JSON.stringify(cleanPos({ etagere: [200, 5], inconnu: [1, 1], plante: [1, 'x'] })) === '{"etagere":[90,5]}' && JSON.stringify(cleanPos([1])) === '{}', 'cleanPos');
+console.assert([SOUNDS, AMBIANCES].every(o => Object.keys(o).join() === Object.keys(DEFAULT.vol).join()), 'chaque son a un volume par défaut et une fiche en boutique');
 // chambres préférées : mêmes règles que la chambre en cours (ids connus seulement, nom coupé et échappé à l'affichage)
 S.favRooms = (Array.isArray(S.favRooms) ? S.favRooms : []).filter(p => p && typeof p === 'object' && Object.hasOwn(ROOMS, p.room)
   && Object.hasOwn(VIEWS, p.view) && SEASON_KEYS.includes(p.season) && Array.isArray(p.on)).slice(0, CFG.favMax)
   .map((p, i) => ({ id: Number.isFinite(p.id) ? p.id : -1 - i, name: String(p.name || 'Ma chambre').slice(0, 20), room: p.room, view: p.view,
     season: p.season, on: p.on.filter(id => Object.hasOwn(DECOR, id)), pos: cleanPos(p.pos) }));
+S.studyRoom = shareCodeOf(S.studyRoom) === S.studyRoom ? S.studyRoom : null; // salle d'étude rejointe (code), reprise au chargement
+S.share = S.share && shareCodeOf(S.share.code) === S.share.code && typeof S.share.by === 'string' ? { code: S.share.code, by: S.share.by } : null; // { code partagé, id du compte }
+{ const c = newShareCode(), snap = { room: 'douce', view: 'ciel', season: '', on: ['etagere', 'inconnu'], pos: { plante: [1, 2], x: [0, 0] }, sp: 'pingouin', eq: { tete: 'bonnet', yeux: 'bonnet' }, chroma: 'oui', partner: {} };
+  console.assert(shareCodeOf(c) === c && shareCodeOf(` ${c.toLowerCase().slice(0, 4)}-${c.slice(4)} `) === c && !shareCodeOf('ABCDEF01') && !shareCodeOf('ABCDEFGHJ') && !shareCodeOf(null)
+    && JSON.stringify(cleanSnap(snap)) === '{"room":"douce","view":"ciel","season":"","on":["etagere"],"pos":{"plante":[1,2]},"sp":"pingouin","eq":{"tete":"bonnet","yeux":null,"cou":null},"chroma":false,"partner":{"tete":null,"yeux":null,"cou":null}}'
+    && cleanSnap({ ...snap, sp: 'pingouine' }) === null && cleanSnap('x') === null && cleanSnap({ ...snap, room: 'x' }) === null, 'shareCodeOf / cleanSnap'); }
 S.eggs = S.eggs.filter(e => EGGS[e?.type]); S.sounds = S.sounds.filter(k => AMBIANCES[k]);
 for (const k in S.vol) if (!S.sounds.includes(k)) S.vol[k] = 0; // un son pas acheté ne joue jamais (son curseur est caché ; ancien bug des extraits de la boutique)
 delete S.plots; delete S.inv; delete S.harvested; // l'ancien jardin a été retiré
 S.ach = S.ach.filter(id => ACH.some(a => a.id === id)); // succès retirés (ex. « Main verte » du jardin)
+S.advent = S.advent && Number.isInteger(S.advent.year) && Array.isArray(S.advent.opened) // { année, cases ouvertes (1 à 24) }
+  ? { year: S.advent.year, opened: [...new Set(S.advent.opened)].filter(n => Number.isInteger(n) && n >= 1 && n <= 24) } : null;
+S.quest = S.quest && /^\d{4}-\d{2}-\d{2}$/.test(S.quest.week) ? { week: S.quest.week, claimed: S.quest.claimed === true } : null; // { semaine (lundi), récompense prise }
+S.questsDone = Number.isFinite(S.questsDone) ? Math.max(0, Math.floor(S.questsDone)) : 0;
 if (!S.oeufs || typeof S.oeufs !== 'object' || !Array.isArray(S.oeufs.n)) S.oeufs = { d: null, n: [] };
 if (!THEMES[S.theme]) S.theme = 'lavande';
+if (!/^\d{4}$/.test(S.yearSeen)) S.yearSeen = null;
 // anciennes couleurs pastel des matières -> palette de la ville
 const OLD_PAL = ['#f29bb5', '#93d0b4', '#bba9ea', '#f6c177', '#8fb6ec', '#f5a888'];
 S.subjects.forEach(x => { const i = OLD_PAL.indexOf(String(x.color).toLowerCase()); if (i >= 0) x.color = PALETTE[i]; });
@@ -3472,15 +4012,27 @@ if (savedT) {
   if (T.running) { T.id = setInterval(tick, 250); tick(); } // le premier tick rattrape le temps écoulé
 } else setPhase('work');
 if (!bubble) say(absentDays() >= 2 ? 'back' : nextExam() && daysTo(nextExam().date) <= 7 ? 'exam' : 'hello');
-// chaque demi-minute : baisse d'amitié si la page reste ouverte longtemps, et pénalité de pause en cours
-setInterval(() => { if (applyDecay()) renderAll(); if (T.pausedAt) { chargePause(); renderTimer(); } }, 30e3);
+syncNight();
+// chaque demi-minute : nuit automatique, baisse d'amitié si la page reste ouverte longtemps, et pénalité de pause en cours
+setInterval(() => { syncNight(); if (applyDecay()) renderAll(); if (T.pausedAt) { chargePause(); renderTimer(); } }, 30e3);
+if (S.studyRoom) roomBeat(); // salle d'étude rejointe avant le rechargement
 if (S.monthSeen !== today().slice(0, 7) && S.sessions.some(x => x.date.startsWith(prevMonth(today().slice(0, 7))))) { // nouveau mois : bilan du mois dernier
   S.monthSeen = today().slice(0, 7); bubble = `Ton bilan ${ofMonth(prevMonth(S.monthSeen))} est prêt dans 📊 Stats ! 🗓️`; save();
 }
 if (new Date().getDay() === 1 && S.reviewSeen !== today() && S.sessions.length) { // le lundi, le compagnon annonce son bilan
   S.reviewSeen = today(); bubble = 'J\'ai préparé ton bilan de la semaine, il t\'attend dans 📊 Stats !'; save();
 }
+const yrSeen = recapYear(today()); // en janvier, l'année passée : passe avant le bilan du mois et de la semaine (une seule bulle)
+if (today().slice(5, 7) === '01' && S.yearSeen !== yrSeen && yearStats(S.sessions, yrSeen).n) {
+  S.yearSeen = yrSeen; bubble = `Ton année ${yrSeen} est prête dans 📊 Stats ! 🎉`; save();
+}
 roomCSS();
 renderAll();
 if (firstRun) { renderTuto(); $('#tuto').showModal(); }
 pullCloud(false, loadedAt); // connecté : récupère la copie en ligne si elle est plus récente que celle chargée, sinon envoie celle-ci
+
+// Appli installable (sw.js, manifest.webmanifest) : seulement en http(s), un refus (file://, cadre isolé) reste silencieux
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
+addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').hidden = true; });
+try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}

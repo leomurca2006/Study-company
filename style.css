@@ -174,13 +174,13 @@ body.night .cloud { opacity: .2; }
   font-size: 16px; --winL: max(22%, calc(50% - 240px)); /* em = taille des dessins ; --winL = mur à gauche (et à droite) de la fenêtre */
 }
 /* l'aperçu de la boutique (#decoScene) est une copie réduite de la chambre de l'onglet Réviser (voir fitScene) */
-:is(#scene, #decoScene, .fav-thumb) { height: calc(var(--H, 400px) * var(--z, 1)); }
-:is(#scene, #decoScene, .fav-thumb) .room { font-size: var(--fs, 35.2px); } /* taille des dessins : 2,2 × 16 px pour une chambre de 900 de large, proportionnelle en dessous (fitScene) */
+:is(#scene, #decoScene, .fav-thumb, .friend-room) { height: calc(var(--H, 400px) * var(--z, 1)); }
+:is(#scene, #decoScene, .fav-thumb, .friend-room) .room { font-size: var(--fs, 35.2px); } /* taille des dessins : 2,2 × 16 px pour une chambre de 900 de large, proportionnelle en dessous (fitScene) */
 /* compagnons et tapis en em, comme la déco : tout garde les mêmes proportions quelle que soit la taille de l'écran */
-:is(#scene, #decoScene, .fav-thumb) .pet { width: min(6.25em, 36%); } :is(#scene, #decoScene, .fav-thumb) .pet.partner { width: min(4.55em, 27%); }
-:is(#scene, #decoScene, .fav-thumb) .rug { width: min(9.1em, 50%); height: 1.6em; } :is(#scene, #decoScene, .fav-thumb).has-partner .rug { width: min(13em, 72%); }
-:is(#scene, #decoScene, .fav-thumb).has-partner { --px: 42%; } /* deux compagnons : un peu plus proches et plus petits pour laisser la déco visible */
-:is(#scene, #decoScene, .fav-thumb).has-partner .pet { width: min(5.4em, 34%); } :is(#scene, #decoScene, .fav-thumb).has-partner .pet.partner { left: 61%; width: min(4em, 25%); }
+:is(#scene, #decoScene, .fav-thumb, .friend-room) .pet { width: min(6.25em, 36%); } :is(#scene, #decoScene, .fav-thumb, .friend-room) .pet.partner { width: min(4.55em, 27%); }
+:is(#scene, #decoScene, .fav-thumb, .friend-room) .rug { width: min(9.1em, 50%); height: 1.6em; } :is(#scene, #decoScene, .fav-thumb, .friend-room).has-partner .rug { width: min(13em, 72%); }
+:is(#scene, #decoScene, .fav-thumb, .friend-room).has-partner { --px: 42%; } /* deux compagnons : un peu plus proches et plus petits pour laisser la déco visible */
+:is(#scene, #decoScene, .fav-thumb, .friend-room).has-partner .pet { width: min(5.4em, 34%); } :is(#scene, #decoScene, .fav-thumb, .friend-room).has-partner .pet.partner { left: 61%; width: min(4em, 25%); }
 .scene { --px: 50%; }
 .scene.has-partner { --px: 40%; }
 .d { position: absolute; }
@@ -278,6 +278,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .partner-row { display: flex; gap: 1rem; align-items: center; }
 .partner-preview { width: 110px; flex: none; }
 .field.left { justify-content: flex-start; }
+#autoNight { accent-color: var(--pink-d); width: 1.1rem; height: 1.1rem; }
 .rug-swatch { display: block; width: 60px; height: 26px; margin: 1rem 0; image-rendering: pixelated; }
 .item .emoji { font-size: 2.2rem; line-height: 70px; }
 .slot-title { margin: 1rem 0 .5rem; font-weight: 800; color: var(--soft); }
@@ -298,6 +299,25 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .mission, .subject { display: flex; align-items: center; gap: .8rem; padding: .7rem 0; border-bottom: 2px dashed var(--line); }
 .mission:last-child, .subject:last-child { border: none; }
 .mission .info { flex: 1; }
+.mission.locked { opacity: .5; }
+.mission .info .hint { display: block; }
+/* Calendrier de l'Avent : cases carrées façon pixel, violets de la nuit, numéros ambre, néon sur les cases à ouvrir */
+.advent { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 36rem; padding: 8px; background: #110927; border: 3px solid #2D1A62; box-shadow: 0 4px 0 #150B31; }
+.adv { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 3px solid #150B31; border-radius: 0; background: #35206F;
+  color: #FFC46B; font: 900 1.1rem Nunito, sans-serif; font-variant-numeric: tabular-nums; box-shadow: inset 3px 3px 0 #4B1A72, inset -3px -3px 0 #201246; cursor: default; }
+.adv.ready { cursor: pointer; color: #FFD99A; background: #4B1A72; border-color: #FF4FD8; box-shadow: inset 3px 3px 0 #7A2380, 0 0 10px rgba(255, 79, 216, .7); animation: advGlow 1.6s steps(2) infinite; }
+.adv.ready:hover, .adv.ready:focus-visible { border-color: #4FE3FF; box-shadow: inset 3px 3px 0 #7A2380, 0 0 12px rgba(79, 227, 255, .8); }
+.adv.soon { color: #7A2380; }
+.adv.missed { color: #4B1A72; background: #201246; }
+.adv.missed i { position: absolute; right: 3px; bottom: 1px; font-style: normal; font-size: .65rem; color: #7A2380; }
+.adv.open { background: #FBE9FF; border-color: #FFC46B; color: #2D1A62; font-size: .8rem; box-shadow: inset -3px -3px 0 #E7CFF5; }
+.adv.open b { font-size: .95rem; }
+.adv.open svg.px { width: 70% !important; height: auto !important; }
+.adv.just { animation: advFlip .6s steps(6); }
+@keyframes advGlow { 50% { box-shadow: inset 3px 3px 0 #7A2380, 0 0 3px rgba(255, 79, 216, .4); } }
+@keyframes advFlip { from { transform: rotateY(90deg); } }
+@media (max-width: 560px) { .advent { grid-template-columns: repeat(6, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .adv.ready, .adv.just { animation: none; } }
 .progress { height: 10px; border-radius: 10px; background: var(--bg1); overflow: hidden; margin-top: .3rem; }
 .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--mint-d), var(--lav-d)); transition: width .8s ease-out; }
 .event-big { font-size: 1.3rem; font-weight: 800; }
@@ -369,14 +389,57 @@ dialog::backdrop { background: #11092799; }
 .detail .progress { height: 12px; }
 .active-tag { font-weight: 800; color: var(--mint-d); }
 .egg-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--r); font-size: 1.9rem; margin: .4rem; }
-.egg-icon.big { width: 120px; height: 120px; font-size: 4rem; }
-.hatch-stage { height: 200px; display: grid; place-items: center; }
+#hatchDlg { width: min(360px, 92vw); } /* même largeur avant et après l'éclosion */
 .hatch-msg { font-weight: 800; text-align: center; }
-.shake { animation: shake .35s ease-in-out infinite; }
-@keyframes shake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
-.pop { animation: pop .5s ease-out; font-size: 4rem; }
-.pop svg { width: 160px; }
-@keyframes pop { from { transform: scale(.2); opacity: 0; } }
+/* Éclosion : scène de nuit de la ville, l'œuf en pixels tremble, se fend, éclate ; --r = couleur de la rareté */
+.hatch-fx { position: relative; height: 240px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; isolation: isolate;
+  background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--r) 30%, transparent), transparent 55%), linear-gradient(180deg, #110927, #241050 60%, #4B1A72); }
+.hatch-fx > * { grid-area: 1 / 1; }
+.hatch-fx svg { display: block; }
+.hatch-fx::after { content: ''; position: absolute; inset: 0; background: #FBE9FF; opacity: 0; pointer-events: none; }
+.hatch-fx.open::after { animation: hatch-flash .6s ease-out; }
+@keyframes hatch-flash { from { opacity: .95; } }
+.hatch-fx .rays { position: absolute; inset: -60%; z-index: -1; opacity: 0; transition: opacity .5s;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--r) 40%, transparent) 0 9deg, transparent 9deg 24deg); animation: hatch-spin 14s linear infinite; }
+.hatch-fx.open .rays { opacity: 1; }
+@keyframes hatch-spin { to { transform: rotate(1turn); } }
+.hatch-egg { position: relative; transform-origin: 50% 100%; animation: hatch-wob .6s ease-in-out infinite; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--r) 60%, transparent)); }
+.hatch-fx.f1 .hatch-egg { animation-duration: .3s; }
+.hatch-fx.f2 .hatch-egg { animation-duration: .14s; }
+@keyframes hatch-wob { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+.hatch-egg .fente { position: absolute; inset: 0; opacity: 0; }
+.hatch-fx.f1 .f1, .hatch-fx.f2 .f2 { opacity: 1; }
+.hatch-fx.open .hatch-egg, .shell { visibility: hidden; }
+.hatch-fx.open .shell { visibility: visible; animation: hatch-top .7s ease-in forwards; }
+.hatch-fx.open .shell.bot { animation-name: hatch-bot; }
+@keyframes hatch-top { to { transform: translate(-90px, -110px) rotate(-50deg); opacity: 0; } }
+@keyframes hatch-bot { to { transform: translate(70px, 90px) rotate(30deg); opacity: 0; } }
+.hatch-pet { width: 150px; opacity: 0; transform: scale(.2) translateY(30px); filter: drop-shadow(0 0 12px var(--r)); }
+.hatch-pet svg { width: 100%; }
+.hatch-fx.open .hatch-pet { opacity: 1; transform: none; transition: opacity .3s .1s, transform .6s cubic-bezier(.3, 1.7, .5, 1) .1s; }
+.hatch-coin { font-size: 4.5rem; display: block; text-align: center; }
+.hatch-star { position: absolute; opacity: 0; }
+.hatch-fx.open .hatch-star { animation: hatch-twinkle 1.4s ease-in-out var(--d) infinite; }
+@keyframes hatch-twinkle { 50% { opacity: 1; transform: scale(1.3); } }
+.hatch-name { display: block; font-size: 1.6rem; font-weight: 900; color: var(--pink-d); }
+.hatch-tag { display: inline-block; margin: .3rem .2rem; padding: .1rem .6rem; border-radius: 99px; background: var(--r); color: var(--btn-ink); font-size: .85rem; }
+.hatch-tag.shiny { background: linear-gradient(90deg, #FF4FD8, #4FE3FF); }
+@media (prefers-reduced-motion: reduce) { .hatch-fx.open .hatch-star { opacity: 1; } .hatch-fx.open .shell { visibility: hidden; } }
+/* « Ton année » : toujours la nuit de la ville (violets, néons magenta/cyan, chiffres ambre) */
+.year-card .btn.primary { background: var(--pink); box-shadow: 0 4px 0 var(--pink-d); margin: 0; font-size: 1.1rem; }
+.year-dlg { width: min(420px, 92vw); min-height: 440px; text-align: center; color: #FBE9FF; border-color: #4FE3FF;
+  background: radial-gradient(ellipse at 50% 120%, rgba(255, 79, 216, .45), transparent 60%), linear-gradient(180deg, #110927, #241050 55%, #4B1A72);
+  box-shadow: 0 0 18px rgba(79, 227, 255, .45), 0 6px 0 #150B31; }
+.year-dlg[open] { display: flex; flex-direction: column; }
+.year-dlg > div { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .6rem; }
+.year-dlg h2 { color: #4FE3FF; text-shadow: 0 0 8px rgba(79, 227, 255, .6); margin: 0 0 auto; } /* avec la marge auto de .year-nav : le chiffre reste au milieu */
+.year-dlg p { margin: 0; color: #E7CFF5; }
+.year-big { font-size: clamp(2.4rem, 11vw, 3.6rem); font-weight: 900; line-height: 1.1; color: #FFC46B; text-shadow: 0 0 14px rgba(255, 196, 107, .55), 0 3px 0 #7A2380; overflow-wrap: anywhere; }
+.year-pet { width: 140px; margin: 0 auto; filter: drop-shadow(0 0 10px rgba(255, 79, 216, .55)); }
+.year-pet svg { width: 100%; }
+.year-nav { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: 1rem; }
+.year-nav small { color: #C9B6F0; }
+.year-nav .btn:disabled { opacity: .4; cursor: default; }
 
 /* boutique */
 #deco.active { grid-template-columns: 2fr 3fr; align-items: start; }
@@ -438,6 +501,19 @@ i.l1 { background: #E7CFF5; } i.l2 { background: #C9A6E4; } i.l3 { background: #
 body.night .deck-btn:not(:disabled):hover { box-shadow: 0 0 10px rgba(79, 227, 255, .45); }
 #deckDlg { width: min(560px, 94vw); max-width: none; }
 #cardDlg { width: min(420px, 92vw); }
+/* mini-jeu de la pause : ciel de nuit de la ville, étoiles en pixels qui tombent, le compagnon en bas */
+#gameDlg { width: min(400px, 92vw); }
+#gameDlg h2 { padding-right: 2.4rem; }
+.game-info { display: flex; justify-content: space-between; margin: .2rem 0 .5rem; }
+.game { position: relative; height: 260px; overflow: hidden; border-radius: 16px; touch-action: none; cursor: pointer;
+  background: linear-gradient(180deg, #110927 0 30%, #241050 30% 62%, #4B1A72 62% 88%, #7A2380 88%); }
+.game:focus-visible { outline: 3px solid #4FE3FF; outline-offset: 2px; }
+.game-star { position: absolute; translate: -50% -50%; }
+.game-star svg, .game-pet svg { display: block; }
+.game-star svg { filter: drop-shadow(0 0 4px #FFC46B); }
+.game-pet { position: absolute; bottom: 4px; left: 50%; width: 76px; translate: -50% 0; filter: drop-shadow(0 0 8px #FF4FD8); }
+.game-pet svg { width: 100%; height: auto; }
+@media (prefers-reduced-motion: reduce) { .game-star svg, .game-pet { filter: none; } }
 #deckDlg h2 { padding-right: 2.4rem; }
 .deck-close {
   position: absolute; top: .9rem; right: .9rem; width: 2rem; height: 2rem; border-radius: 50%;
@@ -541,7 +617,24 @@ body.night .season-pick { box-shadow: 0 0 8px rgba(255, 79, 216, .45); }
 /* chambres préférées (Collection) : aperçu de 200 px, la chambre de 900 de large réduite comme celle de la boutique */
 .fav { flex-wrap: wrap; }
 .fav-thumb { --z: .2222; --H: 648px; --fs: 35.2px; width: 200px; flex: none; border-radius: 10px; }
-:is(.fav-thumb, #decoScene) .season-pick { display: none; } /* la boutique a son menu sous l'aperçu (#shopSeason) */
+:is(.fav-thumb, #decoScene, .friend-room) .season-pick { display: none; } /* la boutique a son menu sous l'aperçu (#shopSeason) */
+/* chambre d'un ami : la même chambre de 900 de large, --z posé à l'ouverture (showFriendRoom) */
+#friendDlg { width: min(560px, 94vw); max-width: none; }
+.friend-room { --z: .5; --H: 648px; --fs: 35.2px; width: 100%; border-radius: 12px; margin: .6rem 0; }
+/* salle d'étude (sous la chambre) : petits compagnons des amis, livre ouvert s'ils révisent, yeux fermés s'ils sont absents */
+.room-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .8rem; margin-top: .6rem; padding: .35rem .8rem;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--card); font-size: .9rem; }
+.room-strip small { color: var(--soft); }
+.room-strip ul { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.room-strip li { position: relative; width: 3.2rem; padding: .15rem; border-radius: 8px; background: var(--bg1); image-rendering: pixelated; }
+.room-strip li.me { box-shadow: 0 0 0 2px var(--mint-d); }
+body.night .room-strip li.me { box-shadow: 0 0 0 2px var(--mint-d), 0 0 10px rgba(79, 227, 255, .55); }
+.room-strip li svg { display: block; width: 100%; }
+.room-strip li i { position: absolute; right: -.35rem; bottom: -.3rem; font-style: normal; font-size: .85rem; }
+.room-strip li[data-st=work] .book { display: inline; }
+.room-strip li[data-st=idle] .blink { animation: none; opacity: 1; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.share-code { font-weight: 900; font-size: 1.3rem; letter-spacing: .18em; font-variant-numeric: tabular-nums; color: var(--pink-d); user-select: all; }
 .deco-tools { flex-wrap: wrap; justify-content: center; margin-top: .6rem; gap: .5rem; }
 .bunting { left: 3%; right: 3%; top: 4px; display: flex; justify-content: space-between; padding-top: 6px; border-top: 2px solid #2D1A62; filter: none; }
 .bunting i { font-style: normal; }

@@ -1,0 +1,17 @@
+{
+  "name": "Chambre d'Étude",
+  "short_name": "Chambre d'Étude",
+  "description": "Minuteur d'étude avec compagnons, missions et chambre à décorer.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#241050",
+  "background_color": "#110927",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
