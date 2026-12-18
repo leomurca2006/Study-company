@@ -388,6 +388,12 @@ dialog::backdrop { background: #11092799; }
 .detail { text-align: left; }
 .detail .progress { height: 12px; }
 .active-tag { font-weight: 800; color: var(--mint-d); }
+.journal { margin-top: 1rem; }
+.journal h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.journal ul { list-style: none; margin: 0; padding: 0; max-height: 12rem; overflow-y: auto; padding-right: .4rem; scrollbar-color: var(--line) transparent; }
+.journal li { display: flex; align-items: baseline; gap: .5rem; padding: .35rem 0; border-bottom: 2px dashed var(--line); font-size: .9rem; }
+.journal li > span:nth-child(2) { flex: 1; }
+.journal time { color: var(--soft); font-size: .75rem; white-space: nowrap; }
 .egg-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--r); font-size: 1.9rem; margin: .4rem; }
 #hatchDlg { width: min(360px, 92vw); } /* même largeur avant et après l'éclosion */
 .hatch-msg { font-weight: 800; text-align: center; }
