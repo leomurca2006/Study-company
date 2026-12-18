@@ -30,6 +30,7 @@ const CFG = {
   questReward: 120,     // pièces de la quête de la semaine (en plus d'un accélérateur d'œuf)
   gameSec: 30, gameStars: 5, gameMaxCoins: 3, // mini-jeu de la pause : 30 s au plus, 1 pièce toutes les 5 étoiles, 3 au plus (une partie récompensée par pause, jamais d'amitié)
   adventSpare: 50,      // Calendrier de l'Avent : pièces à la place d'un gel (réserve pleine) ou d'un objet déjà possédé
+  journalMax: 300,      // souvenirs gardés dans le journal des compagnons (les plus anciens partent)
   eggHunt: 5,           // Pâques : pièces par œuf trouvé (3 œufs cachés par jour)       // friandise : le compagnon est content et son amitié ne baisse pas pendant CFG.decayHours
 };
 const LEVELS = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900]; // PA cumulés pour atteindre les niveaux 1 à 10 (100 PA = 100 min par niveau)
@@ -132,7 +133,7 @@ const DEFAULT = {
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, yearSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], shiny: [], quest: null, questsDone: 0, advent: null, oeufs: { d: null, n: [] }, autoNight: false, share: null, studyRoom: null,
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, yearSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], shiny: [], quest: null, questsDone: 0, advent: null, oeufs: { d: null, n: [] }, autoNight: false, share: null, studyRoom: null, journal: [],
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
@@ -635,8 +636,32 @@ function addPA(n) { // annonce les nouveaux niveaux
   n = Math.max(0, n); S.friend[sp] = pa + n;
   const lv = levelOf(pa + n);
   if (lv > levelOf(pa)) { say('level'); toast(`💗 Niveau ${lv} d'amitié avec ${nameOf(sp)} ! Débloqué : ${unlockText(LEVEL_UNLOCKS[lv])}`); }
+  for (const l of [2, 5, 8, 10]) if (levelOf(pa) < l && lv >= l) addMemory(sp, 'level', l); // paliers du journal
   return n;
 }
+// Journal du compagnon : souvenirs datés { d, sp, k, v }, sans texte libre (la phrase vient de JOURNAL[k])
+const JOURNAL = {
+  meet:  { icon: '🤝', text: (n) => `${n} a rejoint ta chambre.` },
+  first: { icon: '🌱', text: () => 'Première session terminée ensemble.' },
+  level: { icon: '💗', text: (n, v) => `Niveau ${v} d'amitié avec ${n}.` },
+  hours: { icon: '⏳', text: (n, v) => `${v} h de révision ensemble.` },
+  shiny: { icon: '✨', text: (n) => `${n} brille de couleurs chromatiques.` },
+};
+const journalText = (e, name) => JOURNAL[e.k].text(name, e.v);
+function addMemory(sp, k, v, list = S.journal) { // jamais deux fois le même souvenir (sp + k + v) ; les plus anciens partent au-delà de CFG.journalMax
+  if (list.some(e => e.sp === sp && e.k === k && e.v === v)) return false;
+  list.push({ d: today(), sp, k, v }); list.splice(0, list.length - CFG.journalMax);
+  return true;
+}
+const journalHTML = sp => {
+  const l = S.journal.filter(e => e.sp === sp).reverse();
+  return `<div class="journal"><h3>📖 Journal</h3>${l.length ? `<ul>${l.map(e => `<li><span aria-hidden="true">${JOURNAL[e.k].icon}</span><span>${esc(journalText(e, nameOf(sp)))}</span>
+    <time datetime="${e.d}">${new Date(e.d + 'T12:00').toLocaleDateString('fr', { day: 'numeric', month: 'short', year: 'numeric' })}</time></li>`).join('')}</ul>`
+    : '<p class="hint">Les prochains souvenirs s\'écriront ici.</p>'}</div>`;
+};
+{ const j = [];
+  console.assert(addMemory('pingouin', 'level', 5, j) && !addMemory('pingouin', 'level', 5, j) && addMemory('pingouin', 'level', 8, j) && addMemory('pingouin', 'meet', undefined, j) && !addMemory('pingouin', 'meet', undefined, j) && j.length === 3, 'addMemory : doublons ignorés');
+  console.assert(journalText({ k: 'level', v: 5 }, 'Pip') === 'Niveau 5 d\'amitié avec Pip.' && journalText({ k: 'hours', v: 10 }, 'Pip') === '10 h de révision ensemble.' && journalText({ k: 'meet' }, 'Pip') === 'Pip a rejoint ta chambre.', 'journalText'); }
 // -25 % des PA du compagnon actif par tranche de 15 h sans réviser (S.decayed = tranches déjà retirées),
 // sans jamais redescendre sous le début du niveau atteint
 const decayAfter = (pa, n) => Math.max(LEVELS[levelOf(pa) - 1], Math.floor(pa * (1 - CFG.decayRate) ** n));
@@ -1601,7 +1626,7 @@ function grant(r, why) {
   if (r.coins) addCoins(r.coins, why);
   if (r.egg) S.eggs.push({ type: r.egg, min: 0 });
   if (r.boost) S.boosts += r.boost;
-  if (r.pet) S.pets.includes(r.pet) ? addCoins(150, `${why} (compagnon déjà là)`) : S.pets.push(r.pet);
+  if (r.pet) S.pets.includes(r.pet) ? addCoins(150, `${why} (compagnon déjà là)`) : (S.pets.push(r.pet), addMemory(r.pet, 'meet'));
   if (r.cos && !S.owned.includes(r.cos)) S.owned.push(r.cos);
 }
 // Série : le joueur coche « Je suis là » une fois par jour ; les gels de série couvrent les jours manqués
@@ -2585,7 +2610,11 @@ function endFocus(full) { // fin d'une session de concentration : gains, histori
   credit(sec, full && long, T.sub); // abandonner garde toujours ce qui a été gagné
   // toute minute travaillée (chrono, pomodoro, temps libre) entre dans l'historique, d'où viennent les stats semaine/mois/matières
   if ((sec >= 60 || full) && new Date(Date.now() - sec * 1000).getHours() < CFG.earlyHour) dayStats().early = 1; // commencée avant 9 h (les pauses la font commencer plus tôt encore)
-  if (sec >= 60 || full) S.sessions.push({ at: Date.now(), date: today(), sec: Math.round(sec), sub: +T.sub || null, goal: T.goal, full, result: null, feel: null });
+  if (sec >= 60 || full) S.sessions.push({ at: Date.now(), date: today(), sec: Math.round(sec), sub: +T.sub || null, goal: T.goal, full, result: null, feel: null, sp: S.species });
+  // journal : temps passé ensemble = sessions enregistrées avec ce compagnon actif (sp ; les sessions d'avant le journal n'en ont pas)
+  const h = S.sessions.filter(x => x.sp === S.species).reduce((a, x) => a + x.sec, 0) / 3600;
+  [10, 50, 100].forEach(n => h >= n && addMemory(S.species, 'hours', n));
+  if (full) addMemory(S.species, 'first');
   if (!full && !long) return; // trop court pour le bilan
   $('#goalInput').value = '';
   happyUntil = Date.now() + 8000; if (full) partyUntil = Date.now() + 30000; say('end'); openDebrief();
@@ -3078,7 +3107,7 @@ function renderTuto() {
 function finishTuto() {
   const subs = $('#tutoSubs').value.split(',').map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 12);
   if (subs.length) S.subjects = subs.map((name, i) => ({ id: Date.now() + i, name, color: PALETTE[i % PALETTE.length], min: 0 }));
-  S.pets = [tuto.pick]; S.species = tuto.pick;
+  S.pets = [tuto.pick]; S.species = tuto.pick; addMemory(tuto.pick, 'meet');
   if (tuto.name) S.names[tuto.pick] = tuto.name;
   $('#tuto').close(); say('idle'); save(); renderAll();
 }
@@ -3201,7 +3230,7 @@ function renderCompanions() {
     ? `<p class="hint">${P.name} · Niveau ${lv} d'amitié</p>
       <div class="progress" role="progressbar" aria-label="Amitié" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${hi ? Math.round((pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100) : 100}"><i style="width:${hi ? (pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100 : 100}%"></i></div>
       <small class="hint">${hi ? `${pa - LEVELS[lv - 1]} / ${hi - LEVELS[lv - 1]} PA avant le niveau ${lv + 1}` : 'Amitié maximale ✨'}</small>${S.shiny.includes(sel) ? '<p>✨ Chromatique</p>' : ''}${story}
-      ${sel === S.species ? `<p>👗 Porte : ${esc(worn)}</p><p class="active-tag">✓ Compagnon actif</p>` : `<button class="btn primary wide" data-adopt="${sel}">Choisir comme compagnon actif</button>`}`
+      ${sel === S.species ? `<p>👗 Porte : ${esc(worn)}</p><p class="active-tag">✓ Compagnon actif</p>` : `<button class="btn primary wide" data-adopt="${sel}">Choisir comme compagnon actif</button>`}${journalHTML(sel)}`
     : `<p>Obtenu avec : ${howToGet(sel)}</p>` + (P.price != null && petOpen(P) ? `<button class="btn primary wide" data-adopt="${sel}" ${S.coins < P.price ? 'disabled' : ''}>Adopter · ${P.price} 🪙</button>` : ''));
 
   $('#collCount').textContent = `${S.pets.length} / ${COLL.length}`;
@@ -3332,10 +3361,10 @@ function hatch(i) { // tire une rareté, puis un compagnon pas encore possédé
   S.eggs.splice(i, 1); S.hatched++;
   const dull = COLL.filter(x => SPECIES[x].rarity === rar && S.pets.includes(x) && !S.shiny.includes(x)); // doublon : un compagnon déjà là peut devenir chromatique
   if (k) {
-    S.pets.push(k); msg = `Bienvenue à ${nameOf(k)} ! (${SPECIES[k].name}, ${RARITY[SPECIES[k].rarity].name})`;
-    if (Math.random() < CFG.shinyOdds) { S.shiny.push(k); msg = `✨ Chromatique ! ${msg}`; }
+    S.pets.push(k); addMemory(k, 'meet'); msg = `Bienvenue à ${nameOf(k)} ! (${SPECIES[k].name}, ${RARITY[SPECIES[k].rarity].name})`;
+    if (Math.random() < CFG.shinyOdds) { S.shiny.push(k); addMemory(k, 'shiny'); msg = `✨ Chromatique ! ${msg}`; }
   } else if (dull.length && Math.random() < CFG.shinyDupOdds) {
-    k = dull[Math.floor(Math.random() * dull.length)]; S.shiny.push(k);
+    k = dull[Math.floor(Math.random() * dull.length)]; S.shiny.push(k); addMemory(k, 'shiny');
     msg = `✨ Chromatique ! ${nameOf(k)} brille de nouvelles couleurs (${SPECIES[k].name}, ${RARITY[SPECIES[k].rarity].name})`;
   } else { const back = Math.round(E.price / 2); addCoins(back, `${E.name} : doublon remboursé`); msg = `Tous les compagnons de cet œuf sont déjà avec toi : +${back} 🪙`; }
   save(); renderAll();
@@ -3548,7 +3577,7 @@ document.addEventListener('click', e => {
     const k = ds.adopt, P = SPECIES[k];
     if (!S.pets.includes(k)) {
       if (P.price == null || !petOpen(P) || !buy(P.price, P.name)) return;
-      S.pets.push(k); toast(`Bienvenue à ${nameOf(k)} ! 🎉`);
+      S.pets.push(k); addMemory(k, 'meet'); toast(`Bienvenue à ${nameOf(k)} ! 🎉`);
     }
     S.species = k; preview = null; talk(); save(); renderAll();
   }
@@ -3982,6 +4011,9 @@ console.assert(fmtMin(59) === '59 min' && fmtMin(125) === '2 h 05', 'fmtMin');
 S.pets = S.pets.filter(k => SPECIES[k]?.rarity); if (!S.pets.length) S.pets = ['pingouin'];
 if (!S.pets.includes(S.species)) S.species = S.pets[0];
 S.shiny = [...new Set(Array.isArray(S.shiny) ? S.shiny : [])].filter(k => S.pets.includes(k));
+// journal : souvenirs d'un compagnon connu, d'un type connu, datés ; v (niveau, heures) seulement si c'est un nombre
+S.journal = (Array.isArray(S.journal) ? S.journal : []).filter(e => e && Object.hasOwn(JOURNAL, e.k) && Object.hasOwn(SPECIES, e.sp) && SPECIES[e.sp].rarity
+  && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && (e.v === undefined || Number.isFinite(e.v))).slice(-CFG.journalMax).map(({ d, sp, k, v }) => ({ d, sp, k, v }));
 S.owned = S.owned.filter(id => COSMETICS[id]);
 for (const eq of [S.equip, S.partnerEquip]) for (const k in eq) if (eq[k] && !COSMETICS[eq[k]]) eq[k] = null;
 if (!(S.season in SEASONS)) S.season = '';
