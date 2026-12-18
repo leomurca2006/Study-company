@@ -896,6 +896,10 @@ Object.assign(SPR, {
   araignee: ['...k...', '...k...', '...k...', 'k.kKk.k', '.kKKKk.', 'k.kKk.k'],
   chaudron: ['.kkkkkkkkkk.', 'kGGGGGGGGGGk', '.kKKKKKKKKk.', 'kKKKKKKKKKKk', 'kKuKKKKKKKKk', 'kKuKKKKKKKKk', '.kKKKKKKKKk.', '..kkkkkkkk..', '..k......k..'],
   projecteur: ['.kk..kk...', 'kOOkkOOk..', '.kk..kk...', 'kkkkkkkkk.', 'kuuuuuuukk', 'kuPuuuuukC', 'kuuuuuuukk', 'kkkkkkkkk.'],
+  // lampe de banquier sur deux gros livres (chambre Bibliothèque) : g, G, h sont repeints en vert (PXANIM.lampeBanquier)
+  lampeBanquier: ['....kkkkkkkkkk....', '...khhgggggggGk...', '..khggggggggggGk..', '..kGGGGGGGGGGGGk..', '..kOOOOOOOOOOOOk..', '...kkkkywwykkkk...',
+    '.......kOok.k.....', '.......kOok.k.....', '.......kOok.y.....', '.......kOok.......', '.....kkkkkkkk.....', '....kyooooooOk....',
+    '..kkkkkkkkkkkkkk..', '..kPPPPPPPPPPPPk..', '..kPPyyyyyyyyPPk..', '..kPPPPPPPPPPPPk..', '.kkkkkkkkkkkkkkkk.', '.kCCCCCCCCCCCCCCk.', '.kCCbCCCCCCCCbCCk.', '.kCCCCCCCCCCCCCCk.', '.kkkkkkkkkkkkkkkk.'],
   pot: ['kkkkkkkkk', 'kvvvvvvvk', 'kLLLLLLLk', '.kvvvvvk.', '.kvvvvvk.', '..kkkkk..'],
   planteSerie: ['....P....', '...PyP...', '....P....', '..g.G....', '..ggG.g..', '....Ggg..', '..g.G....', '..ggG....', '....G....',
     'kkkkkkkkk', 'kvvvvvvvk', 'kLLLLLLLk', '.kvvvvvk.', '.kvvvvvk.', '..kkkkk..'],
@@ -1175,6 +1179,11 @@ const PXANIM = {
     for (let x = 10; x < 30; x++) { const d = x - 9, mid = 5 + d * .5, half = d * .3;
       for (let y = Math.ceil(mid - half); y <= mid + half; y++) if ((x + y) % 2 && y < 22) g.p(x, y, n ? '#FFC46B' : '#FFD99A'); }
     [[14, 0], [20, 3], [25, 5]].forEach(([x, o]) => (f + o) % 6 < 3 && g.p(x, Math.round(5 + (x - 9) * .5) + (f + o) % 3 - 1, '#FFF7FE')); // poussière dans la lumière
+  } },
+  lampeBanquier: { w: 18, h: 21, draw(g, f, n) { // allumée la nuit et pendant le travail : ampoule blanche et cône de lumière sous l'abat-jour
+    const on = n || studying(), V = '#4E9C82'; // le seul vert de la chambre : jade éteint, assez bleu pour aller avec les violets
+    if (on) for (let y = 6; y < 10; y++) for (let x = 4; x < 14; x++) if (Math.abs(x - 8.5) <= 2.5 + (y - 6) * .7) g.p(x, y, n ? 'rgba(255, 217, 154, .45)' : 'rgba(255, 247, 254, .6)');
+    g.spr('lampeBanquier', 0, 0, { g: V, G: mixHex(V, '#2D1A62', .4), h: mixHex(V, '#FFF7FE', .45), w: on ? '#FFF7FE' : '#C9A6E4', y: on ? '#FFD99A' : '#FFC46B' });
   } },
   planteSerie: { w: 13, h: 26, draw(g) { // une feuille par jour de série (15 au plus, puis une fleur) ; fanée quand la série est cassée
     const cur = curStreak(), dead = !cur && S.streak.cur > 0, n = Math.min(15, dead ? S.streak.cur : cur);
@@ -1709,7 +1718,8 @@ const ROOMS = {
   zen: { name: 'Chambre zen', price: 350, desc: 'Cloisons de papier et nattes' },
   neon: { name: 'Studio néon', price: 400, desc: 'Carrelage, cœur lumineux et fenêtre en néon' },
   grenier: { name: 'Grenier étoilé', price: 450, desc: 'Plafond en pente et plinthe néon la nuit' },
-  bibliotheque: { name: 'Bibliothèque', price: 400, desc: 'Des étagères de livres du sol au plafond' },
+  bibliotheque: { name: 'Bibliothèque', price: 400, desc: 'Étagères pleines du sol au plafond et lampe verte qui s\'allume pendant le travail et la nuit',
+    html: spa('lampeBanquier', 'right:2%;bottom:18px', 3, 'lit banquier') }, // coin droit du sol, libre sans saison (le menu des saisons est à gauche)
   cafe: { name: 'Café lofi', price: 450, desc: 'Briques roses, damier et tasse en néon' },
   cabane: { name: 'Cabane dans les arbres', price: 450, desc: 'Des murs en rondins' },
   observatoire: { name: 'Observatoire', price: 500, desc: 'Une carte du ciel peinte au mur' },
@@ -1767,17 +1777,22 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       background: ${pxURL(7, 6, (x, y) => HEART[y][x] === 'P' ? (n ? '#FF4FD8' : '#FF8FE6') : '')} 0 0 / 100% 100%; ${n ? 'filter: drop-shadow(0 0 .25em #FF4FD8) drop-shadow(0 0 .6em #FF4FD8);' : ''} }
       ${sel} .window { box-shadow: 0 0 0 6px ${n ? '#FF4FD8, 0 0 20px #FF4FD8' : '#FF8FE6'}; }`, /* 6 px : le néon dépasse du contour de 3 px */
   }),
-  bibliotheque: n => ({ // étagères de livres du sol au plafond
-    wall: pxTile(48, 24, (x, y) => {
-      const row = y / 12 | 0, yy = y % 12, col = x / 3 | 0, back = n ? '#150B31' : '#FFC46B';
-      const books = n ? ['#4B1A72', '#35206F', '#7A2380', '#FFC46B', '#2D1A62', '#4FE3FF'] : ['#FF8FE6', '#8FF0FF', '#FFD99A', '#4FE3B0', '#C9A6E4', '#FF4F6D', '#FFF7FE'];
-      if (yy >= 10) return n ? '#201246' : '#E8943A';
-      if ((col * 13 + row * 5) % 9 === 0 || yy < 4 - (col * 7 + row * 3) % 4) return back; // trou entre deux livres, livres de hauteurs différentes
-      const c = books[(col * 5 + row * 3) % books.length];
-      return x % 3 === 2 ? mixHex(c, '#2D1A62', .35) : c;
-    }),
-    floor: boards(6, n ? '#2D1A62' : '#FFC46B', n ? '#150B31' : '#E8943A'), plinthe: n ? '#201246' : '#E8943A',
-  }),
+  bibliotheque: n => { // étagères pleines : 4 rayons de 12 px et 2 travées par tuile, dos de livres tirés par hash2 ; peu de contraste, la déco du mur reste lisible
+    const back = n ? '#150B31' : '#E7CFF5', wood = n ? '#35206F' : '#FFC46B', cell = {};
+    const books = n ? ['#241050', '#2D1A62', '#35206F', '#4B1A72', '#35206F', '#7A2380'] : ['#FBE9FF', '#F4B5E8', '#D9BDEE', '#D9F7FF', '#BFF6FF', '#FFD99A', '#FFB8EE'];
+    for (let r = 0; r < 4; r++) for (let b = 0; b < 2; b++) for (let x = b * 48 + 2, i = 0, end = b * 48 + 47; x < end; i++) {
+      const h = hash2(r * 2 + b, i), w = 2 + h % 3;
+      if (h % 13 === 0) { x += 1 + (h >>> 4) % 2; continue; } // un petit vide entre deux livres
+      const top = 2 + (h >>> 6) % 4, c = books[(h >>> 9) % books.length], band = (h >>> 12) % 3 === 0 && (n ? ((h >>> 14) % 6 ? '#7A2380' : '#FFC46B') : mixHex(c, '#2D1A62', .22)); // la nuit, titres violets et quelques dorures
+      for (let xx = x; xx < Math.min(x + w, end); xx++) for (let y = top; y < 10; y++)
+        cell[xx + ',' + (r * 12 + y)] = band && (y === top + 1 || !n && y === 8) ? band : xx === x + w - 1 ? mixHex(c, '#2D1A62', n ? .3 : .12) : c;
+      x += w;
+    }
+    return {
+      wall: pxTile(96, 48, (x, y) => y % 12 === 10 ? (n ? '#4B1A72' : '#FFD99A') : y % 12 === 11 || x % 48 < 2 ? wood : cell[x + ',' + y] || back),
+      floor: boards(6, n ? '#2D1A62' : '#FFD99A', n ? '#150B31' : '#FFC46B'), plinthe: n ? '#4B1A72' : '#E8943A',
+    };
+  },
   observatoire: n => ({ // carte du ciel : étoiles reliées en constellations
     wall: pxTile(48, 40, (x, y) => {
       const st = [[6, 6], [14, 11], [10, 19], [22, 16], [32, 8], [40, 14], [36, 26], [44, 32], [28, 33]];
