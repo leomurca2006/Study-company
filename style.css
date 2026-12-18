@@ -560,6 +560,23 @@ body.night .flipcard small { color: #FFC46B; }
 .heart.ko { border-color: #C9A6E4; }
 body.night .heart.ok { box-shadow: 0 0 12px rgba(255, 79, 216, .6); }
 body.night .heart.ko { box-shadow: 0 0 12px rgba(79, 227, 255, .45); }
+/* fiches à trous et mode « taper la réponse » */
+.flipcard mark.gap { background: var(--pink); color: var(--btn-ink); padding: 0 .2em; border-radius: 6px; }
+.flipcard .back mark.gap { background: var(--mint); }
+body.night .flipcard mark.gap { background: #FF4FD8; color: #110927; box-shadow: 0 0 10px rgba(255, 79, 216, .6); }
+body.night .flipcard .back mark.gap { background: #4FE3FF; box-shadow: 0 0 10px rgba(79, 227, 255, .6); }
+.cloze-note { font-size: .95rem; font-weight: 600; color: var(--soft); }
+body.night .cloze-note { color: #FFD99A; }
+.deck-type { margin-top: 1rem; }
+.deck-verdict { margin: 1rem 0 0; padding: .6rem .9rem; border-radius: 14px; border: 2px solid var(--lav-d); background: var(--card); text-align: center; overflow-wrap: anywhere; }
+.deck-verdict.ok { border-color: var(--pink-d); }
+.deck-verdict.presque { border-color: var(--butter); }
+body.night .deck-verdict.ok { box-shadow: 0 0 12px rgba(255, 79, 216, .45); }
+body.night .deck-verdict.presque { box-shadow: 0 0 12px rgba(255, 196, 107, .45); }
+.heart.tip { transform: scale(1.12); box-shadow: 0 0 0 5px var(--pink); }
+.heart.ko.tip { box-shadow: 0 0 0 5px var(--lav); }
+body.night .heart.tip { box-shadow: 0 0 0 4px #FF4FD8, 0 0 18px rgba(255, 79, 216, .8); }
+body.night .heart.ko.tip { box-shadow: 0 0 0 4px #4FE3FF, 0 0 18px rgba(79, 227, 255, .7); }
 .deck-end { text-align: center; font-weight: 800; font-size: 1.1rem; margin: 1.2rem 0; }
 @media (prefers-reduced-motion: reduce) { .flipcard .inner, .heart { transition: none; } }
 .stack { display: grid; gap: .5rem; }
