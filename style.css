@@ -678,6 +678,7 @@ body.night .lit::before {
 body.night .lit svg { filter: drop-shadow(0 0 .2em var(--gl, #FFC46B)); }
 .lit.lantern { --gs: 8em; --gy: 50%; --gc: rgba(255, 143, 230, .55); --gl: #FF4FD8; }
 .lit.fish { --gs: 6.5em; --gy: 55%; --gc: rgba(79, 227, 255, .4); --gl: #4FE3FF; }
+.lit.banquier { --gs: 6em; --gy: 30%; --gc: rgba(126, 196, 168, .5); } /* lampe verte de la Bibliothèque : halo vert, bord ambré */
 @keyframes flicker {
   0%, 100% { opacity: .85; transform: translate(-50%, -50%) scale(1); }
   30% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
