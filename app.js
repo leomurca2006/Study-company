@@ -466,6 +466,46 @@ const SPECIES = {
     ears: '<path d="M40 100Q100 -10 160 100Z" fill="#FF8FE6"/><circle cx="78" cy="56" r="7" fill="#FFF7FE"/><circle cx="118" cy="48" r="5" fill="#FFF7FE"/><circle cx="132" cy="70" r="6" fill="#FFF7FE"/>',
     belly: tummy('#FBE9FF'),
     face: '<path d="M93 117Q100 124 107 117" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
+  phoque: { name: 'Phoque', dflt: 'Givre', rarity: 'peuCommun', egg: false, month: 1, price: 300, body: '#DCE3F2', feet: '#B9B4D0',
+    story: ["Givre a grandi sur la banquise, là où les nuits d'hiver durent presque toute la journée.", "Il glisse sur le ventre jusqu'à son coin de lecture préféré, un igloo rempli de livres.", "Il ne nage jusqu'à toi qu'en janvier, pour commencer l'année en révisant ensemble."],
+    back: '<path d="M146 192Q178 214 194 190Q180 188 174 174Q166 190 146 184Z" fill="#B9B4D0"/>',
+    belly: tummy('#FBFCFF'),
+    face: cells(13, 17, ['..xx..', '.wwww.', 'wpwwpw', '.wwww.'], { x: LINE, w: '#FBFCFF', p: '#9C95BE' }) }, // truffe et museau à points de moustaches
+  inseparable: { name: 'Inséparable', dflt: 'Bisou', rarity: 'rare', egg: false, month: 2, price: 400, body: '#9FE6BC', feet: '#F4B5E8',
+    story: ["Bisou ne supporte pas d'être seule : elle révise toujours à deux, et c'est toi qu'elle a choisi.", 'Elle glisse des petits cœurs dans les marges de tes cahiers quand tu as bien travaillé.', "Elle ne vient qu'en février, quand on fête ceux qu'on aime… et les fiches bien faites."],
+    back: '<path d="M140 188Q176 212 192 194Q172 190 166 174Z" fill="#4FE3FF"/>',
+    belly: tummy('#E2FAEA') + '<ellipse cx="100" cy="100" rx="44" ry="32" fill="#FF8FE6"/>' // masque rose de l'inséparable, cœur sur le ventre
+      + cells(13, 24, ['.mm.mm', 'mmmmmm', '.mmmm.', '..mm..'], { m: '#FF4FD8' }),
+    face: cells(14, 17, ['bbbb', '.dd.'], { b: '#FFD99A', d: '#FFA347' }) },
+  hirondelle: { name: 'Hirondelle', dflt: 'Brise', rarity: 'peuCommun', egg: false, month: 3, price: 300, body: '#6F62C4', feet: '#C9A6E4',
+    story: ["Brise a passé l'hiver au soleil, de l'autre côté de la mer.", 'Elle revient chaque année au même nid, comme toi à ton bureau chaque matin.', "Elle n'arrive qu'en mars : une hirondelle ne fait pas le printemps, mais chaque jour de révision le rapproche."],
+    back: '<path d="M52 118L6 176L30 170L16 194L58 150Z" fill="#4B3D96"/><path d="M148 118L194 176L170 170L184 194L142 150Z" fill="#4B3D96"/>', // ailes pointues
+    belly: '<ellipse cx="100" cy="168" rx="44" ry="38" fill="#FFF7FE"/>' + cells(15, 12, ['xx'], { x: '#FF6F91' }),
+    face: cells(13, 17, ['..xx..', '.rrrr.', '..rr..'], { x: LINE, r: '#FF6F91' }) }, // petit bec, gorge rousse
+  faon: { name: 'Faon', dflt: 'Mousse', rarity: 'rare', egg: false, month: 4, price: 400, body: '#E3A77E', feet: '#8a6a7e',
+    story: ['Mousse est né au fond des bois, un matin couvert de rosée.', "Ses taches blanches s'effacent un peu chaque fois qu'il apprend quelque chose : il grandit avec toi.", "Il ne sort de la forêt qu'en avril, quand les premières fleurs annoncent le printemps."],
+    ears: '<ellipse cx="40" cy="80" rx="28" ry="12" transform="rotate(25 40 80)" fill="#E3A77E"/><ellipse cx="160" cy="80" rx="28" ry="12" transform="rotate(-25 160 80)" fill="#E3A77E"/><ellipse cx="40" cy="80" rx="16" ry="5" transform="rotate(25 40 80)" fill="#F4B5E8" stroke-width="2"/><ellipse cx="160" cy="80" rx="16" ry="5" transform="rotate(-25 160 80)" fill="#F4B5E8" stroke-width="2"/>',
+    belly: tummy('#FBEEDD') + cells(8, 21, ['w..............w', '................', '.w............w.', '................', 'w..............w'], { w: '#FFF7FE' }), // taches sur les flancs
+    face: '<ellipse cx="100" cy="120" rx="15" ry="11" fill="#FBEEDD"/><ellipse cx="100" cy="115" rx="6" ry="4" fill="#2D1A62"/><path d="M100 119V124M94 126Q100 130 106 126" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
+  coccinelle: { name: 'Coccinelle', dflt: 'Grenadine', rarity: 'peuCommun', egg: false, month: 5, price: 300, body: '#35206F', feet: '#7A2380',
+    story: ["Grenadine s'est posée un jour sur ta trousse, et elle n'en est jamais repartie.", 'Elle compte les points sur son dos pour réviser ses tables de multiplication.', "On dit qu'elle porte bonheur : elle ne vient qu'en mai, juste avant les examens."],
+    ears: '<path d="M86 62Q80 40 68 34M114 62Q120 40 132 34" fill="none" stroke-width="4"/><circle cx="68" cy="32" r="7" fill="#FF5A7A"/><circle cx="132" cy="32" r="7" fill="#FF5A7A"/>',
+    // tête sombre (les yeux deviennent clairs, comme le panda), élytres rouges à points
+    belly: '<ellipse cx="100" cy="166" rx="54" ry="40" fill="#FF5A7A"/><path d="M100 128V206" stroke="#2D1A62" stroke-width="5"/><g fill="#2D1A62"><circle cx="74" cy="152" r="9"/><circle cx="126" cy="152" r="9"/><circle cx="72" cy="180" r="8"/><circle cx="128" cy="180" r="8"/><circle cx="88" cy="198" r="6"/><circle cx="112" cy="198" r="6"/></g>',
+    face: smile(18).replace(/#2D1A62/g, '#FF8FE6') },
+  crabe: { name: 'Crabe', dflt: 'Sable', rarity: 'rare', egg: false, month: 6, price: 400, body: '#FF8F70', feet: '#E86A55',
+    story: ["Sable vit dans une flaque au pied d'un phare, entre deux coquillages.", "Il avance de côté, mais il avance toujours : c'est ce qui compte.", "Il ne quitte la plage qu'en juin, pour t'aider à tenir jusqu'aux vacances."],
+    back: '<path d="M46 170L14 178M48 186L18 200M154 170L186 178M152 186L182 200" stroke="#E86A55" stroke-width="8" fill="none" stroke-linecap="square"/>' // pattes
+      + [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 118L30 84L40 76L64 106Z" fill="#FF8F70"/><path d="M34 88Q6 82 8 54Q10 30 32 30L26 50L44 46Q52 76 34 88Z" fill="#FF8F70"/></g>`).join(''), // pinces levées
+    belly: tummy('#FFD9C4'),
+    face: smile() },
+  castor: { name: 'Castor', dflt: 'Brindille', rarity: 'epique', egg: false, month: 9, price: 500, body: '#A86F52', feet: '#6E4A5E',
+    story: ['Brindille construit son barrage brindille par brindille, comme toi tes révisions.', "Il garde toujours un crayon sur l'oreille, au cas où une idée passerait.", "Il ne vient qu'en septembre, à la rentrée, quand tout est encore à construire."],
+    back: '<path d="M138 196Q146 166 180 156Q206 160 198 188Q180 214 138 196Z" fill="#6E4A5E"/><path d="M156 196L188 164M170 200L196 176M160 172L194 196" stroke="#8E6A7E" stroke-width="5"/>', // queue plate quadrillée
+    ears: '<circle cx="64" cy="70" r="11" fill="#A86F52"/><circle cx="136" cy="70" r="11" fill="#A86F52"/>',
+    hair: cells(17, 6, ['....ee', '...yye', '..yyy.', '.yyy..', 'wyy...', 'xw....'], { e: '#FF8FE6', y: '#FFC46B', w: '#FFD99A', x: LINE }), // crayon sur l'oreille
+    belly: tummy('#E8C9A8'),
+    face: cells(14, 18, ['.xx.', 'xwwx', '.ww.'], { x: LINE, w: '#FFF7FE' }) }, // truffe et grandes dents
   // la petite amie du pingouin (pas adoptable, se débloque à part)
   pingouine: { name: 'Pingouine', dflt: 'Perle', body: '#cbbde6', feet: '#f9c9a0', belly: pengBelly,
     face: beak + '<path d="M78 100L74 96M81 98L79 93M122 100L126 96M119 98L121 93" stroke="#3b3550" stroke-width="2.2" stroke-linecap="round"/>',
@@ -3916,7 +3956,7 @@ const perRarity = r => COLL.filter(k => SPECIES[k].rarity === r && SPECIES[k].eg
 console.assert([['commun', 5], ['peuCommun', 5], ['rare', 4], ['epique', 4], ['legendaire', 3], ['mythique', 3]].every(([r, n]) => perRarity(r) === n) && SPECIES.hibou.egg === false, 'compagnons par rareté');
 console.assert(Object.keys(EGGS).every(r => RARITY[r]) && Object.values(STREAK_REWARDS).every(r => !r.pet || SPECIES[r.pet]), 'œufs et paliers de série');
 console.assert(Object.keys(FONT3).length === 26 && FONT3.A.length === 5, 'police de l\'enseigne');
-console.assert(COLL.length === 31 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
+console.assert(COLL.length === 38 && new Set(COLL.filter(k => SPECIES[k].month).map(k => SPECIES[k].month)).size === 12 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
 console.assert(Object.values(EGGS).every(E => Math.abs(Object.values(E.odds).reduce((a, b) => a + b) - 1) < 1e-9), 'probabilités des œufs');
 console.assert(clampPos(500) === 90 && clampPos(-500) === -90 && clampPos(12.345) === 12.3, 'clampPos');
 console.assert(Object.values(EGGS).every(E => /^([a-zA-Z]{2}){3}$/.test(E.px) && [...E.px].every(ch => PXC[ch])) && SPR.coqHaut.join('').replace(/\./g, '').length + SPR.coqBas.join('').replace(/\./g, '').length < SPR.oeuf.join('').replace(/\./g, '').length, 'œufs en pixels');
