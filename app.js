@@ -2996,6 +2996,41 @@ function weekReview(byDay) { // texte du compagnon à partir des stats de la sem
 // Paquet en cours de révision (fenêtre #deckDlg) : ids = ordre des cartes, i = carte affichée,
 // ko = cartes marquées 💔, ok = nombre de ❤️, flip = carte retournée, back = la réponse s'affiche au recto
 let deck = null;
+S.cardType = S.cardType === true; // « ⌨️ Taper la réponse » dans la fenêtre des fiches (false par défaut, sauvegarde importée : non fiable)
+// Fiche à trous (syntaxe d'Anki) : {{c1::réponse}} ou {{c1::réponse::indice}}, autant de trous qu'on veut, tous cachés à la fois.
+// Rend q (les trous en […] ou [indice]) et a (le texte entier, trous surlignés), déjà échappés, et gaps = les réponses.
+function clozeParts(text) {
+  const s = String(text ?? ''), re = /\{\{c\d+::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g, gaps = []; let q = '', a = '', at = 0, m;
+  while ((m = re.exec(s))) {
+    const before = esc(s.slice(at, m.index)); at = re.lastIndex; gaps.push(m[1]);
+    q += `${before}<mark class="gap">[${m[2] ? esc(m[2]) : '…'}]</mark>`; a += `${before}<mark class="gap">${esc(m[1])}</mark>`;
+  }
+  return { q: q + esc(s.slice(at)), a: a + esc(s.slice(at)), gaps };
+}
+console.assert(JSON.stringify(clozeParts('Paris')) === JSON.stringify({ q: 'Paris', a: 'Paris', gaps: [] })
+  && clozeParts('La {{c1::Seine}} coule').q === 'La <mark class="gap">[…]</mark> coule' && clozeParts('La {{c1::Seine}} coule').a === 'La <mark class="gap">Seine</mark> coule'
+  && clozeParts('{{c1::H2O::formule}}').q === '<mark class="gap">[formule]</mark>' && clozeParts('{{c1::H2O::formule}}').gaps[0] === 'H2O'
+  && clozeParts('{{c1::a}} et {{c2::b}}').gaps.join() === 'a,b' && clozeParts('{{c1::a}} et {{c2::b}}').q.split('[…]').length === 3
+  && JSON.stringify(clozeParts('{{c1::rien')) === JSON.stringify({ q: '{{c1::rien', a: '{{c1::rien', gaps: [] })
+  && clozeParts('<i>{{c1::<b>}}').q === '&#60;i&#62;<mark class="gap">[…]</mark>' && clozeParts('<i>{{c1::<b>}}').a.endsWith('&#60;b&#62;</mark>'), 'clozeParts');
+// Mode « taper la réponse » : sans tenir compte des majuscules, accents, ponctuation et espaces en trop.
+// 'presque' = petite faute de frappe (distance de Levenshtein ≤ 1 jusqu'à 6 lettres, ≤ 2 au-delà).
+function answerMatch(typed, expected) {
+  const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const t = norm(typed), e = norm(expected);
+  if (t === e) return 'ok';
+  if (!t) return 'non';
+  let row = [...Array(e.length + 1).keys()];
+  for (let i = 1; i <= t.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= e.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (t[i - 1] === e[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[e.length] <= (e.length <= 6 ? 1 : 2) ? 'presque' : 'non';
+}
+console.assert(answerMatch('  la SEINE !', 'La Seine') === 'ok' && answerMatch('ete', 'Été') === 'ok' && answerMatch('Rome', 'Paris') === 'non'
+  && answerMatch('chein', 'chien') === 'non' && answerMatch('chin', 'chien') === 'presque' && answerMatch('photosinthese', 'photosynthèse') === 'presque'
+  && answerMatch('fotosinthese', 'photosynthèse') === 'non' && answerMatch('', 'x') === 'non' && answerMatch('a, b', 'a b') === 'ok', 'answerMatch');
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const subOf = c => S.subjects.some(s => s.id === c.sub) ? c.sub : 0; // matière supprimée : la fiche passe dans « Sans matière »
 const deckCards = sub => S.cards.filter(c => subOf(c) === sub);
@@ -3028,10 +3063,12 @@ function parseCards(text) {
   if (f || row.length) { row.push(f); rows.push(row); }
   const clean = t => (html ? t.replace(/<br\s*\/?>|<\/(div|p)>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') : t).trim();
-  const cards = rows.map(r => r.filter((_, i) => !skip.has(i)).map(clean)).filter(r => r[0] && r[1]).map(([q, a]) => ({ q: q.slice(0, 200), a: a.slice(0, 300) }));
+  const cards = rows.map(r => r.filter((_, i) => !skip.has(i)).map(clean)).filter(r => r[0] && (r[1] || clozeParts(r[0]).gaps.length)) // note « Texte à trous » d'Anki : souvent sans verso
+    .map(([q, a = '']) => ({ q: q.slice(0, 200), a: a.slice(0, 300) }));
   const title = /^(question|questions|recto|front|terme|mot)$/i; // ligne de titres d'un tableau
   return cards.length && title.test(cards[0].q) ? cards.slice(1) : cards;
 }
+console.assert(JSON.stringify(parseCards('#separator:tab\n#html:true\nLa {{c1::<b>Seine</b>}}\t\n{{c1::Rome}}\nsans trou\t\n')) === JSON.stringify([{ q: 'La {{c1::Seine}}', a: '' }, { q: '{{c1::Rome}}', a: '' }]), 'import des fiches à trous');
 function openDeck(sub, ids) { // sans ids : les cartes du jour, ou toutes si le paquet est à jour (révision libre)
   const all = deckCards(sub), due = all.filter(isDue);
   deck = { sub, ids: ids || (due.length ? due : all).map(c => c.id), free: !ids && !due.length, i: 0, ko: [], ok: 0, flip: false, back: deck?.back || false };
@@ -3041,6 +3078,16 @@ function renderDeck() {
   const d = deck, c = S.cards.find(x => x.id === d.ids[d.i]);
   const head = `<button class="deck-close" data-deck-stop aria-label="Fermer les fiches">✕</button><h2 id="deckTitle">🃏 ${esc(d.sub === null ? 'Fiches de la pause' : d.sub ? subName(d.sub) : 'Sans matière')}`;
   const next = deckCards(d.sub).map(c => c.due || today()).sort()[0], days = next ? dayNum(next) - dayNum(today()) : 0;
+  // fiche à trous : toujours la phrase à trous au recto (« Réponse au recto » ne la retourne pas), le verso éventuel en note
+  const z = c && clozeParts(c.q), cloze = z?.gaps.length, back = d.back && !cloze;
+  // dans un <span> : la face est une grille, le texte et ses <mark> doivent rester sur la même ligne
+  const [qa, aq] = !c ? [] : cloze ? [`<span>${z.q}</span>`, `<span>${z.a}</span>` + (c.a ? `<span class="cloze-note">${esc(c.a)}</span>` : '')] : [esc(c.q), esc(c.a)];
+  const typed = c && d.typed?.id === c.id && d.typed, expect = c && (cloze ? z.gaps.join(', ') : back ? c.q : c.a);
+  const verdict = { ok: '✅ Bonne réponse !', presque: '🤏 Presque : une petite faute de frappe', non: '❌ Pas tout à fait' };
+  const typeRow = !c || !S.cardType ? '' : typed
+    ? `<p class="deck-verdict ${typed.v}" role="status"><b>${verdict[typed.v]}</b><br>Ta réponse : ${esc(typed.text) || '—'} · Attendu : ${esc(expect)}</p>`
+    : `<form class="deck-type row"><input id="deckTyped" maxlength="300" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse"><button class="btn primary">Vérifier</button></form>`;
+  const tip = typed ? (typed.v === 'non' ? 'ko' : 'ok') : ''; // le verdict met en avant un cœur, c'est toujours le joueur qui choisit
   $('#deckBody').innerHTML = !c
     ? `${head}</h2><p class="deck-end">Paquet terminé ! ❤️ ${d.ok} apprise${d.ok > 1 ? 's' : ''} · 💔 ${d.ko.length} à revoir</p>
       ${d.sub === null ? '' : `<p class="hint">Prochaine révision de ce paquet : ${days <= 0 ? "aujourd'hui" : days === 1 ? 'demain' : `dans ${days} jours`}</p>`}
@@ -3048,14 +3095,17 @@ function renderDeck() {
       <button class="btn" data-deck-stop>M'arrêter là</button></div>`
     : `${head} <small class="hint">${d.i + 1} / ${d.ids.length}${d.free ? " · révision libre, rien n'est à revoir aujourd'hui" : ''}</small></h2>
       <button class="flipcard" data-deck-flip aria-label="Retourner la carte">
-        <span class="inner"><span class="face front"><small>${d.back ? 'Réponse' : 'Question'}</small>${esc(d.back ? c.a : c.q)}</span>
-        <span class="face back" aria-hidden="true"><small>${d.back ? 'Question' : 'Réponse'}</small>${esc(d.back ? c.q : c.a)}</span></span></button>
-      <div class="deck-row"><button class="heart ko" data-deck-mark="ko" aria-label="Pas encore apprise">💔</button>
+        <span class="inner"><span class="face front"><small>${back ? 'Réponse' : cloze ? 'Fiche à trous' : 'Question'}</small>${back ? aq : qa}</span>
+        <span class="face back" aria-hidden="true"><small>${back ? 'Question' : 'Réponse'}</small>${back ? qa : aq}</span></span></button>
+      ${typeRow}
+      <div class="deck-row"><button class="heart ko ${tip === 'ko' ? 'tip' : ''}" data-deck-mark="ko" aria-label="Pas encore apprise">💔</button>
         <span class="hint">Clique sur la carte pour la retourner</span>
-        <button class="heart ok" data-deck-mark="ok" aria-label="Apprise">❤️</button></div>
+        <button class="heart ok ${tip === 'ok' ? 'tip' : ''}" data-deck-mark="ok" aria-label="Apprise">❤️</button></div>
       <div class="row choice"><button class="btn" data-deck-shuffle>🔀 Mélanger</button>
         <button class="btn" data-deck-face>🔄 ${d.back ? 'Question au recto' : 'Réponse au recto'}</button>
+        <button class="btn" data-deck-type aria-pressed="${S.cardType}">⌨️ Taper la réponse</button>
         <button class="btn" data-card-edit="${c.id}">✏️ Modifier</button></div>`;
+  $('#deckTyped')?.focus();
 }
 let editId = null; // fiche ouverte dans #cardDlg
 function openCard(id) { // depuis « Mes fiches » ou pendant une révision
@@ -3585,6 +3635,7 @@ document.addEventListener('click', e => {
   }
   if ('deckShuffle' in ds) { deck.ids = [...deck.ids.slice(0, deck.i), ...shuffle(deck.ids.slice(deck.i))]; deck.flip = false; renderDeck(); toast('🔀 Cartes mélangées'); }
   if ('deckFace' in ds) { deck.back = !deck.back; deck.flip = false; renderDeck(); }
+  if ('deckType' in ds) { S.cardType = !S.cardType; save(); deck.flip = false; renderDeck(); }
   if ('deckRetry' in ds) openDeck(deck.sub, deck.ko);
   if ('deckStop' in ds) $('#deckDlg').close();
   if (ds.cardEdit) openCard(+ds.cardEdit);
@@ -3893,13 +3944,15 @@ $('#todoForm').addEventListener('submit', e => {
 });
 $('#cardForm').addEventListener('submit', e => {
   e.preventDefault();
-  const q = $('#cardQ').value.trim(), a = $('#cardA').value.trim(); if (!q || !a) return;
+  const q = $('#cardQ').value.trim(), a = $('#cardA').value.trim();
+  if (!q || !a && !clozeParts(q).gaps.length) return toast('✍️ Il faut une réponse, ou un trou {{c1::…}} dans la question');
   S.cards.push({ id: cardId(), sub: +$('#cardSub').value || null, q, a, box: 0 });
   $('#cardQ').value = $('#cardA').value = ''; $('#cardQ').focus(); save(); renderTools();
 });
 $('#cardEditForm').addEventListener('submit', e => {
   e.preventDefault();
-  const q = $('#editQ').value.trim(), a = $('#editA').value.trim(); if (!q || !a) return;
+  const q = $('#editQ').value.trim(), a = $('#editA').value.trim();
+  if (!q || !a && !clozeParts(q).gaps.length) return toast('✍️ Il faut une réponse, ou un trou {{c1::…}} dans la question');
   Object.assign(S.cards.find(c => c.id === editId), { sub: +$('#editSub').value || null, q, a }); // la boîte et la date de révision ne changent pas
   $('#cardDlg').close(); save(); renderTools(); if (deck) renderDeck();
   $(`${deck ? '#deckBody' : '#cardList'} [data-card-edit="${editId}"]`)?.focus(); // le bouton vient d'être redessiné
@@ -3907,6 +3960,13 @@ $('#cardEditForm').addEventListener('submit', e => {
 let notesTimer;
 $('#notesQuick').addEventListener('input', e => { S.notes = e.target.value; clearTimeout(notesTimer); notesTimer = setTimeout(save, 400); });
 $('#deckDlg').addEventListener('close', () => { deck = null; renderTools(); }); // ✕, « M'arrêter là » ou Échap
+$('#deckBody').addEventListener('submit', e => { // « Vérifier » ou Entrée en mode « taper la réponse » : verdict, puis la carte se retourne
+  e.preventDefault();
+  const c = S.cards.find(x => x.id === deck.ids[deck.i]), z = clozeParts(c.q), text = $('#deckTyped').value.trim();
+  deck.typed = { id: c.id, text, v: answerMatch(text, z.gaps.length ? z.gaps.join(' ') : deck.back ? c.q : c.a) };
+  deck.flip = false; renderDeck(); $('#deckBody .flipcard').click(); // même chemin que le clic sur la carte, pour l'animation
+  $('#deckBody .flipcard').focus(); // pas sur un cœur : un 2e Entrée ne doit pas noter la carte à la place du joueur
+});
 $('#gameDlg').addEventListener('close', () => { if (game) { cancelAnimationFrame(game.raf); game = null; } }); // partie quittée avant la fin : rien n'est gagné
 // mini-jeu : flèches ou A/Q-D (clavier), ou le compagnon suit le doigt / la souris sur le terrain
 const GAME_KEYS = { arrowleft: -1, a: -1, q: -1, arrowright: 1, d: 1 };

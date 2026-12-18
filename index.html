@@ -300,7 +300,8 @@
       <form id="cardForm" class="stack">
         <select id="cardSub" aria-label="Matière de la fiche"></select>
         <input id="cardQ" maxlength="200" placeholder="Question" required aria-label="Question">
-        <input id="cardA" maxlength="300" placeholder="Réponse" required aria-label="Réponse">
+        <input id="cardA" maxlength="300" placeholder="Réponse (facultative pour une fiche à trous)" aria-label="Réponse">
+        <small class="hint">Astuce : {{c1::mot}} crée une fiche à trous</small>
         <button class="btn primary">Ajouter la fiche</button>
       </form>
       <button type="button" class="btn" id="importCardsBtn">📥 Importer des fiches</button>
@@ -390,7 +391,7 @@
   <form id="cardEditForm" class="stack">
     <select id="editSub" aria-label="Matière de la fiche"></select>
     <textarea id="editQ" rows="3" maxlength="200" placeholder="Question" required aria-label="Question" autofocus></textarea>
-    <textarea id="editA" rows="4" maxlength="300" placeholder="Réponse" required aria-label="Réponse"></textarea>
+    <textarea id="editA" rows="4" maxlength="300" placeholder="Réponse (facultative pour une fiche à trous)" aria-label="Réponse"></textarea>
     <div class="row choice"><button class="btn primary">Enregistrer</button>
       <button type="button" class="btn" data-card-cancel>Annuler</button></div>
   </form>
