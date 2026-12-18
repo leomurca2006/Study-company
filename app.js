@@ -620,7 +620,7 @@ function petSVG(sp, eq = {}, shiny = S.shiny.includes(sp)) {
     pixPet(sp, eq, shiny).catch(() => // navigateur qui refuse de relire le canvas : le dessin vectoriel d'origine (sans chromatique)
       `<svg viewBox="0 0 200 220" aria-hidden="true">${(petVec(sp, eq, 'base', false) + petVec(sp, eq, 'cos', false)).replaceAll(MAGIC, LINE)}<circle cx="84" cy="104" r="4.5" fill="${LINE}"/><circle cx="116" cy="104" r="4.5" fill="${LINE}"/><g class="book">${petVec(sp, eq, 'book', false).replaceAll(MAGIC, LINE)}</g></svg>`).then(svg => {
       pxPets[key] = svg; pxWait.delete(key);
-      document.querySelectorAll(`svg[data-pk="${CSS.escape(key)}"]`).forEach(el => { el.outerHTML = svg; });
+      [document, pip?.document].forEach(d => d?.querySelectorAll(`svg[data-pk="${CSS.escape(key)}"]`).forEach(el => { el.outerHTML = svg; })); // la fenêtre 📌 aussi
     });
   }
   return `<svg data-pk="${esc(key)}" viewBox="0 0 ${PET_N + 2} ${PET_M + 2}" aria-hidden="true"></svg>`;
@@ -2654,6 +2654,31 @@ function renderTimer() {
   const label = T.phase !== 'work' ? 'Pause' : S.subjects.find(s => s.id == T.sub)?.name || 'Révision';
   document.title = T.started ? `${fmt(shown)} – ${label}` : "Chambre d'Étude";
   if (S.studyRoom && auth && roomSent !== roomState()) roomBeat(); // la salle voit tout de suite le changement de phase
+  if (pip) renderPip(pip.document);
+}
+// Fenêtre flottante 📌 (Document Picture-in-Picture, Chrome/Edge) : phase, temps, compagnon et Démarrer/Pause par-dessus les autres fenêtres
+let pip = null; // la fenêtre ouverte, pas sauvegardée
+async function togglePip() {
+  if (pip) return pip.close(); // pagehide remet pip à null
+  try { pip = await documentPictureInPicture.requestWindow({ width: 260, height: 300 }); } catch { return toast('📌 La fenêtre flottante n\'a pas pu s\'ouvrir'); }
+  const d = pip.document; // about:blank : hérite de la CSP de la page, style.css et les images data: passent
+  d.title = "Chambre d'Étude";
+  d.head.innerHTML = `<link rel="stylesheet" href="${new URL('style.css', location.href)}">`;
+  d.head.append($('#pxRooms').cloneNode(true)); // --px-zed… et les murs en pixels
+  pipView(d);
+  d.addEventListener('click', e => { if (e.target.closest('#startBtn')) start(); });
+  pip.addEventListener('pagehide', () => { pip = null; });
+  renderTimer();
+}
+function pipView(d) { // mêmes ids que le minuteur principal (autre document) : son style s'applique tel quel
+  d.body.innerHTML = `<div class="pip-view"><div id="phase"></div><div id="time"></div><div class="pet">${petSVG(S.species, S.equip)}</div><button id="startBtn" class="btn primary"></button></div>`;
+}
+function renderPip(d) { // renderTimer passe à chaque tick : on ne recopie que des textes
+  const copy = id => { const v = $(id).textContent, el = d.querySelector(id); if (el.textContent !== v) el.textContent = v; };
+  ['#phase', '#time', '#startBtn'].forEach(copy);
+  d.querySelector('.pet').dataset.state = petState();
+  const cls = `${document.body.className} pip`; // nuit et thème suivent la page
+  if (d.body.className !== cls) d.body.className = cls;
 }
 let awayAt = 0, wakeAt = 0; // onglet caché pendant le travail : heure du départ ; puis le compagnon se réveille jusqu'à wakeAt
 function tabAway(hidden, now = Date.now()) { // seulement du ressenti : ni pièces, ni PA, ni stats
@@ -3356,6 +3381,7 @@ document.addEventListener('click', e => {
     setPhase('work'); renderStudy();
   }
   if (b.id === 'startBtn') start();
+  if (b.id === 'pipBtn') togglePip();
   if (b.id === 'gameBtn' || b.id === 'gameAgain') openGame();
   if ('gameClose' in ds) $('#gameDlg').close();
   if (b.id === 'breakCardsBtn') { openDeck(null, breakIds); breakIds = []; renderTimer(); } // null : fiches de plusieurs matières
@@ -3815,6 +3841,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'n' && T.running && T.phase === 'work') $('#scene .pet.main')?.click();
   else if (k === 'escape') $('#notesDlg').open ? $('#notesDlg').close() : document.body.classList.contains('focus') && $('#focusBtn').click();
 });
+$('#pipBtn').hidden = !('documentPictureInPicture' in window);
 $('#treatBtn').textContent = `🍪 Friandise · ${CFG.treatPrice} 🪙`;
 $('#treatBtn').title = `Ton compagnon est content et son amitié ne baisse pas pendant ${CFG.decayHours} h`;
 delete S.pos.chambre; // ancienne position de la chambre, qui n'est plus déplaçable

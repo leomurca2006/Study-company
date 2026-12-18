@@ -164,6 +164,10 @@ body.night .cloud { opacity: .2; }
 .timer { position: absolute; top: 10px; left: 0; right: 0; }
 #phase { font-weight: 800; font-size: .9rem; color: var(--soft); }
 #time { font-weight: 900; font-variant-numeric: tabular-nums; font-size: clamp(2.6rem, 8vw, 3.4rem); line-height: 1.05; }
+/* fenêtre flottante 📌 (Document Picture-in-Picture) */
+body.pip { display: grid; place-items: center; text-align: center; overflow: hidden; }
+.pip-view { display: grid; justify-items: center; gap: .4rem; }
+.pip .pet { position: relative; left: auto; bottom: auto; transform: none; width: 110px; }
 .tbar { width: 46%; height: 8px; margin: .3rem auto 0; border-radius: 8px; background: #fff8; overflow: hidden; }
 .tbar i { display: block; height: 100%; width: 0; background: var(--pink-d); border-radius: 8px; transition: width .3s; }
 .tbar.break i { background: var(--mint-d); }
