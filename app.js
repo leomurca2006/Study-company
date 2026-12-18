@@ -29,6 +29,7 @@ const CFG = {
   bestHourMin: 120,     // min sur 30 jours : en dessous, pas de « meilleure heure » dans les Stats (trop peu de données)
   questReward: 120,     // pièces de la quête de la semaine (en plus d'un accélérateur d'œuf)
   gameSec: 30, gameStars: 5, gameMaxCoins: 3, // mini-jeu de la pause : 30 s au plus, 1 pièce toutes les 5 étoiles, 3 au plus (une partie récompensée par pause, jamais d'amitié)
+  expeMinMin: 10, expeCoinMin: 3, expeMaxCoins: 100, expeBoostMin: 90, expeLong: 120, expeSpare: 30, // expédition : rien sous 10 min, 1 pièce / 3 min (100 au plus), accélérateur dès 90 min, souvenir dès 120 min (pièces si déjà là)
   adventSpare: 50,      // Calendrier de l'Avent : pièces à la place d'un gel (réserve pleine) ou d'un objet déjà possédé
   eggHunt: 5,           // Pâques : pièces par œuf trouvé (3 œufs cachés par jour)       // friandise : le compagnon est content et son amitié ne baisse pas pendant CFG.decayHours
 };
@@ -133,6 +134,7 @@ const DEFAULT = {
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
   tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, yearSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], shiny: [], quest: null, questsDone: 0, advent: null, oeufs: { d: null, n: [] }, autoNight: false, share: null, studyRoom: null,
+  expe: null, expeBest: 0, // expédition en cours { sp, min, from } ; plus longue expédition rentrée (min)
 };
 let S;
 const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… » : ancien nom du site, gardées pour ne pas perdre les sauvegardes
@@ -683,6 +685,8 @@ const LINES = {
   level: ['On devient vraiment proches, toi et moi 💗', 'Nouveau niveau d\'amitié ! Trop d\'émotion 🥹',
     'Merci de réviser avec moi, ça compte beaucoup 💕', 'Notre amitié grandit à chaque session 🌷',
     'Je crois que tu es mon meilleur binôme de révision ✨'],
+  expe: ['Regarde qui rentre d\'expédition ! Plein d\'histoires à raconter 🧭', 'Bon retour à notre explorateur·rice ! 🗺️',
+    'Tes minutes de révision lui ont servi de carte au trésor ✨', 'Le voyage est fini, on range les sacs et on révise ? 🎒'],
 };
 let bubble = '', bubbleAt = 0;
 function say(kind) { // tirage au hasard, jamais deux fois la même réplique d'affilée
@@ -773,6 +777,7 @@ const SPR = {
   renne: ['k.k......k.k', 'kykk....kkyk', '.kyk....kyk.', '..kykkkkyk..', '.kkOOOOOOkk.', 'kOkOKOOKOkOk', '.kkOOyyOOkk.', '..kOyRRyOk..', '..kkOyyOkk..', '.kPPPPPPPPk.', 'kOkPyyyyOkOk', '.kkOyyyyOkk.', '.kOOOOOOOOk.', 'kyyOk..kOyyk', 'kkkk....kkkk'],
   painEpice: ['......k......', '.....kwk.....', '....kwPwk....', '...kwOOOwk...', '..kwOOcOOwk..', '.kwOOOOOOOwk.', 'kwwwwwwwwwwwk', '.kOOOOOOOOOk.', '.kOyykOkyyOk.', '.kOyykPkyyOk.', '.kOOOkOkOOOk.', '.kwPwkOkwPwk.', 'kkkkkkkkkkkkk'],
   etoileNoel: ['.....k.....', '....kyk....', '....kyk....', 'kkkkyyykkkk', '.kyyywyyyk.', '..kyyyyyk..', '...kyoyk...', '..kyokoyk..', '.kyok.koyk.', '.kok...kok.', '.kk.....kk.'],
+  boussole: ['....kkk....', '....kyk....', '..kkkokkk..', '.koyyyyyok.', 'koyllPllyok', 'kOllPPPllOk', 'kOkllkllkOk', 'kOlluuullOk', 'koyllullyok', '.kOOyyyOOk.', '..kkOOOkk..', '....kkk....'],
 };
 SPR.cadre[1] = SPR.cadre[10] = 'k' + 'o'.repeat(12) + 'k';
 SPR.cadeau2 = SPR.cadeau.map(r => r.replace(/c/g, 'y').replace(/P/g, 'g'));
@@ -1537,6 +1542,7 @@ const DECOR = {
   renne:       { spot: 'solG', lock: "Calendrier de l'Avent, jour 16", name: 'Renne en peluche', icon: 'renne', price: 0, html: sp('renne', 'left:23%;bottom:20px') },
   painEpice:   { spot: 'solD', lock: "Calendrier de l'Avent, jour 20", name: "Maison en pain d'épices", icon: 'painEpice', price: 0, html: sp('painEpice', 'right:18.5%;bottom:24px', 3, 'lit') },
   etoileNoel:  { spot: 'plafond', lock: "Calendrier de l'Avent, jour 24", name: "Étoile de l'Avent", icon: 'etoileNoel', price: 0, html: `<span class="d hang">${lit(pix('etoileNoel'))}</span>` },
+  boussole:    { spot: 'bureau', lock: "Rapporté d'une expédition", lockIcon: '🧭', name: 'Boussole', icon: 'boussole', price: 0, html: `<div class="d ledge desk">${pix('boussole')}</div>` }, // souvenir d'une expédition de 2 h
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
   tapisArc:    { name: 'Tapis arc-en-ciel', price: 150, rug: 'arcEnCiel' },
@@ -1595,6 +1601,7 @@ const ACH = [
   { id: 'shiny1', icon: '✨', name: 'Éclat rare', desc: 'Obtenir un compagnon chromatique', val: () => S.shiny.length, goal: 1, reward: { coins: 80 } },
   { id: 'shop', icon: '🛍️', name: 'Première emplette', desc: 'Acheter un objet en boutique', val: () => S.bought, goal: 1, reward: { coins: 20 } },
   { id: 'quest1', icon: '🗺️', name: 'Quêteur', desc: 'Réussir une quête de la semaine', val: () => S.questsDone, goal: 1, reward: { cos: 'medaille' } },
+  { id: 'expe2h', icon: '🧭', name: 'Explorateur', desc: 'Faire rentrer une expédition de 2 h', val: () => S.expeBest / 60, goal: 2, reward: { coins: 50 } },
 ];
 const rewardText = r => r.coins ? `${r.coins} 🪙` : r.egg ? EGGS[r.egg].name : r.boost ? `${r.boost} accélérateur d'œuf ⚡` : r.pet ? `Compagnon exclusif : ${SPECIES[r.pet].name}` : `Accessoire : ${COSMETICS[r.cos].name}`;
 function grant(r, why) {
@@ -2437,6 +2444,12 @@ function earn(n, why) { // pièces gagnées en révisant, plafonnées par jour
   const d = dayStats(); n = Math.max(0, Math.min(Math.round(n), CFG.coinsPerDay - d.coins));
   d.coins += n; addCoins(n, why); return n;
 }
+// Expédition : ce que rapporte un compagnon parti pendant min minutes de révision
+const expeReward = min => min < CFG.expeMinMin ? { coins: 0, boost: 0, souvenir: false }
+  : { coins: Math.min(CFG.expeMaxCoins, Math.floor(min / CFG.expeCoinMin)), boost: +(min >= CFG.expeBoostMin), souvenir: min >= CFG.expeLong };
+{ const t = (m, s) => JSON.stringify(expeReward(m)) === s;
+  console.assert(t(0, '{"coins":0,"boost":0,"souvenir":false}') && t(9, '{"coins":0,"boost":0,"souvenir":false}') && t(10, '{"coins":3,"boost":0,"souvenir":false}')
+    && t(90, '{"coins":30,"boost":1,"souvenir":false}') && t(120, '{"coins":40,"boost":1,"souvenir":true}') && t(1000, '{"coins":100,"boost":1,"souvenir":true}'), 'expeReward'); }
 function credit(sec, full, subId) { // full : session complète (bonus)
   S.carry += sec;
   const m = Math.floor(S.carry / 60);
@@ -2448,6 +2461,7 @@ function credit(sec, full, subId) { // full : session complète (bonus)
   S.lastStudy = today(); S.lastStudyAt = Date.now(); S.decayed = 0;
   if (sub) { sub.min += m; if (!d.subjects.includes(sub.id)) d.subjects.push(sub.id); }
   S.eggs.forEach(e => e.min += m * (ev.eggMult || 1));
+  if (S.expe) S.expe.min += m; // l'expédition avance avec les œufs, sans bonus d'événement
   if (m) toast(`+${m} min révisées · +${coins} 🪙${pa ? ` · +${pa} 💗` : ''}${d.coins >= CFG.coinsPerDay ? ' (plafond du jour atteint)' : ''}`);
 }
 
@@ -3154,6 +3168,23 @@ function fitScene() {
   }
 }
 
+// fiche d'un compagnon possédé qui n'est pas l'actif : le choisir, ou l'envoyer en expédition / le rappeler (une seule à la fois)
+const expeHTML = k => S.expe?.sp === k
+  ? `<p>🧭 En expédition depuis le ${new Date(S.expe.from + 'T12:00').toLocaleDateString('fr', { day: 'numeric', month: 'long' })} · ${Math.floor(S.expe.min)} min</p>
+    <button class="btn primary wide" data-expe-back>Rappeler</button>`
+  : `<button class="btn primary wide" data-adopt="${k}">Choisir comme compagnon actif</button>` + (S.expe
+    ? `<small class="hint">🧭 ${esc(nameOf(S.expe.sp))} est déjà en expédition</small>` : `<button class="btn wide" data-expe="${k}">🧭 Envoyer en expédition</button>`);
+function expeBack() {
+  const e = S.expe, r = expeReward(e.min), why = 'Expédition', got = [];
+  S.expe = null; S.expeBest = Math.max(S.expeBest, e.min);
+  if (r.coins) { addCoins(r.coins, why); got.push(`+${r.coins} 🪙`); }
+  if (r.boost) { S.boosts++; got.push("1 accélérateur d'œuf ⚡"); }
+  if (r.souvenir && !S.decor.owned.includes('boussole')) { S.decor.owned.push('boussole'); got.push('un souvenir : la Boussole (Boutique › Décor)'); }
+  else if (r.souvenir) { addCoins(CFG.expeSpare, `${why} (souvenir)`); got.push(`+${CFG.expeSpare} 🪙 de souvenir`); }
+  toast(got.length ? `🧭 ${nameOf(e.sp)} est rentré·e : ${got.join(' · ')}` : `🧭 ${nameOf(e.sp)} est rentré·e les mains vides (il faut au moins ${CFG.expeMinMin} min de révision)`);
+  say('expe'); save(); renderAll();
+}
+
 function renderCompanions() {
   $$('.scene:not(.friend-room)').forEach(s => s.classList.toggle('has-partner', S.partner));
   $('#scene').dataset.chambre = S.room; $('#scene').dataset.saison = S.season;
@@ -3176,7 +3207,7 @@ function renderCompanions() {
     ? `<p class="hint">${P.name} · Niveau ${lv} d'amitié</p>
       <div class="progress" role="progressbar" aria-label="Amitié" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${hi ? Math.round((pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100) : 100}"><i style="width:${hi ? (pa - LEVELS[lv - 1]) / (hi - LEVELS[lv - 1]) * 100 : 100}%"></i></div>
       <small class="hint">${hi ? `${pa - LEVELS[lv - 1]} / ${hi - LEVELS[lv - 1]} PA avant le niveau ${lv + 1}` : 'Amitié maximale ✨'}</small>${S.shiny.includes(sel) ? '<p>✨ Chromatique</p>' : ''}${story}
-      ${sel === S.species ? `<p>👗 Porte : ${esc(worn)}</p><p class="active-tag">✓ Compagnon actif</p>` : `<button class="btn primary wide" data-adopt="${sel}">Choisir comme compagnon actif</button>`}`
+      ${sel === S.species ? `<p>👗 Porte : ${esc(worn)}</p><p class="active-tag">✓ Compagnon actif</p>` : expeHTML(sel)}`
     : `<p>Obtenu avec : ${howToGet(sel)}</p>` + (P.price != null && petOpen(P) ? `<button class="btn primary wide" data-adopt="${sel}" ${S.coins < P.price ? 'disabled' : ''}>Adopter · ${P.price} 🪙</button>` : ''));
 
   $('#collCount').textContent = `${S.pets.length} / ${COLL.length}`;
@@ -3184,7 +3215,7 @@ function renderCompanions() {
     const own = S.pets.includes(k), Rk = RARITY[SPECIES[k].rarity];
     return `<button class="coll ${own ? '' : 'locked'} ${k === sel ? 'sel' : ''}" data-preview="${k}" style="--r:${Rk.color}" aria-label="${own ? esc(nameOf(k)) : 'Compagnon mystère'}, ${Rk.name}">
       ${petSVG(k, k === S.species ? S.equip : {})}<b>${own ? esc(nameOf(k)) : '???'}${S.shiny.includes(k) ? ' <span aria-label="chromatique">✨</span>' : ''}</b>
-      <small>${own ? (k === S.species ? '✓ Actif' : Rk.name) : `Obtenu avec : ${howToGet(k)}`}</small></button>`;
+      <small>${own ? (k === S.species ? '✓ Actif' : S.expe?.sp === k ? '🧭 En expédition' : Rk.name) : `Obtenu avec : ${howToGet(k)}`}</small></button>`;
   }).join('');
 
   $('#eggs').innerHTML = S.eggs.length ? S.eggs.map((e, i) => {
@@ -3217,7 +3248,7 @@ function renderCompanions() {
 let tryRoom = null, tryView = null; // chambre et vue essayées dans la boutique
 // thèmes, chambres, vues : « ✓ Actif », « Utiliser » ou le prix
 const useBtn = (owned, active, attr, price) => active ? '<span class="owned">✓ Actif</span>' : owned ? `<button class="btn" ${attr}>Utiliser</button>` : buyBtn(attr, price);
-const decorItem = ([id, d]) => (d.lock && !S.decor.owned.includes(id) ? (pv, name) => card(pv, name, `🎄 ${d.lock}`, '', 'locked-item') : shopItem)(`<button class="preview-btn ${tryDecor === id ? 'trying' : ''}" data-try-decor="${id}" aria-label="Essayer : ${d.name}">${d.rug ? `<span class="rug-swatch" style="${rugBg(d.rug)}"></span>` : `<span class="thumb">${thumb(d.icon)}</span>`}</button>`,
+const decorItem = ([id, d]) => (d.lock && !S.decor.owned.includes(id) ? (pv, name) => card(pv, name, `${d.lockIcon || '🎄'} ${d.lock}`, '', 'locked-item') : shopItem)(`<button class="preview-btn ${tryDecor === id ? 'trying' : ''}" data-try-decor="${id}" aria-label="Essayer : ${d.name}">${d.rug ? `<span class="rug-swatch" style="${rugBg(d.rug)}"></span>` : `<span class="thumb">${thumb(d.icon)}</span>`}</button>`,
       d.name, `data-decor="${id}"`, S.decor.owned.includes(id), S.decor.on.includes(id), d.price, 'Ranger', 'Placer');
 const SHOP_CATS = { oeufs: '🥚 Œufs', accessoires: '👗 Accessoires', decor: '🏠 Décor', saisons: '🍂 Saisons', chambres: '🛏️ Chambres', vues: '🪟 Vues', ambiances: '🎧 Ambiances', utilitaires: '🧰 Utilitaires' };
 const SHOP = {
@@ -3520,12 +3551,18 @@ document.addEventListener('click', e => {
   }
   if (ds.adopt) {
     const k = ds.adopt, P = SPECIES[k];
+    if (S.expe?.sp === k) return; // en expédition : à rappeler d'abord
     if (!S.pets.includes(k)) {
       if (P.price == null || !petOpen(P) || !buy(P.price, P.name)) return;
       S.pets.push(k); toast(`Bienvenue à ${nameOf(k)} ! 🎉`);
     }
     S.species = k; preview = null; talk(); save(); renderAll();
   }
+  if (ds.expe && !S.expe && S.pets.includes(ds.expe) && ds.expe !== S.species) {
+    S.expe = { sp: ds.expe, min: 0, from: today() };
+    toast(`🧭 ${nameOf(ds.expe)} part en expédition : chaque minute de révision fait avancer son voyage`); save(); renderAll();
+  }
+  if ('expeBack' in ds && S.expe) expeBack();
   if ('partner' in ds && !S.partner) {
     if (!buy(PARTNER_PRICE, nameOf('pingouine'))) return;
     S.partner = true; preview = null;
@@ -3940,7 +3977,7 @@ console.assert(shinyHex('#a9b4d4') !== '#a9b4d4' && shinyHex('#4B1A72') !== '#4b
     && questVal(id('q2sub'), ss, wk) === 2 && questVal(id('q3full'), ss, wk) === 1 && questVal(id('qweekend'), ss.slice(0, 1), wk) === 0
     && questDone([id('q2sub'), id('q3full'), id('q50')], ss, wk).join() === 'true,false,false', 'questVal / questDone / mondayOf'); }
 console.assert(gameCoins(0) === 0 && gameCoins(CFG.gameStars * 2 + 1) === 2 && gameCoins(999) === CFG.gameMaxCoins, 'gameCoins');
-console.assert(ADVENT.length === 24 && ADVENT.every(r => !r.decor || DECOR[r.decor]?.lock) && Object.values(DECOR).filter(d => d.lock).length === ADVENT.filter(r => r.decor).length
+console.assert(ADVENT.length === 24 && ADVENT.every(r => !r.decor || DECOR[r.decor]?.lock) && Object.values(DECOR).filter(d => d.lock && d !== DECOR.boussole).length === ADVENT.filter(r => r.decor).length
   && adventOpenable([{ date: '2026-12-03' }, { date: '2026-12-03' }, { date: '2026-12-01' }, { date: '2026-12-20' }, { date: '2025-12-05' }, { date: '2026-11-30' }, { date: '2026-12-25' }, {}], '2026-12-17').join() === '1,3'
   && adventOpenable([{ date: '2026-12-26' }, { date: '2026-12-24' }], '2026-12-31').join() === '24' && adventOpenable([{ date: '2026-12-01' }], '2027-01-02').length === 0, 'adventOpenable');
 console.assert(fmtMin(59) === '59 min' && fmtMin(125) === '2 h 05', 'fmtMin');
@@ -3984,6 +4021,9 @@ S.advent = S.advent && Number.isInteger(S.advent.year) && Array.isArray(S.advent
   ? { year: S.advent.year, opened: [...new Set(S.advent.opened)].filter(n => Number.isInteger(n) && n >= 1 && n <= 24) } : null;
 S.quest = S.quest && /^\d{4}-\d{2}-\d{2}$/.test(S.quest.week) ? { week: S.quest.week, claimed: S.quest.claimed === true } : null; // { semaine (lundi), récompense prise }
 S.questsDone = Number.isFinite(S.questsDone) ? Math.max(0, Math.floor(S.questsDone)) : 0;
+S.expe = S.expe && S.pets.includes(S.expe.sp) && S.expe.sp !== S.species && Number.isFinite(S.expe.min) && /^\d{4}-\d{2}-\d{2}$/.test(S.expe.from)
+  ? { sp: S.expe.sp, min: Math.max(0, S.expe.min), from: S.expe.from } : null; // { compagnon parti, minutes de révision depuis, date de départ }
+S.expeBest = Number.isFinite(S.expeBest) ? Math.max(0, S.expeBest) : 0;
 if (!S.oeufs || typeof S.oeufs !== 'object' || !Array.isArray(S.oeufs.n)) S.oeufs = { d: null, n: [] };
 if (!THEMES[S.theme]) S.theme = 'lavande';
 if (!/^\d{4}$/.test(S.yearSeen)) S.yearSeen = null;
