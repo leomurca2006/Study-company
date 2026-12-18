@@ -895,6 +895,7 @@ Object.assign(SPR, {
   toile: ['vwwwvwwwv', '.v..v..v.', '.wvwvwvw.', '..v.v.v..', '..wvvvw..', '...vvv...', '....v....'],
   araignee: ['...k...', '...k...', '...k...', 'k.kKk.k', '.kKKKk.', 'k.kKk.k'],
   chaudron: ['.kkkkkkkkkk.', 'kGGGGGGGGGGk', '.kKKKKKKKKk.', 'kKKKKKKKKKKk', 'kKuKKKKKKKKk', 'kKuKKKKKKKKk', '.kKKKKKKKKk.', '..kkkkkkkk..', '..k......k..'],
+  percolateur: ['.kkkkkkkk.', 'krpppppppk', 'kppppppCpk', 'kppppppppk', 'kkkkkkkkkk', 'kpKKlKKKpk', 'kpKKKKKKpk', 'kpKwOwKKpk', 'kpKwwwwKpk', 'kpKwwwKKpk', 'kllllllllk', '.kkkkkkkk.'],
   projecteur: ['.kk..kk...', 'kOOkkOOk..', '.kk..kk...', 'kkkkkkkkk.', 'kuuuuuuukk', 'kuPuuuuukC', 'kuuuuuuukk', 'kkkkkkkkk.'],
   pot: ['kkkkkkkkk', 'kvvvvvvvk', 'kLLLLLLLk', '.kvvvvvk.', '.kvvvvvk.', '..kkkkk..'],
   planteSerie: ['....P....', '...PyP...', '....P....', '..g.G....', '..ggG.g..', '....Ggg..', '..g.G....', '..ggG....', '....G....',
@@ -1169,6 +1170,14 @@ const PXANIM = {
     [[3, 0], [6, 3], [8, 6]].forEach(([x, o]) => { const t = (f + o) % 9; if (t < 8) g.p(x + (t >> 2) % 2, 8 - t, t < 5 ? '#4FE3B0' : '#B8F5E0'); });
     [3, 6, 8].forEach((x, k) => g.p(x, 16, (f + k) % 2 ? '#FFC46B' : '#FF4FD8')); // flammes sous le chaudron
   } },
+  percolateur: { w: 10, h: 20, draw(g, f, n) { // le percolateur du Café : il fume, trois fois plus pendant les pauses ; pendant le travail, le café coule et le voyant clignote
+    g.spr('percolateur', 0, 8, n ? { p: '#7A2380', r: '#FF4FD8', l: '#8E5BB5', w: '#E7CFF5' } : {});
+    if (studying()) { g.p(4, 14, f % 4 < 2 ? '#E8943A' : ''); if (f % 4 < 2) g.p(7, 10, '#2D1A62'); }
+    for (let i = 0; i < (onBreak() ? 3 : 1); i++) {
+      const t = (f + i * 4) % 12, x = [3, 6, 4][i] + Math.round(Math.sin((f + i * 5) * .4)), c = t < 4 ? (n ? '#D9BDEE' : '#BFF6FF') : (n ? '#8E5BB5' : '#D9F7FF');
+      if (t < 8) { g.p(x, 7 - t, c); g.p(x + ((t >> 1) % 2 ? 1 : -1), 8 - t, c); }
+    }
+  } },
   projecteur: { w: 30, h: 22, draw(g, f, n) { // pendant le travail : les bobines tournent et le faisceau s'allume vers la fenêtre
     g.spr('projecteur', 0, 0, studying() && f % 2 ? { O: '#FFD99A' } : {});
     if (!studying()) return;
@@ -1421,6 +1430,29 @@ const PXANIM = {
       const d = i % 2 ? -1 : 1, t = Math.round(f * (.5 + i * .15) + i * 37) % 110, x = d > 0 ? t - 8 : 102 - t, step = f % 4 < 2 ? 1 : 0;
       g.rect(x, 32, 2, 2, n ? '#FFD99A' : '#FFE3D3'); g.rect(x, 34, 2, 4, ['#4FE3FF', '#FF4FD8', '#4FE3B0'][i]);
       g.p(x, 38 + step, '#2D1A62'); g.p(x + 1, 39 - step, '#2D1A62');
+    }
+  } },
+  rue: { w: 96, h: 48, fill: true, draw(g, f, n) { // passants (plus nombreux pendant les pauses, parapluie s'il pleut), un vélo et des voitures de temps en temps
+    if (n && hash2(f >> 1, 7) % 31 < 2) g.rect(69, 3, 2, 10, '#4B1A72'); // l'enseigne néon grésille
+    for (let i = 0; i < (onBreak() ? 4 : 2); i++) {
+      const d = i % 2 ? -1 : 1, t = Math.round(f * (.4 + i * .1) + i * 41) % 112, x = d > 0 ? t - 8 : 104 - t, step = (f + i) % 4 < 2 ? 1 : 0, c = ['#4FE3FF', '#FF4FD8', '#4FE3B0', '#FFC46B'][i];
+      if (S.vol.rain > 0 || VIEWS[S.view].rain) { g.rect(x - 1, 25, 4, 1, c); g.rect(x, 24, 2, 1, c); g.p(x + 1, 26, '#2D1A62'); }
+      g.rect(x, 27, 2, 2, n ? '#2D1A62' : '#FFE3D3'); g.rect(x, 29, 2, 4, n ? '#150B31' : c); if (n) g.p(x + (d > 0), 29, c); // la nuit, des silhouettes avec une écharpe néon
+      g.p(x, 33 + step, '#2D1A62'); g.p(x + 1, 34 - step, '#2D1A62');
+    }
+    const bikeAt = k => Math.round(k * .8 + 30) % 220 - 10, bike = bikeAt(f), pedal = f % 4 < 2; // le vélo, dans le sens des voitures du bas
+    [[37, -1, 2, 150, 0], [41, 1, 2.5, 110, 60]].forEach(([y, d, v, per, o]) => { // une voiture par voie, d'une couleur différente à chaque passage
+      const t = (f + o) % per, x = Math.round(d > 0 ? t * v - 12 : 96 - t * v), c = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#C9A6E4'][((f + o) / per | 0) % 4];
+      if (t * v > 110 || d > 0 && [f - t, f - t + 44].some(k => bikeAt(k) < 96)) return; // pas de voiture en bas tant que le vélo est là
+      ['...rrrrrr...', '..rwwrrwwr..', 'rrrrrrrrrrrr', 'rrrrrrrrrrrr', '.kk......kk.'].forEach((r, j) => [...r].forEach((ch, k) => ch !== '.' && g.p(x + k, y + j, ch === 'r' ? c : ch === 'w' ? (n ? '#110927' : '#D9F7FF') : '#150B31')));
+      const fx = d > 0 ? x + 11 : x; g.p(fx, y + 2, n ? '#FFF7FE' : '#FFD99A'); g.p(d > 0 ? x : x + 11, y + 2, '#FF4F6D'); // phares, feux arrière
+      if (n) for (let k = 1; k < 6; k++) if (k % 2) g.p(fx + d * k, y + 2 + (k > 3), '#FFD99A');
+    });
+    if (bike < 96) {
+      g.rect(bike + 5, 38, 2, 2, n ? '#2D1A62' : '#FFE3D3'); g.rect(bike + 4, 40, 2, 2, n ? '#FF4FD8' : '#4FE3B0'); g.p(bike + 6, 41, n ? '#FF4FD8' : '#4FE3B0');
+      g.rect(bike + 3, 43, 4, 1, n ? '#4FE3FF' : '#FF4FD8'); g.p(bike + 3, 42, '#2D1A62'); g.p(bike + 6, 42, '#2D1A62'); g.p(bike + (pedal ? 4 : 5), 44, '#2D1A62');
+      for (const w of [1, 7]) [[0, -1], [-1, 0], [1, 0], [0, 1]].forEach(([dx, dy]) => g.p(bike + w + dx, 44 + dy, n ? '#C9A6E4' : '#2D1A62'));
+      if (n) g.p(bike + 8, 42, '#FFD99A');
     }
   } },
   montagne: { w: 96, h: 48, fill: true, draw(g, f, n) { // la cabine monte vers le sommet au fil de la phase en cours
@@ -1710,7 +1742,8 @@ const ROOMS = {
   neon: { name: 'Studio néon', price: 400, desc: 'Carrelage, cœur lumineux et fenêtre en néon' },
   grenier: { name: 'Grenier étoilé', price: 450, desc: 'Plafond en pente et plinthe néon la nuit' },
   bibliotheque: { name: 'Bibliothèque', price: 400, desc: 'Des étagères de livres du sol au plafond' },
-  cafe: { name: 'Café lofi', price: 450, desc: 'Briques roses, damier et tasse en néon' },
+  cafe: { name: 'Café lofi', price: 450, desc: 'Briques roses, ardoise du menu, comptoir et percolateur qui fume',
+    html: spa('percolateur', 'right:1.5%;top:calc(74% - 1.125em);transform:translateY(-100%)') }, // posé sur le comptoir (6 pixels de PX_EM), loin des emplacements de la déco
   cabane: { name: 'Cabane dans les arbres', price: 450, desc: 'Des murs en rondins' },
   observatoire: { name: 'Observatoire', price: 500, desc: 'Une carte du ciel peinte au mur' },
   sousmarin: { name: 'Sous-marin', price: 550, desc: 'Métal riveté et fenêtre en laiton' },
@@ -1739,6 +1772,7 @@ function pxURL(w, h, t) {
 const pxTile = (w, h, t) => `${pxURL(w, h, t)} 0 0 / ${w * PX_EM}em ${h * PX_EM}em`;
 const boards = (step, base, seam) => pxTile(28, step * 2, (x, y) => y % step === step - 1 || x === (y < step ? 0 : 13) ? seam : base); // lattes décalées
 const HEART = ['.PP.PP.', 'P..P..P', 'P.....P', '.P...P.', '..P.P..', '...P...']; // tube néon
+const CAFE_MENU = 'CAFE    THE    CHOCO    '; // l'ardoise du Café : 4 pixels par lettre (FONT3), 96 pixels
 const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
   douce: n => ({
     wall: pxTile(16, 16, (x, y) => x === 4 && y === 4 || x === 12 && y === 12 ? (n ? '#4B1A72' : '#F4B5E8') : n ? '#35206F' : '#FBE9FF'),
@@ -1788,8 +1822,13 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     }),
     floor: pxTile(12, 12, (x, y) => !x || !y ? (n ? '#35206F' : '#4B1A72') : (n ? '#201246' : '#2D1A62')), plinthe: n ? '#4FE3FF' : '#8FF0FF', glow: n && 'rgba(79, 227, 255, .55)',
   }),
-  cafe: n => ({ // briques et carrelage en damier, tasse en néon au mur
-    wall: pxTile(16, 10, (x, y) => {
+  cafe: n => ({ // briques, ardoise du menu et comptoir en bas du mur, carrelage en damier, tasse en néon au mur
+    wall: `${pxURL(96, 7, (x, y) => { // l'ardoise, en pixels plus fins (k = 2) : un cadre en bois, puis le menu à la craie (néon la nuit)
+      if (!y) return n ? '#4B1A72' : '#E8943A';
+      const bits = FONT3[CAFE_MENU[x >> 2]]?.[y - 1];
+      return bits & 4 >> (x & 3) ? (n ? ['#FF8FE6', '#8FF0FF', '#FFD99A'][(CAFE_MENU.slice(0, x >> 2).split(/ +/).length - 1) % 3] : '#E7CFF5') : n ? '#110927' : '#2D1A62';
+    })} 0 calc(100% - ${6 * PX_EM}em) / 12em .875em repeat-x, ${pxURL(16, 6, (x, y) => // le comptoir : dessus en zinc (liseré néon la nuit), panneaux de bois
+      !y ? (n ? '#FF4FD8' : '#FBE9FF') : y === 1 ? (n ? '#150B31' : '#C9A6E4') : !x ? (n ? '#150B31' : '#E8943A') : (x === 2 || x === 14) && y > 1 || y === 2 && x > 2 && x < 14 ? (n ? '#35206F' : '#FFD99A') : (n ? '#2D1A62' : '#FFC46B'))} 0 100% / ${16 * PX_EM}em ${6 * PX_EM}em repeat-x, ` + pxTile(16, 10, (x, y) => {
       const off = (y / 5 | 0) % 2 ? 4 : 0;
       if (y % 5 === 4 || (x + off) % 8 === 7) return n ? '#2D1A62' : '#FBE9FF';
       return (((x + off) / 8 | 0) * 3 + (y / 5 | 0)) % 5 === 0 ? (n ? '#35206F' : '#FF8FE6') : (n ? '#4B1A72' : '#F4B5E8');
@@ -2006,6 +2045,7 @@ const rugBg = c => `background: ${rugCache[c] ||= pxURL(60, 12, (x, y) => { // t
 })} center / 100% 100% no-repeat`;
 // Vues en une seule image de pixels (96 × 48, étirée à la taille de la fenêtre), dessinées par roomCSS : t(x, y) = couleur
 const hash2 = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return (h ^ h >>> 16) >>> 0; }; // pseudo-hasard sans motif visible
+const RUE_BAT = [[0, -1], [24, 4], [50, -1], [72, 7]], RUE_LAMP = [22, 47, 72]; // vue Rue animée : immeubles [début, corniche] (-1 = plus haut que la fenêtre), réverbères
 const VIEW_PX = {
   mer: n => (x, y) => {
     if (x % 5 < 2 && y >= 47 - ((x * 5) % 7 > 3 ? 6 : 3)) return n ? '#22A783' : '#4FE3B0'; // algues
@@ -2154,6 +2194,50 @@ const VIEW_PX = {
     for (const a of [8, 44, 80]) if (y >= 8 && y <= 13 && x >= a && x < a + 8) return x === a || x === a + 7 || y === 8 ? '#2D1A62' : n ? (hash2(a, 2) % 2 ? '#FFC46B' : '#201246') : '#BFF6FF';
     return y % 4 === 3 || (x + ((y >> 2) % 2) * 4) % 8 === 7 ? (n ? '#35206F' : '#FF8FE6') : (n ? '#4B1A72' : '#F4B5E8'); // briques
   },
+  rue: n => { // la Mini ville vue du rez-de-chaussée : boutiques sous leur store, réverbères, trottoir et chaussée (passants, vélo, voitures : PXANIM.rue)
+    const mur = n ? ['#2D1A62', '#35206F', '#201246', '#2D1A62'] : ['#E7CFF5', '#F4B5E8', '#D9BDEE', '#FBE9FF'], store = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#FF8FE6'];
+    const fen = ['#FFC46B', '#FFC46B', '#FFD99A', '#FF8FE6', '#8FF0FF'], ciel = n ? '#110927' : '#BFF6FF';
+    const base = (x, y) => {
+      if (y >= 46) return n ? '#2D1A62' : '#E7CFF5'; // notre trottoir
+      if (y >= 37) return y === 41 && x % 10 < 5 ? (n ? '#FFC46B' : '#FFD99A') : n ? '#201246' : '#8E5BB5'; // chaussée
+      if (y === 36) return n ? '#150B31' : '#C9A6E4'; // bordure
+      if (y >= 33) return x % 8 === 0 ? (n ? '#2D1A62' : '#E7CFF5') : n ? '#35206F' : '#FBE9FF'; // trottoir d'en face
+      const i = RUE_BAT.findLastIndex(([a]) => x >= a), [a, top] = RUE_BAT[i], e = (RUE_BAT[i + 1]?.[0] ?? 96) - a, bx = x - a, m = mur[i];
+      if (y < top) return n && hash2(x, y) % 37 === 0 ? '#FFF7FE' : ciel;
+      if (y === top) return n ? '#4B1A72' : '#C9A6E4'; // corniche
+      if (x >= 69 && x <= 70 && y >= 3 && y <= 12) return n ? (x === 69 ? '#FF4FD8' : '#FF8FE6') : (x === 69 ? '#FF8FE6' : '#F4B5E8'); // enseigne verticale
+      if (y === 32) return n ? '#150B31' : '#C9A6E4'; // soubassement
+      if (y >= 23) { // vitrine et porte (à droite ou à gauche selon la boutique)
+        if (bx < 2 || bx > e - 3) return m;
+        const d0 = i % 2 ? 4 : e - 8, door = bx >= d0 && bx < d0 + 4;
+        if (y === 23 || bx === 2 || bx === e - 3 || door && (bx === d0 || bx === d0 + 3)) return '#2D1A62';
+        if (door) return y < 28 ? (n ? '#FFD99A' : '#BFF6FF') : n ? '#150B31' : '#8E5BB5';
+        if (n) return y === 28 ? '#E8943A' : y > 25 && y < 28 && hash2(x, 1) % 3 === 0 ? store[(i + 2) % 4] : '#FFC46B'; // étagères éclairées
+        return (bx + y) % 9 === 0 ? '#FFF7FE' : '#D9F7FF'; // reflet sur la vitre
+      }
+      if (y === 22) return bx % 4 < 2 ? store[i] : m; // festons du store
+      if (y >= 19) return (bx >> 1) % 2 ? store[i] : n ? '#D9BDEE' : '#FFF7FE'; // store rayé
+      if (y >= 16 && i % 2 === 0 && bx >= 4 && bx <= e - 5) return y === 17 && x % 2 ? (n ? store[i + 1] : '#8FF0FF') : '#2D1A62'; // enseigne
+      const wx = (bx - 2) % 6, row = (y - 3) / 6 | 0, wy = (y - 3) % 6; // fenêtres des étages, 3 × 4 tous les 6 pixels
+      if (bx >= 2 && wx < 3 && bx - wx + 3 < e - 1 && y >= 3 && y < 15 && 3 + row * 6 > top && wy < 5) {
+        if (wy === 4) return n ? '#4B1A72' : '#FFF7FE'; // appui
+        if (!n) return wx === 0 && wy === 0 ? '#FFF7FE' : '#BFF6FF';
+        const h = hash2(x - wx, row); return h % 5 < 3 ? fen[h % fen.length] : '#150B31';
+      }
+      return m;
+    };
+    return (x, y) => {
+      const c = base(x, y), lx = RUE_LAMP.find(l => Math.abs(x - l) <= 4);
+      if (lx == null) return c;
+      if (x === lx && y >= 16 && y <= 35) return n ? '#110927' : '#2D1A62'; // réverbère
+      if (y === 15 && Math.abs(x - lx) <= 1) return '#2D1A62';
+      if (y === 16 && Math.abs(x - lx) <= 1) return n ? '#BFF6FF' : '#FFF7FE';
+      if (!n) return c;
+      const d = Math.hypot(x - lx, y - 16.5); // halo néon cyan, mêlé aux couleurs du dessous (comme les néons de la Mini ville)
+      if (d < 4) return mixHex(c, '#4FE3FF', d < 2.5 ? .4 : .2);
+      return y >= 33 && y <= 35 && Math.abs(x - lx) <= y - 30 ? mixHex(c, '#4FE3FF', .2) : c; // flaque de lumière sur le trottoir
+    };
+  },
   montagne: n => (x, y) => { // sommets enneigés, câble du téléphérique et chalet (la cabine : PXANIM.montagne)
     const ridge = Math.min(...[[20, 14], [62, 8], [88, 18]].map(([a, b]) => b + Math.abs(x - a) * .8)), hill = 40 + Math.round(Math.sin(x * .15) * 1.5);
     if (x >= 59 && x <= 65 && y >= 9 && y <= 12 || x >= 4 && x <= 9 && y >= 38 && y <= 42) return y === 9 || y === 38 ? '#2D1A62' : '#E8943A'; // gares
@@ -2191,6 +2275,7 @@ const VIEWS = {
     html: () => `<canvas class="ville" width="${VILLE.W}" height="${VILLE.H}" aria-hidden="true"></canvas>` },
   pluie: { name: 'Pluie en ville', icon: '☔', price: 450, desc: 'La Mini ville sous la pluie, avec des parapluies dans la rue', rain: .5,
     html: () => `<canvas class="ville" data-pluie width="${VILLE.W}" height="${VILLE.H}" aria-hidden="true"></canvas>` },
+  rue: { name: 'Rue animée', icon: '🚲', price: 450, desc: 'La Mini ville vue du rez-de-chaussée, avec passants et voitures', html: () => `<div class="sky v-rue">${pxa('rue')}</div>` },
   mer: { name: 'Fond marin', icon: '🐠', price: 300, desc: 'Des poissons, des bulles et des algues', html: () => `<div class="sky v-mer">${pxa('mer')}</div>` },
   foret: { name: 'Forêt', icon: '🌲', price: 300, desc: 'Des sapins, et des lucioles la nuit', html: () => `<div class="sky v-foret">${pxa('lucioles')}</div>` },
   espace: { name: 'Espace', icon: '🪐', price: 400, desc: 'Une planète à anneau dans les étoiles', html: () => `<div class="sky v-espace">${pxa('espace')}</div>` },
@@ -4049,6 +4134,7 @@ const perRarity = r => COLL.filter(k => SPECIES[k].rarity === r && SPECIES[k].eg
 console.assert([['commun', 5], ['peuCommun', 5], ['rare', 4], ['epique', 4], ['legendaire', 3], ['mythique', 3]].every(([r, n]) => perRarity(r) === n) && SPECIES.hibou.egg === false, 'compagnons par rareté');
 console.assert(Object.keys(EGGS).every(r => RARITY[r]) && Object.values(STREAK_REWARDS).every(r => !r.pet || SPECIES[r.pet]), 'œufs et paliers de série');
 console.assert(Object.keys(FONT3).length === 26 && FONT3.A.length === 5, 'police de l\'enseigne');
+console.assert(CAFE_MENU.length * 4 === 96 && [...CAFE_MENU].every(c => c === ' ' || FONT3[c]), 'ardoise du Café : 96 pixels, lettres connues');
 console.assert(COLL.length === 38 && new Set(COLL.filter(k => SPECIES[k].month).map(k => SPECIES[k].month)).size === 12 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
 console.assert(Object.values(EGGS).every(E => Math.abs(Object.values(E.odds).reduce((a, b) => a + b) - 1) < 1e-9), 'probabilités des œufs');
 console.assert(clampPos(500) === 90 && clampPos(-500) === -90 && clampPos(12.345) === 12.3, 'clampPos');
