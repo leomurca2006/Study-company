@@ -509,6 +509,16 @@ i.l1 { background: #E7CFF5; } i.l2 { background: #C9A6E4; } i.l3 { background: #
 .deck-btn:disabled { opacity: .5; cursor: default; }
 .deck-btn:not(:disabled):hover { transform: translateY(-2px); }
 body.night .deck-btn:not(:disabled):hover { box-shadow: 0 0 10px rgba(79, 227, 255, .45); }
+/* 🧠 Mémorisation : une ligne par matière, barre des boîtes de Leitner (magenta = boîte 1, cyan = boîte 5) */
+#memoBox { margin-bottom: 1rem; }
+#memoBox h3 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 800; }
+.memo-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; padding: .45rem 0 .45rem .6rem; border-left: 6px solid var(--c); border-bottom: 2px dashed var(--line); }
+.memo-row small { color: var(--soft); }
+.memo-bar { display: flex; gap: 2px; flex-basis: 100%; height: 10px; border: 2px solid var(--btn-ink); background: var(--card); }
+.memo-bar i { min-width: 4px; }
+.memo-bar .b0 { background: #FF4FD8; } .memo-bar .b1 { background: #FF8FE6; } .memo-bar .b2 { background: #C9A6E4; }
+.memo-bar .b3 { background: #8FF0FF; } .memo-bar .b4 { background: #4FE3FF; }
+body.night .memo-bar { border-color: #4B1A72; box-shadow: 0 0 8px rgba(79, 227, 255, .35); }
 #deckDlg { width: min(560px, 94vw); max-width: none; }
 #cardDlg { width: min(420px, 92vw); }
 /* mini-jeu de la pause : ciel de nuit de la ville, étoiles en pixels qui tombent, le compagnon en bas */

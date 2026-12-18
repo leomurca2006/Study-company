@@ -3002,6 +3002,22 @@ const deckCards = sub => S.cards.filter(c => subOf(c) === sub);
 // Répétition espacée : due = date où la carte revient (absente = à revoir). Réussie : boîte suivante, revient dans CFG.cardDays[boîte] jours.
 const dateIn = n => new Date((dayNum(today()) + n) * 864e5).toISOString().slice(0, 10); // AAAA-MM-JJ dans n jours
 const isDue = c => !c.due || c.due <= today();
+// Mémorisation d'une matière (Outils) : c.ok / c.ko = ❤️ / 💔 donnés à la fiche, pct = part de ❤️ (null : jamais répondue), boxes = fiches par boîte 0 à 4
+function memoStats(cards, subId) {
+  const r = { n: 0, ok: 0, ko: 0, pct: null, due: 0, boxes: [0, 0, 0, 0, 0] };
+  for (const c of cards) {
+    if (subOf(c) !== subId) continue;
+    r.n++; r.ok += c.ok || 0; r.ko += c.ko || 0; if (isDue(c)) r.due++;
+    r.boxes[Math.min(4, Math.max(0, c.box | 0))]++;
+  }
+  if (r.ok + r.ko) r.pct = Math.round(100 * r.ok / (r.ok + r.ko));
+  return r;
+}
+console.assert(JSON.stringify(memoStats([], 0)) === '{"n":0,"ok":0,"ko":0,"pct":null,"due":0,"boxes":[0,0,0,0,0]}', 'memoStats vide');
+console.assert((m => m.n === 2 && m.pct === null && m.due === 1 && m.boxes.join() === '1,0,0,1,0')(memoStats([{ sub: null, box: 0 }, { sub: null, box: 3, due: '9999-12-31' }], 0)), 'memoStats jamais répondue');
+console.assert((m => m.n === 3 && m.ok === 3 && m.ko === 1 && m.pct === 75 && m.due === 2 && m.boxes.join() === '1,0,1,0,1')(
+  memoStats([{ sub: null, box: 0, ko: 1 }, { sub: null, box: 2, ok: 2, due: '2000-01-01' }, { sub: null, box: 9, ok: 1, due: '9999-12-31' }], 0)), 'memoStats mélangé');
+console.assert(memoStats([{ sub: null, box: 0 }], -12345).n === 0, 'memoStats autre matière');
 const cardId = () => Math.max(Date.now(), ...S.cards.map(c => c.id + 1)); // jamais deux fiches avec le même id, même après un import
 // Import : fichier d'Anki (« Notes en texte brut » : en-têtes #separator:, #html:, #… column:) ou CSV/TSV.
 // Une fiche par ligne : question puis réponse ; guillemets à la CSV ("a;b", "" = "), colonnes d'Anki (guid, type, paquet, tags) ignorées.
@@ -3077,6 +3093,13 @@ function renderTools() {
   $('#deckList').innerHTML = S.cards.length ? decks.map(([id, name, col, n]) =>
     `<button class="deck-btn" data-deck="${id}" style="--c:${col}" ${n ? '' : 'disabled'}><b>${esc(name)}</b><small>${n} carte${n > 1 ? 's' : ''}${n ? ` · ${(k => k ? `${k} à revoir` : 'à jour ✓')(deckCards(id).filter(isDue).length)}` : ''}</small></button>`).join('')
     : '<p class="empty-msg">Ajoute ta première fiche : une question d\'un côté, la réponse de l\'autre.</p>';
+  $('#memoBox').hidden = !S.cards.length;
+  $('#memoList').innerHTML = decks.filter(([, , , n]) => n).map(([id, name, col]) => {
+    const m = memoStats(S.cards, id), box = m.boxes.map((k, i) => `Boîte ${i + 1} : ${k} fiche${k > 1 ? 's' : ''}`);
+    return `<div class="memo-row" style="--c:${col}"><b>${esc(name)}</b>
+      <small>${m.n} fiche${m.n > 1 ? 's' : ''} · ${m.pct === null ? '—' : m.pct + ' %'} ❤️ · ${m.due ? `${m.due} à revoir` : 'à jour ✓'}</small>
+      <span class="memo-bar" role="img" aria-label="${box.join(', ')}">${m.boxes.map((k, i) => k ? `<i class="b${i}" style="flex-grow:${k}" title="${box[i]}"></i>` : '').join('')}</span></div>`;
+  }).join('');
   $('#cardCount').textContent = `Mes fiches (${S.cards.length})`;
   $('#cardList').innerHTML = S.cards.map(c => `<div class="subject"><span class="name">${esc(c.q)}<br><small>${esc(c.a)}</small></span>
     <button class="del" data-card-edit="${c.id}" aria-label="Modifier la fiche : ${esc(c.q)}">✏️</button>
@@ -3581,6 +3604,7 @@ document.addEventListener('click', e => {
     const c = S.cards.find(x => x.id === deck.ids[deck.i]);
     if (ds.deckMark === 'ko') { c.box = 0; c.due = today(); deck.ko.push(c.id); } // ratée : elle revient tout de suite
     else { deck.ok++; if (isDue(c)) { c.box = Math.min(c.box + 1, 4); c.due = dateIn(CFG.cardDays[c.box]); } } // réussie en avance : rien ne change
+    c[ds.deckMark] = (c[ds.deckMark] || 0) + 1; // c.ok / c.ko : stats de mémorisation (révision libre comprise)
     dayStats().cards++; deck.i++; deck.flip = false; save(); renderDeck(); renderMissions();
   }
   if ('deckShuffle' in ds) { deck.ids = [...deck.ids.slice(0, deck.i), ...shuffle(deck.ids.slice(deck.i))]; deck.flip = false; renderDeck(); toast('🔀 Cartes mélangées'); }
@@ -4133,6 +4157,7 @@ S.subjects.forEach(x => { const i = OLD_PAL.indexOf(String(x.color).toLowerCase(
 for (const k of ['subjects', 'todos', 'cards', 'exams']) S[k] = S[k].filter(x => x && typeof x === 'object');
 for (const k of ['subjects', 'todos', 'cards', 'exams']) S[k].forEach((x, i) => { if (!Number.isFinite(x.id)) x.id = -1 - i; });
 S.subjects.forEach((x, i) => { if (!/^#[0-9a-f]{6}$/i.test(x.color)) x.color = PALETTE[i % PALETTE.length]; });
+S.cards.forEach(c => { for (const k of ['ok', 'ko']) if (k in c) { const v = Math.floor(c[k]); if (Number.isFinite(v) && v >= 0) c[k] = v; else delete c[k]; } });
 S.rooms = S.rooms.filter(k => ROOMS[k]); if (!ROOMS[S.room]) S.room = 'douce';
 S.views = S.views.filter(k => VIEWS[k]); if (!VIEWS[S.view]) S.view = 'ciel';
 
