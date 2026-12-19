@@ -144,6 +144,7 @@ Single script, organised top to bottom:
 - Theming uses CSS variables on `:root`; the night mode is `body.night`, which overrides them. Colour themes (`body.theme-*`) only override accent variables, so they combine with night mode.
 - The only font is Nunito, served by the site itself (`fonts/nunito.woff2`, variable, latin subset, licence `fonts/OFL.txt`; no Google Fonts call, for GDPR), set on `body` and inherited everywhere: headings use weight 800, the timer 900 with `tabular-nums`. Do not add another family.
 - `[hidden]` is forced to `display: none !important`, so the `hidden` attribute works on grid/flex components.
+- `html` has `overscroll-behavior: none` and a background matching the page (`#D9F7FF`, `#241050` with `body.night`/`body.semi` through `:has`), so scrolling past the ends never shows white.
 - Buttons use the fixed `--btn-ink` so pastel buttons stay readable in both themes.
 - The rain overlay opacity comes from `--rain`, which `setVol` sets on `body`. A view with `rain` (`orage`, `pluie`) forces it on its own window.
 - Rooms (`[data-chambre=…]`) and window views (`.v-*`) are the reference implementation of the design direction above.

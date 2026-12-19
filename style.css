@@ -20,6 +20,8 @@ body.night, body.semi {
   --wall: #2D1A62; --floor: #201246; --skyA: #110927; --skyB: #4B1A72;
   --frame: #4B1A72;
 }
+html { overscroll-behavior: none; background: #D9F7FF; } /* pas de rebond qui montre un fond blanc au bout de la page */
+html:has(> body:is(.night, .semi)) { background: #241050; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* sinon les display: grid/flex des composants l'emportent */
 body {
