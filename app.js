@@ -943,7 +943,11 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   polaroid: ['..o...', 'kkkkkk', 'kwwwwk', 'kwPPwk', 'kwkkwk', 'kwPPwk', 'kwwwwk', 'kwwwwk', 'kkkkkk'],
   coucou: ['.....k.....', '....kOk....', '...kOOOk...', '..kOOOOOk..', '.kOOOOOOOk.', 'kkkkkkkkkkk', '.kyyyyyyyk.', '.kyykkkyyk.', '.kyykKkyyk.', '.kyyyyyyyk.',
     '.kywwwwwyk.', '.kywwkwwyk.', '.kywwkkwyk.', '.kywwwwwyk.', '.kyyyyyyyk.', '.kkkkkkkkk.'],
-  metronome: ['....k....', '...kVk...', '...kVk...', '..kVVVk..', '..kVVVk..', '..kVVVk..', '.kVVVVVk.', '.kVVVVVk.', '.kVVVVVk.', 'kVVVVVVVk', 'kOOOOOOOk', 'kkkkkkkkk'],
+  ventilo: ['...kkkkk...', '..kbbbbbk..', '.kb..P..bk.', 'kb...P...bk', 'kb...P...bk', 'kb...w...bk', 'kb.PP.PP.bk', 'kbPP...PPbk', '.kb.....bk.', '..kbbbbbk..', '...kkkkk...', '.....k.....', '.....k.....', '.....k.....', '...kkkkk...', '..kVVVVVk..', '..kkkkkkk..'],
+  terrarium: ['....kkk....', '...kbbbk...', '..kb...bk..', '.kb..g..bk.', '.kb.gGg.bk.', 'kb.g.G.g.bk', 'kb..gGg..bk', 'kbg..G..gbk', 'kOOOOOOOOOk', 'kOyOOyOOyOk', '.kkkkkkkkk.'],
+  neonCactus: ['...CC....', '...CC.C..', 'C..CC.C..', 'C..CC.C..', 'C..CCCC..', 'CCCCC....', '...CC....', '.PPPPPP..', '..P..P...', '..PPPP...'],
+  bacVinyles: ['.kkkkkkkkkkkkk', '.kPPkCCkookggk', '.kPwkCwkowkgwk', 'kkkkkkkkkkkkkk', 'kOOOOOOOOOOOOk', 'kOyyyyyyyyyyOk', 'kOOOOOOOOOOOOk', 'kOyyyyyyyyyyOk', 'kkkkkkkkkkkkkk'],
+  metronome: ['....k....','...kVk...', '...kVk...', '..kVVVk..', '..kVVVk..', '..kVVVk..', '.kVVVVVk.', '.kVVVVVk.', '.kVVVVVk.', 'kVVVVVVVk', 'kOOOOOOOk', 'kkkkkkkkk'],
   bouilloire: ['....kk.....', '...kkkk....', '..kCCCCk...', '.kCbCCCCk.k', '.kCbCCCCkkk', '.kCCCCCCkk.', '.kCCCCCCk..', '..kkkkkk...'],
   consoleTv: ['..k.......k...', '...k.....k....', '....k...k.....', '.kkkkkkkkkkkk.', 'kVVVVVVVVVVVVk', 'kVkkkkkkkkkVVk', 'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk',
     'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk', 'kVkkkkkkkkkVVk', 'kVVVVVVVVVVVVk', '.kkkkkkkkkkkk.', '.kk........kk.'],
@@ -1061,7 +1065,8 @@ const trainRelief = (u, P, n, s, top, dh, k) => {
   for (let i = 0; i < n; i++) { const d = Math.abs(u - (i + .5) * P / n - hash2(i, s) % (P / n / 2) + P / n / 4); m = Math.min(m, top + hash2(i, s + 1) % dh + Math.min(d, P - d) * k); }
   return Math.round(m);
 };
-const TRAIN_HOUSES = [40, 47, 54, 150, 158, 236]; // maisons des villages (plan du milieu, période 288)
+const MONTGOLFIERE = ['..aba..', '.aabba.', 'aabbbaa', 'aabbbaa', 'aabbbaa', '.aabba.', '..aba..', '...f...', '..k.k..', '..kkk..']; // vue Montgolfières : a, b = rayures, f = flamme
+const TRAIN_HOUSES =[40, 47, 54, 150, 158, 236]; // maisons des villages (plan du milieu, période 288)
 const CHALK = '#FFF7FE';
 const FONT3 = Object.fromEntries('A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N65555 O25552 P65644 Q25563 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247'.split(' ').map(w => [w[0], [...w.slice(1)].map(Number)]));
 const PXANIM = {
@@ -1396,6 +1401,29 @@ const PXANIM = {
     g.spr('coucou', 0, 0);
     if (Date.now() - phaseAt < 4000) { const b = f % 4 < 2 ? 0 : 1; g.rect(4, 6 + b, 3, 2, '#FF4FD8'); g.p(4, 6 + b, '#2D1A62'); g.p(5, 8 + b, '#FFC46B'); }
   } },
+  ventilo: { w: 11, h: 17, draw(g, f) { // les pales tournent pendant le travail, lentement pendant les pauses
+    g.spr('ventilo', 0, 0, { P: 'transparent' });
+    const a = studying() ? f * .9 : onBreak() ? f * .25 : 0;
+    for (let k = 0; k < 3; k++) for (let r = 1; r <= 3; r++) g.p(5 + Math.round(Math.cos(a + k * 2.09) * r), 5 + Math.round(Math.sin(a + k * 2.09) * r), r === 3 ? '#FF8FE6' : '#FF4FD8');
+    g.p(5, 5, '#FFF7FE');
+  } },
+  neonCactus: { w: 9, h: 10, draw(g, f, n) { // comme le néon lune : la nuit, le tube vacille de temps en temps
+    const on = !n || f % 37 !== 5 && f % 37 !== 7;
+    g.spr('neonCactus', 0, 0, { C: !n ? '#4FE3B0' : on ? '#4FE3FF' : '#35206F', P: !n ? '#FF8FE6' : on ? '#FF4FD8' : '#7A2380' });
+  } },
+  montgolfieres: { w: 96, h: 48, fill: true, draw(g, f, n) { // trois ballons qui montent en dérivant ; la nuit, la flamme du brûleur clignote
+    [['#FF4FD8', '#FFD99A', .25, 14], ['#4FE3FF', '#FFF7FE', .18, 50], ['#FFC46B', '#FF8FE6', .3, 78]].forEach(([a, b, v, x0], i) => {
+      const y = 50 - Math.round(f * v + i * 23) % 70, x = x0 + Math.round(Math.sin(f * .04 + i) * 3);
+      MONTGOLFIERE.forEach((r, j) => [...r].forEach((ch, k) => ch !== '.' && g.p(x + k, y + j, ch === 'a' ? a : ch === 'b' ? b : ch === 'f' ? (n && (f + i) % 4 < 2 ? '#FFD99A' : '') : LINE)));
+    });
+  } },
+  lac: { w: 96, h: 48, fill: true, draw(g, f, n) { // reflet qui scintille sous le soleil ou la lune ; un canard le jour, des lucioles la nuit
+    for (let y = 25; y < 46; y += 2) { const w = Math.max(1, 5 - ((y - 25) / 5 | 0)); g.rect(70 - (w >> 1) + Math.round(Math.sin(f * .3 + y) * 1.2), y, w, 1, n ? '#E7CFF5' : '#FFD99A'); }
+    if (n) return [[40, 20], [56, 18], [86, 21]].forEach(([x, y], i) => (f + i * 5) % 12 < 7 && g.p(x + Math.round(Math.sin(f * .1 + i) * 2), y + Math.round(Math.cos(f * .13 + i)), '#FFD99A'));
+    const x = 100 - Math.round(f * .3) % 120, bob = f % 8 < 4 ? 0 : 1;
+    g.rect(x, 31 + bob, 4, 2, '#FFF7FE'); g.p(x, 30 + bob, '#FFF7FE'); g.p(x, 29 + bob, '#4FE3B0'); g.p(x - 1, 29 + bob, '#FFC46B');
+    g.p(x + 5, 33, '#D9F7FF'); g.p(x + 7, 32, '#D9F7FF');
+  } },
   metronome: { w: 9, h: 12, draw(g, f) { // le bras bat pendant le travail
     g.spr('metronome', 0, 0);
     const s = studying() ? [-3, -2, 0, 2, 3, 2, 0, -2][f % 8] : 0;
@@ -1697,6 +1725,10 @@ const DECOR = {
   painEpice:   { spot: 'solD', lock: "Calendrier de l'Avent, jour 20", name: "Maison en pain d'épices", icon: 'painEpice', price: 0, html: sp('painEpice', 'right:18.5%;bottom:24px', 3, 'lit') },
   etoileNoel:  { spot: 'plafond', lock: "Calendrier de l'Avent, jour 24", name: "Étoile de l'Avent", icon: 'etoileNoel', price: 0, html: `<span class="d hang">${lit(pix('etoileNoel'))}</span>` },
   boussole:    { spot: 'bureau', lock: "Rapporté d'une expédition", lockIcon: '🧭', name: 'Boussole', icon: 'boussole', price: 0, html: `<div class="d ledge desk">${pix('boussole')}</div>` }, // souvenir d'une expédition de 2 h
+  ventilo:     { spot: 'solD', name: 'Ventilateur', icon: 'ventilo', price: 130, html: spa('ventilo', 'right:18.5%;bottom:24px') },
+  terrarium:   { spot: 'bureau', name: 'Terrarium', icon: 'terrarium', price: 120, html: `<div class="d ledge desk">${pix('terrarium')}</div>` },
+  neonCactus:  { spot: 'enseigne', name: 'Néon cactus', icon: 'neonCactus', price: 200, html: spa('neonCactus', 'right:calc(var(--winL) + 1em);top:8%', 4, 'lit fish') },
+  bacVinyles:  { spot: 'solG', name: 'Bac à vinyles', icon: 'bacVinyles', price: 140, html: sp('bacVinyles', 'left:22%;bottom:18px') },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
   tapisArc:    { name: 'Tapis arc-en-ciel', price: 150, rug: 'arcEnCiel' },
@@ -1815,6 +1847,8 @@ const ROOMS = {
   wagon: { name: 'Wagon-lit', price: 500, desc: 'Boiseries, porte-bagages, liseuses qui brillent la nuit et moquette à motifs, comme dans un train de nuit',
     html: sp('valise', 'left:calc(var(--winL) - 4.6em);top:calc(15% - 1.5em)') + sp('valise', 'right:7%;top:calc(15% - 1.5em)', 3, '', 'pCrbPc') // sur les porte-bagages (ROOM_PX.wagon)
       + ['left', 'right'].map(s => sp('liseuse', `${s}:calc(var(--winL) - 2.2em);top:28%;--gy:92%;--gs:4.5em`, 3, 'lit')).join('') },
+  disquaire: { name: 'Disquaire', price: 450, desc: 'Des pochettes de vinyles du sol au plafond et un sol en damier' },
+  jungle: { name: 'Jungle', price: 400, desc: 'De grandes feuilles tropicales, nervures néon la nuit' },
   cabine: { name: 'Cabine de bateau', price: 500, desc: 'Planches peintes, hublots en laiton et pont en bois' },
   cinema: { name: 'Salle de cinéma', price: 500, desc: 'Rideaux de velours, moquette à motifs et projecteur qui s\'allume pendant le travail',
     html: spa('projecteur', 'left:calc(var(--winL) - 3.2em);top:8%') }, // html : posé dans la pièce sans saison (roomHTML)
@@ -1927,6 +1961,35 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     plinthe: n ? '#FF4FD8' : '#FF8FE6', glow: n && 'rgba(255, 79, 216, .6)',
     extra: sel => `${sel}[data-saison=""] .wall::before { content: ""; position: absolute; left: calc(var(--winL) - 2.4em); top: 30%; width: ${8 * 3 / 16}em; height: ${12 * 3 / 16}em;
       background: ${pxURL(8, 12, (x, y) => { const ch = SPR.neonSucette[y][x]; return ch === '.' ? '' : ch === 'C' ? '#4FE3FF' : (n ? '#FF4FD8' : '#FF8FE6'); })} 0 0 / 100% 100%; ${n ? 'filter: drop-shadow(0 0 .25em #FF4FD8) drop-shadow(0 0 .6em #FF4FD8);' : ''} }`,
+  }),
+  disquaire: n => { // pochettes de vinyles de face sur des rayons (6 par tuile, rangée du dessous décalée) ; une sur deux montre son disque
+    const cols = n ? ['#4B1A72', '#7A2380', '#35206F', '#2D1A62'] : ['#F4B5E8', '#D9F7FF', '#FFD99A', '#E7CFF5'];
+    return {
+      wall: pxTile(78, 26, (x, y) => {
+        const r = y / 13 | 0, yy = y % 13, xx = (x + r * 6) % 78, i = xx / 13 | 0, sx = xx % 13, d = (sx - 6) ** 2 + (yy - 6) ** 2, disc = (i + r) % 2;
+        if (yy === 12) return n ? '#4B1A72' : '#C9A6E4'; // le rayon
+        if (!yy || !sx || sx === 12) return n ? '#150B31' : '#FBE9FF';
+        if (disc && d <= 2) return n ? '#7A2380' : ['#FF8FE6', '#8FF0FF', '#FFC46B'][(i + r * 2) % 3];
+        if (disc && d <= 16) return n ? '#201246' : '#D9BDEE'; // peu de contraste : la déco du mur reste lisible
+        return cols[hash2(i, r) % cols.length];
+      }),
+      floor: pxTile(8, 8, (x, y) => ((x >> 2) + (y >> 2)) % 2 ? (n ? '#35206F' : '#E7CFF5') : (n ? '#201246' : '#FBE9FF')),
+      plinthe: n ? '#FF4FD8' : '#FF8FE6', glow: n && 'rgba(255, 79, 216, .55)',
+    };
+  },
+  jungle: n => ({ // deux grandes feuilles en diagonale par tuile (distances prises modulo la tuile, sans couture), nervure néon la nuit
+    wall: pxTile(24, 24, (x, y) => {
+      for (const [cx, cy, s] of [[6, 6, 1], [18, 18, -1]]) {
+        const dx = (x - cx + 36) % 24 - 12, dy = (y - cy + 36) % 24 - 12, u = (dx + s * dy) / 1.41, v = (dx - s * dy) / 1.41;
+        const w = 3.6 * (1 - (u / 8) ** 2); // feuille en amande, pointue aux deux bouts
+        if (Math.abs(v) > w) continue;
+        if (Math.abs(v) < .75 && Math.abs(u) < 7.5) return n ? '#4FE3B0' : '#22A783'; // nervure centrale, néon la nuit
+        if (Math.abs(v) > 1 && Math.round(u * s + Math.abs(v)) % 3 === 0) return n ? '#4B1A72' : '#4FE3B0';
+        return n ? '#2D1A62' : Math.abs(v) > w - 1 ? '#4FE3B0' : '#B8F5E0';
+      }
+      return n ? '#150B31' : '#FBE9FF';
+    }),
+    floor: boards(6, n ? '#241050' : '#FFD99A', n ? '#150B31' : '#E8943A'), plinthe: n ? '#4FE3B0' : '#22A783', glow: n && 'rgba(79, 227, 176, .5)',
   }),
   atelier: n => { // taches de peinture : néon la nuit sur le violet des immeubles
     const cols = n ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0', '#FF8FE6'] : ['#FF8FE6', '#8FF0FF', '#FFC46B', '#4FE3B0', '#FF4FD8'];
@@ -2250,6 +2313,24 @@ const VIEW_PX = {
     if (n && hash2(x, y) % 41 === 0) return '#FFF7FE';
     return n ? (y < 10 ? '#110927' : y < 20 ? '#241050' : '#4B1A72') : (y < 10 ? '#8FF0FF' : y < 20 ? '#BFF6FF' : '#FBE9FF');
   },
+  montgolfieres: n => (x, y) => { // ciel ouvert sur deux rangs de collines (les ballons : PXANIM.montgolfieres)
+    const h1 = 36 + Math.round(Math.sin(x * .07) * 3), h2 = 41 + Math.round(Math.sin(x * .1 + 1.5) * 2);
+    if (y >= h2) return (x + y) % 9 === 0 ? (n ? '#201246' : '#4FE3B0') : (n ? '#241050' : '#B8F5E0');
+    if (y >= h1) return n ? '#2D1A62' : '#BFF6FF';
+    if (n) return hash2(x, y) % 53 === 0 ? '#FFF7FE' : y < 12 ? '#110927' : y < 26 ? '#241050' : '#4B1A72';
+    if ((x - 20) ** 2 / 4 + (y - 9) ** 2 <= 4 || (x - 64) ** 2 / 5 + (y - 14) ** 2 <= 3) return '#FFF7FE'; // nuages
+    return y < 12 ? '#8FF0FF' : y < 26 ? '#BFF6FF' : '#FBE9FF';
+  },
+  lac: n => (x, y) => { // un lac entre les sapins et un ponton en bois (reflet, canard, lucioles : PXANIM.lac)
+    if (y >= 36 && y <= 37 && x < 34) return n ? '#4B1A72' : '#FFC46B'; // planches du ponton
+    if ((x === 6 || x === 18 || x === 30) && y > 37 && y < 44) return n ? '#201246' : '#E8943A'; // pieux
+    if (y >= 24) return (x * 3 + y * 7) % 17 === 0 ? (n ? '#35206F' : '#D9F7FF') : (n ? '#241050' : '#8FF0FF');
+    const tx = x % 7 - 3, top = 14 + hash2(x / 7 | 0, 3) % 5; // sapins de hauteurs variées, rive pleine en bas
+    if (y >= 22 || y >= top && Math.abs(tx) <= (y - top) * .5 + .5) return n ? '#150B31' : '#22A783';
+    if ((x - 70) ** 2 + (y - 8) ** 2 <= 9) return n ? '#FFF7FE' : '#FFC46B';
+    if (n) return hash2(x, y) % 47 === 0 ? '#FFF7FE' : y < 10 ? '#110927' : '#241050';
+    return y < 10 ? '#8FF0FF' : y < 18 ? '#BFF6FF' : '#FBE9FF';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -2366,6 +2447,8 @@ const VIEWS = {
   desert: { name: 'Désert', icon: '🏜️', price: 300, desc: 'Des dunes et des cactus, des étoiles filantes la nuit', html: () => `<div class="sky v-desert">${pxa('desert')}</div>` },
   cafeFace: { name: "Café d'en face", icon: '☕', price: 350, desc: 'Une vitrine animée, et plus de passants pendant les pauses', html: () => `<div class="sky v-cafeFace">${pxa('cafeFace')}</div>` },
   montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance', html: () => `<div class="sky v-montagne">${pxa('montagne')}</div>` },
+  montgolfieres: { name: 'Montgolfières', icon: '🎈', price: 350, desc: 'Des ballons qui montent au-dessus des collines, brûleurs allumés la nuit', html: () => `<div class="sky v-montgolfieres">${pxa('montgolfieres')}</div>` },
+  lac: { name: 'Lac tranquille', icon: '🦆', price: 300, desc: 'Un ponton sur un lac entre les sapins, un canard le jour et des lucioles la nuit', html: () => `<div class="sky v-lac">${pxa('lac')}</div>` },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit', html: () => `<div class="sky v-aurore">${pxa('aurore')}</div>` },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
