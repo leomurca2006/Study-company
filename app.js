@@ -947,7 +947,8 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   terrarium: ['....kkk....', '...kbbbk...', '..kb...bk..', '.kb..g..bk.', '.kb.gGg.bk.', 'kb.g.G.g.bk', 'kb..gGg..bk', 'kbg..G..gbk', 'kOOOOOOOOOk', 'kOyOOyOOyOk', '.kkkkkkkkk.'],
   neonCactus: ['...CC....', '...CC.C..', 'C..CC.C..', 'C..CC.C..', 'C..CCCC..', 'CCCCC....', '...CC....', '.PPPPPP..', '..P..P...', '..PPPP...'],
   bacVinyles: ['.kkkkkkkkkkkkk', '.kPPkCCkookggk', '.kPwkCwkowkgwk', 'kkkkkkkkkkkkkk', 'kOOOOOOOOOOOOk', 'kOyyyyyyyyyyOk', 'kOOOOOOOOOOOOk', 'kOyyyyyyyyyyOk', 'kkkkkkkkkkkkkk'],
-  metronome: ['....k....','...kVk...', '...kVk...', '..kVVVk..', '..kVVVk..', '..kVVVk..', '.kVVVVVk.', '.kVVVVVk.', '.kVVVVVk.', 'kVVVVVVVk', 'kOOOOOOOk', 'kkkkkkkkk'],
+  fusee: ['..P..', '.PwP.', '.www.', '.wCw.', '.www.', '.www.', '.wPw.', 'PwwwP', 'P.k.P'],
+  metronome: ['....k....', '...kVk...', '...kVk...', '..kVVVk..', '..kVVVk..', '..kVVVk..', '.kVVVVVk.', '.kVVVVVk.', '.kVVVVVk.', 'kVVVVVVVk', 'kOOOOOOOk', 'kkkkkkkkk'],
   bouilloire: ['....kk.....', '...kkkk....', '..kCCCCk...', '.kCbCCCCk.k', '.kCbCCCCkkk', '.kCCCCCCkk.', '.kCCCCCCk..', '..kkkkkk...'],
   consoleTv: ['..k.......k...', '...k.....k....', '....k...k.....', '.kkkkkkkkkkkk.', 'kVVVVVVVVVVVVk', 'kVkkkkkkkkkVVk', 'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk',
     'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk', 'kVkkkkkkkkkVVk', 'kVVVVVVVVVVVVk', '.kkkkkkkkkkkk.', '.kk........kk.'],
@@ -1068,7 +1069,8 @@ const trainRelief = (u, P, n, s, top, dh, k) => {
   return Math.round(m);
 };
 const MONTGOLFIERE = ['..aba..', '.aabba.', 'aabbbaa', 'aabbbaa', 'aabbbaa', '.aabba.', '..aba..', '...f...', '..k.k..', '..kkk..']; // vue Montgolfières : a, b = rayures, f = flamme
-const TRAIN_HOUSES =[40, 47, 54, 150, 158, 236]; // maisons des villages (plan du milieu, période 288)
+const cascadeBord = y => [34 + Math.round(Math.sin(y * .4) * 2), 62 + Math.round(Math.sin(y * .35 + 1) * 2)]; // vue Cascade : bords de la chute d'eau
+const TRAIN_HOUSES = [40, 47, 54, 150, 158, 236]; // maisons des villages (plan du milieu, période 288)
 const CHALK = '#FFF7FE';
 const FONT3 = Object.fromEntries('A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N65555 O25552 P65644 Q25563 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247'.split(' ').map(w => [w[0], [...w.slice(1)].map(Number)]));
 const PXANIM = {
@@ -1425,6 +1427,27 @@ const PXANIM = {
     const x = 100 - Math.round(f * .3) % 120, bob = f % 8 < 4 ? 0 : 1;
     g.rect(x, 31 + bob, 4, 2, '#FFF7FE'); g.p(x, 30 + bob, '#FFF7FE'); g.p(x, 29 + bob, '#4FE3B0'); g.p(x - 1, 29 + bob, '#FFC46B');
     g.p(x + 5, 33, '#D9F7FF'); g.p(x + 7, 32, '#D9F7FF');
+  } },
+  banquise: { w: 96, h: 48, fill: true, draw(g, f, n) { // le jour, un pingouin glisse sur le ventre ; la nuit, il neige doucement
+    if (n) { for (let k = 0; k < 14; k++) g.p((k * 23 + (f >> 2) * (k % 3 - 1) + 400) % 96, (k * 17 + (f >> 1)) % 48, '#E7CFF5'); return; }
+    const x = 104 - Math.round(f * .7) % 130;
+    ['..kkkk.', 'okwwwwk', '..kkkk.'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(x + i, 40 + j, { k: LINE, w: '#FFF7FE', o: '#FFC46B' }[ch])));
+    if (f % 4 < 2) { g.p(x + 8, 42, '#BFF6FF'); g.p(x + 10, 41, '#BFF6FF'); }
+  } },
+  fusee: { w: 96, h: 48, fill: true, draw(g, f, n) { // la fusée décolle à chaque fin de phase, puis une autre revient sur le pas de tir
+    const ph = T.phase + T.count;
+    if (this.ph !== ph) { if (this.ph != null) this.t0 = f; this.ph = ph; }
+    const t = this.t0 == null || f < this.t0 || f - this.t0 > 90 ? -1 : f - this.t0;
+    const y = 27 - (t < 10 ? 0 : Math.round((t - 10) ** 2 * .06)), x = 20 + (t >= 0 && t < 10 ? f % 2 : 0); // à gauche : la bulle du compagnon est à droite de la fenêtre
+    if (t >= 0) { // flamme et fumée
+      for (let k = 0; k < 4; k++) g.p(x + 1 + (k + f) % 3, y + 9 + k, k < 2 ? '#FFD99A' : '#FF4FD8');
+      if (t < 40) for (let k = 0; k < 8; k++) g.rect(14 + (hash2(k, t >> 2) % 18), 35 - (hash2(k, 3) % 3), 2, 1, n ? '#8E5BB5' : '#FFF7FE');
+    }
+    g.spr('fusee', x, y, n ? { w: '#E7CFF5' } : {});
+  } },
+  cascade: { w: 96, h: 48, fill: true, draw(g, f, n) { // l'eau qui tombe et la brume du bassin
+    for (let y = 9; y < 40; y++) { const [L, R] = cascadeBord(y); for (let x = L + 1; x < R; x++) if (((y - f * 2 + hash2(x, 9) % 9) % 6 + 6) % 6 === 0) g.p(x, y, n ? '#4FE3FF' : '#FFF7FE'); }
+    for (let k = 0; k < 12; k++) g.p(36 + hash2(k, f >> 1) % 26, 38 + hash2(k, (f >> 1) + 1) % 3, n ? '#8FF0FF' : '#FFF7FE');
   } },
   metronome: { w: 9, h: 12, draw(g, f) { // le bras bat pendant le travail
     g.spr('metronome', 0, 0);
@@ -1852,6 +1875,9 @@ const ROOMS = {
       + ['left', 'right'].map(s => sp('liseuse', `${s}:calc(var(--winL) - 2.2em);top:28%;--gy:92%;--gs:4.5em`, 3, 'lit')).join('') },
   disquaire: { name: 'Disquaire', price: 450, desc: 'Des pochettes de vinyles du sol au plafond et un sol en damier' },
   jungle: { name: 'Jungle', price: 400, desc: 'De grandes feuilles tropicales, nervures néon la nuit' },
+  ruche: { name: 'Ruche', price: 400, desc: 'Des alvéoles pleines de miel, ambrées la nuit' },
+  piscine: { name: 'Piscine', price: 450, desc: 'Mosaïque de petits carreaux avec une vague, carrelage blanc' },
+  origami: { name: 'Origami', price: 350, desc: 'Des murs en papier plié, rose le jour et violet la nuit' },
   cabine: { name: 'Cabine de bateau', price: 500, desc: 'Planches peintes, hublots en laiton et pont en bois' },
   cinema: { name: 'Salle de cinéma', price: 500, desc: 'Rideaux de velours, moquette à motifs et projecteur qui s\'allume pendant le travail',
     html: spa('projecteur', 'left:calc(var(--winL) - 3.2em);top:8%') }, // html : posé dans la pièce sans saison (roomHTML)
@@ -1998,6 +2024,31 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     }),
     floor: boards(6, n ? '#241050' : '#FFD99A', n ? '#150B31' : '#E8943A'), plinthe: n ? '#4FE3B0' : '#22A783', glow: n && 'rgba(79, 227, 176, .5)',
   }),
+  ruche: n => { // alvéoles hexagonales (cellules de Voronoï d'un réseau décalé, sans couture), certaines pleines de miel
+    const C = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) C.push([i * 16 + (j % 2) * 8, j * 14]); // 14 ≈ 16 × √3 / 2 : de vrais hexagones
+    return {
+      wall: pxTile(48, 56, (x, y) => {
+        const d = C.map(([cx, cy], k) => [Math.hypot((x - cx + 72) % 48 - 24, (y - cy + 84) % 56 - 28), k]).sort((a, b) => a[0] - b[0]);
+        if (d[1][0] - d[0][0] < 1.3) return n ? '#150B31' : '#FFF7FE'; // cire
+        const k = d[0][1], [cx, cy] = C[k], gl = (x - cx + 72) % 48 - 24 === -2 && (y - cy + 84) % 56 - 28 === -2; // reflet du miel
+        return hash2(k, 4) % 3 ? (n ? '#2D1A62' : '#FFD99A') : gl ? (n ? '#FFD99A' : '#FFF7FE') : n ? '#4B1A72' : '#FFC46B';
+      }),
+      floor: boards(6, n ? '#2D1A62' : '#FFC46B', n ? '#150B31' : '#E8943A'), plinthe: n ? '#FFC46B' : '#E8943A', glow: n && 'rgba(255, 196, 107, .5)',
+    };
+  },
+  piscine: n => ({ // mosaïque de petits carreaux avec une vague, carrelage au sol
+    wall: pxTile(32, 32, (x, y) => x % 4 === 0 || y % 4 === 0 ? (n ? '#201246' : '#8FF0FF')
+      : (y >> 2) === 3 + Math.round(Math.sin((x >> 2) * .8)) ? '#4FE3FF' : n ? '#241050' : '#D9F7FF'),
+    floor: pxTile(8, 8, (x, y) => !x || !y ? (n ? '#35206F' : '#8FF0FF') : n ? '#201246' : '#FFF7FE'),
+    plinthe: '#4FE3FF', glow: n && 'rgba(79, 227, 255, .55)',
+  }),
+  origami: n => { // papier plié : chaque carreau est une petite pyramide à quatre faces, éclairée d'en haut à gauche
+    const c = n ? ['#4B1A72', '#35206F', '#2D1A62', '#241050'] : ['#FBE9FF', '#F4B5E8', '#E7CFF5', '#D9BDEE'];
+    return {
+      wall: pxTile(16, 16, (x, y) => { const dx = x - 7.5, dy = y - 7.5; return c[Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 0 : 3) : dx < 0 ? 1 : 2]; }),
+      floor: boards(6, n ? '#241050' : '#F4B5E8', n ? '#150B31' : '#D9BDEE'), plinthe: n ? '#FF4FD8' : '#FF8FE6', glow: n && 'rgba(255, 79, 216, .5)',
+    };
+  },
   atelier: n => { // taches de peinture : néon la nuit sur le violet des immeubles
     const cols = n ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0', '#FF8FE6'] : ['#FF8FE6', '#8FF0FF', '#FFC46B', '#4FE3B0', '#FF4FD8'];
     const splats = [[6, 7, 2], [27, 12, 1.5], [16, 26, 2], [34, 32, 1.6], [8, 34, 1.2]], drops = [[9, 4, 0], [3, 10, 0], [30, 9, 1], [24, 14, 1], [19, 23, 2], [12, 28, 2], [37, 29, 3], [31, 36, 3], [11, 31, 4]];
@@ -2338,6 +2389,33 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 47 === 0 ? '#FFF7FE' : y < 10 ? '#110927' : '#241050';
     return y < 10 ? '#8FF0FF' : y < 18 ? '#BFF6FF' : '#FBE9FF';
   },
+  banquise: n => (x, y) => { // icebergs sur la mer, banquise au premier plan (pingouin et neige : PXANIM.banquise)
+    if (y >= 43 - (x > 60 ? 1 : 0)) return y < 44 ? (n ? '#8FF0FF' : '#FFF7FE') : n ? '#35206F' : '#D9F7FF'; // la banquise
+    for (const [cx, w, h] of [[18, 12, 14], [52, 7, 8], [80, 10, 11]]) {
+      const top = 32 - h, half = (y - top) * w / h;
+      if (y >= top && y < 33 && Math.abs(x - cx) <= half) return x < cx - half / 3 ? (n ? '#4B1A72' : '#FFF7FE') : n ? '#35206F' : '#8FF0FF';
+    }
+    if (y >= 32) return (x * 5 + y * 3) % 13 === 0 ? (n ? '#4B1A72' : '#BFF6FF') : n ? '#201246' : '#4FE3FF'; // la mer
+    if (n) return hash2(x, y) % 43 === 0 ? '#FFF7FE' : y < 14 ? '#110927' : '#241050';
+    return y < 12 ? '#BFF6FF' : y < 24 ? '#D9F7FF' : '#FBE9FF';
+  },
+  fusee: n => (x, y) => { // pas de tir, tour de lancement en treillis et collines (la fusée : PXANIM.fusee)
+    if (y >= 38) return y === 38 ? (n ? '#4B1A72' : '#C9A6E4') : n ? '#201246' : '#D9BDEE';
+    if (y >= 36 && x >= 14 && x <= 30) return n ? '#35206F' : '#8E5BB5'; // le pas de tir
+    if ((x === 26 || x === 28 || x === 27 && y % 3 === 0) && y >= 20) return n ? '#FF4FD8' : '#74449B'; // la tour
+    if (y >= 30 + Math.round(Math.sin(x * .09) * 3)) return n ? '#241050' : '#E7CFF5';
+    if (n) return hash2(x, y) % 37 === 0 ? '#FFF7FE' : y < 16 ? '#110927' : '#241050';
+    return y < 12 ? '#8FF0FF' : y < 24 ? '#BFF6FF' : '#FBE9FF';
+  },
+  cascade: n => (x, y) => { // falaises couvertes de végétation, chute d'eau et bassin (l'eau qui coule : PXANIM.cascade)
+    if (y >= 40) return y === 40 ? (n ? '#4FE3FF' : '#FFF7FE') : (x * 3 + y * 5) % 11 === 0 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF';
+    const [L, R] = cascadeBord(y), top = 5 + hash2(x >> 2, 1) % 4;
+    if (y >= 8 && x > L && x < R) return n ? '#201246' : '#BFF6FF';
+    if (y >= top) return y < top + 3 ? (!n && hash2(x, y) % 5 === 0 ? '#4FE3B0' : n ? '#150B31' : '#22A783')
+      : hash2(x >> 1, y >> 1) % 6 === 0 ? (n ? '#150B31' : '#8E5BB5') : n ? '#2D1A62' : '#C9A6E4';
+    if (n) return hash2(x, y) % 47 === 0 ? '#FFF7FE' : '#110927';
+    return y < 3 ? '#8FF0FF' : '#BFF6FF';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -2456,6 +2534,9 @@ const VIEWS = {
   montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance' },
   montgolfieres: { name: 'Montgolfières', icon: '🎈', price: 350, desc: 'Des ballons qui montent au-dessus des collines, brûleurs allumés la nuit' },
   lac: { name: 'Lac tranquille', icon: '🦆', price: 300, desc: 'Un ponton sur un lac entre les sapins, un canard le jour et des lucioles la nuit' },
+  banquise: { name: 'Banquise', icon: '🐧', price: 350, desc: 'Des icebergs, un pingouin qui glisse le jour et de la neige la nuit' },
+  fusee: { name: 'Base de lancement', icon: '🚀', price: 400, desc: 'Une fusée décolle à chaque fin de phase' },
+  cascade: { name: 'Cascade', icon: '💧', price: 350, desc: "Une chute d'eau entre deux falaises, néon cyan la nuit" },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit' },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
