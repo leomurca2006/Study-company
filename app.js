@@ -1006,6 +1006,8 @@ const sillL = (i = 0) => `left:calc(var(--winL) + ${2.5 + i * 2.2}em);${SILL}`, 
 
 // ---------- Saisons : base (murs, sol, ce qui tombe) choisie avec le menu de la scène ----------
 // '' = la chambre achetée, sans saison. Les murs et sols sont en CSS (.scene[data-saison=…]).
+const garland = (name, k, swaps) => bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix(name, k, swaps[i % swaps.length]))); // 10 motifs, trou au milieu pour la bulle
+const desk = html => `<div class="d ledge desk">${html}</div>`; // posé sur la petite étagère de gauche (emplacement bureau)
 const bunting = (cls, items) => `<div class="sd bunting ${cls}">${items.map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}</div>`;
 const falling = (items, n) => Array.from({ length: n }, (_, i) =>
   `<span class="sd fall" style="left:${8 + i * 84 / n}%;animation-duration:${7 + i % 3 * 2}s;animation-delay:-${(i * 2.3).toFixed(1)}s">${items[i % items.length]}</span>`).join(''); // .sd ne capte pas les clics
@@ -1117,7 +1119,7 @@ const PXANIM = {
     SPR.monstera.forEach((r, y) => { const dx = wind && y < 9 ? Math.round(Math.sin(f * .45 - y * .5) * (9 - y) / 6) : 0; [...r].forEach((ch, x) => ch !== '.' && g.p(1 + x + dx, y, PXC[ch])); });
   } },
   neonLune: { w: 8, h: 8, draw(g, f, n) { // la nuit, le tube vacille de temps en temps
-    const on = !n || [1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1][f % 30];
+    const on = !n || f % 30 !== 6 && f % 30 !== 8;
     g.spr('neonLune', 0, 0, { P: !n ? '#FF8FE6' : on ? '#FF4FD8' : '#7A2380' });
   } },
   telescope: { w: 16, h: 18, draw(g, f, n) { // la nuit : une étoile scintille au bout, une étoile filante passe
@@ -1592,7 +1594,8 @@ const PXA = { // une seule boucle pour tous les objets animés
   timer: null, f: 0, still: matchMedia('(prefers-reduced-motion: reduce)').matches,
   draw() {
     const list = document.querySelectorAll('canvas.pxa');
-    list.forEach(cv => { const g = pxCtx(cv); g.clear(); PXANIM[cv.dataset.anim].draw(g, this.still ? 0 : this.f, S.night); });
+    list.forEach(cv => { if (!this.still && (document.hidden || cv.checkVisibility?.() === false)) return; // onglet ou panneau caché : rien à redessiner
+      const g = pxCtx(cv); g.clear(); PXANIM[cv.dataset.anim].draw(g, this.still ? 0 : this.f, S.night); });
     return list.length;
   },
   sync() {
@@ -1620,10 +1623,10 @@ const DECOR = {
   poster:      { spot: 'murG', name: 'Poster lune', icon: 'lune', price: 130, html: `<span class="d poster">${pix('lune')}</span>` },
   lampe:       { name: 'Lanterne', icon: 'lanterne', price: 160, html: `<span class="d hang" style="right:auto;left:16%">${lit(pix('lanterne'), 'lantern')}</span>` },
   // spot = emplacement : un seul objet par emplacement est affiché (voir sameSpot), comme pour les tapis
-  tourneDisque:{ spot: 'bureau', name: 'Tourne-disque', icon: 'tourneDisque', price: 180, html: `<div class="d ledge desk">${pxa('tourneDisque')}</div>` },
-  ordi:        { spot: 'bureau', name: 'Ordinateur rétro', icon: 'ordi', price: 220, html: `<div class="d ledge desk">${pxa('ordi')}</div>` },
-  lampeBureau: { spot: 'bureau', name: 'Lampe de bureau', icon: 'lampeBureau', price: 130, html: `<div class="d ledge desk">${pxa('lampeBureau')}</div>` },
-  globe:       { spot: 'bureau', name: 'Globe', icon: 'globe', price: 120, html: `<div class="d ledge desk">${pxa('globe')}</div>` },
+  tourneDisque:{ spot: 'bureau', name: 'Tourne-disque', icon: 'tourneDisque', price: 180, html: desk(pxa('tourneDisque')) },
+  ordi:        { spot: 'bureau', name: 'Ordinateur rétro', icon: 'ordi', price: 220, html: desk(pxa('ordi')) },
+  lampeBureau: { spot: 'bureau', name: 'Lampe de bureau', icon: 'lampeBureau', price: 130, html: desk(pxa('lampeBureau')) },
+  globe:       { spot: 'bureau', name: 'Globe', icon: 'globe', price: 120, html: desk(pxa('globe')) },
   lampeLave:   { spot: 'rebord', name: 'Lampe à lave', icon: 'lampeLave', price: 160, html: spa('lampeLave', sillL(), 3, 'lit lantern') },
   bonsai:      { spot: 'rebord', name: 'Bonsaï', icon: 'bonsai', price: 120, html: spa('bonsai', sillL()) },
   radio:       { spot: 'rebord', name: 'Radio cassette', icon: 'radio', price: 140, html: spa('radio', sillL()) },
@@ -1667,7 +1670,7 @@ const DECOR = {
   chocolat:    { spot: 'rebord', season: 'hiver', name: 'Chocolat chaud', icon: 'tasse', price: 80, html: sp('tasse', sillL(), 3, 'cup') + sp('cookie', sillL(1)) + sp('bougie', sillR(), 2, 'lit') },
   // objets qui réagissent au minuteur et à ta journée
   sablier:     { spot: 'rebord', name: 'Sablier', icon: 'sablier', price: 140, html: spa('sablier', sillL()) },
-  moka:        { spot: 'bureau', name: 'Cafetière italienne', icon: 'moka', price: 130, html: `<div class="d ledge desk">${pxa('moka')}</div>` },
+  moka:        { spot: 'bureau', name: 'Cafetière italienne', icon: 'moka', price: 130, html: desk(pxa('moka')) },
   nuageLampe:  { spot: 'plafond', name: 'Lampe nuage', icon: 'nuageLampe', price: 170, html: `<span class="d hang">${lit(pxa('nuageLampe'))}</span>` },
   ardoise:     { spot: 'murG', name: 'Ardoise des pomodoros', icon: 'ardoise', price: 110, html: spa('ardoise', 'left:5%;top:13%') },
   chevalet:    { spot: 'solD', name: 'Chevalet de peintre', icon: 'chevalet', price: 200, html: spa('chevalet', 'right:18%;bottom:22px') },
@@ -1676,27 +1679,27 @@ const DECOR = {
   aquariumSol: { spot: 'solG', name: 'Aquarium des éclosions', icon: 'aquariumSol', price: 240, html: spa('aquariumSol', 'left:21%;bottom:18px', 2.5, 'lit fish') },
   toiles:      { season: 'halloween', name: "Toiles d'araignée", icon: 'toile', price: 90, html: bunting('', Array.from({ length: 9 }, (_, i) => pix(i === 2 || i === 6 ? 'araignee' : 'toile'))) },
   chaudron:    { season: 'halloween', name: 'Chaudron', icon: 'chaudron', price: 120, html: spa('chaudron', 'right:3%;bottom:16px') + sp('citrouille', 'right:13%;bottom:10px', 2) },
-  bocalPieces: { spot: 'bureau', name: 'Bocal à pièces', icon: 'bocalPieces', price: 110, html: `<div class="d ledge desk">${pxa('bocalPieces')}</div>` },
+  bocalPieces: { spot: 'bureau', name: 'Bocal à pièces', icon: 'bocalPieces', price: 110, html: desk(pxa('bocalPieces')) },
   trophees:    { spot: 'murG', name: 'Étagère à trophées', icon: 'trophees', price: 160, html: spa('trophees', 'left:4%;top:14%') },
   tableauExamens: { spot: 'murD', name: 'Tableau des examens', icon: 'tableauExamens', price: 120, html: spa('tableauExamens', 'right:5%;top:29%') },
   bougie:      { spot: 'rebord', name: 'Bougie du pomodoro', icon: 'bougie', price: 90, html: spa('bougie', sillL(), 3, 'lit') },
-  etoilesGuir: { season: 'nouvelAn', name: "Guirlande d'étoiles", icon: 'etoileFete', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('etoileFete', 3, ['', 'oP', 'oC'][i % 3]))) },
+  etoilesGuir: { season: 'nouvelAn', name: "Guirlande d'étoiles", icon: 'etoileFete', price: 90, html: garland('etoileFete', 3, ['', 'oP', 'oC']) },
   feuxArtifice:{ season: 'nouvelAn', name: "Feux d'artifice", icon: 'feuArtifice', price: 150, html: `<span class="sd" style="left:var(--winL);right:var(--winL);top:24%;height:35%">${pxa('feuxArtifice')}</span>` },
   chapeauFete: { season: 'nouvelAn', name: 'Chapeau de fête', icon: 'chapeauFete', price: 60, html: sp('chapeauFete', 'right:3%;bottom:16px') },
   pileLivres:  { season: 'examens', name: 'Pile de livres', icon: 'pileLivres', price: 80, html: sp('pileLivres', 'left:2%;bottom:14px', 4) },
   cafeFumant:  { spot: 'rebord', season: 'examens', name: 'Café fumant', icon: 'tasse', price: 60, html: spa('tasseFumante', sillL()) },
   tableauRevision: { season: 'examens', name: 'Tableau de révision', icon: 'tableauRevision', price: 90, html: sp('tableauRevision', 'right:6%;top:46%') },
   enseigneNom: { spot: 'enseigne', name: 'Néon prénom', icon: 'neonNom', price: 220, html: spa('enseigneNom', 'right:var(--winL);top:17%', 1.5, 'lit lantern') },
-  oeufsGuir:   { season: 'paques', name: "Guirlande d'œufs", icon: 'oeufPaques', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('oeufPaques', 2, ['','pg','po','pC'][i % 4]))) },
+  oeufsGuir:   { season: 'paques', name: "Guirlande d'œufs", icon: 'oeufPaques', price: 90, html: garland('oeufPaques', 2, ['','pg','po','pC']) },
   panierOeufs: { season: 'paques', name: "Panier d'œufs", icon: 'panierOeufs', price: 100, html: sp('panierOeufs', 'right:2%;bottom:16px') + sp('oeufPaques', 'right:12.5%;bottom:10px', 2, '', 'pg') },
   oeufsRebord: { spot: 'rebord', season: 'paques', name: 'Œufs peints', icon: 'oeufPaques', price: 50, html: sp('oeufPaques', sillL(), 3, '', 'po') + sp('oeufPaques', sillR(), 3, '', 'pC') },
-  crayonsGuir: { season: 'rentree', name: 'Guirlande de crayons', icon: 'crayon', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('crayon', 2, ['','PC','Pg','Po'][i % 4]))) },
+  crayonsGuir: { season: 'rentree', name: 'Guirlande de crayons', icon: 'crayon', price: 90, html: garland('crayon', 2, ['','PC','Pg','Po']) },
   cartable:    { season: 'rentree', name: 'Cartable', icon: 'cartable', price: 100, html: sp('cartable', 'left:2%;bottom:14px') },
   rentreeRebord: { spot: 'rebord', season: 'rentree', name: 'Pomme et cahiers', icon: 'pomme', price: 50, html: sp('livres', sillL()) + sp('pomme', sillR()) },
-  notesGuir:   { season: 'musique', name: 'Guirlande de notes', icon: 'noteMus', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('noteMus', 3, ['','PC','Po'][i % 3]))) },
+  notesGuir:   { season: 'musique', name: 'Guirlande de notes', icon: 'noteMus', price: 90, html: garland('noteMus', 3, ['','PC','Po']) },
   enceinte:    { season: 'musique', name: 'Enceinte', icon: 'enceinte', price: 120, html: spa('enceinte', 'right:2%;bottom:16px') },
   guitare:     { season: 'musique', name: 'Guitare', icon: 'guitare', price: 110, html: sp('guitare', 'left:2%;bottom:14px') },
-  losangesGuir:{ season: 'carnaval', name: 'Guirlande arlequin', icon: 'losange', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('losange', 3, ['','PC','Po','Pg'][i % 4]))) },
+  losangesGuir:{ season: 'carnaval', name: 'Guirlande arlequin', icon: 'losange', price: 90, html: garland('losange', 3, ['','PC','Po','Pg']) },
   masques:     { season: 'carnaval', name: 'Masques', icon: 'masque', price: 100, html: sp('masque', 'right:5%;top:44%', 2) + sp('masque', 'right:7%;top:51%', 2, '', 'PC') },
   cotillons:   { season: 'carnaval', name: 'Cotillons', icon: 'chapeauFete', price: 70, html: sp('chapeauFete', 'left:2%;bottom:14px') + sp('confetti', 'left:11%;bottom:8px') },
   // déco vivante : elle suit ta semaine, le minuteur, les sons et ton compagnon
@@ -1704,29 +1707,29 @@ const DECOR = {
   carte:       { spot: 'murD', name: 'Carte et punaises', icon: 'carte', price: 160, html: spa('carte', 'right:5%;top:29%') },
   polaroids:   { spot: 'murG', name: 'Polaroïds', icon: 'polaroid', price: 140, html: spa('polaroids', 'left:3%;top:14%') },
   coucou:      { spot: 'murG', name: 'Coucou', icon: 'coucou', price: 180, html: spa('coucou', 'left:6%;top:9%') },
-  metronome:   { spot: 'bureau', name: 'Métronome', icon: 'metronome', price: 110, html: `<div class="d ledge desk">${pxa('metronome')}</div>` },
-  bouilloire:  { spot: 'bureau', name: 'Bouilloire', icon: 'bouilloire', price: 100, html: `<div class="d ledge desk">${pxa('bouilloire')}</div>` },
-  maneki:      { spot: 'bureau', name: 'Chat porte-bonheur', icon: 'maneki', price: 140, html: `<div class="d ledge desk">${pxa('maneki')}</div>` },
+  metronome:   { spot: 'bureau', name: 'Métronome', icon: 'metronome', price: 110, html: desk(pxa('metronome')) },
+  bouilloire:  { spot: 'bureau', name: 'Bouilloire', icon: 'bouilloire', price: 100, html: desk(pxa('bouilloire')) },
+  maneki:      { spot: 'bureau', name: 'Chat porte-bonheur', icon: 'maneki', price: 140, html: desk(pxa('maneki')) },
   consoleRetro:{ spot: 'solD', name: 'Console rétro', icon: 'consoleTv', price: 220, html: spa('consoleRetro', 'right:18%;bottom:22px') },
   carillon:    { spot: 'plafond', name: 'Carillon à vent', icon: 'carillon', price: 130, html: `<span class="d hang">${pxa('carillon')}</span>` },
   veilleuse:   { spot: 'solG', name: 'Veilleuse champignon', icon: 'champignon', price: 120, html: spa('veilleuse', 'left:23%;bottom:20px') },
   carnivore:   { spot: 'rebord', name: 'Plante carnivore', icon: 'carnivore', price: 120, html: spa('carnivore', sillL()) },
   boite:       { spot: 'murD', name: 'Boîte aux lettres', icon: 'boite', price: 150, html: `<button class="d boite" data-mail style="right:6%;top:30%" aria-label="Boîte aux lettres : le bilan du mois">${pxa('boite')}</button>` },
   coussins:    { spot: 'solG', name: 'Coussins de sol', icon: 'coussins', price: 90, html: sp('coussins', 'left:22%;bottom:16px') },
-  poissonsGuir:{ season: 'avril', name: 'Guirlande de poissons', icon: 'poissonPapier', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => i === 4 || i === 5 ? '' : pix('poissonPapier', 3, ['', 'CP', 'Co', 'Cg'][i % 4]))) },
+  poissonsGuir:{ season: 'avril', name: 'Guirlande de poissons', icon: 'poissonPapier', price: 90, html: garland('poissonPapier', 3, ['', 'CP', 'Co', 'Cg']) },
   poissonDos:  { season: 'avril', name: 'Poisson farceur', icon: 'poissonPapier', price: 40, html: sp('poissonPapier', 'left:calc(var(--px) + 1.2em);bottom:calc(24px + 1.4em)', 3, '', 'CP') }, // collé sur le compagnon (bottom: = dessiné devant lui)
   crepes:      { spot: 'rebord', season: 'chandeleur', name: 'Pile de crêpes', icon: 'crepes', price: 60, html: sp('crepes', sillL()) },
   poele:       { season: 'chandeleur', name: 'Poêle à crêpes', icon: 'poele', price: 70, html: sp('poele', 'left:5%;top:46%') },
   // exclusifs du Calendrier de l'Avent (lock) : jamais vendus, gagnés en ouvrant une case ; pas de saison, ils restent toute l'année
-  bouleNeige:  { spot: 'bureau', lock: "Calendrier de l'Avent, jour 4", name: 'Boule à neige', icon: 'bouleNeige', price: 0, html: `<div class="d ledge desk">${pix('bouleNeige')}</div>` },
+  bouleNeige:  { spot: 'bureau', lock: "Calendrier de l'Avent, jour 4", name: 'Boule à neige', icon: 'bouleNeige', price: 0, html: desk(pix('bouleNeige')) },
   sucresOrge:  { spot: 'rebord', lock: "Calendrier de l'Avent, jour 8", name: "Bocal de sucres d'orge", icon: 'sucresOrge', price: 0, html: sp('sucresOrge', sillL()) },
   couronneNoel:{ spot: 'murD', lock: "Calendrier de l'Avent, jour 12", name: 'Couronne de houx', icon: 'couronneNoel', price: 0, html: sp('couronneNoel', 'right:6%;top:30%') },
   renne:       { spot: 'solG', lock: "Calendrier de l'Avent, jour 16", name: 'Renne en peluche', icon: 'renne', price: 0, html: sp('renne', 'left:23%;bottom:20px') },
   painEpice:   { spot: 'solD', lock: "Calendrier de l'Avent, jour 20", name: "Maison en pain d'épices", icon: 'painEpice', price: 0, html: sp('painEpice', 'right:18.5%;bottom:24px', 3, 'lit') },
   etoileNoel:  { spot: 'plafond', lock: "Calendrier de l'Avent, jour 24", name: "Étoile de l'Avent", icon: 'etoileNoel', price: 0, html: `<span class="d hang">${lit(pix('etoileNoel'))}</span>` },
-  boussole:    { spot: 'bureau', lock: "Rapporté d'une expédition", lockIcon: '🧭', name: 'Boussole', icon: 'boussole', price: 0, html: `<div class="d ledge desk">${pix('boussole')}</div>` }, // souvenir d'une expédition de 2 h
+  boussole:    { spot: 'bureau', lock: "Rapporté d'une expédition", lockIcon: '🧭', name: 'Boussole', icon: 'boussole', price: 0, html: desk(pix('boussole')) }, // souvenir d'une expédition de 2 h
   ventilo:     { spot: 'solD', name: 'Ventilateur', icon: 'ventilo', price: 130, html: spa('ventilo', 'right:18.5%;bottom:24px') },
-  terrarium:   { spot: 'bureau', name: 'Terrarium', icon: 'terrarium', price: 120, html: `<div class="d ledge desk">${pix('terrarium')}</div>` },
+  terrarium:   { spot: 'bureau', name: 'Terrarium', icon: 'terrarium', price: 120, html: desk(pix('terrarium')) },
   neonCactus:  { spot: 'enseigne', name: 'Néon cactus', icon: 'neonCactus', price: 200, html: spa('neonCactus', 'right:calc(var(--winL) + 1em);top:8%', 4, 'lit fish') },
   bacVinyles:  { spot: 'solG', name: 'Bac à vinyles', icon: 'bacVinyles', price: 140, html: sp('bacVinyles', 'left:22%;bottom:18px') },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
@@ -1859,10 +1862,14 @@ const sameSpot = (a, b) => a !== b && !!(DECOR[a].rug && DECOR[b].rug || DECOR[a
 const PX_EM = 3 / 16;
 function pxURL(w, h, t) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const cx = cv.getContext('2d');
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = t(x, y); if (c) { cx.fillStyle = c; cx.fillRect(x, y, 1, 1); } }
+  const cx = cv.getContext('2d', { willReadFrequently: true }), im = cx.createImageData(w, h); // canvas en mémoire, pas sur la carte graphique : ~10 × plus rapide à créer et à lire
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = t(x, y); if (c) im.data.set(rgbaOf(c), (y * w + x) * 4); }
+  cx.putImageData(im, 0, 0);
   return `url(${cv.toDataURL()})`;
 }
+const rgbaCache = {};
+const rgbaOf = c => rgbaCache[c] ||= /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).concat(255)
+  : (g => (g.fillStyle = c, g.fillRect(0, 0, 1, 1), [...g.getImageData(0, 0, 1, 1).data]))(document.createElement('canvas').getContext('2d', { willReadFrequently: true })); // rgba(…) et autres : lus par le navigateur
 const pxTile = (w, h, t) => `${pxURL(w, h, t)} 0 0 / ${w * PX_EM}em ${h * PX_EM}em`;
 const boards = (step, base, seam) => pxTile(28, step * 2, (x, y) => y % step === step - 1 || x === (y < step ? 0 : 13) ? seam : base); // lattes décalées
 const HEART = ['.PP.PP.', 'P..P..P', 'P.....P', '.P...P.', '..P.P..', '...P...']; // tube néon
@@ -2431,25 +2438,25 @@ const VIEWS = {
     html: () => `<canvas class="ville" width="${VILLE.W}" height="${VILLE.H}" aria-hidden="true"></canvas>` },
   pluie: { name: 'Pluie en ville', icon: '☔', price: 450, desc: 'La Mini ville sous la pluie, avec des parapluies dans la rue', rain: .5,
     html: () => `<canvas class="ville" data-pluie width="${VILLE.W}" height="${VILLE.H}" aria-hidden="true"></canvas>` },
-  rue: { name: 'Rue animée', icon: '🚲', price: 450, desc: 'La Mini ville vue du rez-de-chaussée, avec passants et voitures', html: () => `<div class="sky v-rue">${pxa('rue')}</div>` },
-  mer: { name: 'Fond marin', icon: '🐠', price: 300, desc: 'Des poissons, des bulles et des algues', html: () => `<div class="sky v-mer">${pxa('mer')}</div>` },
+  rue: { name: 'Rue animée', icon: '🚲', price: 450, desc: 'La Mini ville vue du rez-de-chaussée, avec passants et voitures' },
+  mer: { name: 'Fond marin', icon: '🐠', price: 300, desc: 'Des poissons, des bulles et des algues' },
   foret: { name: 'Forêt', icon: '🌲', price: 300, desc: 'Des sapins, et des lucioles la nuit', html: () => `<div class="sky v-foret">${pxa('lucioles')}</div>` },
-  espace: { name: 'Espace', icon: '🪐', price: 400, desc: 'Une planète à anneau dans les étoiles', html: () => `<div class="sky v-espace">${pxa('espace')}</div>` },
-  lavande: { name: 'Champ de lavande', icon: '💜', price: 250, desc: 'Des rangs de lavande, papillons le jour et lucioles la nuit', html: () => `<div class="sky v-lavande">${pxa('lavande')}</div>` },
-  couchant: { name: 'Coucher de soleil', icon: '🌅', price: 300, desc: 'Un soleil rayé sur la mer, néon la nuit, et un voilier', html: () => `<div class="sky v-couchant">${pxa('couchant')}</div>` },
+  espace: { name: 'Espace', icon: '🪐', price: 400, desc: 'Une planète à anneau dans les étoiles' },
+  lavande: { name: 'Champ de lavande', icon: '💜', price: 250, desc: 'Des rangs de lavande, papillons le jour et lucioles la nuit' },
+  couchant: { name: 'Coucher de soleil', icon: '🌅', price: 300, desc: 'Un soleil rayé sur la mer, néon la nuit, et un voilier' },
   cerisier: { name: 'Cerisier en fleurs', icon: '🌸', price: 300, desc: 'Un cerisier rose qui perd ses pétales', html: () => `<div class="sky v-cerisier">${pxa('petales')}</div>` },
-  foraine: { name: 'Fête foraine', icon: '🎡', price: 400, desc: "Une grande roue dont les nacelles s'allument une à une pendant le travail", html: () => `<div class="sky v-foraine">${pxa('foraine')}</div>` },
-  gare: { name: 'Quai de gare', icon: '🚆', price: 350, desc: 'Un train passe à chaque fin de phase, fenêtres ambrées la nuit', html: () => `<div class="sky v-gare">${pxa('gare')}</div>` },
-  train: { name: 'Train de nuit', icon: '🚂', price: 400, desc: 'Le paysage défile : montagnes, villages éclairés, poteaux et passages à niveau', html: () => `<div class="sky v-train">${pxa('train')}</div>` },
-  abysses: { name: 'Abysses', icon: '🪼', price: 400, desc: 'Le grand fond, avec des méduses qui brillent la nuit', html: () => `<div class="sky v-abysses">${pxa('abysses')}</div>` },
-  toits: { name: 'Toits de Paris', icon: '🐈', price: 350, desc: 'Toits de zinc et un chat qui se promène pendant les pauses', html: () => `<div class="sky v-toits">${pxa('toits')}</div>` },
-  port: { name: 'Port et phare', icon: '⚓', price: 350, desc: 'Des voiliers passent, et le phare balaie la mer la nuit', html: () => `<div class="sky v-port">${pxa('port')}</div>` },
-  desert: { name: 'Désert', icon: '🏜️', price: 300, desc: 'Des dunes et des cactus, des étoiles filantes la nuit', html: () => `<div class="sky v-desert">${pxa('desert')}</div>` },
-  cafeFace: { name: "Café d'en face", icon: '☕', price: 350, desc: 'Une vitrine animée, et plus de passants pendant les pauses', html: () => `<div class="sky v-cafeFace">${pxa('cafeFace')}</div>` },
-  montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance', html: () => `<div class="sky v-montagne">${pxa('montagne')}</div>` },
-  montgolfieres: { name: 'Montgolfières', icon: '🎈', price: 350, desc: 'Des ballons qui montent au-dessus des collines, brûleurs allumés la nuit', html: () => `<div class="sky v-montgolfieres">${pxa('montgolfieres')}</div>` },
-  lac: { name: 'Lac tranquille', icon: '🦆', price: 300, desc: 'Un ponton sur un lac entre les sapins, un canard le jour et des lucioles la nuit', html: () => `<div class="sky v-lac">${pxa('lac')}</div>` },
-  aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit', html: () => `<div class="sky v-aurore">${pxa('aurore')}</div>` },
+  foraine: { name: 'Fête foraine', icon: '🎡', price: 400, desc: "Une grande roue dont les nacelles s'allument une à une pendant le travail" },
+  gare: { name: 'Quai de gare', icon: '🚆', price: 350, desc: 'Un train passe à chaque fin de phase, fenêtres ambrées la nuit' },
+  train: { name: 'Train de nuit', icon: '🚂', price: 400, desc: 'Le paysage défile : montagnes, villages éclairés, poteaux et passages à niveau' },
+  abysses: { name: 'Abysses', icon: '🪼', price: 400, desc: 'Le grand fond, avec des méduses qui brillent la nuit' },
+  toits: { name: 'Toits de Paris', icon: '🐈', price: 350, desc: 'Toits de zinc et un chat qui se promène pendant les pauses' },
+  port: { name: 'Port et phare', icon: '⚓', price: 350, desc: 'Des voiliers passent, et le phare balaie la mer la nuit' },
+  desert: { name: 'Désert', icon: '🏜️', price: 300, desc: 'Des dunes et des cactus, des étoiles filantes la nuit' },
+  cafeFace: { name: "Café d'en face", icon: '☕', price: 350, desc: 'Une vitrine animée, et plus de passants pendant les pauses' },
+  montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance' },
+  montgolfieres: { name: 'Montgolfières', icon: '🎈', price: 350, desc: 'Des ballons qui montent au-dessus des collines, brûleurs allumés la nuit' },
+  lac: { name: 'Lac tranquille', icon: '🦆', price: 300, desc: 'Un ponton sur un lac entre les sapins, un canard le jour et des lucioles la nuit' },
+  aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit' },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
 const EGG_SPOTS = [[5, 90], [26, 96], [33, 74], [72, 97], [90, 93], [9, 66], [93, 64]];
@@ -2475,7 +2482,7 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
   const floor = id => /bottom:/.test(DECOR[id].html), at = p => p ? ` style="translate:${p[0]}% ${p[1]}%"` : '',
     deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(pos[id])}>${DECOR[id].html}</div>` : '').join('');
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
-    <div class="window">${VIEWS[view].html()}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
+    <div class="window">${VIEWS[view].html?.() ?? `<div class="sky v-${view}">${pxa(view)}</div>`}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
     ${deco(on.filter(id => !floor(id)))}${petsHTML(sp, partner, eqMain, eqPartner, shiny)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
     <select class="season-pick" data-season-pick aria-label="Saison de la chambre">${seasonOpts(season)}</select>`;
 }
@@ -2624,6 +2631,7 @@ const VILLE = (() => {
   function image(now) {
     const cvs = document.querySelectorAll('canvas.ville');
     if (!cvs.length) { raf = 0; return; } // plus aucune fenêtre avec la ville : on s'arrête
+    if (dernier && now - dernier < 45) return void (raf = requestAnimationFrame(image)); // 20 images/s suffisent au pixel art (les vitesses suivent dt)
     const dt = dernier ? Math.min(3, (now - dernier) / 16.667) : 1;
     dernier = now; t += dt;
     mettreAJour(dt); dessiner(dt, true); copier(cvs);
