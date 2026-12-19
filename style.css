@@ -13,7 +13,7 @@
   --frame: #FFF7FE;
   --btn-ink: #2D1A62;
 }
-body.night {
+body.night, body.semi {
   --bg1: #110927; --bg2: #241050;
   --card: #2D1A62; --line: #4B1A72; --shadow: #150B31;
   --ink: #FBE9FF; --soft: #C9B6F0;
@@ -33,9 +33,11 @@ body {
   background-attachment: fixed;
   transition: background .6s, color .6s;
 }
-body.night { background: radial-gradient(ellipse at 50% 115%, rgba(255, 79, 216, .28), transparent 60%) fixed, linear-gradient(180deg, var(--bg1), var(--bg2) 60%, #4B1A72) fixed; }
-body.night .tabs button.active, body.night .modes button.active { box-shadow: 0 0 10px rgba(255, 79, 216, .55); }
-body.night .card { box-shadow: 0 6px 0 var(--shadow), 0 0 0 1px rgba(79, 227, 255, .08); }
+body.semi .scene { --ink: #2D1A62; --soft: #7A5AA8; --card: #FFF7FE; --line: #E7CFF5; --shadow: #D9BDEE; --wall: #FBE9FF; --floor: #D9BDEE; --skyA: #D9F7FF; --skyB: #FBE9FF; --frame: #FFF7FE; color: var(--ink); } /* semi-sombre : la chambre reste de jour */
+body.semi .room::after { content: ""; position: absolute; inset: 0; z-index: 60; background: #5a3a9a; opacity: .35; mix-blend-mode: multiply; pointer-events: none; } /* voile violet, pas de filtre de luminosité */
+:is(body.night, body.semi) { background: radial-gradient(ellipse at 50% 115%, rgba(255, 79, 216, .28), transparent 60%) fixed, linear-gradient(180deg, var(--bg1), var(--bg2) 60%, #4B1A72) fixed; }
+:is(body.night, body.semi) :is(.tabs, .modes) button.active { box-shadow: 0 0 10px rgba(255, 79, 216, .55); }
+:is(body.night, body.semi) .card { box-shadow: 0 6px 0 var(--shadow), 0 0 0 1px rgba(79, 227, 255, .08); }
 h1, h2 { margin: 0 0 .7rem; font-weight: 800; }
 h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); }
 h2 { font-size: 1.2rem; }

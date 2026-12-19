@@ -134,7 +134,7 @@ const DEFAULT = {
   eggs: [], hatched: 0, ach: [], freezes: 0, bought: 0,
   sounds: ['lofi', 'rain', 'wind', 'cars'], theme: 'lavande', themes: ['lavande'],
   room: 'douce', rooms: ['douce'], season: '', view: 'ciel', views: ['ciel'],
-  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, yearSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], shiny: [], quest: null, questsDone: 0, advent: null, oeufs: { d: null, n: [] }, autoNight: false, share: null, studyRoom: null, journal: [],
+  tx: [], weekGoal: 5, exams: [], todos: [], cards: [], notes: '', font: 1, reviewSeen: null, monthSeen: null, yearSeen: null, mailRead: null, pos: {}, decoPos: {}, favRooms: [], shiny: [], quest: null, questsDone: 0, advent: null, oeufs: { d: null, n: [] }, autoNight: false, semi: false, share: null, studyRoom: null, journal: [],
   expe: null, expeBest: 0, // expédition en cours { sp, min, from } ; plus longue expédition rentrée (min)
 };
 let S;
@@ -142,6 +142,7 @@ const rawSave = store.raw('jardin'), firstRun = !rawSave; // clés « jardin… 
 try { S = { ...structuredClone(DEFAULT), ...JSON.parse(rawSave || '{}') }; }
 catch { S = structuredClone(DEFAULT); store.set('jardin_corrompu', rawSave); } // garde une copie avant d'écraser
 S.autoNight = S.autoNight === true;
+S.semi = S.semi === true;
 S.cfg = { ...DEFAULT.cfg, ...S.cfg }; S.vol = { ...DEFAULT.vol, ...S.vol }; delete S.mood; delete S.moodAt; // anciens formats de sauvegarde
 const loadedAt = S.savedAt || 0; // date de la copie chargée, avant toute modification au démarrage
 let saveWarned = false;
@@ -1428,16 +1429,25 @@ const PXANIM = {
     g.rect(x, 31 + bob, 4, 2, '#FFF7FE'); g.p(x, 30 + bob, '#FFF7FE'); g.p(x, 29 + bob, '#4FE3B0'); g.p(x - 1, 29 + bob, '#FFC46B');
     g.p(x + 5, 33, '#D9F7FF'); g.p(x + 7, 32, '#D9F7FF');
   } },
-  banquise: { w: 96, h: 48, fill: true, draw(g, f, n) { // le jour, un pingouin glisse sur le ventre ; la nuit, il neige doucement
-    if (n) { for (let k = 0; k < 14; k++) g.p((k * 23 + (f >> 2) * (k % 3 - 1) + 400) % 96, (k * 17 + (f >> 1)) % 48, '#E7CFF5'); return; }
+  banquise: { w: 96, h: 48, fill: true, draw(g, f, n) { // un pingouin glisse sur le ventre ; la nuit, deux pingouins se baladent sous la neige
+    const peint = (rows, x, y, map) => rows.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(x + i, y + j, map[ch])));
+    if (n) {
+      for (let k = 0; k < 14; k++) g.p((k * 23 + (f >> 2) * (k % 3 - 1) + 400) % 96, (k * 17 + (f >> 1)) % 48, '#E7CFF5');
+      [[0, 1], [40, -1]].forEach(([d, s]) => { // deux promeneurs, en sens inverse, qui se dandinent
+        const x = s > 0 ? (Math.round(f * .25) + d) % 110 - 6 : 100 - (Math.round(f * .25) + d) % 110, pas = (f >> 2) % 2;
+        peint([...(s > 0 ? ['.kk.', 'kwko', 'kwk.', 'kwk.'] : ['.kk.', 'okwk', '.kwk', '.kwk']), pas ? '.oo.' : 'o..o'], x, 38, { k: '#150B31', w: '#E7CFF5', o: '#FFC46B' });
+      });
+      return;
+    }
     const x = 104 - Math.round(f * .7) % 130;
-    ['..kkkk.', 'okwwwwk', '..kkkk.'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(x + i, 40 + j, { k: LINE, w: '#FFF7FE', o: '#FFC46B' }[ch])));
+    peint(['..kkkk.', 'okwwwwk', '..kkkk.'], x, 40, { k: LINE, w: '#FFF7FE', o: '#FFC46B' });
     if (f % 4 < 2) { g.p(x + 8, 42, '#BFF6FF'); g.p(x + 10, 41, '#BFF6FF'); }
   } },
-  fusee: { w: 96, h: 48, fill: true, draw(g, f, n) { // la fusée décolle à chaque fin de phase, puis une autre revient sur le pas de tir
+  fusee: { w: 96, h: 48, fill: true, draw(g, f, n) { // la fusée décolle à chaque fin de phase et toutes les 30 s, puis une autre revient sur le pas de tir
     const ph = T.phase + T.count;
     if (this.ph !== ph) { if (this.ph != null) this.t0 = f; this.ph = ph; }
-    const t = this.t0 == null || f < this.t0 || f - this.t0 > 90 ? -1 : f - this.t0;
+    const tp = this.t0 == null || f < this.t0 || f - this.t0 > 90 ? -1 : f - this.t0;
+    const t = tp >= 0 ? tp : f % 240 < 90 ? f % 240 : -1; // sinon un décollage toutes les 30 s (8 images/s)
     const y = 27 - (t < 10 ? 0 : Math.round((t - 10) ** 2 * .06)), x = 20 + (t >= 0 && t < 10 ? f % 2 : 0); // à gauche : la bulle du compagnon est à droite de la fenêtre
     if (t >= 0) { // flamme et fumée
       for (let k = 0; k < 4; k++) g.p(x + 1 + (k + f) % 3, y + 9 + k, k < 2 ? '#FFD99A' : '#FF4FD8');
@@ -2534,8 +2544,8 @@ const VIEWS = {
   montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance' },
   montgolfieres: { name: 'Montgolfières', icon: '🎈', price: 350, desc: 'Des ballons qui montent au-dessus des collines, brûleurs allumés la nuit' },
   lac: { name: 'Lac tranquille', icon: '🦆', price: 300, desc: 'Un ponton sur un lac entre les sapins, un canard le jour et des lucioles la nuit' },
-  banquise: { name: 'Banquise', icon: '🐧', price: 350, desc: 'Des icebergs, un pingouin qui glisse le jour et de la neige la nuit' },
-  fusee: { name: 'Base de lancement', icon: '🚀', price: 400, desc: 'Une fusée décolle à chaque fin de phase' },
+  banquise: { name: 'Banquise', icon: '🐧', price: 350, desc: 'Des icebergs, un pingouin qui glisse le jour, et la nuit des pingouins qui se baladent sous la neige' },
+  fusee: { name: 'Base de lancement', icon: '🚀', price: 400, desc: 'Une fusée décolle toutes les 30 secondes et à chaque fin de phase' },
   cascade: { name: 'Cascade', icon: '💧', price: 350, desc: "Une chute d'eau entre deux falaises, néon cyan la nuit" },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit' },
 };
@@ -3132,6 +3142,7 @@ function renderHeader() {
   $('#coins').textContent = S.coins;
   document.documentElement.style.fontSize = `${S.font * 100}%`;
   document.body.classList.toggle('night', S.night);
+  document.body.classList.toggle('semi', S.semi && !S.night); // interface sombre, chambre de jour un peu voilée
   Object.keys(THEMES).forEach(t => document.body.classList.toggle(`theme-${t}`, (tryTheme || S.theme) === t));
   $('#nightBtn').textContent = S.night ? '☀️' : '🌙';
   $('#nightBtn2').textContent = S.night ? '☀️ Passer en mode jour' : '🌙 Passer en mode nuit';
@@ -3491,7 +3502,7 @@ function renderTools() {
 
 // ---------- Réglages ----------
 function renderSettings() {
-  $('#fontSize').value = S.font; $('#autoNight').checked = S.autoNight; renderCloud();
+  $('#fontSize').value = S.font; $('#autoNight').checked = S.autoNight; $('#semi').checked = S.semi; renderCloud();
   $('#txList').innerHTML = S.tx.length ? S.tx.slice(0, 100).map(t => `<div class="tx"><small>${new Date(t.at).toLocaleString('fr', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
     <span>${esc(t.why)}</span><b>${t.n > 0 ? '+' : '−'}${Math.abs(t.n)} 🪙</b></div>`).join('')
     : '<p class="empty-msg">Aucune transaction pour l\'instant.</p>';
@@ -4376,6 +4387,7 @@ $('#weekGoal').addEventListener('change', e => {
 });
 $('#fontSize').addEventListener('change', e => { S.font = +e.target.value; save(); renderHeader(); });
 $('#autoNight').addEventListener('change', e => { S.autoNight = e.target.checked; if (!syncNight()) save(); });
+$('#semi').addEventListener('change', e => { S.semi = e.target.checked; save(); renderHeader(); });
 $('#importCards').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const sub = +$('#cardSub').value || null, key = c => c.q + '\n' + c.a, have = new Set(S.cards.filter(c => c.sub === sub).map(key));
