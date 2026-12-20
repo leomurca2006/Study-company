@@ -2559,6 +2559,9 @@ const ROOMS = {
   labo: { name: 'Laboratoire', price: 400, desc: 'Des fioles, des erlenmeyers et des tubes à essai aux liquides colorés, et un tableau périodique ; liquides néon la nuit' },
   etabli: { name: 'Établi', price: 350, desc: 'Un panneau perforé avec ses outils accrochés et un établi en bois ; contours néon la nuit' }, // pas « atelier » : c'est l'Atelier d'artiste
   crayons: { name: 'Crayons de couleur', price: 300, desc: 'Une rangée de grands crayons taillés au bas du mur, sur un papier à dessin ; mines néon la nuit' },
+  beton: { name: 'Béton brut', price: 350, desc: 'Des panneaux de béton coffré et leurs trous de banches, un sol en résine ; plinthe néon la nuit' },
+  timbres: { name: 'Collection de timbres', price: 350, desc: 'Des timbres dentelés épinglés sur un papier crème, chacun son petit dessin et son coup de tampon ; dessins néon la nuit' },
+  azulejos: { name: 'Azulejos', price: 400, desc: 'Des carreaux de faïence peints de fleurs bleues et cyan, sous une frise ; motifs néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -3087,6 +3090,91 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
         const m = [0, 1, 2].map(i => [(x - i + 68) % 68, y + i]).find(([a, b]) => free(a, b) && hash2(a, b) % 271 === 0);
         return m ? mixHex(P[(hash2(...m) >>> 9) % 8][+n], bg, n ? .7 : .6) : bg; }),
       floor: boards(6, n ? '#2D1A62' : '#FFD99A', n ? '#150B31' : '#FFC46B'), plinthe: n ? '#FF4FD8' : '#FF8FE6', glow: n && 'rgba(255, 79, 216, .4)',
+    };
+  },
+  // beton et timbres : tuile de 68 × 72 et mêmes zones que memphis (badge : x ≤ 26, y < 8 ; minuteur : x ≥ 57, y < 12 ; fenêtre : x ≥ 32 puis x < 37, y de 22 à 57)
+  beton: n => { // béton banché : panneaux de coffrage de 34 × 24 aux joints réguliers, trous de banches en grille, empreintes de planches et bullage ; sol en résine lisse
+    const grey = mixHex(mixHex('#D9BDEE', '#D9F7FF', .35), '#FFD99A', .15), ink = '#2D1A62'; // un gris tiré vers les violets clairs
+    const hole = (u, v) => (u === 7 || u === 8 || u === 24 || u === 25) && (v === 5 || v === 6 || v === 16 || v === 17);
+    return {
+      wall: pxTile(68, 72, (x, y) => {
+        const u = x % 34, v = y % 24, k = hash2(x / 34 | 0, y / 24 | 0) % 3, h = hash2(x, y), hidden = y < 12 && (x <= 26 && y < 8 || x >= 57); // ni sous le badge ni sous le minuteur
+        const tone = n ? ['#241050', '#2D1A62', '#201246'][k] : mixHex(grey, '#FFF7FE', k * .15); // chaque panneau sa nuance
+        if (u === 33 || v === 23) return n ? '#110927' : mixHex(grey, ink, .25); // le joint
+        if (u === 0 || v === 0) return n ? '#35206F' : mixHex(grey, '#FFF7FE', .6); // l'arête éclairée du panneau
+        if (!hidden && hole(u, v)) return n ? '#110927' : mixHex(grey, ink, .45); // trou de banche
+        if (!hidden && (hole(u - 1, v) || hole(u, v - 1) || hole(u - 1, v - 1))) return n ? '#4B1A72' : mixHex(grey, '#FFF7FE', .7); // son bord éclairé
+        const dy = v - (v < 12 ? 6 : 17); // une coulure sous certains trous
+        if (!hidden && (u === 7 || u === 24) && dy > 1 && dy <= hash2(x / 17 | 0, y / 12 | 0) % 5) return n ? '#201246' : mixHex(tone, ink, .1);
+        if (v % 6 === 3 && hash2(x >> 2, y) % 3) return n ? mixHex(tone, '#110927', .3) : mixHex(tone, ink, .06); // l'empreinte des planches
+        return h % 61 === 0 ? (n ? '#150B31' : mixHex(tone, ink, .2)) : h % 83 === 0 ? (n ? '#35206F' : mixHex(tone, '#FFF7FE', .5)) : tone; // le bullage
+      }),
+      floor: pxTile(32, 16, (x, y) => { const s = ((x - 2 * y) % 32 + 32) % 32; // résine lisse : un reflet en biais, de rares grains
+        const base = n ? '#201246' : mixHex(grey, '#C9A6E4', .45);
+        return s < 2 ? mixHex(base, n ? '#4B1A72' : '#FFF7FE', .35) : hash2(x, y) % 67 === 0 ? mixHex(base, n ? '#110927' : ink, .12) : base; }),
+      plinthe: n ? '#4FE3FF' : mixHex(grey, ink, .35), glow: n && 'rgba(79, 227, 255, .5)',
+    };
+  },
+  timbres: n => { // un album : des timbres dentelés épinglés en rangées clairsemées, chacun sa petite image, un coin oblitéré par un tampon ondulé
+    const W = 68, H = 72, cell = {}, solid = {}, key = (x, y) => (x + W) % W + ',' + (y + H) % H;
+    const paper = n ? '#241050' : mixHex('#FFF7FE', '#FFD99A', .4), frame = n ? '#35206F' : '#FFF7FE', ink = n ? '#7A2380' : '#4B1A72';
+    const IMG = { // 7 × 8 ; a, b, c, d : les couleurs du dessin
+      fleur: ['.a.a.a.', '.abaaa.', '.aaaaa.', '..aaa..', '...c...', '.c.c.c.', '..ccc..', '...c...'], // une tulipe
+      oiseau: ['....aa.', '....bac', 'a..aaa.', 'aaaaaa.', '.aaaaa.', '..aaa..', '..c.c..', '.......'],
+      montagne: ['.....cc', '..b..cc', '.bab...', '.aaa.b.', 'aaaabab', 'aaaaaaa', 'aaaaaaa', 'aaaaaaa'],
+      coeur: ['.......', '.aa.aa.', 'abaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...', '.......'],
+      etoile: ['...a...', '...a...', 'aaabaaa', '.aaaaa.', '..aaa..', '.aa.aa.', '.a...a.', '.......'],
+      bateau: ['...d...', '...da..', '...daa.', '...daaa', '...d...', 'bbbbbbb', '.bbbbb.', 'c.c.c.c'],
+    };
+    const neon = { a: '#FF4FD8', b: '#FFF7FE', c: '#4FE3B0' };
+    const COL = { // le fond de l'image et les couleurs du dessin, le jour
+      fleur: { bg: '#D9F7FF', a: '#FF8FE6', b: '#FBE9FF', c: '#22A783' }, oiseau: { bg: '#F4B5E8', a: '#4FE3FF', b: '#2D1A62', c: '#FFC46B' },
+      montagne: { bg: '#BFF6FF', a: '#8E5BB5', b: '#FFF7FE', c: '#FFC46B' }, coeur: { bg: '#FFD99A', a: '#FF4FD8', b: '#FBE9FF' },
+      etoile: { bg: '#E7CFF5', a: '#FFC46B', b: '#FFF7FE' }, bateau: { bg: '#BFF6FF', a: '#FFF7FE', b: '#FF4FD8', c: '#4FE3FF', d: '#7A2380' },
+    };
+    const NIGHT = { // la nuit : fonds violets, dessins néon
+      fleur: { bg: '#201246', ...neon }, oiseau: { bg: '#2D1A62', a: '#4FE3FF', b: '#FFF7FE', c: '#FFC46B' }, montagne: { bg: '#150B31', a: '#4FE3FF', b: '#FFF7FE', c: '#FFC46B' },
+      coeur: { bg: '#2D1A62', a: '#FF4FD8', b: '#FFF7FE' }, etoile: { bg: '#201246', a: '#FFC46B', b: '#FFF7FE' }, bateau: { bg: '#150B31', a: '#4FE3FF', b: '#FF4FD8', c: '#4FE3FF', d: '#FFC46B' },
+    };
+    const PIN = n ? ['#4FE3FF', '#FF4FD8', '#FFC46B'] : ['#FF4FD8', '#4FE3FF', '#FFC46B'];
+    const stamp = (img, x0, y0, mx, my, p) => { // 13 × 15 : dentelure (une dent sur deux), marge blanche, image ; (mx, my) : le coin du tampon (0 ou 1)
+      const C = (n ? NIGHT : COL)[img];
+      for (let j = 0; j < 15; j++) for (let i = 0; i < 13; i++) {
+        const edge = !i || i === 12 || !j || j === 14;
+        if (edge && (i + j) % 2 === 0) continue; // les trous de la perforation
+        const m = IMG[img][j - 4]?.[i - 3];
+        solid[key(x0 + i, y0 + j)] = 1; cell[key(x0 + i, y0 + j)] = edge || i === 1 || i === 11 || j === 1 || j === 13 ? frame : m && m !== '.' ? C[m] : C.bg;
+      }
+      const cx = x0 + (mx ? 11 : 1), cy = y0 + (my ? 11 : 3), s = mx ? 1 : -1; // le tampon : deux vagues sur le coin, qui débordent un peu
+      for (const w of [-2, 2]) for (let i = -4; i < 4; i++) { const k = key(cx + s * i, cy + w + [0, 1, 1, 1, 0, -1, -1, -1][(i + 8) % 8]); cell[k] = mixHex(cell[k] || paper, ink, n ? .6 : .4); }
+      cell[key(x0 + 6, y0)] = mixHex(p, '#FFF7FE', .5); cell[key(x0 + 7, y0)] = cell[key(x0 + 6, y0 + 1)] = p; cell[key(x0 + 7, y0 + 1)] = mixHex(p, ink, .4); // l'épingle, à cheval sur la dentelure
+    };
+    stamp('fleur', 14, 8, 1, 0, PIN[0]); stamp('bateau', 40, 8, 0, 1, PIN[1]); // en haut, entre le badge et le minuteur
+    stamp('oiseau', 3, 26, 1, 1, PIN[2]); stamp('coeur', 16, 42, 0, 0, PIN[1]); // à gauche de la fenêtre
+    stamp('montagne', 41, 26, 1, 0, PIN[0]); stamp('etoile', 53, 42, 0, 1, PIN[2]); // à droite ; rien sous la fenêtre
+    const shadow = n ? '#150B31' : mixHex(paper, '#7A2380', .18);
+    return {
+      wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (solid[key(x - 1, y - 1)] ? shadow : hash2(x, y) % 53 === 0 ? mixHex(paper, n ? '#4B1A72' : '#E8943A', .12) : paper)), // l'ombre du timbre, les fibres du papier
+      floor: boards(6, n ? '#2D1A62' : '#FFD99A', n ? '#150B31' : '#FFC46B'), plinthe: n ? '#FF4FD8' : '#C9A6E4', glow: n && 'rgba(255, 79, 216, .4)',
+    };
+  },
+  azulejos: n => { // carreaux de faïence de 16 px : une fleur au centre, des diagonales qui se croisent en X sur les joints (un treillis) ; en haut, des carreaux blancs et une frise
+    const Q = ['bcaaaa.c', 'caaa...', '......', 'cc...', '....', 'a.c', 'ac', 'a']; // un huitième du carreau : ligne p, colonne q - p (p ≤ q : écarts au centre)
+    const C = n ? { a: mixHex('#4FE3FF', '#241050', .25), b: '#FF4FD8', c: '#4B1A72' } : { a: mixHex(mixHex('#4B1A72', '#4FE3FF', .45), '#FFF7FE', .2), b: '#2D1A62', c: '#8FF0FF' };
+    const bg = n ? '#241050' : '#FFF7FE', joint = n ? '#150B31' : mixHex('#D9BDEE', '#FFF7FE', .5);
+    const tile = (x, y) => { const u = x % 16, v = y % 16; if (u === 15 || v === 15) return joint;
+      const dx = Math.abs(u - 7), dy = Math.abs(v - 7), m = Q[Math.min(dx, dy)][Math.abs(dx - dy)]; return m === '.' ? bg : C[m]; };
+    const frise = (x, y) => { const u = x % 8, d = Math.hypot(u - 3.5, y - 4.5); // des médaillons en chaîne entre deux filets
+      if (x % 16 === 15) return joint;
+      if (y === 0 || y === 9) return C.a;
+      if (Math.abs(d - 2.6) < .6) return C.a; if (d < 1.6) return C.c;
+      return (u === 7 || u === 0) && (y === 4 || y === 5) ? C.c : bg; };
+    const top = 12, fh = 10, at = e => `${e * PX_EM}em`; // carreaux blancs sous le badge et le minuteur, frise juste au-dessus de la fenêtre
+    return {
+      wall: `${pxURL(16, fh, frise)} 0 ${at(top)} / ${at(16)} ${at(fh)} repeat-x, ${pxURL(16, top, (x, y) => x % 16 === 15 ? joint : bg)} 0 0 / ${at(16)} ${at(top)} repeat-x, `
+        + `${pxURL(16, 16, tile)} 0 ${at(top + fh)} / ${at(16)} ${at(16)}`,
+      floor: pxTile(16, 16, (x, y) => ((x >> 3) + (y >> 3)) % 2 ? (n ? '#2D1A62' : '#D9F7FF') : n ? '#201246' : '#FFF7FE'),
+      plinthe: n ? '#4FE3FF' : C.a, glow: n && 'rgba(79, 227, 255, .5)',
     };
   },
   bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
