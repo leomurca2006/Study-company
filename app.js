@@ -2496,6 +2496,9 @@ const ROOMS = {
   tableauNoir: { name: 'Tableau noir', price: 350, desc: 'Un mur d\'ardoise couvert de formules, de schémas et d\'étoiles à la craie ; craie néon la nuit' },
   herbier: { name: 'Herbier', price: 300, desc: 'Des planches de papier avec des feuilles et des fleurs séchées scotchées, chacune son étiquette' },
   memphis: { name: 'Style Memphis', price: 400, desc: 'Des zigzags, des triangles, des demi-cercles et des confettis des années 80 ; néon la nuit' },
+  labo: { name: 'Laboratoire', price: 400, desc: 'Des fioles, des erlenmeyers et des tubes à essai aux liquides colorés, et un tableau périodique ; liquides néon la nuit' },
+  etabli: { name: 'Atelier de bricolage', price: 350, desc: 'Un panneau perforé avec ses outils accrochés et un établi en bois ; contours néon la nuit' }, // pas « atelier » : c'est l'Atelier d'artiste
+  crayons: { name: 'Crayons de couleur', price: 300, desc: 'Une rangée de grands crayons taillés au bas du mur, sur un papier à dessin ; mines néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2933,6 +2936,97 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     return {
       wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (n ? '#241050' : '#FBE9FF')),
       floor: pxTile(8, 8, (x, y) => (x + y) % 8 < 2 ? (n ? '#35206F' : '#F4B5E8') : n ? '#201246' : '#E7CFF5'), plinthe: n ? '#FF4FD8' : '#2D1A62', glow: n && 'rgba(255, 79, 216, .45)',
+    };
+  },
+  // labo et etabli : même tuile de 68 × 72 et mêmes zones que memphis ; crayons : un calque collé en bas du mur, comme le comptoir du Café
+  labo: n => { // carreaux pâles, un tableau périodique sans lettres en haut, une étagère de verrerie de chaque côté de la fenêtre ; la nuit, les liquides luisent
+    const W = 68, H = 72, cell = {}, glow = {}, set = (x, y, c) => { cell[(x + W) % W + ',' + (y + H) % H] = c; };
+    const L = n ? ['#4FE3B0', '#FF4FD8', '#4FE3FF', '#FFC46B'] : ['#4FE3B0', '#FF8FE6', '#4FE3FF', '#FFC46B'], bg = n ? '#201246' : '#D9F7FF', glass = n ? '#4B1A72' : '#C9A6E4'; // liquides menthe, rose, cyan, ambre
+    const ERLEN = ['...kkk...', '...geg...', '...geg...', '..geeeg..', '..geeeg..', '.glllllg.', '.ghllllg.', 'glllllllg', 'glllllllg', '.ggggggg.'];
+    const FLASK = ['..geg..', '..geg..', '..geg..', '.geeeg.', 'geeeeeg', 'glllllg', 'ghllllg', 'glllllg', '.glllg.', '..ggg..'];
+    const BEAKER = ['geeeeeg', 'geeeeeg', 'glllllg', 'ghllllg', 'glllllg', 'glllllg', 'ggggggg'];
+    const RACK = ['.geg.geg.geg.', '.geg.geg.geg.', 'rrrrrrrrrrrrr', 'rgag.geg.gegr', 'rgag.gbg.gegr', 'rgag.gbg.gcgr', 'rgag.gbg.gcgr', 'r.g...g...g.r']; // trois tubes à essai
+    const stamp = (s, x0, y0, d) => s.forEach((r, j) => [...r].forEach((ch, i) => { // d : le numéro du liquide (un par tube pour le portoir)
+      if (ch !== '.') set(x0 + i, y0 + j, 'abcl'.includes(ch) ? d['abcl'.indexOf(ch) % 3] : ch === 'h' ? 'h' + d[0] : ch);
+    }));
+    const shelf = (a, b, y) => { for (let x = a; x <= b; x++) { set(x, y, 's'); set(x, y + 1, 'S'); } for (const x of [a + 2, b - 2]) for (let j = 2; j < 5; j++) set(x, y + j, 'S'); };
+    const bubbles = (x, y, d) => { set(x, y, 'o' + d); set(x + 1, y - 2, 'o' + d); };
+    for (let y = 8; y <= 22; y++) for (let x = 12; x <= 56; x++) set(x, y, x === 12 || x === 56 || y === 8 || y === 22 ? 'F' : 'B'); // le tableau, entre le badge et le minuteur
+    const TAB = n ? ['#FF4FD8', '#FFC46B', '#4FE3FF', '#4FE3B0', '#FF8FE6'] : ['#FF8FE6', '#FFD99A', '#8FF0FF', '#4FE3B0', '#D9BDEE'];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) if (r === 3 || (r ? c < 2 || c > 7 : !c || c === 13)) { // la forme du tableau périodique, des cases de 2 × 2 sans lettres
+      const k = TAB[!c ? 0 : c < 2 ? 1 : c < 8 ? 2 : c < 13 ? 3 : 4], v = n ? mixHex(k, '#150B31', .45) : mixHex(k, '#FFF7FE', .2);
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) set(14 + 3 * c + i, 10 + 3 * r + j, v);
+    }
+    shelf(1, 30, 46); stamp(ERLEN, 1, 36, '0'); stamp(RACK, 11, 38, '132'); stamp(BEAKER, 24, 39, '1'); bubbles(26, 37, '1'); // à gauche de la fenêtre
+    shelf(38, 66, 42); stamp(FLASK, 39, 32, '2'); bubbles(41, 30, '2'); stamp(BEAKER, 48, 35, '3'); stamp(ERLEN, 57, 32, '0'); // à droite ; rien sous la fenêtre (y > 57)
+    const liq = k => /^[0-3]$/.test(k), at = (x, y) => cell[(x + W) % W + ',' + (y + H) % H];
+    if (n) for (const [p, k] of Object.entries(cell)) if (liq(k)) { const [x, y] = p.split(',').map(Number); // un halo autour du verre
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) <= 2 && !at(x + i, y + j)) glow[(x + i + W) % W + ',' + (y + j + H) % H] = k; }
+    const NAMED = { e: n ? '#241050' : '#FFF7FE', k: n ? '#35206F' : '#E8943A', r: n ? '#35206F' : '#FFD99A', s: n ? '#4B1A72' : '#FFF7FE', S: n ? '#2D1A62' : '#C9A6E4', F: n ? '#4B1A72' : '#C9A6E4', B: n ? '#150B31' : '#FFF7FE' };
+    const colour = (x, y, k) => {
+      if (k[0] === '#') return k;
+      if (liq(k)) return L[k];
+      if (k[0] === 'h') return mixHex(L[k[1]], '#FFF7FE', .55); // le reflet
+      if (k[0] === 'o') return n ? L[k[1]] : mixHex(L[k[1]], bg, .35); // des bulles
+      if (k === 'g') { const d = n && [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => at(x + i, y + j)).find(liq); return d ? mixHex(L[d], glass, .5) : glass; } // la nuit, le verre prend la couleur du liquide
+      return NAMED[k];
+    };
+    return {
+      wall: pxTile(W, H, (x, y) => { const k = cell[x + ',' + y], g = glow[x + ',' + y];
+        return k ? colour(x, y, k) : g ? mixHex(L[g], bg, .78) : x % 17 === 0 || y % 18 === 0 ? (n ? '#241050' : '#BFF6FF') : bg; }),
+      floor: pxTile(12, 12, (x, y) => !x || !y ? (n ? '#150B31' : '#D9BDEE') : n ? '#241050' : '#E7CFF5'), plinthe: n ? '#4FE3B0' : '#8FF0FF', glow: n && 'rgba(79, 227, 176, .45)',
+    };
+  },
+  etabli: n => { // panneau perforé (un trou tous les 4 px), des outils pendus à une cheville, chacun dans sa silhouette peinte ; établi en bois au sol
+    const W = 68, H = 72, cell = {}, ring = {}, pegs = [], set = (x, y, c) => { cell[(x + W) % W + ',' + (y + H) % H] = c; };
+    const T = {
+      marteau: ['mmmmmm...', 'mmmmmmmm.', 'mmmmmm..m', '..hh.....', '..hh.....', '..hh.....', '..hh.....', '..dd.....', '..dd.....', '..dd.....', '..dd.....'],
+      cle: ['c...c', 'c...c', 'cc.cc', '.ccc.', '..c..', '..c..', '..c..', '..c..', '..c..', '.ccc.', 'cc.cc', 'cc.cc', '.ccc.'],
+      ciseaux: ['ppp.ppp', 'p.p.p.p', 'ppp.ppp', '.p...p.', '..pdp..', '..mmm..', '..m.m..', '..m.m..', '..m.m..', '..m.m..'],
+      pinceau: ['vvv', 'v.v', 'vvv', '.v.', '.v.', '.v.', '.v.', '.v.', 'mmm', 'mmm', 'bbb', 'bbb', 'bbb', '.b.'],
+      metre: ['.yyyyy...', 'yyyyyyy..', 'yykkkyy..', 'yyk.kyy..', 'yykkkyy..', 'yyyyyyyww', '.yyyyy..w'], // mètre ruban, le ruban qui dépasse
+      regle: Array.from({ length: 22 }, (_, j) => (j % 2 ? 'r' : 'k') + (j % 4 ? 'r' : 'k') + 'r'), // graduations tous les 2 px, plus longues tous les 4
+    };
+    const C = n ? { m: '#7A2380', h: '#4B1A72', d: '#35206F', c: '#7A2380', p: '#4B1A72', v: '#4B1A72', b: '#7A2380', y: '#4B1A72', k: '#7A2380', w: '#7A2380', r: '#4B1A72' }
+      : { m: '#8FF0FF', h: '#FFC46B', d: '#FF8FE6', c: '#4FE3FF', p: '#FF4FD8', v: '#4FE3B0', b: '#FF8FE6', y: '#FFC46B', k: '#E8943A', w: '#FFD99A', r: '#FFD99A' };
+    const hang = (t, hx, y0) => { const s = T[t], x0 = hx - (s[0].length >> 1); // hx, y0 - 1 : un trou du panneau (x et y ≡ 2 modulo 4), où est la cheville
+      s.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && set(x0 + i, y0 + j, ch))); pegs.push([hx, y0 - 1]); };
+    hang('marteau', 18, 11); hang('metre', 34, 11); hang('ciseaux', 50, 11); // en haut, entre le badge et le minuteur
+    hang('regle', 6, 31); hang('cle', 14, 31); hang('pinceau', 22, 31); // à gauche de la fenêtre
+    hang('cle', 42, 31); hang('marteau', 54, 31); hang('regle', 62, 31); hang('metre', 50, 47); // à droite ; rien sous la fenêtre
+    for (const p of Object.keys(cell)) { const [x, y] = p.split(',').map(Number); // la silhouette peinte autour de chaque outil
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = (x + i + W) % W + ',' + (y + j + H) % H; if (!cell[q]) ring[q] = 1; } }
+    for (const [x, y] of pegs) set(x, y, 'P');
+    const bd = n ? '#241050' : '#FBE9FF', hole = n ? mixHex('#4FE3FF', bd, .75) : '#D9BDEE', paint = n ? mixHex('#FF4FD8', bd, .5) : '#F4B5E8', peg = n ? '#4FE3FF' : '#C9A6E4';
+    return {
+      wall: pxTile(W, H, (x, y) => { const k = cell[x + ',' + y]; return k === 'P' ? peg : k ? C[k] : ring[x + ',' + y] ? paint : x % 4 === 2 && y % 4 === 2 ? hole : bd; }),
+      floor: pxTile(32, 16, (x, y) => { const s = y >> 2; // le plateau de l'établi : des lattes de 4 px aux joints décalés, un peu de sciure
+        if (y % 4 === 3 || x === (s * 13 + 5) % 32) return n ? '#150B31' : '#E8943A';
+        if (hash2(x, y) % 89 === 0) return n ? '#4B1A72' : mixHex('#FFD99A', '#FFF7FE', .5); // de la sciure
+        return s % 2 ? (n ? '#2D1A62' : '#FFC46B') : n ? '#35206F' : '#FFD99A'; }),
+      plinthe: n ? '#4FE3FF' : '#E8943A', glow: n && 'rgba(79, 227, 255, .4)',
+    };
+  },
+  crayons: n => { // de grands crayons debout côte à côte au bas du mur, pointes taillées en haut ; au-dessus, un papier à dessin calme
+    const P = [['#FF8FE6', '#FF4FD8'], ['#4FE3FF', '#4FE3FF'], ['#FFC46B', '#FFC46B'], ['#4FE3B0', '#4FE3B0'], ['#C9A6E4', '#FF8FE6'], ['#FF4FD8', '#FF4FD8'], ['#8FF0FF', '#8FF0FF'], ['#F4B5E8', '#FF8FE6']]; // [corps le jour, mine néon la nuit]
+    const TOP = [2, 0, 3, 1, 4, 1, 0, 2], V = ['#35206F', '#4B1A72', '#2D1A62'], bg = n ? '#241050' : '#FBE9FF', BH = 26; // 8 crayons de 8 px : une bande de 64 × 26
+    const free = (x, y) => y >= 8 && y < 44 && !(y < 23 && (x >= 57 || x <= 11)); // pas de trait sous le badge, sous le minuteur ni derrière les crayons
+    const band = (x, y) => {
+      const i = x >> 3, u = x & 7, r = y - TOP[i], [day, neon] = P[i], body = n ? V[i % 3] : day, d = Math.abs(u - 3);
+      const lead = n ? neon : mixHex(day, '#7A2380', .2), wood = n ? (u > 3 ? '#4B1A72' : '#7A2380') : u > 3 ? '#FFC46B' : '#FFD99A', halo = n && mixHex(neon, bg, .65);
+      if (u === 7) return ''; // le papier entre deux crayons
+      if (r < 0) return r === -1 && !d && halo || '';
+      if (r < 2) return d <= r ? lead : d === r + 1 && halo || ''; // la mine, un halo néon la nuit
+      if (r < 6) return d <= [1, 2, 2, 3][r - 2] ? wood : ''; // le bois taillé
+      if (r === 6 && u % 2) return wood; // le bord festonné de la peinture
+      if (y === BH - 6) return n ? neon : mixHex(body, '#2D1A62', .25); // l'anneau de la marque
+      return !u ? mixHex(body, '#2D1A62', .3) : u < 3 ? (n ? mixHex(body, '#7A2380', .4) : mixHex(body, '#FFF7FE', .35)) : u < 5 ? body : mixHex(body, '#2D1A62', n ? .25 : .15); // six pans : clair, moyen, sombre
+    };
+    return {
+      wall: `${pxURL(64, BH, band)} 0 100% / ${64 * PX_EM}em ${BH * PX_EM}em repeat-x, ` + pxTile(68, 72, (x, y) => { // quelques petits traits de crayon sur le papier (tuile de 68 × 72 comme memphis)
+        const m = [0, 1, 2].map(i => [(x - i + 68) % 68, y + i]).find(([a, b]) => free(a, b) && hash2(a, b) % 271 === 0);
+        return m ? mixHex(P[(hash2(...m) >>> 9) % 8][+n], bg, n ? .7 : .6) : bg; }),
+      floor: boards(6, n ? '#2D1A62' : '#FFD99A', n ? '#150B31' : '#FFC46B'), plinthe: n ? '#FF4FD8' : '#FF8FE6', glow: n && 'rgba(255, 79, 216, .4)',
     };
   },
   bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
