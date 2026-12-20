@@ -952,6 +952,10 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   machineEcrire: ['...wwwwww...', '...wllllw...', '...wwwwww...', '.kkkkkkkkkk.', 'kVVVVVVVVVVk', 'kVkkkkkkkkVk', 'kVwkwkwkwkVk', 'kVkwkwkwkwVk', 'kVVVVVVVVVVk', 'kkkkkkkkkkkk'],
   hamster: ['....kkkkk....', '..kk.....kk..', '.k.........k.', '.k.........k.', 'k...........k', 'k.....k.....k', 'k...........k', 'k...ookw....k', '.k.ooooow..k.', '.k..s..s...k.', '..kk.....kk..', '..k.kkkkk.k..', '.kk.......kk.', 'kkkkkkkkkkkkk'],
   attrapeReves: ['....k....', '..kkkkk..', '.k.l.l.k.', 'k.l.P.l.k', 'k..lPl..k', 'k.l.P.l.k', '.k.l.l.k.', '..kkkkk..', '.k..k..k.', '.P..y..C.', '.l..l..l.', 'll.ll.ll.', 'll.ll.ll.', '.l..l..l.'],
+  cible: Array.from({ length: 13 }, (_, y) => Array.from({ length: 13 }, (_, x) => { const d = Math.hypot(x - 6, y - 6); return d > 6.5 ? '.' : d > 5.6 ? 'k' : d < 1.2 ? 'o' : 'Pw'[Math.floor(d / 1.5) % 2]; }).join('')), // anneaux
+  panierChat: ['................', '................', '..k.k...........', '.kLkLk..kkkkk...', '.kLLLLkkLLLLLk..', 'kLkLkLLLLLLLLLk.', 'kLLsLLLLLLvLLLLk', '.kkLLLLLLLLvvvvk',
+    'kkkkkkkkkkkkkkkk', 'koOoOoOoOoOoOoOk', 'kOoOoOoOoOoOoOok', '.koOoOoOoOoOoOk.', '..kkkkkkkkkkkk..'],
+  boiteMusique: ['...........', '...........', '...........', 'kkkkkkkkkkk', 'krrrrsrrrrk', 'krbbbPbbbrk', 'krbbwwwbbrk', 'krrrrsrrrrk', 'kkkkkokkkkk', 'kPPPPPPPPPk', 'kPoooooooPk', 'kPPPPPPPPPk', 'kPPPPoPPPPk', 'kkkkkkkkkkk'],
   metronome: ['....k....', '...kVk...', '...kVk...', '..kVVVk..', '..kVVVk..', '..kVVVk..', '.kVVVVVk.', '.kVVVVVk.', '.kVVVVVk.', 'kVVVVVVVk', 'kOOOOOOOk', 'kkkkkkkkk'],
   bouilloire: ['....kk.....', '...kkkk....', '..kCCCCk...', '.kCbCCCCk.k', '.kCbCCCCkkk', '.kCCCCCCkk.', '.kCCCCCCk..', '..kkkkkk...'],
   consoleTv: ['..k.......k...', '...k.....k....', '....k...k.....', '.kkkkkkkkkkkk.', 'kVVVVVVVVVVVVk', 'kVkkkkkkkkkVVk', 'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk',
@@ -1564,6 +1568,28 @@ const PXANIM = {
     (run && f % 2 ? [5, 6] : [4, 7]).forEach(x => g.p(x, 9, '#E8943A'));
     if (!run) { g.p(6, 7, '#FFC46B'); g.p(9, 2 + (f >> 3) % 2, '#8E5BB5'); } // yeux fermés, un petit z
   } },
+  cible: { w: 16, h: 15, draw(g, f) { // une fléchette par pomodoro fini aujourd'hui (6 au plus) ; la dernière tremble à la fin d'une phase
+    g.spr('cible', 0, 2);
+    const n = Math.min(6, dayStats().pomos), day = +today().replace(/-/g, '');
+    for (let i = 0; i < n; i++) {
+      const a = hash2(i, day) % 628 / 100, r = hash2(i, day + 1) % 5, x = 6 + Math.round(Math.cos(a) * r), y = 8 + Math.round(Math.sin(a) * r), w = i === n - 1 && Date.now() - phaseAt < 3000 ? f % 2 : 0;
+      g.p(x, y, '#150B31'); g.p(x + 1, y - 1 - w, '#2D1A62'); g.p(x + 2, y - 2, '#4FE3FF'); g.p(x + 3, y - 2 - w, '#4FE3FF'); g.p(x + 2, y - 3, '#4FE3FF');
+    }
+  } },
+  panierChat: { w: 16, h: 13, draw(g, f) { // le chat dort roulé en boule pendant le travail (et quand rien ne tourne), il se réveille pendant les pauses
+    if (!onBreak()) { g.spr('panierChat', 0, 0); if ((f >> 4) % 2) g.p(1, 1, '#8E5BB5'); else g.p(2, 0, '#8E5BB5'); return; } // un petit z qui monte
+    SPR.panierChat.slice(8).forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(i, 8 + j, PXC[ch])));
+    g.line(11, 7, 13, 5 + Math.round(Math.sin(f * .3)), '#8E5BB5'); // la queue
+    const yeux = f % 24 < 2 ? 'L' : 'g';
+    ['.k...k.', 'kLk.kLk', 'kLLLLLk', `k${yeux}LL${yeux}Lk`, 'kLLsLLk', '.kLLLk.', 'kLLLLLk', 'kLLLLLk'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(4 + i, j, PXC[ch])));
+  } },
+  boiteMusique: { w: 11, h: 14, draw(g, f) { // quand un son d'ambiance joue, la danseuse tourne et des notes s'envolent
+    g.spr('boiteMusique', 0, 0);
+    if (!Object.values(S.vol).some(v => v > 0)) return;
+    if ((f >> 1) % 2) { g.p(3, 5, '#FFE3D3'); g.p(7, 5, '#FFE3D3'); } // bras ouverts, de face
+    else { g.rect(4, 6, 3, 1, '#BFF6FF'); g.p(5, 6, '#FFF7FE'); g.p(6, 4, '#FFE3D3'); } // de profil, un bras levé
+    note(g, 8, f, 0);
+  } },
   attrapeReves: { w: 13, h: 14, draw(g, f) { // les plumes se balancent doucement
     SPR.attrapeReves.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(2 + i + (j >= 9 ? Math.round(Math.sin(f * .15 + (i / 3 | 0) * 1.3) * (j - 8) * .3) : 0), j, PXC[ch])));
   } },
@@ -1863,6 +1889,9 @@ const DECOR = {
   machineEcrire: { spot: 'bureau', name: 'Machine à écrire', icon: 'machineEcrire', price: 150, html: desk(pxa('machineEcrire')) },
   hamster:     { spot: 'solD', name: 'Roue de hamster', icon: 'hamster', price: 170, html: spa('hamster', 'right:18.5%;bottom:24px') },
   attrapeReves:{ spot: 'plafond', name: 'Attrape-rêves', icon: 'attrapeReves', price: 110, html: `<span class="d hang">${pxa('attrapeReves')}</span>` },
+  cible:       { spot: 'murD', name: 'Cible de fléchettes', icon: 'cible', price: 140, html: spa('cible', 'right:6%;top:30%') },
+  panierChat:  { spot: 'solG', name: 'Panier du chat', icon: 'panierChat', price: 180, html: spa('panierChat', 'left:23%;bottom:20px') },
+  boiteMusique:{ spot: 'rebord', name: 'Boîte à musique', icon: 'boiteMusique', price: 130, html: spa('boiteMusique', sillL()) },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
   tapisArc:    { name: 'Tapis arc-en-ciel', price: 150, rug: 'arcEnCiel' },
