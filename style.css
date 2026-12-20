@@ -537,8 +537,9 @@ body.night .memo-bar { border-color: #4B1A72; box-shadow: 0 0 8px rgba(79, 227, 
 .game-star svg { filter: drop-shadow(0 0 4px #FFC46B); }
 .game-pet { position: absolute; bottom: 4px; left: 50%; width: 76px; translate: -50% 0; filter: drop-shadow(0 0 8px #FF4FD8); }
 .game-pet svg { width: 100%; height: auto; }
-.game-pick { gap: .4rem; margin: .3rem 0 0; }
-.game-pick .btn { flex: 1; padding-inline: .4rem; }
+.game-pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem; margin: .3rem 0 0; } /* 5 jeux : 3 en haut, 2 en bas */
+.game-pick .btn { grid-column: span 2; padding-inline: .4rem; }
+.game-pick .btn:nth-child(n + 4) { grid-column: span 3; }
 .game-info { min-height: 1.4em; }
 /* Paires : 12 cartes au dos en damier violet, face claire ; paire trouvée = halo magenta */
 .game.cards { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; cursor: default; }
@@ -562,7 +563,19 @@ body.night .memo-bar { border-color: #4B1A72; box-shadow: 0 0 8px rgba(79, 227, 
 .maze-goal svg, .maze-pet svg { display: block; width: 100%; height: 100%; }
 :is(body.night, body.semi) .maze { background: #110927; }
 :is(body.night, body.semi) .maze .w { background: #4FE3FF; box-shadow: 0 0 4px #4FE3FF; }
-@media (prefers-reduced-motion: reduce) { .game-star svg, .game-pet, .game-aim { filter: none; } .game-bubble { transition: none; } }
+/* Suite lumineuse : 4 dalles pixel éteintes (couleur mêlée au violet), allumées = couleur pleine et halo néon */
+.game.suite { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 54px; cursor: default; }
+/* couleurs fixes, pas les variables du thème : les 4 dalles doivent rester différentes avec chaque thème */
+.suite-tile { --c: #FF4FD8; position: relative; padding: 0; cursor: pointer; border: 3px solid #2D1A62;
+  background: color-mix(in srgb, var(--c) 35%, #241050); box-shadow: inset 4px 4px 0 rgba(255, 255, 255, .18), inset -4px -4px 0 rgba(17, 9, 39, .45);
+  transition: background .1s, box-shadow .1s, scale .1s; }
+.suite-tile:nth-child(2) { --c: #4FE3FF; } .suite-tile:nth-child(3) { --c: #FFC46B; } .suite-tile:nth-child(4) { --c: #4FE3B0; }
+.suite-tile b { position: absolute; top: 4px; left: 7px; font-size: .8rem; color: #FBE9FF; opacity: .7; }
+.suite-tile.on { background: var(--c); scale: 1.04; box-shadow: inset 4px 4px 0 rgba(255, 255, 255, .55), 0 0 18px var(--c), 0 0 4px var(--c); }
+.suite-tile.on b { color: #2D1A62; }
+.suite-tile:focus-visible { outline: 3px solid #FBE9FF; outline-offset: 2px; }
+:is(body.night, body.semi) .suite-tile { border-color: #7A2380; }
+@media (prefers-reduced-motion: reduce) { .game-star svg, .game-pet, .game-aim { filter: none; } .game-bubble, .suite-tile { transition: none; } .suite-tile.on { scale: none; } }
 #deckDlg h2 { padding-right: 2.4rem; }
 .deck-close {
   position: absolute; top: .9rem; right: .9rem; width: 2rem; height: 2rem; border-radius: 50%;
