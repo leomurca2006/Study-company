@@ -71,7 +71,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Vue Patinoire** ⛸️ (350 🪙) : des patineurs à écharpe colorée tournent sur une piste ovale, plus nombreux et plus vite pendant les pauses ; sapins enneigés derrière ; la nuit, une guirlande clignote au-dessus de la glace.
 - **Machine à pop-corn** (sol à droite, 170 🪙) : pendant les pauses, le maïs éclate et saute dans la vitrine ; la nuit, son enseigne s'allume.
 
-## Lot 14
+## Lot 14 — commit 8c6f16f
 - **Chambre Pied-de-poule** (350 🪙) : le motif tissé en dents de chien, lilas doux le jour, violet la nuit avec un parquet à joints magenta.
 - **Vue Dirigeables** 🎈 (400 🪙) : des dirigeables rayés dérivent au-dessus d'une mer de nuages, un de plus pendant les pauses, l'hélice tourne ; la nuit, hublots allumés et feu de position qui clignote.
 - **Boulier** (bureau, 120 🪙) : une perle glisse à droite par pomodoro du jour (20 au plus) ; pendant le travail, la prochaine frémit.
