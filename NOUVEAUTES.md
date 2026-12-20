@@ -164,3 +164,14 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Moulin à eau** (vue, 450 🪙) : la roue tourne (plus vite au travail) et l'eau ruisselle ; un canard le jour, une libellule en pause ; une barque ou une feuille passe toutes les 30 s et à chaque fin de phase ; fenêtre allumée et lucioles la nuit.
 - **Cour d'école** (vue, 400 🪙) : horloge à l'heure réelle ; en pause les enfants sautent à la corde et jouent à la marelle, au travail un seul lit sur le banc ; la cloche sonne toutes les 30 s et à chaque fin de phase ; la nuit, cour vide et une seule fenêtre allumée.
 
+## Lot 29 (3 agents en parallèle)
+
+- **Kaléidoscope** (chambre, 400 🪙) : des rosaces d'éclats colorés en miroir ; éclats néon la nuit.
+- **Mur en osier tressé** (chambre, 350 🪙) : osier couleur miel tressé dessus-dessous, sol en jonc de mer ; reflets ambre la nuit.
+- **Lavis d'aquarelle** (chambre, 350 🪙) : grandes taches d'aquarelle douces, coulures et éclaboussures ; bords néon la nuit.
+- **Vignoble** (vue, 400 🪙) : un tracteur et sa remorque de raisin passent toutes les 30 s et à chaque fin de phase ; en pause, des vendangeurs cueillent et portent leur hotte au mas ; mas éclairé et lucioles la nuit.
+- **Ruines antiques** (vue, 450 🪙) : un lézard se dore et file à chaque fin de phase ; papillons en pause ; des cailloux tombent de la colonne toutes les 30 s ; une chouette aux yeux brillants la nuit.
+- **Oiseau buveur** (déco bureau, 150 🪙) : pendant le travail, il bascule pour boire toutes les 6 s.
+- **Cube casse-tête** (déco bureau, 130 🪙) : mélangé chaque matin, un peu plus résolu à chaque pomodoro (faces unies à 6) ; une rangée tourne à chaque fin de phase.
+- **Lampe de sel** (déco rebord, 160 🪙) : sa lumière respire doucement, plus fort en pause ; halo rose-ambre la nuit.
+
