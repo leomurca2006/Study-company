@@ -972,6 +972,11 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   coudre: ['....kkkkkkkk....', '...kPPPPPPPPk...', '..kPPkkkkkkPPk..', '..kPk......kPk..', '..kPk......kPk..', '..kPk......kPk..', 'kkkPkkkkkkkkPkkk', 'kwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkk'],
   echecs: ['..............', '..kk......kk..', '..kk......kk..', '.kkkk....kwwk.', '..............', 'kkkkkkkkkkkkkk', 'kwwPPwwPPwwPPk', 'kPPwwPPwwPPwwk', 'kwwPPwwPPwwPPk', 'kPPwwPPwwPPwwk', 'kkkkkkkkkkkkkk'],
   prisme: ['...k...', '..kck..', '.kcwck.', '.kccck.', 'kcccCck', 'kkkkkkk'],
+  horlogePalettes: ['kkkkkkkkkkkkkkkkkkkkkkk', 'kLLLLLLLLLLLLLLLLLLLLLk', 'kLuuuuuuuuuLuuuuuuuuuLk', 'kLuuwuuwwwuLuwwwuwwwuLk', 'kLuwwuuwuwukuuuwuwuuuLk', 'kLLKwKKwKwLLLwwwKwwwLLk',
+    'kLKKwKKwKwKkKwKKKKKwKLk', 'kLKwwwKwwwKLKwwwKwwwKLk', 'kLKKKKKKKKKLKKKKKKKKKLk', 'kLLLLLLLLLLLLLLLLLLLLLk', 'kkkkkkkkkkkkkkkkkkkkkkk', '..kk...............kk..'], // 10:25
+  distributeur: ['.....kkk.....', '....kPPPk....', '....kkkkk....', '...kbwbbbk...', '..kCwoogCCk..', '.kowoopggopk.', '.kppgCCpgpok.', '.kpgpppoCopk.', '.koggCCoCpCk.', '.kCopCpggpok.', '..kgpogopok..', '...kgpopgk...',
+    '...kkkkkkk...', '..kPPPPPPPk..', '..kkkkkkkkk..', '.krPPPPPPPPk.', '.krPPkkkPPPk.', '.krPkLlLkPPk.', '.krPPkkkPPPk.', '.krPkKKKkPPk.', '.krPkKKKkPPk.', '.kkkkkkkkkkk.', '..kk.....kk..'], // bonbons : C o g p (seulement dans le globe)
+  tortue: ['...kkkkkk.....', '..khgGgGgk....', '.khgGgGgGgk...', '.kgGgGgGgGk.yy', 'kGGGGGGGGGGyKy', '.kkkkkkkkkk.oo', '..oo....oo....'], // tête : colonnes 11 à 13
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1083,6 +1088,9 @@ function pxCtx(cv) { // petites fonctions de dessin au pixel sur un canvas
   };
 }
 const cellsOf = (name, letters) => SPR[name].flatMap((r, y) => [...r].map((ch, x) => letters.includes(ch) ? [x, y] : null).filter(Boolean));
+const DIGITS3 = '75557 26227 71747 71317 55711 74717 74757 71111 75757 75717'.split(' '); // chiffres 0 à 9 en 3 × 5 (une ligne = 3 bits, 4 = à gauche), horloge à palettes
+console.assert(DIGITS3.length === 10 && new Set(DIGITS3).size === 10 && DIGITS3.every(d => /^[0-7]{5}$/.test(d)), 'chiffres de l\'horloge à palettes');
+const BONBONS = cellsOf('distributeur', 'Cogp').sort((a, b) => b[1] - Math.abs(b[0] - 6) * .4 - (a[1] - Math.abs(a[0] - 6) * .4)); // distributeur : du fond du globe vers le haut, en tas
 const note = (g, x, f, k) => { // note de musique qui monte en ondulant et pâlit en haut
   const t = (f + k * 6) % 12;
   NOTE.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(x + i + Math.round(Math.sin((f + k * 3) * .5)), j - (t >> 1) + 2, t < 8 ? '#FF4FD8' : '#F4B5E8')));
@@ -1900,6 +1908,33 @@ const PXANIM = {
       if (onBreak() && i === f % 4) { const t = 1 + (f >> 2) % 13; g.p(13 - t, Math.round(10 - t * (.25 + i * .1 + tilt)), '#FFF7FE'); }
     });
   } },
+  horlogePalettes: { w: 23, h: 12, draw(g, f, n) { // la vraie heure ; quand la minute change, sa palette bascule en 3 images (celle des heures aussi si besoin) ; chiffres ambrés la nuit
+    const d = new Date(), av = new Date(d - 60000), ms = d.getSeconds() * 1000 + d.getMilliseconds(), bord = n ? '#7A2380' : '#C9A6E4', ink = n ? '#FFC46B' : '#FFF7FE';
+    g.rect(0, 0, 23, 11, LINE); g.rect(1, 1, 21, 9, bord); g.rect(2, 11, 2, 1, LINE); g.rect(19, 11, 2, 1, LINE); // le boîtier et ses pieds
+    [[2, d.getHours(), av.getHours()], [12, d.getMinutes(), av.getMinutes()]].forEach(([x, v, o]) => {
+      const s = v === o || ms >= 375 ? 3 : ms / 125 | 0, nv = String(v).padStart(2, '0'), ov = String(o).padStart(2, '0'); // s = image de la bascule (3 = au repos)
+      g.rect(x, 2, 9, 3, s ? '#4B1A72' : '#74449B'); g.rect(x, 5, 9, 4, s === 2 ? '#74449B' : '#150B31'); g.p(x, 5, bord); g.p(x + 8, 5, bord); // la palette qui tombe est éclairée ; encoches de la charnière
+      for (let k = 0; k < 2; k++) for (let j = s ? 0 : 2; j < 5; j++) { const c = (j < 2 || s >= 2 ? nv : ov)[k]; for (let i = 0; i < 3; i++) if (DIGITS3[c][j] & (4 >> i)) g.p(x + 1 + k * 4 + i, 3 + j, ink); }
+      if (s === 1) g.rect(x - 1, 5, 11, 1, n ? '#FFD99A' : '#D9BDEE'); // la palette à l'horizontale
+    });
+    if (d.getSeconds() % 2 === 0) { g.p(11, 4, n ? '#FF4FD8' : LINE); g.p(11, 6, n ? '#FF4FD8' : LINE); } // les deux-points clignotent chaque seconde
+  } },
+  distributeur: { w: 13, h: 23, draw(g, f, n) { // à chaque fin de phase, la molette tourne et une boule tombe dans la trappe ; le globe se vide un peu à chaque pomodoro du jour
+    const verre = n ? '#4B1A72' : '#BFF6FF', dt = Date.now() - phaseAt;
+    g.spr('distributeur', 0, 0, { b: verre, C: verre, o: verre, g: verre, p: verre, w: n ? '#8FF0FF' : '#FFF7FE', ...(dt < 600 && f % 2 ? { L: '#FFF7FE', l: '#C9A6E4' } : {}) });
+    BONBONS.slice(0, Math.max(12, BONBONS.length - 5 * dayStats().pomos)).forEach(([x, y]) => g.p(x, y, PXC[SPR.distributeur[y][x]]));
+    if (dt >= 600 && dt < 8000) { g.rect(5, 19, 2, dt < 850 ? 1 : 2, PXC['Cogp'[dayStats().pomos % 4]]); if (dt >= 850) g.p(5, 19, '#FFF7FE'); } // la boule dans la trappe
+  } },
+  tortue: { w: 23, h: 14, draw(g, f, n) { // pendant les pauses, elle avance jusqu'à sa feuille, la grignote puis revient ; la nuit, elle rentre la tête et dort ; sinon elle reste tranquille
+    const pause = onBreak(), u = f % 160, back = pause && u >= 112, x = 3 + (!pause ? 0 : u < 48 ? u >> 4 : back ? 2 - ((u - 112) >> 4) : 3); // x = bord gauche de la carapace
+    const walk = pause && (u < 48 || back), dort = n && !pause, P = (i, j, c) => g.p(back ? x + 10 - i : x + i, (dort ? 8 : 7) + j, c); // back : tournée vers la gauche
+    if (pause) ['..g', '.gG', 'gG.'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(20 + i, 11 + j, PXC[ch]))); // la feuille
+    SPR.tortue.slice(0, 6).forEach((r, j) => [...r.slice(0, 11)].forEach((ch, i) => ch !== '.' && P(i, j, PXC[ch]))); // la carapace
+    if (dort) { const t = (f >> 3) % 6; if (t < 4) ['ccccc', '...c.', '..c..', '.c...', 'ccccc'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(12 + i, 3 - t + j, '#4FE3FF'))); return; } // tête rentrée, un petit z
+    const a = walk && (f >> 2) % 2 ? 1 : 0, b = pause && !walk && (f >> 2) % 2 ? 1 : 0; // les pattes qui avancent, la tête qui croque
+    [2 + a, 3 + a, 8 - a, 9 - a].forEach(i => P(i, 6, PXC.o));
+    P(11, 4 + b, PXC.y); SPR.tortue.slice(3, 6).forEach((r, j) => [...r.slice(11)].forEach((ch, i) => ch !== '.' && P(11 + i + b, 3 + j + b, ch === 'K' && f % 48 > 45 ? PXC.y : PXC[ch])));
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2247,6 +2282,9 @@ const DECOR = {
   microscope:  { spot: 'bureau', name: 'Microscope', icon: 'microscope', price: 150, html: desk(pxa('microscope', 2)) },
   coudre:      { spot: 'bureau', name: 'Machine à coudre', icon: 'coudre', price: 160, html: desk(pxa('coudre', 2)) },
   echecs:      { spot: 'bureau', name: 'Échiquier', icon: 'echecs', price: 130, html: desk(pxa('echecs', 2)) },
+  horlogePalettes: { spot: 'bureau', name: 'Horloge à palettes', icon: 'horlogePalettes', price: 150, html: desk(`<span class="lit" style="--gy:50%;--gs:4.5em">${pxa('horlogePalettes', 2)}</span>`) }, // halo ambré la nuit
+  distributeur:{ spot: 'solD', name: 'Distributeur de bonbons', icon: 'distributeur', price: 180, html: spa('distributeur', 'right:14%;bottom:22px;--gy:30%', 3, 'lit') }, // halo autour du globe la nuit
+  tortue:      { spot: 'solG', name: 'Tortue', icon: 'tortue', price: 190, html: spa('tortue', 'left:20%;bottom:20px') },
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   lustre:      { spot: 'plafond', name: 'Lustre', icon: 'lustre', price: 200, html: `<span class="d hang">${pxa('lustre')}</span>` },
