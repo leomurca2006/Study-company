@@ -56,7 +56,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Vue Camping** 🏕️ (350 🪙) : une tente rayée et un feu de camp qui crépite, avec plus d'étincelles pendant les pauses ; fumée le jour ; la nuit, le feu éclaire autour de lui et la lanterne s'allume dans la tente.
 - **Toupie** (bureau, 100 🪙) : elle tourne pendant le travail et se couche sur le côté quand on s'arrête.
 
-## Lot 11
+## Lot 11 — commit b81fc7f
 - **Vue Verger** 🍎 (350 🪙) : une pomme tombe dans le panier à chaque fin de phase, et le panier garde une pomme par pomodoro du jour (8 au plus) ; des oiseaux passent le jour, plus pendant les pauses ; la nuit, une chouette cligne des yeux dans un pommier.
 - **Machine à bulles** (rebord, 120 🪙) : pendant les pauses, des bulles montent en se balançant.
 - **Radiateur** (bas du mur, 150 🪙) : l'air ondule au-dessus pendant le travail ; la nuit, ses ailettes rougeoient.
