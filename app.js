@@ -961,6 +961,7 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   radiateur: ['.kkkkkkkkkkkkkk.', 'kvkvkvkvkvkvkvkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kvkvkvkvkvkvkvkk', '.kkkkkkkkkkkkkk.', '.k............k.'],
   robot: ['....y.....', '....k.....', '.kkkkkkkk.', 'kVVVVVVVVk', 'kVccVVccVk', 'kVccVVccVk', 'kVVVVVVVVk', 'kVVkkkkVVk', '.kkkkkkkk.', '..kPPPPk..', '.kkPppPkk.', '..kPPPPk..', '..kk..kk..'],
   popcorn: ['..kkkkkkkk..', '.kPpPpPpPpk.', 'kPPPPPPPPPPk', 'kkkkkkkkkkkk', 'kcccccccccck', 'kcccccccccck', 'kcccccccccck', 'kcwwcccccwck', 'kwwwwcwwwwwk', 'kkkkkkkkkkkk', '.kPPPPPPPPk.', '.kPpppppPPk.', '.kPPPPPPPPk.', '.kkkkkkkkkk.', '.k........k.', 'kk........kk'],
+  boulier: ['kkkkkkkkkkkkkkk', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'kkkkkkkkkkkkkkk', '.k...........k.'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1729,6 +1730,22 @@ const PXANIM = {
     if (onBreak()) for (let k = 0; k < 6; k++) { const t = (f + k * 3) % 8, x = 2 + (k * 5 + (f >> 3)) % 8, y = 11 - Math.round(Math.sin(t / 8 * Math.PI) * 3); g.p(x, y, '#FFF7FE'); }
     if (onBreak() && f % 12 < 6) g.p(4 + f % 4, 2 + (f >> 1) % 2, '#FFF7FE'); // un grain qui s'échappe
   } },
+  dirigeables: { w: 96, h: 48, fill: true, draw(g, f, n) { // des dirigeables dérivent au-dessus des nuages (un de plus pendant les pauses) ; la nuit, leurs hublots s'allument
+    [[0, 9, 1], [45, 16, .7], [80, 6, .5]].slice(0, onBreak() ? 3 : 2).forEach(([x0, y, v], k) => {
+      const x = Math.round((x0 + f * v * .25) % 120) - 16, w = k === 2 ? 9 : 13, h = k === 2 ? 3 : 5;
+      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const q = ((i - w / 2 + .5) / (w / 2)) ** 2 + ((j - h / 2 + .5) / (h / 2)) ** 2; if (q <= 1.05) g.p(x + i, y + j, j === 0 || q > .75 ? '#FF4FD8' : (i >> 1) % 2 ? (n ? '#C9A6E4' : '#FBE9FF') : n ? '#7A2380' : '#FF8FE6'); }
+      g.p(x - 1, y + 1, n ? '#7A2380' : '#FF4FD8'); g.p(x - 1, y + h - 2, n ? '#7A2380' : '#FF4FD8'); g.p(x - 2, y + (h >> 1) + (f % 2 ? 0 : -1), '#C9A6E4'); // les ailerons, l'hélice qui tourne
+      g.rect(x + (w >> 1) - 2, y + h, 4, 2, n ? '#201246' : '#8E5BB5'); g.p(x + (w >> 1) - 1, y + h, n ? '#FFC46B' : '#BFF6FF'); g.p(x + (w >> 1) + 1, y + h, n ? '#FFC46B' : '#BFF6FF'); // la nacelle et ses hublots
+      if (n && (f + k * 4) % 10 < 2) g.p(x + w, y + (h >> 1), '#4FE3FF'); // feu de position
+    });
+  } },
+  boulier: { w: 15, h: 11, draw(g, f) { // une perle glisse à droite par pomodoro du jour (20 au plus) ; pendant le travail, la suivante frémit
+    g.spr('boulier', 0, 0);
+    const done = Math.min(20, dayStats().pomos), cols = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'];
+    for (let r = 0; r < 4; r++) { const y = 2 + r * 2, k = Math.max(0, Math.min(5, done - r * 5)); g.rect(1, y, 13, 1, '#C9A6E4');
+      for (let i = 0; i < 5; i++) { const right = i >= 5 - k, next = studying() && done < 20 && r === Math.floor(done / 5) && i === 4 - k && f % 4 < 2;
+        g.rect(right ? 14 - (5 - i) * 2 : 1 + i * 2 + (next ? 1 : 0), y, 2, 1, cols[r]); } }
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2069,6 +2086,7 @@ const DECOR = {
   bulles:      { spot: 'rebord', name: 'Machine à bulles', icon: 'bulles', price: 120, html: spa('bulles', sillL(), 2) },
   radiateur:   { spot: 'murBas', name: 'Radiateur', icon: 'radiateur', price: 150, html: spa('radiateur', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)') }, // même place que la cheminée et le bocal
   robot:       { spot: 'bureau', name: 'Petit robot', icon: 'robot', price: 160, html: desk(pxa('robot', 2)) },
+  boulier:     { spot: 'bureau', name: 'Boulier', icon: 'boulier', price: 120, html: desk(pxa('boulier', 2)) },
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   cage:        { spot: 'plafond', name: 'Cage à oiseau', icon: 'cage', price: 150, html: `<span class="d hang">${pxa('cage')}</span>` },
@@ -2205,6 +2223,7 @@ const ROOMS = {
   damasse: { name: 'Damassé', price: 450, desc: 'Un papier peint baroque ton sur ton, motifs lilas le jour et violets la nuit' },
   metro: { name: 'Station de métro', price: 350, desc: 'Des carreaux biseautés, une frise colorée et un quai ; frise néon la nuit' },
   mariniere: { name: 'Marinière', price: 300, desc: 'Des rayures de marin cyan sur fond blanc ; rayures néon la nuit' },
+  piedDePoule: { name: 'Pied-de-poule', price: 350, desc: 'Le motif tissé en dents de chien, lilas le jour, violet et magenta la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2508,6 +2527,10 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       return y % 3 === 0 && xx < 15 - hash2(c, y) % 5 ? (n ? '#35206F' : '#D9BDEE') : bg;
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
+  }),
+  piedDePoule: n => ({ // un carré plein, un carré vide, et des dents en diagonale dans les deux autres
+    wall: pxTile(8, 8, (x, y) => (x < 4 && y < 4) || (!(x >= 4 && y >= 4) && (x - y + 8) % 4 < 2) ? (n ? '#35206F' : '#E7CFF5') : n ? '#201246' : '#FBE9FF'),
+    floor: boards(6, n ? '#241050' : '#E7CFF5', n ? '#FF4FD8' : '#8E5BB5'), plinthe: n ? '#FF4FD8' : '#8E5BB5', glow: n && 'rgba(255, 79, 216, .4)',
   }),
   mariniere: n => ({ // rayures horizontales de marinière, de petits points entre les bandes
     wall: pxTile(16, 12, (x, y) => y % 12 < 4 ? (n ? (y % 12 === 0 ? '#4FE3FF' : '#35206F') : y % 12 === 0 ? '#BFF6FF' : '#8FF0FF') : y % 12 === 6 && x % 4 === 0 ? (n ? '#2D1A62' : '#FBE9FF') : n ? '#241050' : '#FFF7FE'),
@@ -3065,6 +3088,13 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 12 ? '#110927' : '#241050';
     return y < 10 ? '#BFF6FF' : y < 20 ? '#D9F7FF' : '#E7CFF5';
   },
+  dirigeables: n => (x, y) => { // un ciel en bandes, des toits lointains sous une mer de nuages (les dirigeables : PXANIM.dirigeables)
+    const c = 30 + Math.round(Math.sin(x * .25) * 1.5 + Math.sin(x * .09) * 2);
+    if (y >= c) return y === c ? (n ? '#7A2380' : '#FFF7FE') : hash2(x >> 2, y >> 1) % 5 === 0 ? (n ? '#2D1A62' : '#E7CFF5') : n ? '#35206F' : '#FBE9FF'; // les nuages
+    const b = 26 - hash2(x >> 2, 9) % 5; if (y >= b) return (x % 3 === 1 && y > b + 1 && hash2(x, y) % 2) ? (n ? '#FFC46B' : '#BFF6FF') : n ? '#201246' : '#D9BDEE'; // les toits qui dépassent
+    if (n) return hash2(x, y) % 39 === 0 ? '#FFF7FE' : y < 10 ? '#110927' : y < 20 ? '#241050' : '#4B1A72';
+    return y < 8 ? '#8FF0FF' : y < 16 ? '#BFF6FF' : y < 22 ? '#D9F7FF' : '#F4B5E8';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -3194,6 +3224,7 @@ const VIEWS = {
   savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
   ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
+  dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
   patinoire: { name: 'Patinoire', icon: '⛸️', price: 350, desc: 'Des patineurs tournent sur la glace, plus nombreux pendant les pauses ; une guirlande la nuit' },
   verger: { name: 'Verger', icon: '🍎', price: 350, desc: 'Une pomme tombe dans le panier à chaque fin de phase ; une chouette veille la nuit' },
   camping: { name: 'Camping', icon: '🏕️', price: 350, desc: 'Une tente et un feu de camp qui crépite, la lanterne s’allume la nuit' },
