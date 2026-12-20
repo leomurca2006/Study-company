@@ -999,6 +999,15 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
     'L.....L.vvbvv.....', 'L.....L.v.b.v.....', 'LcccccL.v.P.v.....', 'LcccccL.vPPPv.....', 'LcccccLvPwPPPv....', 'LcccccLvPPPPPv....', 'LcccccLv.PPP.v....', 'LLLLLLLvv....vv...'],
   cubeCasseTete: Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => { const c = cubeAt(x, y); return !c ? '.' : c.line ? 'k' : (c.a + c.b * 2 + c.fi) % 4 === 0 && !(c.a === 1 && c.b === 1) ? 'oLg'[c.fi] : 'wPC'[c.fi]; }).join('')), // mélangé (icône)
   lampeSel: ['....kk....', '..kkyrk...', '.kyyrrrk..', '.kyrryrrkk', 'kyrrryrrrk', 'kyrrrryrrk', 'krrrrrryk.', 'kyrrrrrrrk', 'krrrrrrrrk', '.krrrrrrk.', 'kkkkkkkkkk', 'kOOOOOOOOk', 'kOoOOOOoOk', 'kkkkkkkkkk'],
+  chateauCartes: Array.from({ length: 16 }, (_, y) => Array.from({ length: 24 }, (_, x) => { // 4 étages de cartes en A (4, 3, 2, 1), une carte à plat entre deux étages ; dos rayés p/c
+    const st = (15 - y) >> 2, w = (15 - y) % 4, n = 4 - st, u = x - 3 * st;
+    if (u < 0 || u >= 6 * n) return '.';
+    if (w === 3) return st < 3 && u >= 1 && u <= 6 * n - 2 ? 'k' : '.';
+    const r = 2 - w, i = u % 6, out = i === 2 - r || i === 3 + r;
+    return i === 2 - r || i === 3 - r || i === 2 + r || i === 3 + r ? ((r + (out ? 0 : 1)) % 2 ? 'p' : 'c') : '.';
+  }).join('')),
+  diffuseur: ['...kKk...', '..kwwlk..', '.kwwwwlk.', '.kwwwwlk.', 'kwwwwwwlk', 'kwwyyywlk', 'kwyyyyylk', 'kwwyyywlk', '.kwwwwlk.', 'kOOOOOOOk', 'kkkkkkkkk'],
+  marionnette: ['.......O.......', '...OOOOOOOOO...', '...v...O...v...', '...v...v...v...', '...v..PPP..v...', '...v..ooo..v...', '...v.okoko.v...', '...v.pooop.v...', '...v.OCCCO.v...', '...vO.PPP.Ov...', '...o..PoP..o...', '......PPP......', '......O.O......', '......O.O......', '......O.O......', '.....kk.kk.....'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -2378,6 +2387,39 @@ const PXANIM = {
       else if (ch !== '.') g.p(i, j, PXC[ch]);
     }));
   } },
+  chateauCartes: { w: 24, h: 16, draw(g, f, n) { // un étage de plus par pomodoro du jour (4 au plus) ; le sommet tremble un peu pendant le travail et vacille 2 s après une fin de phase ; néon la nuit
+    const L = Math.min(4, 1 + dayStats().pomos), y0 = 17 - 4 * L;
+    const dx = Date.now() - phaseAt < 2000 ? [1, 0, -1, 0][f % 4] : studying() && f % 12 < 2 ? 1 - 2 * (f % 2) : 0;
+    const C = n ? { p: '#FF4FD8', c: '#4FE3FF', k: '#E7CFF5' } : { p: '#FF4FD8', c: '#4FE3FF', k: LINE };
+    SPR.chateauCartes.forEach((r, j) => j >= y0 && [...r].forEach((ch, i) => ch !== '.' && g.p(i + (j < y0 + 2 ? dx : 0), j, C[ch])));
+    if (n) for (let s = 0; s < L; s++) for (let a = 0; a < 4 - s; a++) g.p(3 * s + 6 * a + 2 + (s === L - 1 ? dx : 0), 13 - 4 * s, '#FFF7FE'); // reflet au sommet de chaque A
+  } },
+  diffuseur: { w: 12, h: 24, draw(g, f, n) { // des volutes de brume montent (plus pendant les pauses) ; la nuit, la lumière intérieure passe du magenta au cyan puis à l'ambre
+    const C = ['#FF4FD8', '#4FE3FF', '#FFC46B'], u = f / 40 % 3, light = mixHex(C[u | 0], C[(u | 0) + 1 - (u >= 2 ? 3 : 0)], u % 1);
+    const k = onBreak() ? 6 : 3, P = 32;
+    for (let i = 0; i < k; i++) {
+      const t = (f + i * P / k) % P, y = 13 - t * .4, x = 5 + Math.sin(t * .25 + i * 2) * (1 + t / 12);
+      g.rect(x, y, t > 8 ? 2 : 1, t > 18 ? 2 : 1, mixHex(n ? light : '#C9A6E4', n ? '#4B1A72' : '#E7CFF5', t / P));
+    }
+    g.spr('diffuseur', 1, 13, { y: n ? light : PXC.l });
+    if (n) { g.p(4, 19, mixHex(light, '#FFF7FE', .5)); document.querySelectorAll('canvas[data-anim="diffuseur"]').forEach(cv => cv.parentNode.style.setProperty('--gc', light + 'A0')); } // halo de la couleur du moment
+  } },
+  marionnette: { w: 15, h: 16, draw(g, f, n) { // elle pend pendant le travail (légère oscillation), danse pendant les pauses, salue après une fin de phase ; fils cyan la nuit
+    const sal = Date.now() - phaseAt < 3000, dance = !sal && onBreak(), q = (f >> 1) % 4;
+    const dx = sal || dance ? 0 : Math.round(Math.sin(f * .08) * .7), dy = dance && q % 2 ? -1 : 0, t = dance ? [1, 0, -1, 0][q] : 0;
+    const wood = '#E8943A', fil = n ? mixHex('#4FE3FF', '#7A2380', .25) : '#8E5BB5';
+    const hl = dance && (q === 0 || q === 3) ? [4, 6] : sal ? [6, 10] : [3, 10], hr = dance && q >= 2 ? [10, 6] : sal ? [11 + (f >> 1) % 2, 5] : [11, 10];
+    const fl = dance && q === 0 ? [4, 14] : [6, 15], fr = dance && q === 2 ? [10, 14] : [8, 15], b = sal ? 1 : 0, X = x => x + dx, Y = y => y + dy;
+    g.line(3, 1 + t, X(hl[0]), Y(hl[1]), fil); g.line(11, 1 - t, X(hr[0]), Y(hr[1]), fil); g.line(7, 2, X(7), Y(3 + b), fil);
+    g.line(3, 1 + t, 11, 1 - t, wood); g.rect(7, 0, 1, 3, wood);
+    [[6, fl], [8, fr]].forEach(([hx, [fx, fy]]) => { g.line(X(hx), Y(12), X(fx), Y(fy - 1), wood); g.rect(X(fx) - (fx < 7 ? 1 : 0), Y(fy), 2, 1, n ? '#7A2380' : LINE); });
+    g.line(X(5), Y(8), X(hl[0]), Y(hl[1]), wood); g.line(X(9), Y(8), X(hr[0]), Y(hr[1]), wood);
+    g.p(X(hl[0]), Y(hl[1]), '#FFC46B'); g.p(X(hr[0]), Y(hr[1]), '#FFC46B');
+    g.rect(X(6), Y(8), 3, 4, '#FF4FD8'); g.rect(X(6), Y(8), 3, 1, '#4FE3FF'); g.p(X(7), Y(10), '#FFC46B');
+    g.rect(X(6), Y(4 + b), 3, 1, '#FF4FD8'); g.rect(X(6), Y(5 + b), 3, 3, '#FFC46B'); g.rect(X(5), Y(6 + b), 5, 1, '#FFC46B');
+    g.p(X(6), Y(6 + b), LINE); g.p(X(8), Y(6 + b), LINE); g.p(X(5), Y(7 + b), '#FF8FE6'); g.p(X(9), Y(7 + b), '#FF8FE6');
+    if (dance || sal) g.p(X(7), Y(7 + b), '#FF8FE6'); // sourire
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2734,6 +2776,9 @@ const DECOR = {
   oiseauBuveur: { spot: 'bureau', name: 'Oiseau buveur', icon: 'oiseauBuveur', price: 150, html: desk(`<span class="lit fish" style="--gy:40%;--gs:4em">${pxa('oiseauBuveur', 2)}</span>`) }, // petit halo cyan la nuit
   cubeCasseTete: { spot: 'bureau', name: 'Cube casse-tête', icon: 'cubeCasseTete', price: 130, html: desk(pxa('cubeCasseTete', 2)) },
   lampeSel:    { spot: 'rebord', name: 'Lampe de sel', icon: 'lampeSel', price: 160, html: spa('lampeSel', `${sillL()};--gs:6em;--gy:45%;--gc:rgba(255, 170, 160, .55);--gl:#FFC46B`, 2, 'lit') }, // halo ambre-rose la nuit
+  chateauCartes: { spot: 'bureau', name: 'Château de cartes', icon: 'chateauCartes', price: 170, html: desk(`<span class="lit fish" style="--gy:55%;--gs:5em">${pxa('chateauCartes', 2)}</span>`) }, // petit halo cyan la nuit
+  diffuseur:   { spot: 'rebord', name: "Diffuseur d'huiles", icon: 'diffuseur', price: 150, html: spa('diffuseur', `${sillL()};--gs:6em;--gy:48%;--gc:#FF4FD8A0;--gl:#FF4FD8`, 2, 'lit') }, // --gc suit la couleur de la lumière (PXANIM)
+  marionnette: { spot: 'plafond', name: 'Marionnette à fils', icon: 'marionnette', price: 180, html: `<span class="d hang">${pxa('marionnette')}</span>` },
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   lustre:      { spot: 'plafond', name: 'Lustre', icon: 'lustre', price: 200, html: `<span class="d hang">${pxa('lustre')}</span>` },
