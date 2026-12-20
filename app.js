@@ -1167,6 +1167,18 @@ const CHAT = { // vue Marché aux épices : tourné vers la droite ; k pelage, e
   assis2: ['....k.k', '....kek', '...kkk.', 't.kkkk.', 't.kkkk.', '.kkkkk.'],
 };
 console.assert(MARS_ROVER[0] > 13 && MARS_ROVER[1] + MARS_ROVER[2] + 6 < 56 && SOUK_LANTERNES.every(x => x + 3 < 56 && soukFil(x) + 7 < 21), 'vues Base martienne et Marché aux épices : à gauche de la bulle, hors du croisillon');
+const MOULIN_ROUE = [33, 26, 9], MOULIN_EAU = 37; // vue Moulin à eau : la roue (centre, rayon ; les aubes dépassent de 2), la surface de la rivière
+const CANARD = ['....hh.', '....heb', 'c...hh.', 'ccwwcc.', '.cccc..']; // vue Moulin à eau : tourné vers la droite ; h tête, e œil, b bec, c corps, w aile
+const BARQUE = ['.....hh.....', '.....rr.....', '....rrrr....', 'BBBBBBBBBBBB', '.bbbbbbbbbb.', '..bbbbbbbb..']; // vue Moulin à eau : h tête, r rameur, B plat-bord, b coque
+const FEUILLE = ['.lll.', 'lvvll', '.lll.', '...v.']; // vue Moulin à eau : la feuille qui dérive ; v nervure et queue
+const ENFANT = { // vue Cour d'école : c cheveux, h visage, a bras, S haut, j bas, l jambes, B livre
+  debout: ['.c.', '.h.', 'aSa', '.S.', '.j.', 'l.l'],
+  bras: ['aca', 'aha', '.S.', '.S.', '.j.', 'l.l'],
+  pied: ['.c.', '.h.', 'aSa', '.S.', '.j.', '.l.'],
+  assis: ['.c..', '.h..', 'BBS.', '.SS.', '.jjj', '...l'],
+};
+const ECOLE_MARELLE = [6, 10, 14, 18, 22, 26, 30, 34], ECOLE_FEN = [17, 23, 34, 40]; // vue Cour d'école : bords des cases de la marelle (y = 35 à 41 ; 4/5 et 7/8 doubles, puis le ciel), colonnes des fenêtres (rangées y = 16 et 24)
+console.assert(MOULIN_ROUE[0] + MOULIN_ROUE[2] + 3 < 56 && MOULIN_ROUE[1] + MOULIN_ROUE[2] + 2 >= MOULIN_EAU && MOULIN_ROUE[1] - MOULIN_ROUE[2] - 2 > 13 && ECOLE_MARELLE.at(-1) < 38, 'vues Moulin à eau et Cour d\'école : la roue trempe dans la rivière sous le bief, à gauche de la bulle');
 const FOURMIS = [[6, 1], [6, 4], [10, 4], [10, 7], [3, 7], [3, 10], [11, 10], [11, 12], [2, 12]].reduce((a, [x, y], i, l) => { if (i) { const [px, py] = l[i - 1]; for (let k = 1, n = Math.abs(x - px) + Math.abs(y - py); k <= n; k++) a.push([px + Math.sign(x - px) * k, py + Math.sign(y - py) * k]); } else a.push([x, y]); return a; }, []); // fourmilière : le tracé des galeries, case par case
 const ponTablier = x => x < 12 ? 8 + (12 - x) * 1.2 : x > 44 ? 8 + (x - 44) * 1.2 : 8 + 14 * (1 - ((x - 28) / 16) ** 2); // vue Pont : hauteur du câble porteur
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
@@ -2067,6 +2079,69 @@ const PXANIM = {
       if (tc >= 3 && tc < 5) dessin((f >> 2) % 2 ? CHAT.assis : CHAT.assis2, 30, 36, map); // il s'assoit au milieu et balance la queue
       else dessin((f >> 1) % 2 ? CHAT.a : CHAT.b, Math.round(tc < 3 ? -11 + tc / 3 * 37 : 26 + (tc - 5) / 6 * 78), 37, map);
     }
+  } },
+  moulinEau: { w: 96, h: 48, fill: true, draw(g, f, n) { // la roue tourne (plus vite pendant le travail), l'eau tombe des aubes et éclabousse ; un canard le jour, une libellule pendant les pauses ; une barque ou une feuille passe toutes les 30 s et à chaque fin de phase ; la nuit, fenêtre allumée, reflets de lune, lucioles
+    const dessin = (s, x, y, map, d = 1) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(d > 0 ? x + i : x + r.length - 1 - i, y + j, map[c])));
+    const [cx, cy, R] = MOULIN_ROUE, W = MOULIN_EAU, vite = studying(), eau = n ? '#8FF0FF' : '#FFF7FE', eau2 = '#4FE3FF', p = (x, y, c) => y < W && g.p(x, y, c);
+    if (n) {
+      for (let k = 0; k < 5; k++) if ((f + k * 7) % 20 < 10) g.p(26 + hash2(k, 71) % 20, 1 + hash2(k, 72) % 9, '#FFF7FE'); // les étoiles scintillent, au-dessus de la roue
+      g.halo(11, 20, 5, 'rgba(255, 196, 107, .25)'); // la fenêtre allumée
+      for (let k = 0; k < 5; k++) g.p(48 + hash2(k, f >> 1) % 5, W + 1 + hash2(k, (f >> 1) + 5) % 5, '#E7CFF5'); // le reflet de la lune
+    }
+    for (let x = 34; x < 96; x++) if ((x + f) % 6 === 0) g.p(x, 11, eau); // le courant dans le bief
+    const a0 = f * (vite ? .13 : .045), rim = n ? '#8E5BB5' : '#4B1A72', rim2 = n ? '#4B1A72' : '#7A2380', ray = n ? '#7A2380' : '#8E5BB5', aube = n ? '#8E5BB5' : '#4B1A72'; // la roue, dans le sens des aiguilles d'une montre
+    for (let k = 0; k < 6; k++) { const a = a0 + k * Math.PI / 3; for (let r = 1; r < R - 1; r++) p(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), ray); }
+    for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { const d = Math.hypot(x - cx, y - cy); if (d > R - 1.5 && d <= R + .5) p(x, y, d > R - .5 ? rim : rim2); } // la jante
+    for (let k = 0; k < 12; k++) { const a = a0 + k * Math.PI / 6; for (const r of [R + 1, R + 2]) for (const da of [0, .1]) p(Math.round(cx + Math.cos(a + da) * r), Math.round(cy + Math.sin(a + da) * r), aube); } // les aubes
+    g.rect(cx - 1, cy - 1, 3, 3, rim); g.p(cx, cy, '#FFD99A');
+    for (let j = 12; j < 17; j++) { g.p(33, j, (j + f) % 3 ? eau2 : eau); if ((j + f) % 2) g.p(34, j, eau); } // l'eau tombe du bief sur la roue…
+    for (let k = 0; k < (vite ? 7 : 4); k++) { const s = (f * (vite ? 1.5 : 1) + k * 5) % 12, y = Math.round(cy - 4 + k * 3 % 8 + s * s * .1); // …ruisselle des aubes…
+      if (y < W) g.p(cx + R - 1 + hash2(k, 3) % 4, y, k % 2 ? eau : eau2); }
+    for (let k = 0; k < (vite ? 6 : 3); k++) { const s = (f + k * 3) % 6, d = k % 2 ? 1 : -1; g.p(Math.round(cx + R + 1 + d * (1 + s * .6)), W - 1 - Math.round(Math.sin(s / 6 * Math.PI) * 2), eau); } // …et éclabousse
+    for (let x = cx - R - 2; x <= cx + R + 3; x++) if (hash2(x, f >> 1) % 3 === 0) g.p(x, W, eau); // l'écume
+    if (!n) { const s = f % 240, x = Math.round(s < 120 ? 1 + s * .12 : 1 + (240 - s) * .12); // le canard nage devant le moulin
+      dessin(CANARD, x, W - 3, { h: '#22A783', e: LINE, b: '#FFC46B', c: '#FFF7FE', w: '#D9BDEE' }, s < 120 ? 1 : -1);
+      if (onBreak()) { const lx = 12 + Math.round(Math.sin(f * .09) * 10), ly = 27 + Math.round(Math.sin(f * .23) * 3); // pendant les pauses, une libellule
+        g.rect(lx, ly, 3, 1, '#FF4FD8'); g.p(lx + 1, ly - 1, f % 2 ? '#FFF7FE' : '#BFF6FF'); if (f % 2) g.p(lx + 2, ly - 1, '#FFF7FE'); }
+    } else for (let k = 0; k < 7; k++) { // les lucioles
+      const x = 2 + hash2(k, 81) % 50 + Math.round(Math.sin(f * .07 + k) * 2), y = 24 + hash2(k, 82) % 12 + Math.round(Math.cos(f * .05 + k * 2) * 1.5);
+      if ((f + k * 9) % 24 < 14) { g.halo(x, y, 2, 'rgba(79, 227, 176, .3)'); g.p(x, y, '#4FE3B0'); }
+    }
+    const tp = (Date.now() - phaseAt) / 12000, t = tp < 1 ? tp : Date.now() % 30000 / 12000; // à chaque fin de phase, sinon toutes les 30 s
+    if (t < 1) { const x = Math.round(98 - t * 112), b = (f >> 2) % 2; // elle descend la rivière de droite à gauche
+      for (let k = 0; k < 3; k++) if ((f + k) % 3) g.p(x + 12 + k * 2, W + 2 + k % 2, eau); // le sillage
+      if (tp < 1 || Math.floor(Date.now() / 30000) % 2) {
+        dessin(BARQUE, x, W - 4 + b, n ? { h: '#150B31', r: '#150B31', B: '#8E5BB5', b: '#7A2380' } : { h: '#FFE3D3', r: '#22A783', B: '#FFF7FE', b: '#FF8FE6' });
+        g.line(x + 5, W - 2 + b, x + (b ? 1 : 3), W + 2, n ? '#7A2380' : '#8E5BB5'); // la rame
+        if (n) { g.halo(x, W - 3 + b, 3, 'rgba(255, 196, 107, .35)'); g.p(x, W - 3 + b, '#FFC46B'); } // la lanterne à la proue
+      } else dessin(FEUILLE, x, W - 1 + b, n ? { l: '#7A2380', v: '#4B1A72' } : { l: '#FFC46B', v: '#7A2380' }, (f >> 3) % 2 ? 1 : -1);
+    }
+  } },
+  ecole: { w: 96, h: 48, fill: true, draw(g, f, n) { // la cloche sonne toutes les 30 s et à chaque fin de phase ; pendant les pauses, des enfants sautent à la corde et jouent à la marelle ; sinon, un seul lit sur le banc ; la nuit, cour vide, une fenêtre allumée, le lampadaire, des étoiles
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    const kid = (s, x, y, i) => dessin(ENFANT[s], x, y, { c: ['#4B1A72', '#7A2380', '#FFC46B', '#2D1A62'][i % 4], h: '#FFE3D3', a: '#FFE3D3', S: ['#FF4FD8', '#4FE3FF', '#FFC46B', '#22A783'][i % 4], j: '#4B1A72', l: LINE, B: (f >> 4) % 8 ? '#FF4FD8' : '#FFF7FE' });
+    if (n) {
+      for (let k = 0; k < 5; k++) if ((f + k * 7) % 20 < 10) g.p(34 + hash2(k, 91) % 20, hash2(k, 92) % 5, '#FFF7FE'); // les étoiles scintillent, au-dessus des toits
+      g.halo(41, 18, 4, 'rgba(255, 196, 107, .25)'); // la fenêtre allumée
+      g.halo(54, 22, 5, 'rgba(255, 217, 154, .3)'); g.halo(54, 36, 4, 'rgba(255, 217, 154, .2)'); // le lampadaire éclaire la cour
+    }
+    const d = new Date(), am = d.getMinutes() / 30 * Math.PI - Math.PI / 2, ah = (d.getHours() % 12 + d.getMinutes() / 60) / 6 * Math.PI - Math.PI / 2, ai = n ? '#E7CFF5' : '#4B1A72'; // l'horloge à l'heure
+    g.line(30, 14, Math.round(30 + Math.cos(am) * 2), Math.round(14 + Math.sin(am) * 2), ai); g.p(Math.round(30 + Math.cos(ah)), Math.round(14 + Math.sin(ah)), ai);
+    const tp = (Date.now() - phaseAt) / 4000, sonne = (tp < 1 ? tp : Date.now() % 30000 / 4000) < 1; // la cloche : à chaque fin de phase, sinon toutes les 30 s
+    const bx = 29 + (sonne ? (f % 4 < 2 ? -1 : 1) : 0), cl = n ? '#FFC46B' : '#FFD99A';
+    dessin(['.b.', 'bbb', 'bbb'], bx, 2, { b: cl }); g.p(30 - (bx - 29), 5, n ? '#7A2380' : LINE);
+    if (sonne) for (let k = 0; k < 2; k++) { const r = 3 + (f + k * 4) % 8 / 2; // les ondes
+      for (let a = -.8; a <= .8; a += .2) for (const s of [1, -1]) g.p(Math.round(30 + s * Math.cos(a) * r * 1.3), Math.round(3 + Math.sin(a) * r), n ? '#4FE3FF' : '#FF4FD8'); }
+    if (n) return; // la nuit, la cour est vide
+    if (!onBreak()) { kid('assis', 12, 26, 0); return; } // pendant le travail, un seul enfant lit sur le banc
+    const ph = f * .5, c = Math.cos(ph), saut = c > .3 ? 2 : c > 0 ? 1 : 0; // la corde à sauter
+    const corde = () => { for (let x = 41; x <= 49; x++) { const u = (x - 45) / 4.5; g.p(x, Math.round(36 + c * 5 * (1 - u * u)), '#FF4FD8'); } };
+    kid('debout', 38, 34, 1); kid('debout', 50, 34, 2);
+    if (Math.sin(ph) < 0) corde();
+    kid(saut ? 'bras' : 'debout', 44, 34 - saut, 3);
+    if (Math.sin(ph) >= 0) corde();
+    const s = (f >> 2) % 14, i = s < 7 ? s : 13 - s, hop = (f & 3) === 1 || (f & 3) === 2 ? 2 : 0; // la marelle : case par case, aller et retour
+    kid(i === 3 || i === 5 ? 'debout' : 'pied', Math.round((ECOLE_MARELLE[i] + ECOLE_MARELLE[i + 1]) / 2) - 1, 32 - hop, 0);
   } },
   baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase et toutes les 30 s ; mouettes le jour, plancton lumineux la nuit
     const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
@@ -4202,6 +4277,82 @@ const VIEW_PX = {
       return y < 3 ? '#8FF0FF' : '#BFF6FF';
     };
   },
+  moulinEau: n => { // un moulin en pierre au bord de la rivière, son bief en bois sur pilotis, la berge, des arbres et des collines (roue, eau, canard, barque, lucioles : PXANIM.moulinEau)
+    const mur = n ? '#35206F' : '#E7CFF5', joint = n ? '#201246' : '#C9A6E4', ombre = n ? '#2D1A62' : '#D9BDEE', eau = n ? '#241050' : '#4FE3FF', bois = n ? '#35206F' : '#8E5BB5', W = MOULIN_EAU;
+    const toit = n ? '#150B31' : '#7A2380', toit2 = n ? '#110927' : '#4B1A72';
+    return (x, y) => {
+      if (y >= W) { // la rivière et le reflet du moulin
+        if (x >= 1 && x <= 23 && y > W && y < W + 5 && (x + y) % 2) return n && x >= 10 && x <= 12 && y <= W + 3 ? '#FFC46B' : mixHex(eau, mur, .35); // un reflet tremblé
+        return hash2(x >> 2, y) % 9 === 0 ? (n ? '#35206F' : '#BFF6FF') : y === W ? (n ? '#35206F' : '#8FF0FF') : eau;
+      }
+      if (x >= 17 && x <= 18 && y >= 3 && y <= 8) return y === 3 ? joint : mur; // la cheminée
+      const hw = Math.round((y - 5) * 1.7); // le toit
+      if (y >= 5 && y <= 12 && Math.abs(x - 12) <= hw) return Math.abs(x - 12) === hw || y === 12 ? toit2 : y % 2 === 0 && (x + y) % 4 === 0 ? toit2 : toit;
+      if (x >= 1 && x <= 23 && y >= 13) { // le mur de pierre, la fenêtre, la porte
+        if (x >= 9 && x <= 13 && y >= 18 && y <= 22) { if (x === 9 || x === 13 || y === 18 || y === 22 || x === 11 || y === 20) return n ? '#4B1A72' : '#8E5BB5';
+          return n ? (x === 10 && y === 19 ? '#FFD99A' : '#FFC46B') : x === 10 && y === 19 ? '#FFF7FE' : '#4FE3FF'; }
+        if (x >= 4 && x <= 7 && y >= 29 && (y > 29 || x > 4 && x < 7)) return x === 4 || x === 7 || y === 29 ? toit2 : n ? '#150B31' : '#7A2380';
+        const c = (y - 13) / 3 | 0;
+        if (y >= 35 || (y - 13) % 3 === 2 || (x + c * 2) % 5 === 0) return joint;
+        return x >= 21 ? ombre : hash2(x, y) % 17 === 0 ? ombre : mur;
+      }
+      if (y === 26 && x >= 24 && x <= 31) return toit2; // l'axe de la roue
+      if (x >= 34 && y >= 11 && y <= 13) return y === 11 ? (n ? '#35206F' : '#4FE3FF') : x % 6 === 0 ? toit2 : bois; // le bief
+      if ((x === 52 || x === 64 || x === 76 || x === 88) && y > 13) return bois; // ses pilotis
+      if (y >= 31 + Math.round(Math.sin(x * .2))) return hash2(x, y) % 7 === 0 ? (n ? '#150B31' : '#22A783') : n ? '#201246' : '#4FE3B0'; // la berge
+      for (const [tx, ty, r] of [[62, 22, 6], [74, 19, 7], [86, 23, 6]]) { const q = (x - tx) ** 2 + (y - ty) ** 2; // des arbres
+        if (q <= r * r) return x - tx + y - ty < -r / 2 ? (n ? '#201246' : '#4FE3B0') : n ? '#150B31' : '#22A783';
+        if (x === tx && y > ty) return n ? '#150B31' : '#7A2380'; }
+      if (y >= 22 + Math.round(Math.sin(x * .07) * 3 + Math.sin(x * .19))) return n ? '#2D1A62' : '#D9BDEE'; // les collines
+      const m = (x - 50) ** 2 + (y - 6) ** 2;
+      if (n) return m <= 9 && (x - 52) ** 2 + (y - 5) ** 2 > 6 ? '#FFF7FE' : hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 8 ? '#110927' : y < 16 ? '#241050' : '#4B1A72';
+      if (m <= 8) return m <= 2 ? '#FFF7FE' : '#FFD99A';
+      return y < 4 ? '#8FF0FF' : y < 10 ? '#BFF6FF' : y < 16 ? '#D9F7FF' : '#FBE9FF';
+    };
+  },
+  ecole: n => { // une école : la façade, ses fenêtres, l'horloge, le clocheton, la porte, un marronnier et son banc, une haie, le préau, une marelle à la craie dans la cour (cloche, aiguilles, enfants, halos : PXANIM.ecole)
+    const mur = n ? '#2D1A62' : '#FBE9FF', pil = n ? '#201246' : '#E7CFF5', toit = n ? '#150B31' : '#7A2380', toit2 = n ? '#110927' : '#4B1A72', cadre = n ? '#35206F' : '#8E5BB5';
+    const sol = n ? '#201246' : '#E7CFF5', craie = n ? '#35206F' : '#FFF7FE', feuille = n ? ['#150B31', '#201246'] : ['#22A783', '#4FE3B0'], bois = n ? '#35206F' : '#7A2380';
+    return (x, y) => {
+      const dx = x - 6, dy = y - 13; // le marronnier, en fleurs le jour
+      if (y < 23 && dx * dx + dy * dy <= 52 + hash2(x >> 1, y >> 1) % 3 * 10) return !n && hash2(x, y) % 11 === 0 ? '#FBE9FF' : dx + dy < -4 ? feuille[1] : feuille[0];
+      if (x >= 5 && x <= 7 && y >= 20 && y < 34) return n ? '#150B31' : x === 7 ? '#7A2380' : '#8E5BB5';
+      if (x >= 9 && x <= 17 && (y === 29 || y === 31) || (x === 10 || x === 16) && (y === 30 || y === 32 || y === 33)) return bois; // le banc
+      if (y >= 34) { // la cour et la marelle
+        if (y >= 35 && y <= 41 && x >= 6 && x <= 34) {
+          if (x === 34 && (y === 35 || y === 41)) return sol; // le ciel, arrondi
+          if (y === 35 || y === 41 || ECOLE_MARELLE.includes(x) || y === 38 && (x > 18 && x < 22 || x > 26 && x < 30)) return craie;
+        }
+        return y === 34 ? (n ? '#150B31' : '#D9BDEE') : hash2(x, y) % 19 === 0 ? (n ? '#241050' : '#D9BDEE') : sol;
+      }
+      if (x >= 15 && x <= 45 && y >= 11) { // la façade
+        const cq = (x - 30) ** 2 + (y - 14) ** 2; // l'horloge
+        if (cq <= 5) return n ? '#4B1A72' : '#FFF7FE';
+        if (cq <= 10) return n ? '#150B31' : '#4B1A72';
+        for (const c of ECOLE_FEN) for (const t of [16, 24]) if (x >= c && x <= c + 3 && y >= t && y <= t + 4) {
+          if (x === c || x === c + 3 || y === t || y === t + 4) return cadre;
+          if (n) return c === 40 && t === 16 ? (y === t + 2 ? '#FFD99A' : '#FFC46B') : '#150B31'; // une seule fenêtre allumée
+          return x === c + 1 && y === t + 1 ? '#BFF6FF' : '#4FE3FF';
+        }
+        if (x >= 27 && x <= 33 && y >= 24) return x === 27 || x === 33 || x === 30 || y === 24 ? cadre : n ? '#150B31' : '#22A783'; // la porte
+        if (x <= 16 || x >= 44 || y === 11 || y >= 31) return pil;
+        return hash2(x, y) % 29 === 0 ? pil : mur;
+      }
+      if (y >= 6 && y <= 10 && x >= 23 - y && x <= 37 + y) return y === 10 ? toit2 : y % 2 && x % 3 === 0 ? toit2 : toit; // le toit
+      if (x >= 28 && x <= 32 && y >= 1 && y <= 5) return y === 1 ? toit : x === 28 || x === 32 ? pil : n ? '#110927' : '#4B1A72'; // le clocheton
+      if (x === 30 && y === 0) return toit;
+      if (x === 54 && y >= 23) return n ? '#35206F' : '#4B1A72'; // le lampadaire
+      if (x >= 53 && x <= 55 && (y === 21 || y === 22)) return y === 21 ? toit2 : n ? '#FFD99A' : '#E7CFF5';
+      if (x >= 58 && y >= 17) { // le préau
+        if (y <= 19) return y === 19 ? toit2 : toit;
+        if ((x - 60) % 11 === 0) return n ? '#35206F' : '#FBE9FF';
+        return n ? '#110927' : '#D9BDEE';
+      }
+      if (x >= 46 && y >= 30 - (hash2(x >> 1, 3) % 2)) return hash2(x, y) % 5 === 0 ? feuille[1] : feuille[0]; // la haie
+      if (n) return y < 16 && hash2(x, y) % 37 === 0 ? '#FFF7FE' : y < 8 ? '#110927' : y < 18 ? '#241050' : '#4B1A72';
+      return y < 5 ? '#8FF0FF' : y < 11 ? '#BFF6FF' : y < 18 ? '#D9F7FF' : '#FBE9FF';
+    };
+  },
   baleine: n => (x, y) => { // le large : un horizon, la mer qui moutonne et le reflet du soleil ou de la lune (la baleine : PXANIM.baleine)
     if (y >= 24) { const ref = Math.abs(x - 40) < 3 - (y - 24) * .08 && (x + y) % 3; if (ref) return n ? '#E7CFF5' : '#FFF7FE';
       return hash2(x >> 1, y) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : y < 30 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
@@ -4347,6 +4498,8 @@ const VIEWS = {
   canopee: { name: 'Canopée tropicale', icon: '🦜', price: 400, desc: 'Un toucan sautille de branche en branche, un singe se balance pendant les pauses et un perroquet traverse toutes les 30 s le jour et à chaque fin de phase ; lucioles et grenouille aux yeux brillants la nuit' },
   mars: { name: 'Base martienne', icon: '🛰️', price: 450, desc: 'Un rover avance et recule en laissant des traces, un tourbillon de poussière passe pendant les pauses et une navette décolle puis revient se poser près du dôme toutes les 30 s et à chaque fin de phase ; dôme ambré et feux néon la nuit' },
   souk: { name: 'Marché aux épices', icon: '🌶️', price: 400, desc: 'Des passants flânent entre les étals (plus nombreux pendant les pauses), les lanternes se balancent et un chat traverse toutes les 30 s et à chaque fin de phase ; lanternes allumées la nuit' },
+  moulinEau: { name: 'Moulin à eau', icon: '🏞️', price: 450, desc: 'La grande roue à aubes tourne (plus vite pendant le travail), l\'eau tombe des aubes et éclabousse, un canard nage le jour ; une barque ou une feuille descend la rivière toutes les 30 s et à chaque fin de phase ; fenêtre allumée, reflets de lune et lucioles la nuit' },
+  ecole: { name: 'Cour d\'école', icon: '🏫', price: 400, desc: 'Pendant les pauses, des enfants sautent à la corde et jouent à la marelle ; pendant le travail, un seul lit sur le banc ; la cloche sonne toutes les 30 s et à chaque fin de phase ; la nuit, cour vide, une fenêtre allumée et le lampadaire' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
