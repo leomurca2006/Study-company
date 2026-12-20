@@ -2392,6 +2392,9 @@ const ROOMS = {
   liege: { name: 'Mur en liège', price: 300, desc: 'Un mur de liège couvert de fiches et de post-it punaisés ; punaises néon la nuit' }, // pas « Tableau de liège » : c'est déjà une déco (DECOR.liege)
   circuit: { name: 'Circuit imprimé', price: 400, desc: 'Des pistes, des pastilles dorées et une puce ; pistes néon cyan et magenta la nuit' },
   jouy: { name: 'Toile de Jouy', price: 350, desc: 'Des maisonnettes, des arbres et des moutons ton sur ton, comme sur un vieux tissu' },
+  tableauNoir: { name: 'Tableau noir', price: 350, desc: 'Un mur d\'ardoise couvert de formules, de schémas et d\'étoiles à la craie ; craie néon la nuit' },
+  herbier: { name: 'Herbier', price: 300, desc: 'Des planches de papier avec des feuilles et des fleurs séchées scotchées, chacune son étiquette' },
+  memphis: { name: 'Style Memphis', price: 400, desc: 'Des zigzags, des triangles, des demi-cercles et des confettis des années 80 ; néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2754,6 +2757,81 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     return {
       wall: pxTile(W, H, (x, y) => col[cell[x + ',' + y]] || (n ? '#241050' : '#FBE9FF')),
       floor: boards(6, n ? '#201246' : '#E7CFF5', n ? '#150B31' : '#D9BDEE'), plinthe: n ? '#FF8FE6' : '#D9BDEE', glow: n && 'rgba(255, 143, 230, .4)',
+    };
+  },
+  // tableauNoir, herbier et memphis : même tuile de 68 × 72 et mêmes zones que liege, circuit et jouy (haut entre x 12 et 56, x 0 à 31 et 37 à 67 de chaque côté de la fenêtre)
+  tableauNoir: n => { // ardoise à la craie : formules, schémas, flèches et étoiles ; le cadre en bois est un calque à part, en haut du mur
+    const W = 68, H = 72, cell = {}, set = (x, y, c) => { cell[(x + W) % W + ',' + (y + H) % H] = c; };
+    const bg = n ? mixHex('#2D1A62', '#22A783', .12) : mixHex(mixHex('#22A783', '#7A2380', .35), '#D9BDEE', .2), dust = mixHex(bg, n ? '#8FF0FF' : '#FFF7FE', .12);
+    const [w, p, c] = n ? ['#4FE3FF', '#FF4FD8', '#8FF0FF'] : ['#FFF7FE', '#F4B5E8', '#BFF6FF']; // craie blanche, rose et bleue ; néon la nuit
+    const stamp = (s, x0, y0, col) => s.forEach((r, j) => [...r].forEach((ch, i) => ch === '#' && set(x0 + i, y0 + j, col)));
+    const line = (x0, y0, x1, y1, col) => { const m = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= m; i++) set(Math.round(x0 + (x1 - x0) * i / m), Math.round(y0 + (y1 - y0) * i / m), col); };
+    const STAR = ['..#..', '.###.', '#####', '.###.', '.#.#.'], ARROW = ['....#..', '.....#.', '#######', '.....#.', '....#..'];
+    stamp(['....##.....#...##.........##', '.....#.....#....#..........#', '.##.#...#..##..#..###..##.#.', '#.#.##.###.#.#.##.....#...##', '#.#.....#..#.#....###.#.....', '.##........##..........##...'], 14, 10, w); // a²+b²=c²
+    line(46, 9, 46, 17, c); line(46, 17, 55, 17, c); line(46, 9, 55, 17, c); set(47, 16, c); set(48, 16, c); set(48, 15, c); // son triangle rectangle
+    stamp(ARROW, 18, 18, p);
+    line(4, 27, 4, 45, w); line(4, 41, 28, 41, w); stamp(['.#.', '#.#'], 3, 27, w); stamp(['#.', '.#', '#.'], 28, 40, w); // un graphique : axes fléchés…
+    const sine = u => 35 - Math.round(4 * Math.sin(u * Math.PI / 5.5));
+    for (let u = 0; u < 21; u++) line(6 + u, sine(u), 7 + u, sine(u + 1), p); // … et une sinusoïde
+    stamp(STAR, 20, 52, c); stamp(STAR, 8, 58, w);
+    stamp(['..................##', '###................#', '#...###.####...##.#.', '##......#.#.#.#...##', '#...###.#.#.#.#.....', '###.....#.#.#..##...'], 40, 28, w); // E=mc²
+    for (let a = 0; a < 40; a++) set(56 + Math.round(5 * Math.cos(a * Math.PI / 20)), 46 + Math.round(5 * Math.sin(a * Math.PI / 20)), p); // un cercle et son rayon
+    set(56, 46, w); line(57, 46, 60, 46, w);
+    stamp(ARROW, 40, 50, c); stamp(STAR, 44, 60, p);
+    return {
+      wall: `${pxURL(16, 4, (x, y) => !y || y === 3 ? (n ? '#201246' : '#E8943A') : y === 1 ? (n ? '#7A2380' : '#FFD99A') : x % 8 === 5 ? (n ? '#35206F' : '#E8943A') : n ? '#4B1A72' : '#FFC46B')} 0 0 / ${16 * PX_EM}em ${4 * PX_EM}em repeat-x, `
+        + pxTile(W, H, (x, y) => { const k = cell[x + ',' + y];
+          if (k) return hash2(x, y) % 5 ? k : mixHex(k, bg, .5); // la craie s'accroche mal : quelques pixels à moitié effacés
+          return hash2(x, y) % 23 && !(((x - 50) / 11) ** 2 + ((y - 66) / 3) ** 2 < 1 && hash2(y, x) % 3) ? bg : dust; }), // poussière de craie, un coup d'éponge sous la fenêtre
+      floor: boards(6, n ? '#241050' : '#E7CFF5', n ? '#150B31' : '#D9BDEE'), plinthe: n ? '#4FE3FF' : '#E8943A', glow: n && 'rgba(79, 227, 255, .45)', // la plinthe sert de rebord à craies
+    };
+  },
+  herbier: n => { // planches d'herbier : une plante séchée par feuille de papier, scotchée aux coins du haut, une étiquette en bas à droite
+    const PLANTS = [
+      ['....l....', '...lsl...', '..l.s.l..', '...lsl...', '.ll.s.ll.', '...lsl...', '.ll.s.ll.', '....s....', '....s....'], // fougère
+      ['.p.p...', 'ppcpp..', '.p.p...', '..s....', '..s.ll.', '..sll..', 'ls.....', '.ls....', '..s....'], // fleur
+      ['...l...', '..lll..', '.lllll.', '.llvll.', 'lllvlll', '.llvll.', '..lvl..', '...v...', '...s...'], // feuille
+      ['..q..', '.q.q.', '..q..', '.qsq.', '..s..', '.qsq.', '..s..', '..s..', '..s..'], // lavande
+    ];
+    const SHEETS = [[14, 8, 13, 14, 0], [38, 9, 12, 13, 1], [3, 27, 13, 16, 2], [18, 42, 12, 14, 3], [40, 28, 12, 15, 3], [54, 41, 12, 15, 0]]; // x, y, largeur, hauteur, plante ; rien sous la fenêtre (y > 57)
+    const col = { l: '#4FE3B0', s: '#22A783', v: '#22A783', p: '#FF8FE6', c: '#FFC46B', q: n ? '#F4B5E8' : '#C9A6E4' }; // feuille, tige, nervure, pétale, cœur, lavande
+    const paper = n ? '#35206F' : '#FFF7FE', tape = n ? '#7A2380' : '#FFD99A', bg = n ? '#241050' : '#E7CFF5';
+    return {
+      wall: pxTile(68, 72, (x, y) => {
+        for (const [a, b, w, h, k] of SHEETS) {
+          const u = x - a, v = y - b;
+          if ((v === -1 || v === 0) && (u >= 0 && u < 3 || u >= w - 3 && u < w)) return tape; // deux bouts de scotch
+          if (u >= 0 && v >= 0 && u < w && v < h) {
+            const lu = u - (w - 8), lv = v - (h - 4); // l'étiquette, 7 × 3 : un cadre et un trait
+            if (lu >= 0 && lv >= 0 && lu < 7 && lv < 3) return lv !== 1 || !lu || lu === 6 ? (n ? '#FF8FE6' : '#F4B5E8') : lu < 5 ? (n ? '#D9BDEE' : '#C9A6E4') : n ? '#2D1A62' : '#FFF7FE';
+            const P = PLANTS[k], pu = u - (w - P[0].length >> 1), pv = v - 2, ch = P[pv]?.[pu];
+            return col[ch] || paper;
+          }
+          if (u >= 1 && v >= 1 && u <= w && v <= h) return n ? '#150B31' : '#D9BDEE'; // ombre de la planche
+        }
+        return hash2(x, y) % 19 ? bg : n ? '#2D1A62' : '#D9BDEE'; // une toile de lin
+      }),
+      floor: boards(6, n ? '#201246' : '#FFD99A', n ? '#150B31' : '#FFC46B'), plinthe: n ? '#4FE3B0' : '#E8943A', glow: n && 'rgba(79, 227, 176, .4)',
+    };
+  },
+  memphis: n => { // années 80 : zigzags, triangles, demi-cercles, anneaux, grilles de points, et des confettis partout sauf sous le minuteur et le badge
+    const W = 68, H = 72, cell = {}, set = (x, y, c) => { cell[(x + W) % W + ',' + (y + H) % H] = c; };
+    const m = '#FF4FD8', cy = '#4FE3FF', am = '#FFC46B', ink = n ? '#7A2380' : '#2D1A62';
+    const zig = (x0, y0, len, c) => { for (let i = 0; i < len; i++) { const y = y0 + [0, 1, 2, 1][i % 4]; set(x0 + i, y, c); set(x0 + i, y + 1, c); } };
+    const tri = (x0, y0, s, c, hollow) => { for (let j = 0; j < s; j++) for (let i = -j; i <= j; i++) if (!hollow || j === s - 1 || Math.abs(i) === j) set(x0 + i, y0 + j, c); };
+    const half = (cx, cy0, r, c, down) => { for (let j = 0; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + r) set(cx + i, cy0 + (down ? j : -j), c); };
+    const ring = (cx, cy0, r, c) => { for (let j = -r - 1; j <= r + 1; j++) for (let i = -r - 1; i <= r + 1; i++) if (Math.abs(Math.hypot(i, j) - r) < .6) set(cx + i, cy0 + j, c); };
+    const grid = (x0, y0, a, b, c) => { for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) set(x0 + 2 * i, y0 + 2 * j, c); };
+    const free = (x, y) => y >= 8 && !(y < 23 && (x >= 57 || x <= 11)); // ni le badge ni le minuteur
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (free(x, y) && free(x + 1, y + 1) && hash2(x, y) % 113 === 0) { // les confettis : un trait de 2 pixels
+      const h = hash2(y, x), c = [m, cy, am][h % 3]; set(x, y, c); h & 4 ? set(x + 1, y, c) : set(x, y + 1, c);
+    }
+    zig(14, 10, 13, cy); tri(34, 10, 6, m); half(48, 16, 5, am); grid(16, 17, 5, 2, ink); // en haut
+    half(8, 29, 5, cy, true); tri(23, 26, 5, am, true); zig(3, 40, 17, m); grid(22, 44, 5, 3, ink); ring(8, 51, 3, m); tri(25, 52, 4, cy); // à gauche de la fenêtre
+    grid(40, 27, 4, 4, ink); zig(50, 29, 14, am); tri(45, 38, 6, cy); half(60, 44, 5, m, true); ring(42, 51, 3, am); zig(52, 53, 12, cy); // à droite ; sous la fenêtre (y > 57), rien que des confettis
+    return {
+      wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (n ? '#241050' : '#FBE9FF')),
+      floor: pxTile(8, 8, (x, y) => (x + y) % 8 < 2 ? (n ? '#35206F' : '#F4B5E8') : n ? '#201246' : '#E7CFF5'), plinthe: n ? '#FF4FD8' : '#2D1A62', glow: n && 'rgba(255, 79, 216, .45)',
     };
   },
   bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
