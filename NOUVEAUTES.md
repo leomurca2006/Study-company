@@ -23,7 +23,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Panier du chat** (sol gauche, 180 🪙) : le chat dort pendant le travail et se réveille pendant les pauses.
 - **Boîte à musique** (rebord, 130 🪙) : la danseuse tourne quand un son d'ambiance joue.
 
-## Lot 4
+## Lot 4 — commit 39c7e52
 - **Chambre Chevrons** (300 🪙) : papier peint en zigzag doux, parquet en point de Hongrie, plinthe néon cyan la nuit.
 - **Vue Rizières en terrasses** 🌾 (400 🪙) : une aigrette marche et pêche, l'eau scintille, la lune se reflète dans chaque terrasse la nuit.
 - **Vue Îles flottantes** 🏝️ (450 🪙) : trois îles qui se balancent au-dessus d'une mer de nuages, une cascade, des oiseaux le jour, des lucioles la nuit.
