@@ -76,6 +76,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Vue Dirigeables** 🎈 (400 🪙) : des dirigeables rayés dérivent au-dessus d'une mer de nuages, un de plus pendant les pauses, l'hélice tourne ; la nuit, hublots allumés et feu de position qui clignote.
 - **Boulier** (bureau, 120 🪙) : une perle glisse à droite par pomodoro du jour (20 au plus) ; pendant le travail, la prochaine frémit.
 
-## Lot 15
+## Lot 15 — commit 13dd57e
 - **Vue Aéroport** ✈️ (400 🪙) : une tour de contrôle, un hangar et une piste ; à chaque fin de phase, l'avion roule et décolle ; la nuit, la balise de la tour clignote, les feux de piste s'allument en chenillard et les hublots brillent.
 - **Fourmilière** (bureau, 140 🪙) : les galeries s'allongent d'une case toutes les 6 minutes révisées dans la journée, et les fourmis s'y promènent pendant le travail.
