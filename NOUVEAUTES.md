@@ -67,6 +67,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 
 > **À décider** : la chambre « Carte du ciel » (`constellations`, lot 1) ressemble beaucoup à la chambre « Observatoire » qui existait déjà (toutes deux une carte du ciel avec des constellations). Dis-moi si je dois la supprimer ou la changer.
 
-## Lot 13
+## Lot 13 — commit 526a424
 - **Vue Patinoire** ⛸️ (350 🪙) : des patineurs à écharpe colorée tournent sur une piste ovale, plus nombreux et plus vite pendant les pauses ; sapins enneigés derrière ; la nuit, une guirlande clignote au-dessus de la glace.
 - **Machine à pop-corn** (sol à droite, 170 🪙) : pendant les pauses, le maïs éclate et saute dans la vitrine ; la nuit, son enseigne s'allume.
