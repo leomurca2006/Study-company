@@ -37,3 +37,8 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Chambre Capitonné** (400 🪙) : un mur en velours capitonné lavande, boutons dorés le jour et magenta néon la nuit.
 - **Chambre Papier journal** (300 🪙) : des colonnes de journal avec titres, photos et lignes de texte, en couleurs douces.
 - **Vue Canal** 🛶 (400 🪙) : des façades colorées qui se reflètent dans l'eau, une gondole qui passe ; fenêtres allumées et lanterne à la proue la nuit.
+
+## Lot 7
+- **Vue Grotte de cristaux** 💎 (450 🪙) : des cristaux cyan et magenta qui scintillent (plus pendant les pauses), des gouttes qui tombent des stalactites dans le bassin ; halos néon la nuit.
+- **Vue Place du village** ⛲ (350 🪙) : la fontaine coule, des pigeons picorent et s'envolent à chaque fin de phase (plus nombreux pendant les pauses) ; la nuit, le réverbère s'allume et les pigeons dorment.
+- **Pendule de Newton** (bureau, 140 🪙) : les billes du bout se renvoient le choc pendant le travail.

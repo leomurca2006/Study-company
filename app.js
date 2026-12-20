@@ -956,6 +956,7 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   panierChat: ['................', '................', '..k.k...........', '.kLkLk..kkkkk...', '.kLLLLkkLLLLLk..', 'kLkLkLLLLLLLLLk.', 'kLLsLLLLLLvLLLLk', '.kkLLLLLLLLvvvvk',
     'kkkkkkkkkkkkkkkk', 'koOoOoOoOoOoOoOk', 'kOoOoOoOoOoOoOok', '.koOoOoOoOoOoOk.', '..kkkkkkkkkkkk..'],
   boiteMusique: ['...........', '...........', '...........', 'kkkkkkkkkkk', 'krrrrsrrrrk', 'krbbbPbbbrk', 'krbbwwwbbrk', 'krrrrsrrrrk', 'kkkkkokkkkk', 'kPPPPPPPPPk', 'kPoooooooPk', 'kPPPPPPPPPk', 'kPPPPoPPPPk', 'kkkkkkkkkkk'],
+  newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
   plasma: ['...kkkkk....', '..kKKKKKk...', '.kKKKKKKKk..', 'kKKKKwKKKKk.', 'kKKKwwwKKKk.', 'kKKKKwKKKKk.', '.kKKKKKKKk..', '..kKKKKKk...', '...kkkkk....', '...kuuuk....', '..kuuuuuk...', '.kkkkkkkkk..'],
   aspirateur: ['..lllll..', '.lLLcLLl.', 'LLLLLLLLL', 'kkkkkkkkk'],
@@ -1085,6 +1086,8 @@ const TRAIN_HOUSES = [40, 47, 54, 150, 158, 236]; // maisons des villages (plan 
 const CHALK = '#FFF7FE';
 const FONT3 = Object.fromEntries('A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N65555 O25552 P65644 Q25563 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247'.split(' ').map(w => [w[0], [...w.slice(1)].map(Number)]));
 const rizBord = (x, t) => 14 + t * 8 + Math.round(Math.sin(x * .06 + t * 1.7) * 2); // vue Rizières : haut de la terrasse t
+const grotteStal = x => 2 + (hash2(x >> 2, 2) % 9) * (1 - Math.abs(x % 4 - 1.5) / 2); // vue Grotte : bas des stalactites
+const CRISTAUX = [[10, 41, 13, 0], [17, 41, 19, 1], [24, 41, 10, 0], [52, 40, 11, 1], [58, 41, 7, 0]]; // vue Grotte : x, pied, hauteur, couleur (à gauche de la bulle)
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
 const PXANIM = {
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
@@ -1612,6 +1615,33 @@ const PXANIM = {
     g.line(x + 8, 35 + (f >> 3) % 2, x + 5, 41, '#8E5BB5'); // la perche
     if (n) { g.p(x - 1, 36, '#FFC46B'); g.halo(x - 1, 36, 3, 'rgba(255, 196, 107, .3)'); }
   } },
+  grotte: { w: 96, h: 48, fill: true, draw(g, f, n) { // des gouttes tombent des stalactites dans le bassin, les cristaux scintillent (plus pendant les pauses)
+    if (n) CRISTAUX.forEach(([cx, b, h, c]) => g.halo(cx, b - h / 2, 5, c ? 'rgba(255, 79, 216, .25)' : 'rgba(79, 227, 255, .25)'));
+    [13, 33, 45].forEach((x, k) => {
+      const t = (f + k * 13) % 40, y0 = Math.floor(grotteStal(x)) + 1;
+      if (t < 24) { const y = y0 + t * 1.4; if (y < 37) g.p(x, y, n ? '#4FE3FF' : '#8FF0FF'); }
+      else if (t < 30 && x > 30 && x < 48) { const r = (t - 24) / 2 + 1; g.p(x - r, 38, '#FFF7FE'); g.p(x + r, 38, '#FFF7FE'); } // un rond dans le bassin
+    });
+    for (let k = 0; k < (onBreak() ? 8 : 4); k++) { const [cx, b, h] = CRISTAUX[hash2(k, f >> 3) % CRISTAUX.length]; if ((f + k) % 6 < 3) g.p(cx - 1 + hash2(k, 3) % 2, b - 2 - hash2(k, f >> 3) % Math.max(1, h - 2), '#FFF7FE'); }
+  } },
+  place: { w: 96, h: 48, fill: true, draw(g, f, n) { // la fontaine coule ; des pigeons picorent, s'envolent à chaque fin de phase et sont plus nombreux pendant les pauses ; le réverbère s'allume la nuit
+    for (const s of [-1, 1]) for (let k = 0; k < 11; k++) { const u = (k * 2 + f) % 22; g.p(40 + s * u * .45, 16 - u * .5 + u * u * .045, n ? '#8FF0FF' : '#FFF7FE'); }
+    if (n) { g.halo(20, 12, 4, 'rgba(255, 196, 107, .35)'); return; } // la nuit, les pigeons dorment
+    const fly = Date.now() - phaseAt < 4000 ? (Date.now() - phaseAt) / 60 : 0;
+    [10, 26, 32, 52, 6, 58].slice(0, onBreak() ? 6 : 4).forEach((x0, k) => {
+      const x = Math.round(x0 + fly * (k % 2 ? 1 : -1) * .6), y = Math.round(38 - fly), bas = !fly && (f + k * 5) % 12 < 4;
+      g.rect(x, y, 3, 2, '#C9A6E4'); g.p(x + 1, y, '#8E5BB5'); g.p(x + 3, y - 1 + (bas ? 2 : 0), '#8E5BB5'); g.p(x + 3, y + (bas ? 2 : 0), LINE);
+      if (fly) g.p(x + 1, y - 1 - (f % 2), '#E7CFF5'); // les ailes battent
+    });
+  } },
+  newton: { w: 15, h: 11, draw(g, f) { // pendant le travail, les billes du bout se renvoient le choc
+    g.spr('newton', 0, 0, { v: 'transparent', L: 'transparent', w: 'transparent' });
+    const s = studying() ? Math.sin(f * .45) : 0, a = Math.max(0, s) * .7, b = Math.max(0, -s) * .7; // angle de la bille de droite, de gauche
+    for (let i = 0; i < 5; i++) {
+      const sx = 3 + 2 * i, ang = i === 4 ? a : i === 0 ? -b : 0, bx = Math.round(sx + Math.sin(ang) * 6), by = Math.round(1 + Math.cos(ang) * 6);
+      g.line(sx, 2, bx, by, '#8E5BB5'); g.rect(bx, by + 1, 2, 2, '#C9A6E4'); g.p(bx, by + 1, '#FFF7FE');
+    }
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -1949,6 +1979,7 @@ const DECOR = {
   cible:       { spot: 'murD', name: 'Cible de fléchettes', icon: 'cible', price: 140, html: spa('cible', 'right:6%;top:30%') },
   panierChat:  { spot: 'solG', name: 'Panier du chat', icon: 'panierChat', price: 180, html: spa('panierChat', 'left:23%;bottom:20px') },
   boiteMusique:{ spot: 'rebord', name: 'Boîte à musique', icon: 'boiteMusique', price: 130, html: spa('boiteMusique', sillL()) },
+  newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   cage:        { spot: 'plafond', name: 'Cage à oiseau', icon: 'cage', price: 150, html: `<span class="d hang">${pxa('cage')}</span>` },
   plasma:      { spot: 'bureau', name: 'Boule plasma', icon: 'plasma', price: 160, html: desk(pxa('plasma', 2)) }, // k = 2 : plus haute, elle toucherait l'étagère
   aspirateur:  { spot: 'solD', name: 'Aspirateur robot', icon: 'aspirateur', price: 170, html: spa('aspirateur', 'right:14%;bottom:22px') },
@@ -2859,6 +2890,24 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 43 === 0 ? '#FFF7FE' : y < 14 ? '#110927' : '#241050';
     return y < 8 ? '#BFF6FF' : '#D9F7FF';
   },
+  grotte: n => (x, y) => { // stalactites, roche, cristaux et un petit bassin (gouttes et éclats : PXANIM.grotte)
+    for (const [cx, b, h, c] of CRISTAUX) { const top = b - h, half = y < top + 4 ? (y - top) * .6 : 2.2; if (y >= top && y <= b && Math.abs(x - cx) <= half) {
+      const cl = n ? [['#4FE3FF', '#35206F'], ['#FF4FD8', '#4B1A72']][c] : [['#BFF6FF', '#4FE3FF'], ['#FFB8EE', '#FF4FD8']][c]; return cl[x > cx ? 1 : 0]; } }
+    if (y < grotteStal(x) || y >= 42 || x < 3 + Math.round(Math.sin(y * .3) * 2) || x > 92 + Math.round(Math.sin(y * .4) * 2)) return hash2(x >> 1, y >> 1) % 11 === 0 ? (n ? '#2D1A62' : '#8E5BB5') : n ? '#201246' : '#C9A6E4';
+    if (y >= 37 && x > 28 && x < 50) return y === 37 ? (n ? '#4FE3FF' : '#FFF7FE') : n ? '#241050' : '#8FF0FF'; // le bassin
+    return hash2(x, y) % 23 === 0 ? (n ? '#201246' : '#D9BDEE') : n ? '#150B31' : '#E7CFF5';
+  },
+  place: n => (x, y) => { // des pavés, une fontaine, un réverbère et des platanes (l'eau et les pigeons : PXANIM.place)
+    const st = n ? '#4B1A72' : '#D9BDEE';
+    if (x >= 19 && x <= 20 && y >= 14 && y < 32) return n ? '#150B31' : LINE; // le réverbère
+    if (y >= 11 && y <= 13 && x >= 18 && x <= 21) return n ? '#FFC46B' : '#FFD99A';
+    if (y >= 28 && y <= 32 && Math.abs(x - 40) <= 12) return y === 28 ? (n ? '#4FE3FF' : '#8FF0FF') : st; // le bassin
+    if (y >= 18 && y < 28 && x >= 39 && x <= 41 || y === 17 && Math.abs(x - 40) <= 5) return st;
+    if (y >= 32) { const r = y / 3 | 0; return y % 3 === 2 || (x + r % 2 * 2) % 4 === 3 ? (n ? '#150B31' : '#C9A6E4') : n ? '#2D1A62' : '#E7CFF5'; } // les pavés
+    for (const cx of [8, 62, 84]) { if ((x - cx) ** 2 / 64 + (y - 13) ** 2 / 30 <= 1) return hash2(x, y) % 5 === 0 ? (n ? '#201246' : '#22A783') : n ? '#150B31' : '#4FE3B0'; if (Math.abs(x - cx) <= 1 && y > 17 && y < 32) return n ? '#150B31' : '#8E5BB5'; }
+    if (n) return hash2(x, y) % 43 === 0 ? '#FFF7FE' : y < 14 ? '#110927' : '#241050';
+    return y < 10 ? '#BFF6FF' : y < 22 ? '#D9F7FF' : '#FBE9FF';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -2988,6 +3037,8 @@ const VIEWS = {
   savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
   ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
+  grotte: { name: 'Grotte de cristaux', icon: '💎', price: 450, desc: 'Des cristaux qui scintillent, des gouttes qui tombent dans le bassin' },
+  place: { name: 'Place du village', icon: '⛲', price: 350, desc: 'Une fontaine et des pigeons qui s’envolent à chaque fin de phase' },
   canal: { name: 'Canal', icon: '🛶', price: 400, desc: 'Des façades colorées qui se reflètent dans l’eau, et une gondole qui passe' },
   rizieres: { name: 'Rizières en terrasses', icon: '🌾', price: 400, desc: 'Des terrasses inondées où une aigrette pêche, la lune s’y reflète la nuit' },
   iles: { name: 'Îles flottantes', icon: '🏝️', price: 450, desc: 'Des îles qui flottent au-dessus des nuages, avec leur cascade' },
