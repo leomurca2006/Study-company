@@ -87,3 +87,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 ## Lot 17 — commit 471462b
 - **Chambre Forêt de bouleaux** (400 🪙) : des troncs blancs tachetés du sol au plafond, un plancher aux joints menthe ; la nuit, troncs lilas sur fond violet.
 - **Vue Baleine** 🐋 (400 🪙) : le grand large ; à chaque fin de phase, la baleine fait surface et souffle ; elle affleure de temps en temps sinon ; mouettes le jour (plus pendant les pauses) ; la nuit, reflet de lune et plancton lumineux.
+
+## Lot 18
+- **Chambre Cabane en carton** (300 🪙) : des panneaux de carton ondulé, du scotch sur les jointures, une étoile et un cœur dessinés au feutre ; la nuit, carton violet et dessins néon.
+- **Petit piano** (bas du mur, 220 🪙) : une touche s'enfonce pendant le travail et quelques notes s'envolent ; après chaque fin de phase, un petit air ; la nuit, sa bougie s'allume.

@@ -964,6 +964,7 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   boulier: ['kkkkkkkkkkkkkkk', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'k.............k', 'kkkkkkkkkkkkkkk', '.k...........k.'],
   fourmiliere: ['kkkkkkkkkkkkkk', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'kkkkkkkkkkkkkk', '.kOOOOOOOOOOk.'],
   lustre: ['.......k.......', '.......k.......', '......kyk......', '.y...kyyyk...y.', '.w...kyyyk...w.', 'kOk..kyyyk..kOk', 'kOkkkkyyykkkkOk', '.kkyyyyyyyyykk.', '...kkkkkkkkk...', '.c..c..c..c..c.', '.c..c..c..c..c.', '....c.....c....'],
+  piano: ['kkkkkkkkkkkkkkkkkk', 'kPPPPPPPPPPPPPPPPk', 'kPPPPkwwwwwwkPPPPk', 'kPPPPkwkwwkwkPPPPk', 'kPPPPkkkkkkkkPPPPk', 'kPPPPPPPPPPPPPPPPk', 'kkkkkkkkkkkkkkkkkk', 'kwkwkwwkwkwkwwkwkk', 'kwkwkwwkwkwkwwkwkk', 'kwwwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkkkk', 'kPPPPPPPPPPPPPPPPk', 'kPPPPPPPPPPPPPPPPk', 'kPk............kPk', 'kkk............kkk'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1784,6 +1785,13 @@ const PXANIM = {
     if (n) { for (let k = 0; k < 8; k++) if ((f + k * 5) % 16 < 8) g.p(4 + hash2(k, 7) % 52, 34 + hash2(k, 3) % 7, '#4FE3B0'); return; }
     for (let k = 0; k < (onBreak() ? 3 : 2); k++) { const x = Math.round((f * .5 + k * 40) % 70) - 6, y = 6 + k * 4, w = (f + k) % 6 < 3; g.p(x, y + (w ? 0 : 1), LINE); g.p(x + 1, y + 1, LINE); g.p(x + 2, y + (w ? 0 : 1), LINE); }
   } },
+  piano: { w: 18, h: 24, draw(g, f, n) { // une touche s'enfonce pendant le travail ; après une fin de phase, un petit air s'envole ; bougie allumée la nuit
+    g.spr('piano', 0, 9, n ? { P: '#7A2380' } : {});
+    g.rect(2, 7, 1, 2, '#FFF7FE'); if (n) { g.p(2, 6 + (f % 3 ? 0 : -1), '#FFC46B'); g.halo(2, 6, 3, 'rgba(255, 196, 107, .35)'); } // la bougie
+    if (studying()) { const k = 1 + hash2(f >> 1, 4) % 16; g.p(k, 18, '#FF8FE6'); }
+    if (Date.now() - phaseAt < 3000) { note(g, 4, f, 0); note(g, 11, f, 1); }
+    else if (studying() && (f >> 3) % 3 === 0) note(g, 8, f, 2);
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2122,6 +2130,7 @@ const DECOR = {
   panierChat:  { spot: 'solG', name: 'Panier du chat', icon: 'panierChat', price: 180, html: spa('panierChat', 'left:23%;bottom:20px') },
   boiteMusique:{ spot: 'rebord', name: 'Boîte à musique', icon: 'boiteMusique', price: 130, html: spa('boiteMusique', sillL()) },
   bulles:      { spot: 'rebord', name: 'Machine à bulles', icon: 'bulles', price: 120, html: spa('bulles', sillL(), 2) },
+  piano:       { spot: 'murBas', name: 'Petit piano', icon: 'piano', price: 220, html: spa('piano', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)') }, // même place que la cheminée
   radiateur:   { spot: 'murBas', name: 'Radiateur', icon: 'radiateur', price: 150, html: spa('radiateur', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)') }, // même place que la cheminée et le bocal
   robot:       { spot: 'bureau', name: 'Petit robot', icon: 'robot', price: 160, html: desk(pxa('robot', 2)) },
   boulier:     { spot: 'bureau', name: 'Boulier', icon: 'boulier', price: 120, html: desk(pxa('boulier', 2)) },
@@ -2265,6 +2274,7 @@ const ROOMS = {
   mariniere: { name: 'Marinière', price: 300, desc: 'Des rayures de marin cyan sur fond blanc ; rayures néon la nuit' },
   piedDePoule: { name: 'Pied-de-poule', price: 350, desc: 'Le motif tissé en dents de chien, lilas le jour, violet et magenta la nuit' },
   bouleau: { name: 'Forêt de bouleaux', price: 400, desc: 'Des troncs blancs tachetés du sol au plafond, un plancher aux joints menthe ; troncs lilas la nuit' },
+  carton: { name: 'Cabane en carton', price: 300, desc: 'Des panneaux de carton ondulé, du ruban adhésif et des petits dessins au feutre ; néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2568,6 +2578,15 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       return y % 3 === 0 && xx < 15 - hash2(c, y) % 5 ? (n ? '#35206F' : '#D9BDEE') : bg;
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
+  }),
+  carton: n => ({ // carton ondulé en panneaux, un bout de scotch sur chaque jointure, une étoile et un cœur dessinés au feutre
+    wall: pxTile(48, 48, (X, Y) => { const x = X % 24, y = Y % 24, star = X < 24 && Y < 24, heart = X >= 24 && Y < 24;
+      if (star && ((x === 3 || x === 7 || x === 5) && y === 6 || x === 5 && (y === 4 || y === 8) || (x === 4 || x === 6) && (y === 5 || y === 7))) return n ? '#4FE3FF' : '#FF4FD8'; // l'étoile
+      if (heart && ((y === 16 && (x === 15 || x === 17)) || (y === 17 && x >= 14 && x <= 18) || (y === 18 && x >= 15 && x <= 17) || (y === 19 && x === 16))) return '#FF4FD8'; // le cœur
+      if (x === 23 && (y < 10 || y > 13)) return n ? '#201246' : '#E8943A'; // la jointure
+      if (x >= 21 && y >= 10 && y <= 13) return n ? '#7A2380' : '#FFF7FE'; // le scotch
+      return x % 2 ? (n ? '#35206F' : '#FFC46B') : n ? '#4B1A72' : '#FFD99A'; }),
+    floor: boards(8, n ? '#2D1A62' : '#FFC46B', n ? '#FFC46B' : '#E8943A'), plinthe: n ? '#4FE3FF' : '#E8943A', glow: n && 'rgba(79, 227, 255, .35)',
   }),
   bouleau: n => ({ // deux troncs de bouleau par tuile, taches sombres en tirets
     wall: pxTile(32, 48, (x, y) => { for (const [a, w] of [[6, 4], [21, 3]]) if (x >= a && x < a + w) {
