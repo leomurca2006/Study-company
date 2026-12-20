@@ -1142,6 +1142,22 @@ const PERROQUET = { // vue Canopée : en vol, tourné vers la gauche ; R plumage
 const SINGE = ['...a', '.MMa', 'MeFeM', '.FFF', '.MMM', 'MMMMt', 'M..Mt', '....t']; // vue Canopée : suspendu par la main en (3, 0) ; M pelage, F museau, e yeux, t queue
 const GRENOUILLE = ['e...e', 'GGGGG', '.GTG', 'g...g']; // vue Canopée : e yeux, G corps, T gorge, g pattes
 console.assert(FUTUR_VOIES.every(([y]) => y < 40) && TOUCAN_PERCHES.every(x => x + 8 < 56 && canoBranche(x) > 9), 'vues Ville du futur et Canopée : au-dessus du bas coupé, à gauche de la bulle');
+const MARS_SOL = mixHex('#FF8FE6', '#FFC46B', .45), MARS_TRACE = mixHex(MARS_SOL, '#7A2380', .35), MARS_PAD = 7, MARS_ROVER = [16, 34, 13]; // vue Base martienne : le sol rouge-rose, les traces, le milieu de l'aire de la navette, le rover (départ, arrivée la plus proche, écart)
+const marsFalaise = x => x < 21 ? 14 + (x % 7 === 3) : x < 25 ? 14 + (x - 20) * 2 : x < 57 ? 21 + Math.round(Math.sin(x * .3) * .8) : x < 61 ? Math.round(21 - (x - 56) * 2.5) : 11 + (x % 9 === 4); // vue Base martienne : haut des falaises (un plateau à gauche, un à-pic à droite)
+const NAVETTE = ['...aa...', '..wccs..', '.wwwwss.', 'mmmmmmmm', '.wwwwss.', '.l.ee.l.', 'l......l']; // vue Base martienne : la navette, les pieds en bas ; a feu, c hublot, w et s coque, m bande, e tuyères, l jambes
+const ROVER = ['....kk', 'pppp.m', 'bbbbbb', 'BBBBBB', 'w.ww.w']; // vue Base martienne : tourné vers la droite ; k caméra, p panneau solaire, m mât, b et B caisse, w roues
+const soukFil = x => 9 + Math.round(Math.sin(x / 58 * Math.PI) * 2.5); // vue Marché aux épices : le fil des lanternes (de x = 0 à 58)
+const SOUK_ETALS = [[1, 26], [29, 55], [61, 94]]; // vue Marché aux épices : les étals (poteaux gauche et droit), un auvent rayé chacun
+const SOUK_EPICES = [[5, 6, 0], [11, 7, 1], [17, 5, 2], [22, 6, 0], [33, 6, 1], [39, 7, 2], [45, 5, 0], [51, 6, 1], [66, 6, 2], [72, 7, 0], [78, 5, 1], [84, 6, 2], [90, 5, 0]]; // pyramides d'épices : milieu, hauteur, couleur (ambre, rose, menthe)
+const SOUK_PANIERS = [[3, 0], [19, 1], [32, 2], [46, 3], [64, 1], [86, 0]], SOUK_LANTERNES = [7, 19, 32, 44], SOUK_FENETRES = [[12, 9], [37, 10], [66, 9], [73, 9]]; // paniers (bord gauche, contenu), lanternes, fenêtres à moucharabieh
+const LANTERNE = ['.mmm.', 'mgggm', 'mgmgm', 'mgggm', '.mmm.', '..m..']; // vue Marché aux épices : m métal ajouré, g verre
+const CHAT = { // vue Marché aux épices : tourné vers la droite ; k pelage, e œil, t queue
+  a: ['t.......k.k', '.t......kek', '..kkkkkkkkk', '..kkkkkkk..', '..k.k..k.k.'],
+  b: ['t.......k.k', '.t......kek', '..kkkkkkkkk', '..kkkkkkk..', '...k....k..'],
+  assis: ['....k.k', '....kek', '...kkk.', '..kkkk.', '.kkkkk.', 'tkkkkk.'],
+  assis2: ['....k.k', '....kek', '...kkk.', 't.kkkk.', 't.kkkk.', '.kkkkk.'],
+};
+console.assert(MARS_ROVER[0] > 13 && MARS_ROVER[1] + MARS_ROVER[2] + 6 < 56 && SOUK_LANTERNES.every(x => x + 3 < 56 && soukFil(x) + 7 < 21), 'vues Base martienne et Marché aux épices : à gauche de la bulle, hors du croisillon');
 const FOURMIS = [[6, 1], [6, 4], [10, 4], [10, 7], [3, 7], [3, 10], [11, 10], [11, 12], [2, 12]].reduce((a, [x, y], i, l) => { if (i) { const [px, py] = l[i - 1]; for (let k = 1, n = Math.abs(x - px) + Math.abs(y - py); k <= n; k++) a.push([px + Math.sign(x - px) * k, py + Math.sign(y - py) * k]); } else a.push([x, y]); return a; }, []); // fourmilière : le tracé des galeries, case par case
 const ponTablier = x => x < 12 ? 8 + (12 - x) * 1.2 : x > 44 ? 8 + (x - 44) * 1.2 : 8 + 14 * (1 - ((x - 28) / 16) ** 2); // vue Pont : hauteur du câble porteur
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
@@ -1972,6 +1988,65 @@ const PXANIM = {
     // le perroquet : à chaque fin de phase, et toutes les 30 s le jour, il entre derrière la bulle et traverse lentement la gauche de la fenêtre
     const tp = (Date.now() - phaseAt) / 5000, t = tp < 1 ? tp : n ? 1 : Date.now() % 30000 / 5000;
     if (t < 1) dessin(PERROQUET[(f >> 1) % 2 ? 'haut' : 'bas'], Math.round(98 - 114 * Math.sqrt(t)), Math.round(4 + Math.sin(t * Math.PI * 3) * 2), { R: '#FF4FD8', Y: '#FFC46B', C: '#4FE3FF', B: '#FFF7FE', e: LINE });
+  } },
+  mars: { w: 96, h: 48, fill: true, draw(g, f, n) { // le rover avance et recule en laissant des traces ; un tourbillon de poussière passe pendant les pauses ; la navette décolle et revient se poser toutes les 30 s et à chaque fin de phase ; feux néon la nuit
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    const poussiere = n ? 'rgba(122, 35, 128, .85)' : 'rgba(255, 247, 254, .85)';
+    if (n) {
+      for (let k = 0; k < 5; k++) if ((f + k * 7) % 20 < 10) g.p(26 + hash2(k, 61) % 30, 1 + hash2(k, 62) % 12, '#FFF7FE'); // les étoiles scintillent
+    }
+    const bip = (f >> 2) % 2; // les feux : l'antenne, les coins de l'aire
+    if ((f >> 3) % 2) { if (n) g.halo(43, 21, 2, 'rgba(255, 79, 216, .35)'); g.p(43, 21, '#FF4FD8'); }
+    [[1, 37], [13, 37]].forEach(([x, y], i) => { if (bip === i) { if (n) g.halo(x, y, 2, 'rgba(79, 227, 255, .35)'); g.p(x, y, '#4FE3FF'); } });
+    // la navette : posée sur l'aire ; à chaque fin de phase, sinon toutes les 30 s, elle chauffe, décolle, disparaît, puis redescend se poser
+    const tp = (Date.now() - phaseAt) / 10000, t = (tp < 1 ? tp : Date.now() % 30000 / 10000) * 10, Y0 = 31; // t en secondes
+    let sy = Y0, feu = 0, sx = MARS_PAD - 4;
+    if (t < 1.5) { if (t > .6) { feu = 1; sx += f % 2; } } // elle tremble
+    else if (t < 4) { sy = Y0 - Math.round(((t - 1.5) / 2.5) ** 2 * 44); feu = 3; }
+    else if (t < 6) sy = null;
+    else if (t < 9.2) { sy = Y0 - Math.round((1 - (t - 6) / 3.2) ** 2 * 44); feu = 2; } // elle ralentit en approchant du sol
+    if (sy != null && feu && Y0 - sy < 12 || t >= 4 && t < 4.8 || t >= 9.2 && t < 10) for (let k = 0; k < 12; k++) // la poussière soulevée sur l'aire
+      g.p(MARS_PAD + (k % 2 ? 1 : -1) * (5 + hash2(k, f >> 1) % 6), 37 - hash2(k, (f >> 1) + 7) % 3, poussiere);
+    if (sy != null) {
+      if (feu) for (let j = 0; j < feu + f % 2; j++) for (const fx of [3, 4]) g.p(sx + fx, sy + 6 + j, ['#FFF7FE', '#FFD99A', '#FFC46B', '#FF4FD8'][j]);
+      dessin(NAVETTE, sx, sy, { a: bip ? '#FF4FD8' : n ? '#7A2380' : '#FFF7FE', w: n ? '#C9A6E4' : '#FFF7FE', s: n ? '#8E5BB5' : '#D9BDEE', c: n ? '#FFD99A' : '#4FE3FF', m: n ? '#4FE3FF' : '#FF4FD8', e: n ? '#150B31' : LINE, l: n ? '#4B1A72' : '#8E5BB5' });
+    }
+    // le rover : il avance, prend une photo, recule jusqu'au sas ; ses traces restent, puis le vent les efface avant le tour suivant
+    const [A, B0, dB] = MARS_ROVER, c = Math.floor(f / 160), s = f % 160, B = B0 + hash2(c, 41) % dB, av = s < 60, re = s >= 76 && s < 136;
+    const rx = Math.round(av ? A + (B - A) * s / 60 : s < 76 ? B : re ? B - (B - A) * (s - 76) / 60 : A);
+    for (let x = A; x <= (av ? rx : B) + 5; x++) if (x % 2 === 0 && (s < 136 || hash2(x, c) % 24 >= s - 136)) g.p(x, 41, n ? '#2D1A62' : MARS_TRACE);
+    if (av || re) { const q = av ? rx - 1 : rx + 6; g.p(q, 40 - f % 2, poussiere); if (f % 3) g.p(q + (av ? -1 : 1), 39, poussiere); } // la poussière des roues
+    const photo = s >= 64 && s < 67;
+    if (photo) g.halo(rx + 4, 36, 2, 'rgba(255, 247, 254, .6)');
+    dessin(ROVER, rx, 36, { k: photo ? '#FFF7FE' : n ? '#4FE3FF' : LINE, p: '#4FE3FF', m: n ? '#35206F' : '#8E5BB5', b: n ? '#C9A6E4' : '#FFF7FE', B: n ? '#8E5BB5' : '#D9BDEE', w: (av || re) && f % 2 ? '#8E5BB5' : n ? '#110927' : LINE });
+    if (re && bip) g.p(rx - 1, 38, '#FF4FD8'); // le feu de recul
+    if (n) { g.p(rx + 6, 38, '#FFD99A'); for (let k = 1; k < 6; k++) for (const dy of [0, 1]) if ((k + dy) % 2) g.p(rx + 6 + k, 38 + dy, 'rgba(255, 217, 154, .35)'); } // le phare
+    if (onBreak()) { const x0 = 62 - (f * .3) % 74; // pendant les pauses, un tourbillon de poussière traverse le devant de droite à gauche
+      for (let j = 0; j < 17; j++) { const w = .8 + j * .3, cx = x0 + Math.sin(j * .35 - f * .2) * j * .15;
+        for (let k = 0; k < 3; k++) { const a = f * .8 + j * .9 + k * 2.1; if (Math.sin(a) > -.3) g.p(Math.round(cx + Math.cos(a) * w), 41 - j, k % 2 ? poussiere : n ? 'rgba(201, 166, 228, .5)' : 'rgba(255, 217, 154, .8)'); } }
+      for (let k = 0; k < 6; k++) g.p(Math.round(x0 + hash2(k, f >> 1) % 9 - 4), 40 + hash2(k, (f >> 1) + 1) % 2, poussiere);
+    }
+  } },
+  souk: { w: 96, h: 48, fill: true, draw(g, f, n) { // les lanternes se balancent et s'allument la nuit ; des passants flânent entre les étals (plus nombreux pendant les pauses) ; un chat traverse toutes les 30 s et à chaque fin de phase
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    SOUK_LANTERNES.forEach((lx, i) => { // suspendues au fil, elles se balancent ; la nuit, leurs motifs ajourés projettent des points de lumière
+      const s = soukFil(lx), x = lx + Math.round(Math.sin(f * .15 + i * 2) * .7);
+      if (n) { g.halo(x, s + 4, 4, 'rgba(255, 196, 107, .2)');
+        for (let k = 0; k < 8; k++) { const a = k * .79 + i, r = 6 + hash2(k, i) % 3; if (((f >> 2) + k) % 6) g.p(x + Math.round(Math.cos(a) * r), s + 4 + Math.round(Math.sin(a) * r * .8), '#FFC46B'); } }
+      g.p(lx, s + 1, n ? '#4B1A72' : '#7A2380'); // le crochet
+      dessin(LANTERNE, x - 2, s + 2, { m: n ? '#150B31' : '#4B1A72', g: n ? (hash2(i, f >> 1) % 9 ? '#FFD99A' : '#FFC46B') : ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'][i] });
+    });
+    for (let i = 0; i < (onBreak() ? 4 : 2); i++) { // des passants en djellaba ; la nuit, des silhouettes, l'un porte une lanterne
+      const d = i % 2 ? -1 : 1, t = Math.round(f * (.35 + i * .06) + i * 37) % 116, x = d > 0 ? t - 6 : 106 - t, r = n ? '#110927' : ['#7A2380', '#22A783', '#4B1A72', '#FF4FD8'][i];
+      dessin(['.hh.', '.ff.', '.rr.', 'rrrr', 'rrrr', 'rrrr', '.rr.', '.rr.', (f >> 1) % 2 ? 'l..l' : '.ll.'], x, 32, { h: n ? r : i % 2 ? r : '#2D1A62', f: n ? r : '#FFE3D3', r, l: n ? r : LINE });
+      if (!n && i === 1) { g.rect(x, 31, 4, 1, '#FFC46B'); g.rect(x + 1, 30, 2, 1, '#FF8FE6'); } // un panier d'épices sur la tête
+      if (n && i === 0) { const lx = d > 0 ? x + 4 : x - 1; g.halo(lx, 37, 3, 'rgba(255, 196, 107, .3)'); g.p(lx, 37, '#FFC46B'); }
+    }
+    const tp = (Date.now() - phaseAt) / 1000, tc = tp < 11 ? tp : Date.now() % 30000 / 1000; // le chat : à chaque fin de phase, sinon toutes les 30 s
+    if (tc < 11) { const map = n ? { k: '#150B31', t: '#150B31', e: '#4FE3FF' } : { k: '#FFC46B', t: '#FFC46B', e: LINE };
+      if (tc >= 3 && tc < 5) dessin((f >> 2) % 2 ? CHAT.assis : CHAT.assis2, 30, 36, map); // il s'assoit au milieu et balance la queue
+      else dessin((f >> 1) % 2 ? CHAT.a : CHAT.b, Math.round(tc < 3 ? -11 + tc / 3 * 37 : 26 + (tc - 5) / 6 * 78), 37, map);
+    }
   } },
   baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase et toutes les 30 s ; mouettes le jour, plancton lumineux la nuit
     const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
@@ -3818,6 +3893,93 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 9 ? '#110927' : y < 16 ? '#241050' : '#4B1A72';
     return y < 6 ? '#8FF0FF' : y < 13 ? '#BFF6FF' : '#D9F7FF';
   },
+  mars: n => { // une base sur Mars : falaises en strates, sol rouge-rose rocailleux, le dôme et son sas, l'aire de la navette, l'antenne, des panneaux solaires, deux petites lunes (navette, rover, tourbillon, feux : PXANIM.mars)
+    const C = n ? { sol: '#4B1A72', loin: '#35206F', roc: '#2D1A62', clair: '#7A2380', bloc: '#35206F', fal: '#150B31', strate: '#201246', arete: '#35206F' }
+      : { sol: MARS_SOL, loin: mixHex(MARS_SOL, '#FBE9FF', .4), roc: mixHex(MARS_SOL, '#7A2380', .45), clair: mixHex(MARS_SOL, '#FFF7FE', .55), bloc: mixHex(MARS_SOL, '#7A2380', .22), fal: mixHex(MARS_SOL, '#7A2380', .22), strate: mixHex(MARS_SOL, '#7A2380', .38), arete: mixHex(MARS_SOL, '#FFF7FE', .25) };
+    const D = n ? ['#FFD99A', '#FFC46B', mixHex('#FFC46B', '#7A2380', .3), mixHex('#FFC46B', '#7A2380', .55), '#7A2380'] : ['#FFF7FE', '#FBE9FF', '#D9BDEE', '#C9A6E4', '#8E5BB5']; // le dôme : reflet, verre, ombre, armature, bord
+    const metal = n ? '#35206F' : '#8E5BB5';
+    return (x, y) => {
+      if (y === 23 && x >= 40 && x <= 46) return x === 40 || x === 46 ? metal : n ? '#7A2380' : '#FFF7FE'; // l'antenne : la parabole…
+      if (y === 24 && x >= 41 && x <= 45) return n ? '#4B1A72' : '#D9BDEE';
+      if (x === 43 && y === 22 || x === 43 && y >= 25 && y <= 36 || (x === 42 || x === 44) && y === 37) return metal; // …et son mât
+      if (x >= 1 && x <= 13 && y === 38) return x % 3 === 1 ? (n ? '#4FE3FF' : '#FF4FD8') : n ? '#35206F' : '#E7CFF5'; // l'aire de la navette
+      if (x >= 1 && x <= 13 && y === 39) return n ? '#201246' : '#8E5BB5';
+      if (x >= 13 && x <= 18 && y >= 33 && y <= 36 && (y > 33 || x > 13)) // le sas, sa porte et son hublot
+        return x === 13 ? (y === 34 ? (n ? '#FFD99A' : '#4FE3FF') : n ? '#FFC46B' : '#4B1A72') : y === 33 ? (n ? '#7A2380' : '#FFF7FE') : x === 16 || y === 36 ? (n ? '#35206F' : '#C9A6E4') : n ? '#4B1A72' : '#E7CFF5';
+      const du = (x + .5 - 29) / 11, dv = (36.5 - y) / 10.5, q = du * du + dv * dv; // le dôme géodésique
+      if (y <= 36 && q <= 1) {
+        if (q > .82) return D[4];
+        if (y === 34 && Math.abs(du) < .8) return x % 3 === 1 ? (n ? '#FFF7FE' : '#4FE3FF') : D[3]; // la rangée de hublots
+        const lon = du / Math.sqrt(1 - Math.min(.96, dv * dv));
+        if (Math.abs(Math.abs(lon) - .5) < .08 || Math.abs(lon) < .05 || Math.abs(dv - .55) < .05) return D[3];
+        return du < -.2 && dv > .45 ? D[0] : du > .42 ? D[2] : D[1];
+      }
+      if (y === 37 && x >= 17 && x <= 41) return metal; // le socle
+      if (x >= 60 && x <= 79 && (x - 60) % 10 < 8) { // les panneaux solaires
+        if (y === 33) return n ? '#35206F' : '#8FF0FF';
+        if (y === 34) return x % 3 === 0 ? (n ? '#150B31' : '#2D1A62') : n ? '#241050' : '#4FE3FF';
+        if ((y === 35 || y === 36) && (x - 60) % 10 % 5 === 1) return metal;
+      }
+      for (const [bx, by, rx, ry] of [[58, 40, 3, 2], [71, 41, 4, 2.2], [89, 38, 3, 1.8]]) { const a = (x + .5 - bx) / rx, b = (y + .5 - by) / ry; // des rochers
+        if (a * a + b * b <= 1) return a + b < -.6 ? C.clair : a + b > .5 ? C.roc : C.bloc; }
+      if (((x + .5 - 78) / 6) ** 2 + ((y + .5 - 30) / 1.6) ** 2 <= 1) return y < 30 ? C.roc : C.clair; // un cratère
+      if (y >= 26) { // le sol, semé de cailloux
+        if (y < 29) return hash2(x, y) % 17 === 0 ? C.bloc : C.loin;
+        return hash2(x >> 1, y) % 29 === 0 ? C.roc : hash2(x >> 1, y + 1) % 29 === 0 ? C.clair : C.sol;
+      }
+      const top = marsFalaise(x); // les falaises en strates
+      if (y >= top) return y === top ? C.arete : (y - top) % 3 === 2 || x >= 21 && x <= 24 ? C.strate : C.fal;
+      if (((x + .5 - 20) / 2.4) ** 2 + ((y + .5 - 6) / 1.8) ** 2 <= 1) return x === 19 && y === 6 ? (n ? '#FFC46B' : '#D9BDEE') : x > 20 ? (n ? '#FFC46B' : '#C9A6E4') : n ? '#FFD99A' : '#FFF7FE'; // Phobos…
+      if ((x - 37) ** 2 + (y - 3) ** 2 <= 1) return n ? '#E7CFF5' : '#FFF7FE'; // …et Deimos
+      if (n) return hash2(x, y) % 37 === 0 ? (hash2(y, x) % 3 ? '#FFF7FE' : '#8FF0FF') : y < 9 ? '#110927' : '#241050';
+      const sd = (x - 74) ** 2 + (y - 7) ** 2; if (sd <= 10) return sd <= 4 ? '#FFF7FE' : '#FFD99A'; // le petit soleil
+      return y < 5 ? '#D9BDEE' : y < 10 ? '#E7CFF5' : y < 16 ? '#FBE9FF' : '#FFD99A';
+    };
+  },
+  souk: n => { // un souk : des étals sous des auvents rayés, des pyramides d'épices, des paniers, le fil des lanternes, des murs ocre rose à moucharabiehs, un minaret (lanternes, passants, chat : PXANIM.souk)
+    const mur = n ? '#2D1A62' : mixHex('#FFD99A', '#F4B5E8', .5), mur2 = n ? '#35206F' : mixHex('#FFD99A', '#FBE9FF', .4), ombre = n ? '#150B31' : mixHex(mur, '#7A2380', .38), arete = n ? '#4B1A72' : '#FFF7FE';
+    const AUV = n ? [['#7A2380', '#4B1A72'], ['#4B1A72', '#7A2380'], ['#35206F', '#7A2380']] : [['#FF4FD8', '#FFF7FE'], ['#4FE3FF', '#FFF7FE'], ['#FFC46B', '#FFF7FE']], PLI = AUV.map(p => p.map(c => mixHex(c, '#2D1A62', .25)));
+    const EP = [['#FFC46B', '#FFD99A', mixHex('#FFC46B', '#7A2380', .3)], ['#FF8FE6', '#F4B5E8', '#FF4FD8'], ['#4FE3B0', mixHex('#4FE3B0', '#FFF7FE', .5), '#22A783']].map(c => n ? c.map(v => mixHex(v, '#241050', .4)) : c);
+    const PAN = [['#7A2380', mixHex('#7A2380', '#FF8FE6', .45)], ['#22A783', '#4FE3B0'], ['#FFC46B', '#FFD99A'], ['#FF8FE6', '#F4B5E8']].map(c => n ? c.map(v => mixHex(v, '#241050', .45)) : c); // dattes, olives, citrons, boutons de rose
+    const MS = [mixHex(mur, '#7A2380', .15), mixHex(mur2, '#7A2380', .15)], ombre2 = mixHex(ombre, '#110927', .3); // murs dans l'ombre, haut de l'ombre sous l'auvent
+    const osier = n ? ['#4B1A72', '#35206F', '#7A2380'] : ['#FFC46B', mixHex('#FFC46B', '#7A2380', .3), '#FFD99A'];
+    return (x, y) => {
+      const pan = SOUK_PANIERS.find(([px]) => x >= px && x < px + 6); // les paniers, devant les étals
+      if (pan && y >= 32 && y <= 36) { const i = x - pan[0], bord = i === 0 || i === 5, c = PAN[pan[1]];
+        if (y === 33 || y === 32 && !bord) return hash2(x, y) % 3 ? c[0] : c[1];
+        if (y === 34) return osier[2];
+        if (y === 35 || !bord) return (x + y) % 2 ? osier[0] : osier[1]; }
+      if (y === 35) return n ? '#201246' : '#D9BDEE'; // l'ombre au pied des étals
+      if (y > 35) { const r = y - 36; return r % 3 === 2 || (x + (r / 3 | 0) * 3) % 6 === 0 ? (n ? '#201246' : '#D9BDEE') : n ? '#241050' : '#E7CFF5'; } // les pavés
+      const e = SOUK_ETALS.findIndex(([a, b]) => x >= a && x <= b);
+      if (e >= 0) { const [a, b] = SOUK_ETALS[e];
+        if ((x === a || x === b) && y >= 21) return n ? '#150B31' : '#8E5BB5'; // les poteaux
+        if (y === 29) return n ? '#4B1A72' : '#8E5BB5'; // le comptoir…
+        if (y >= 30) return (x + y) % 4 === 0 || (x - y + 64) % 4 === 0 ? (n ? '#4B1A72' : '#4FE3FF') : n ? '#2D1A62' : '#FFF7FE'; // …et son devant en zellige
+        for (const [cx, h, k] of SOUK_EPICES) { const r = y - 28 + h, dx = x - cx, hw = Math.round(r * .5); // les pyramides d'épices sur leurs plateaux
+          if (y === 28 && Math.abs(dx) <= Math.round((h - 1) * .5) + 1) return n ? '#7A2380' : '#FFD99A';
+          if (y < 28 && r >= 0 && Math.abs(dx) <= hw) return r === 0 || hw && dx === -hw ? EP[k][1] : dx > hw / 2 ? EP[k][2] : hash2(x, y) % 6 ? EP[k][0] : EP[k][1]; }
+        if (y >= 17 && y <= 21) { const st = ((x - a) / 3 | 0) % 2; // l'auvent rayé, festonné
+          if (y === 17 && x > a && x < b) return PLI[e][st];
+          if (y > 17 && (y < 21 || (x - a) % 3 !== 2)) return AUV[e][st]; }
+        if (y >= 21) { if ((x - a) % 6 === 4 && y <= 24) return y === 22 ? (n ? '#4B1A72' : '#8E5BB5') : (x >> 1) % 2 ? (n ? '#4B1A72' : '#22A783') : n ? '#7A2380' : '#FF4FD8'; // des bouquets d'herbes et de piments
+          return y === 22 ? ombre2 : ombre; } // l'ombre sous l'auvent
+      }
+      if (x <= 58 && y === soukFil(x)) return n ? '#4B1A72' : '#7A2380'; // le fil des lanternes
+      for (const [fx, fy] of SOUK_FENETRES) if (x >= fx && x <= fx + 3 && y >= fy && y <= fy + 4 && (y > fy || x > fx && x < fx + 3)) return (x + y) % 2 ? (n ? '#FFC46B' : '#4B1A72') : n ? '#4B1A72' : '#8E5BB5'; // les moucharabiehs
+      if (x >= 80 && x <= 85 && y >= 1) { // le minaret, derrière la bulle
+        if (y === 1) return x % 2 ? mur2 : n ? '#110927' : '#BFF6FF';
+        if (y === 3) return n ? '#22A783' : '#4FE3B0';
+        if (x >= 82 && x <= 83 && y >= 5 && y <= 7) return n ? '#FFC46B' : '#4B1A72';
+        return x === 85 ? ombre : mur2;
+      }
+      if ((x === 82 || x === 83) && y === 0) return '#FFC46B';
+      const top = x < 28 ? 6 : x < 59 ? 8 : 6, c = x >= 28 && x < 59 ? mur2 : mur; // les murs, crénelés
+      if (y >= top || y === top - 1 && x % 4 < 2) return y >= 30 ? (((x >> 1) + (y >> 1)) % 2 ? (n ? '#35206F' : '#4FE3FF') : n ? '#201246' : '#FFF7FE') : y < top ? arete : x === 27 || x === 59 || hash2(x, y) % 23 === 0 ? MS[+(c === mur2)] : c;
+      if (n) return (x - 42) ** 2 + (y - 3) ** 2 <= 5 && (x - 43) ** 2 + (y - 2) ** 2 > 4 ? '#FFF7FE' : hash2(x, y) % 23 === 0 ? '#FFF7FE' : '#110927';
+      return y < 3 ? '#8FF0FF' : '#BFF6FF';
+    };
+  },
   baleine: n => (x, y) => { // le large : un horizon, la mer qui moutonne et le reflet du soleil ou de la lune (la baleine : PXANIM.baleine)
     if (y >= 24) { const ref = Math.abs(x - 40) < 3 - (y - 24) * .08 && (x + y) % 3; if (ref) return n ? '#E7CFF5' : '#FFF7FE';
       return hash2(x >> 1, y) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : y < 30 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
@@ -3961,6 +4123,8 @@ const VIEWS = {
   radiotelescopes: { name: 'Radiotélescopes', icon: '📡', price: 450, desc: 'Les antennes pivotent lentement et émettent pendant le travail ; un signal arrive toutes les 30 s et à chaque fin de phase, feux magenta sous la Voie lactée la nuit' },
   futur: { name: 'Ville du futur', icon: '🚝', price: 450, desc: 'Des voitures volantes filent sur leurs couloirs (plus nombreuses pendant les pauses) et un monorail traverse toutes les 30 s et à chaque fin de phase ; fenêtres et couloirs néon la nuit' },
   canopee: { name: 'Canopée tropicale', icon: '🦜', price: 400, desc: 'Un toucan sautille de branche en branche, un singe se balance pendant les pauses et un perroquet traverse toutes les 30 s le jour et à chaque fin de phase ; lucioles et grenouille aux yeux brillants la nuit' },
+  mars: { name: 'Base martienne', icon: '🛰️', price: 450, desc: 'Un rover avance et recule en laissant des traces, un tourbillon de poussière passe pendant les pauses et une navette décolle puis revient se poser près du dôme toutes les 30 s et à chaque fin de phase ; dôme ambré et feux néon la nuit' },
+  souk: { name: 'Marché aux épices', icon: '🌶️', price: 400, desc: 'Des passants flânent entre les étals (plus nombreux pendant les pauses), les lanternes se balancent et un chat traverse toutes les 30 s et à chaque fin de phase ; lanternes allumées la nuit' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
