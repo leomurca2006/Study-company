@@ -1130,6 +1130,18 @@ const plageBord = x => 30 + Math.round(Math.sin(x * .08) * 1.2); // vue Plage : 
 const CRABE = ['P.......P', 'PP.k.k.PP', '.PBBBBBP.', '..BBBBB..']; // vue Plage : P pinces, B carapace, k yeux (les pattes sont dessinées à part)
 const ANTENNES = [[16, 35, 11, 42], [37, 33, 6, 37], [57, 30, 4, 33]]; // vue Radiotélescopes : pivot (x, y), rayon de la parabole, sol (à gauche de la bulle)
 console.assert(ANTENNES.every(([x, , R, sol]) => x + R + 1 < 63 && sol <= 42) && Array.from({ length: 96 }, (_, x) => plageBord(x)).every(b => b >= 29 && b <= 31), 'vues Plage et Radiotélescopes : à gauche de la bulle, au-dessus du bas coupé');
+const FUTUR_VOIES = [[8, 1, .9], [13, -1, .6], [35, 1, 1.3]]; // vue Ville du futur : couloirs des voitures volantes (hauteur, sens, vitesse en px par image)
+const FUTUR_FEUX = [[10, 1], [38, 1], [75, 2]]; // vue Ville du futur : pointes des tours (feux la nuit)
+const canoBranche = x => 18 + Math.round(Math.sin(x * .1 + .5) * 1.5); // vue Canopée : le dessus de la branche du toucan (x de 8 à 44)
+const TOUCAN = ['.KK', 'KKeYYY', 'KWWYYYYk', 'KWWW', 'KKWK', 'KKKK', '.KKR', '.KK', '.f.f']; // vue Canopée : tourné vers la droite, les pattes en (1, 8) ; K plumage, W gorge, e œil, Y bec, k sa pointe, R sous la queue
+const TOUCAN_PERCHES = [12, 23, 34]; // vue Canopée : où il se pose sur la branche (à gauche de la bulle)
+const PERROQUET = { // vue Canopée : en vol, tourné vers la gauche ; R plumage, Y et C ailes et queue, B bec, e œil
+  haut: ['....CC', '....YC', '.RRRYRR', 'BeRRRRRRCC', '.RRRR...CCC'],
+  bas: ['', '', '.RRRRRR', 'BeRRRRRRCC', '.RRRYR..CCC', '....YC', '....CC'],
+};
+const SINGE = ['...a', '.MMa', 'MeFeM', '.FFF', '.MMM', 'MMMMt', 'M..Mt', '....t']; // vue Canopée : suspendu par la main en (3, 0) ; M pelage, F museau, e yeux, t queue
+const GRENOUILLE = ['e...e', 'GGGGG', '.GTG', 'g...g']; // vue Canopée : e yeux, G corps, T gorge, g pattes
+console.assert(FUTUR_VOIES.every(([y]) => y < 40) && TOUCAN_PERCHES.every(x => x + 8 < 56 && canoBranche(x) > 9), 'vues Ville du futur et Canopée : au-dessus du bas coupé, à gauche de la bulle');
 const FOURMIS = [[6, 1], [6, 4], [10, 4], [10, 7], [3, 7], [3, 10], [11, 10], [11, 12], [2, 12]].reduce((a, [x, y], i, l) => { if (i) { const [px, py] = l[i - 1]; for (let k = 1, n = Math.abs(x - px) + Math.abs(y - py); k <= n; k++) a.push([px + Math.sign(x - px) * k, py + Math.sign(y - py) * k]); } else a.push([x, y]); return a; }, []); // fourmilière : le tracé des galeries, case par case
 const ponTablier = x => x < 12 ? 8 + (12 - x) * 1.2 : x > 44 ? 8 + (x - 44) * 1.2 : 8 + 14 * (1 - ((x - 28) / 16) ** 2); // vue Pont : hauteur du câble porteur
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
@@ -1913,6 +1925,53 @@ const PXANIM = {
     if (capte) { g.halo(Math.round(G.fx), Math.round(G.fy), 3, 'rgba(255, 196, 107, .45)'); g.p(G.fx, G.fy, '#FFD99A'); }
     if (n) g.halo(53, 38, 3, 'rgba(255, 196, 107, .2)');
     g.rect(52, 38, 3, 2, capte && f % 2 ? '#FF4FD8' : n ? '#FFC46B' : '#BFF6FF');
+  } },
+  futur: { w: 96, h: 48, fill: true, draw(g, f, n) { // des voitures volantes sur trois couloirs (plus nombreuses pendant les pauses) ; un monorail traverse toutes les 30 s et à chaque fin de phase ; la nuit, couloirs et feux néon
+    if (n) FUTUR_FEUX.forEach(([x, y], i) => { if ((f + i * 6) % 16 < 8) { const c = i % 2 ? '#4FE3FF' : '#FF4FD8'; g.halo(x, y, 2, i % 2 ? 'rgba(79, 227, 255, .35)' : 'rgba(255, 79, 216, .35)'); g.p(x, y, c); } });
+    const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
+    if (t < 1) { const L = 34, x0 = Math.round(97 - t * (99 + L)); // le monorail, trois voitures, roule de droite à gauche sur son rail
+      for (let i = 0; i < L; i++) { const x = x0 + i, e = Math.min(i, L - 1 - i), joint = i === 11 || i === 22;
+        for (let y = 25; y < 30; y++) { if (y === 25 && e < 3 || y === 26 && e < 1) continue; // le nez et la queue arrondis
+          g.p(x, y, joint ? (n ? '#150B31' : '#C9A6E4') : y === 29 ? (n ? '#201246' : '#D9BDEE') : y === 28 ? (n ? '#4FE3FF' : '#FF4FD8') : (y === 26 || y === 27) && i % 3 && e > 1 ? (n ? '#FFD99A' : '#8FF0FF') : n ? '#35206F' : '#FFF7FE'); } }
+      g.p(x0, 27, n ? '#FFC46B' : '#FFF7FE'); if (n) for (let k = 1; k < 5; k++) g.p(x0 - k, 27, `rgba(143, 240, 255, ${(.6 - k * .12).toFixed(2)})`); // le phare
+    }
+    FUTUR_VOIES.forEach(([y, d, v], i) => {
+      for (let x = 0; x < 96; x++) { const m = ((x - d * (f >> 1)) % 6 + 6) % 6; // le couloir balisé : des feux qui filent dans le sens de la circulation, une ligne néon la nuit
+        if (m === 0) g.p(x, y + 3, n ? (i % 2 ? '#FF4FD8' : '#4FE3FF') : '#FFF7FE'); else if (n) g.p(x, y + 3, i % 2 ? 'rgba(255, 79, 216, .3)' : 'rgba(79, 227, 255, .3)'); }
+      const nb = onBreak() ? 3 : 2;
+      for (let k = 0; k < nb; k++) { const x = Math.round(((d * f * v + k * 108 / nb + i * 29) % 108 + 108) % 108) - 6, c = n ? ['#FF4FD8', '#4FE3FF', '#FF8FE6'][(k + i) % 3] : ['#FF4FD8', '#4FE3FF', '#FFC46B', '#7A2380'][(k + i * 2) % 4];
+        g.rect(x, y + 1, 5, 1, c); g.rect(x + 1, y, 3, 1, n ? '#FFD99A' : '#FFF7FE'); // la carrosserie et la bulle de verre, éclairée la nuit
+        g.p(d > 0 ? x + 4 : x, y + 1, n ? '#FFD99A' : '#FFF7FE'); g.p(d > 0 ? x : x + 4, y + 1, '#FF4FD8'); // le phare, le feu arrière
+        if ((f + k) % 2) { g.p(x + 1, y + 2, n ? '#4FE3FF' : '#8FF0FF'); g.p(x + 3, y + 2, n ? '#4FE3FF' : '#8FF0FF'); } // les réacteurs
+      }
+    });
+  } },
+  canopee: { w: 96, h: 48, fill: true, draw(g, f, n) { // le toucan sautille de branche en branche, un singe se balance pendant les pauses, papillons le jour ; un perroquet traverse à chaque fin de phase et toutes les 30 s ; la nuit, lucioles et grenouille aux yeux brillants
+    const dessin = (s, x, y, map, d = 1) => { const W = Math.max(...s.map(r => r.length)); s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(d > 0 ? x + i : x + W - 1 - i, y + j, map[c]))); };
+    if (n) for (let k = 0; k < 5; k++) if ((f + k * 7) % 20 < 10) g.p(30 + hash2(k, 21) % 24, 1 + hash2(k, 22) % 9, '#FFF7FE'); // les étoiles scintillent
+    // la liane du singe pend sous la branche ; pendant les pauses il s'y balance
+    const brk = onBreak(), PX = 30, PY = canoBranche(30) + 2, L = 10, a = brk ? Math.sin(f * .2) * .7 : Math.sin(f * .07) * .08;
+    for (let j = 0; j <= L; j++) g.p(PX + Math.sin(a) * j, PY + Math.cos(a) * j, n ? '#2D1A62' : '#22A783');
+    if (brk) { const hx = Math.round(PX + Math.sin(a) * L), hy = Math.round(PY + Math.cos(a) * L);
+      dessin(SINGE, hx - 3, hy, n ? { M: '#4B1A72', a: '#4B1A72', t: '#4B1A72', F: '#7A2380', e: '#FFC46B' } : { M: '#8E5BB5', a: '#8E5BB5', t: '#8E5BB5', F: '#FFD99A', e: LINE }); }
+    // la grenouille sur une feuille du premier plan : les yeux luisent la nuit ; toutes les 30 s la nuit, elle coasse (la gorge se gonfle)
+    const coa = n && Date.now() % 30000 < 3000 && (f >> 1) % 2, GX = 8, GY = 33;
+    if (n) { g.halo(GX, GY, 2, 'rgba(255, 79, 216, .3)'); g.halo(GX + 4, GY, 2, 'rgba(255, 79, 216, .3)'); }
+    dessin(GRENOUILLE, GX, GY, n ? { e: f % 40 < 38 ? '#FF4FD8' : '#201246', G: '#201246', T: '#201246', g: '#201246' } : { e: '#FF4FD8', G: '#4FE3B0', T: '#FBE9FF', g: '#4FE3B0' });
+    if (coa) { g.rect(GX + 1, GY + 2, 3, 2, '#FF8FE6'); g.p(GX + 1, GY + 2, '#FBE9FF'); } // le sac vocal
+    // le toucan : posé 3 s, puis un saut vers la branche suivante ; la nuit il dort
+    const c = Math.floor(f / 32), s = f % 32, seq = [0, 1, 2, 1], A = TOUCAN_PERCHES[n ? 2 : seq[c % 4]], B = TOUCAN_PERCHES[seq[(c + 1) % 4]], d = n || B > A ? 1 : -1;
+    let tx = A, ty = canoBranche(A); if (!n && s >= 26) { const u = (s - 25) / 7; tx = Math.round(A + (B - A) * u); ty = canoBranche(tx) - Math.round(Math.sin(u * Math.PI) * 5); }
+    dessin(TOUCAN, d > 0 ? tx - 1 : tx - 4, ty - 9, n ? { K: '#110927', W: '#D9BDEE', e: '#110927', Y: '#7A2380', k: '#4B1A72', R: '#7A2380', f: '#4B1A72' } : { K: LINE, W: '#FFD99A', e: '#4FE3FF', Y: '#FFC46B', k: '#FF4FD8', R: '#FF4FD8', f: '#4FE3FF' }, d);
+    if (n) { const z = (f >> 3) % 6; if (z < 4) ['zzzz', '..z', '.z', 'zzzz'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(A - 6 + i - (z >> 1), ty - 11 - z + j, '#4FE3FF'))); } // un petit z, à gauche de la lune
+    // papillons le jour, lucioles la nuit
+    if (n) for (let k = 0; k < 8; k++) { if ((f + k * 5) % 20 < 13) { const x = Math.round(4 + hash2(k, 31) % 50 + Math.sin(f * .05 + k * 2) * 3), y = Math.round(21 + hash2(k, 32) % 18 + Math.cos(f * .04 + k) * 2); g.halo(x, y, 2, 'rgba(255, 196, 107, .25)'); g.p(x, y, '#FFC46B'); } }
+    else for (let k = 0; k < 3; k++) { const x = Math.round(14 + k * 14 + Math.sin(f * .06 + k * 2) * 9), y = Math.round(29 + Math.sin(f * .09 + k * 3) * 4), col = ['#FF4FD8', '#4FE3FF', '#FFC46B'][k];
+      if ((f + k) % 4 < 2) { g.rect(x - 1, y, 1, 2, col); g.rect(x + 1, y, 1, 2, col); } else g.p(x, y - 1, col); // les ailes battent
+      g.rect(x, y, 1, 2, LINE); }
+    // le perroquet : à chaque fin de phase, et toutes les 30 s le jour, il entre derrière la bulle et traverse lentement la gauche de la fenêtre
+    const tp = (Date.now() - phaseAt) / 5000, t = tp < 1 ? tp : n ? 1 : Date.now() % 30000 / 5000;
+    if (t < 1) dessin(PERROQUET[(f >> 1) % 2 ? 'haut' : 'bas'], Math.round(98 - 114 * Math.sqrt(t)), Math.round(4 + Math.sin(t * Math.PI * 3) * 2), { R: '#FF4FD8', Y: '#FFC46B', C: '#4FE3FF', B: '#FFF7FE', e: LINE });
   } },
   baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase et toutes les 30 s ; mouettes le jour, plancton lumineux la nuit
     const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
@@ -3711,6 +3770,54 @@ const VIEW_PX = {
     if (((x - 36) / 6) ** 2 + ((y - 6) / 1.6) ** 2 <= 1 || ((x - 39) / 3) ** 2 + ((y - 4.5) / 1.5) ** 2 <= 1 || ((x - 76) / 8) ** 2 + ((y - 10) / 1.8) ** 2 <= 1) return '#FFF7FE'; // des nuages
     return y < 8 ? '#8FF0FF' : y < 16 ? '#BFF6FF' : y < 24 ? '#D9F7FF' : '#FBE9FF';
   },
+  futur: n => (x, y) => { // une ville du futur : tour à soucoupe, tour capsule et flèche à gauche, passerelles de verre, le rail du monorail ; fenêtres néon la nuit (voitures volantes, monorail, feux : PXANIM.futur)
+    const vitre = (l, r) => n ? (x === l ? '#4B1A72' : x === r ? '#201246' : y % 3 === 1 && hash2(x, y) % 4 === 0 ? ['#4FE3FF', '#FF4FD8', '#FFC46B'][hash2(y, x) % 3] : '#35206F') // fenêtres allumées
+      : x === l ? '#FFF7FE' : x === r || y % 3 === 0 ? '#D9BDEE' : x === l + 1 ? '#BFF6FF' : '#8FF0FF'; // le verre, les planchers, le reflet à gauche, l'ombre à droite
+    if (y >= 41) return y === 41 ? (n ? '#4FE3FF' : '#FFF7FE') : n ? '#150B31' : '#D9BDEE'; // la dalle
+    if (y === 30) return n ? '#4B1A72' : '#FFF7FE'; if (y === 31) return n ? (x % 4 ? '#201246' : '#FF4FD8') : '#C9A6E4'; // le rail du monorail
+    if (y > 31 && [7, 29, 51, 73].some(p => x >= p && x <= p + 1 + (y > 38))) return n ? '#2D1A62' : '#E7CFF5'; // ses piliers
+    if (y === 17 && x > 11 && x < 19 || y === 25 && x > 26 && x < 36) return n ? '#4FE3FF' : '#8FF0FF'; // les passerelles : le tube de verre…
+    if (y === 18 && x > 11 && x < 19 || y === 26 && x > 26 && x < 36) return n ? '#35206F' : '#FFF7FE'; // …et le tablier
+    if (x === 10 && y >= 1 && y < 8 || ((x - 10) / 2) ** 2 + (y - 8) ** 2 <= 1) return n ? '#4B1A72' : '#FFF7FE'; // l'aiguille de la tour à soucoupe
+    if (((x - 10) / 6.5) ** 2 + ((y - 10.5) / 1.6) ** 2 <= 1) return y === 10 ? (n ? (x % 2 ? '#4FE3FF' : '#201246') : '#8FF0FF') : n ? '#2D1A62' : y < 10 ? '#FFF7FE' : '#D9BDEE'; // la soucoupe et son anneau de hublots
+    if (x >= 9 && x <= 11 && y > 11) return y === 23 ? (n ? '#FF4FD8' : '#FF8FE6') : vitre(9, 11); // le fût
+    if (x >= 19 && x <= 26 && (y >= 12 || (x - 22.5) ** 2 + (y - 12) ** 2 <= 13)) return vitre(19, 26); // la tour capsule
+    const hw = .6 + (y - 3) * .09; // la flèche, effilée vers le haut, avec deux anneaux
+    if (x === 38 && y >= 1 && y < 4 || y >= 4 && Math.abs(x - 38) <= hw + (y === 15 || y === 27 ? 1 : 0)) return y === 15 || y === 27 ? (n ? '#FF4FD8' : '#FF8FE6') : vitre(Math.round(38 - hw), Math.round(38 + hw));
+    if (x >= 58 && x <= 65 && y >= 15 + (x === 58 || x === 65) || x >= 60 && x <= 63 && y >= 13) return vitre(58, 65); // à droite, derrière la bulle : une tour arrondie…
+    if (x === 75 && y >= 2 || x >= 72 && x <= 78 && y >= 9 + (x === 72 || x === 78)) return x === 75 && y < 9 ? (n ? '#4B1A72' : '#FFF7FE') : vitre(72, 78); // …une tour à antenne…
+    const ar = (x - 89.5) ** 2 + (y - 12) ** 2; // …et une tour couronnée d'un anneau
+    if (ar <= 16 && ar > 5 || x >= 86 && x <= 93 && y >= 17) return ar <= 16 && y < 17 ? (n ? '#FF4FD8' : '#FFF7FE') : vitre(86, 93);
+    const i = Math.floor(x / 7), bl = i * 7 + hash2(i, 6) % 3, top = 19 + hash2(i, 7) % 9; // les tours du fond, arrondies ou en aiguille, plus pâles
+    if (hash2(i, 9) % 4 && x >= bl && x < bl + 4 && (y > top || y === top && x > bl && x < bl + 3 || hash2(i, 8) % 3 === 0 && x === bl + 1 && y >= top - 4))
+      return n ? (y % 3 === 1 && hash2(x, y) % 6 === 0 ? '#4B1A72' : '#201246') : x === bl + 3 ? '#D9BDEE' : '#E7CFF5';
+    if (n) return hash2(x, y) % 41 === 0 && y < 22 ? '#FFF7FE' : y < 10 ? '#110927' : y < 20 ? '#241050' : y < 30 ? '#4B1A72' : '#7A2380';
+    return y < 6 ? '#8FF0FF' : y < 14 ? '#BFF6FF' : y < 22 ? '#D9F7FF' : '#FBE9FF';
+  },
+  canopee: n => (x, y) => { // la cime des arbres tropicaux vue d'en haut : feuillage devant, la grosse branche du toucan, des lianes, la forêt au loin ; lune et étoiles la nuit (animaux : PXANIM.canopee)
+    const feuille = (cx, cy, r, c) => { // un houppier : liseré éclairé en haut à gauche, clair, moyen, sombre en bas à droite, des feuilles en relief
+      const q = ((x - cx) ** 2 + (y - cy) ** 2) / (r * r); if (q > 1 + (hash2(x, y) % 5 === 0 ? .25 : 0)) return '';
+      const l = (x - cx + y - cy) / r; return ((x - 1 - cx) ** 2 + (y - 1 - cy) ** 2) / (r * r) > 1 && l < 0 ? c[3] : hash2(x >> 1, y) % 7 === 0 ? c[0] : l < -.5 ? c[0] : l > .5 ? c[2] : c[1];
+    };
+    const PRE = n ? ['#2D1A62', '#201246', '#150B31', '#4B1A72'] : ['#4FE3B0', '#22A783', mixHex('#22A783', '#2D1A62', .35), mixHex('#4FE3B0', '#FFF7FE', .4)],
+      LOIN = n ? ['#4B1A72', '#35206F', '#2D1A62', '#7A2380'] : [mixHex('#4FE3B0', '#FBE9FF', .45), mixHex('#4FE3B0', '#FBE9FF', .25), mixHex('#22A783', '#FBE9FF', .3), mixHex('#4FE3B0', '#FFF7FE', .7)];
+    if (((x - 10) / 6.5) ** 2 + ((y - 37) / 1.7) ** 2 <= 1) return y === 37 && x > 4 ? (n ? '#2D1A62' : '#22A783') : n ? '#201246' : mixHex('#22A783', '#2D1A62', .35); // la grande feuille de la grenouille
+    for (const [cx, cy, r] of [[4, 42, 9], [20, 44, 9], [37, 42, 8], [53, 45, 9], [69, 42, 8], [85, 44, 9], [99, 41, 7]]) { const c = feuille(cx, cy, r, PRE); if (c) return c; } // le premier plan
+    const b = canoBranche(x); // la grosse branche, qui part du tronc à gauche
+    if (x >= 4 && x <= 44 && (y === b || y === b + 1 && x < 36)) return y === b ? (n ? '#4B1A72' : '#C9A6E4') : n ? '#201246' : '#8E5BB5';
+    if (x === 31 && y === b - 1 || x === 32 && y === b - 2) return n ? '#201246' : '#8E5BB5'; // une brindille
+    for (const [cx, cy, r] of [[45, canoBranche(44), 3], [41, 16, 2.5]]) { const c = feuille(cx, cy, r, PRE); if (c) return c; } // des feuilles au bout
+    if (x >= 3 && x <= 6 && y > 10) return x === 3 ? (n ? '#4B1A72' : '#C9A6E4') : y % 5 === 0 ? (n ? '#150B31' : '#74449B') : n ? '#201246' : '#8E5BB5'; // le tronc
+    if (x >= 80 && x <= 82 && y > 12) return n ? '#201246' : '#8E5BB5';
+    for (const [cx, cy, r] of [[2, 4, 8], [13, 2, 7], [22, 5, 5], [9, 10, 5], [72, 6, 7], [84, 3, 8], [94, 8, 6]]) { const c = feuille(cx, cy, r, PRE); if (c) return c; } // les cimes d'en haut
+    for (const vx of [16, 25, 42, 60, 67, 90]) { const top = vx < 28 ? 8 : vx < 48 ? canoBranche(vx) : 10, bot = top + 8 + hash2(vx, 3) % 12, lx = vx + Math.round(Math.sin(y * .35 + vx) * .8); // les lianes
+      if (y > top && y < bot && (x === lx || y % 4 === 0 && x === lx + (y % 8 ? 1 : -1))) return n ? '#2D1A62' : '#22A783'; }
+    for (const [cx, cy, r] of [[12, 28, 6], [26, 26, 7], [44, 29, 6], [60, 27, 7], [77, 25, 8], [93, 29, 6]]) { const c = feuille(cx, cy, r, LOIN); if (c) return c; } // les arbres un peu plus loin
+    if (y >= 20 + Math.round(Math.sin(x * .3) + Math.sin(x * .11) * 1.5)) return n ? '#241050' : mixHex('#4FE3B0', '#FBE9FF', .65); // la forêt au loin
+    if ((x - 42) ** 2 + (y - 5) ** 2 <= 10 && !(n && (x - 44) ** 2 + (y - 4) ** 2 <= 8)) return n ? '#FFF7FE' : '#FFD99A'; // le soleil, ou le croissant de lune
+    if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 9 ? '#110927' : y < 16 ? '#241050' : '#4B1A72';
+    return y < 6 ? '#8FF0FF' : y < 13 ? '#BFF6FF' : '#D9F7FF';
+  },
   baleine: n => (x, y) => { // le large : un horizon, la mer qui moutonne et le reflet du soleil ou de la lune (la baleine : PXANIM.baleine)
     if (y >= 24) { const ref = Math.abs(x - 40) < 3 - (y - 24) * .08 && (x + y) % 3; if (ref) return n ? '#E7CFF5' : '#FFF7FE';
       return hash2(x >> 1, y) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : y < 30 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
@@ -3852,6 +3959,8 @@ const VIEWS = {
   geysers: { name: 'Geysers', icon: '♨️', price: 450, desc: 'Des bassins turquoise qui fument ; le geyser jaillit toutes les 30 s et à chaque fin de phase, les bassins luisent la nuit' },
   plage: { name: 'Plage tropicale', icon: '🌴', price: 400, desc: "Les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) et une noix de coco tombe toutes les 30 s et à chaque fin de phase ; vagues lumineuses la nuit" },
   radiotelescopes: { name: 'Radiotélescopes', icon: '📡', price: 450, desc: 'Les antennes pivotent lentement et émettent pendant le travail ; un signal arrive toutes les 30 s et à chaque fin de phase, feux magenta sous la Voie lactée la nuit' },
+  futur: { name: 'Ville du futur', icon: '🚝', price: 450, desc: 'Des voitures volantes filent sur leurs couloirs (plus nombreuses pendant les pauses) et un monorail traverse toutes les 30 s et à chaque fin de phase ; fenêtres et couloirs néon la nuit' },
+  canopee: { name: 'Canopée tropicale', icon: '🦜', price: 400, desc: 'Un toucan sautille de branche en branche, un singe se balance pendant les pauses et un perroquet traverse toutes les 30 s le jour et à chaque fin de phase ; lucioles et grenouille aux yeux brillants la nuit' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
