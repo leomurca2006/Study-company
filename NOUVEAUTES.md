@@ -111,3 +111,16 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 ## Correction — Baleine
 
 - Vue **Baleine** : la baleine sort maintenant de l'eau et souffle **toutes les 30 secondes** (en plus de chaque fin de phase), et elle dépasse un peu plus de l'eau pour bien se voir.
+
+## Lot 24 (fait par 3 agents en parallèle)
+
+- **Mini-jeux de la pause** : « 🎮 Jouer » propose maintenant 3 jeux. Une seule partie par pause rapporte des pièces (3 🪙 au plus), comme avant.
+  - ⭐ **Attrape les étoiles** : l'ancien jeu, inchangé.
+  - 🃏 **Paires** : 12 cartes en pixel art à retourner pour retrouver 6 paires. 1 🪙 toutes les 2 paires.
+  - 🫧 **Bulles** : le compagnon souffle des bulles à éclater (au clic ou avec un viseur au clavier). Les violettes piégées enlèvent un point. 1 🪙 tous les 6 points.
+- **Mur en liège** (chambre, 300 🪙) : liège granuleux couvert de fiches et de post-it punaisés, punaises néon la nuit.
+- **Circuit imprimé** (chambre, 400 🪙) : pistes, pastilles dorées et une puce. Pistes néon cyan et magenta la nuit.
+- **Toile de Jouy** (chambre, 350 🪙) : maisonnettes, arbres et moutons ton sur ton.
+- **Lagune aux flamants** (vue, 400 🪙) : les flamants plongent la tête ou changent de patte, et l'un s'envole toutes les 30 s et à chaque fin de phase. Plus d'activité pendant les pauses. La nuit, ils dorment la tête sous l'aile.
+- **Geysers** (vue, 450 🪙) : les bassins fument et le geyser jaillit toutes les 30 s et à chaque fin de phase. Ils luisent en cyan la nuit.
+
