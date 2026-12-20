@@ -80,6 +80,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Vue Aéroport** ✈️ (400 🪙) : une tour de contrôle, un hangar et une piste ; à chaque fin de phase, l'avion roule et décolle ; la nuit, la balise de la tour clignote, les feux de piste s'allument en chenillard et les hublots brillent.
 - **Fourmilière** (bureau, 140 🪙) : les galeries s'allongent d'une case toutes les 6 minutes révisées dans la journée, et les fourmis s'y promènent pendant le travail.
 
-## Lot 16
+## Lot 16 — commit 2aa745e
 - **Vue Pont suspendu** 🌉 (400 🪙) : un grand pont rose au-dessus d'une baie, des voitures le traversent dans les deux sens (plus pendant les pauses) ; la nuit, phares allumés et câbles illuminés qui scintillent.
 - **Lustre** (plafond, 200 🪙) : ses pampilles de cristal se balancent ; les bougies s'allument la nuit et pendant les pauses, avec quelques éclats.
