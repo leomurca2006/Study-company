@@ -31,6 +31,7 @@ const CFG = {
   gameSec: 30, gameStars: 5, gameMaxCoins: 3, // mini-jeu de la pause : 30 s au plus, 1 pièce toutes les 5 étoiles, 3 au plus (une partie récompensée par pause, jamais d'amitié)
   gamePairCoin: 2, gameBubbles: 6, gameTrap: 0.25, // autres mini-jeux : « Paires » 1 pièce toutes les 2 paires (6 paires), « Bulles » 1 pièce tous les 6 points, une bulle sur 4 est piégée (-1 point)
   gameMazeCoin: 1, gameMaze: [9, 7], // « Labyrinthe » : 1 pièce par labyrinthe réussi (toujours au plus gameMaxCoins), labyrinthes de 9 × 7 cases
+  gameSuite: 3, gameSuiteMs: 500, // « Suite lumineuse » : 1 pièce toutes les 3 suites réussies (toujours au plus gameMaxCoins), 0,5 s par dalle quand le jeu montre la suite
   expeMinMin: 10, expeCoinMin: 3, expeMaxCoins: 100, expeBoostMin: 90, expeLong: 120, expeSpare: 30, // expédition : rien sous 10 min, 1 pièce / 3 min (100 au plus), accélérateur dès 90 min, souvenir dès 120 min (pièces si déjà là)
   adventSpare: 50,      // Calendrier de l'Avent : pièces à la place d'un gel (réserve pleine) ou d'un objet déjà possédé
   journalMax: 300,      // souvenirs gardés dans le journal des compagnons (les plus anciens partent)
@@ -4692,6 +4693,8 @@ const bubbleCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gameBubbl
 console.assert(bubbleCoins(0) === 0 && bubbleCoins(CFG.gameBubbles * 2 + 1) === 2 && bubbleCoins(999) === CFG.gameMaxCoins, 'bubbleCoins');
 const mazeCoins = n => Math.min(CFG.gameMaxCoins, n * CFG.gameMazeCoin); // n = labyrinthes réussis
 console.assert(mazeCoins(0) === 0 && mazeCoins(1) === Math.min(CFG.gameMaxCoins, CFG.gameMazeCoin) && mazeCoins(999) === CFG.gameMaxCoins, 'mazeCoins');
+const suiteCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gameSuite)); // n = longueur de la plus longue suite réussie (= suites réussies, une dalle de plus par manche)
+console.assert(suiteCoins(0) === 0 && suiteCoins(CFG.gameSuite * 2 + 1) === 2 && suiteCoins(999) === CFG.gameMaxCoins, 'suiteCoins');
 const MAZE_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function makeMaze(w, h) { // parcours en profondeur : un seul chemin entre deux cases ; lignes de (2w+1) × (2h+1) pixels, '#' = mur, '.' = passage, cases aux coordonnées impaires
   const m = [...Array(2 * h + 1)].map(() => Array(2 * w + 1).fill('#')), stack = [[1, 1]];
@@ -4714,6 +4717,8 @@ const GAMES = {
     help: 'éclate les bulles bleues en les touchant, ou vise avec les flèches et appuie sur Espace ; évite les violettes' },
   labyrinthe: { name: '🌀 Labyrinthe', icon: '🌀', unit: 'labyrinthe', coins: mazeCoins, rule: `${CFG.gameMazeCoin} 🪙 par labyrinthe réussi`,
     help: 'mène ton compagnon jusqu\'à l\'étoile avec les flèches (ou ZQSD), en touchant à côté de lui ou en glissant le doigt' },
+  suite: { name: '🔆 Suite lumineuse', icon: '🔆', unit: 'dalle', coins: suiteCoins, rule: `1 🪙 toutes les ${CFG.gameSuite} suites réussies, deux erreurs et c'est fini`,
+    help: 'regarde les dalles s\'allumer puis rejoue la suite (clic, touches 1 à 4, ou flèches et Entrée)' },
 };
 let game = null, gameKind = 'etoiles'; // partie en cours (pas sauvegardée) : x / to = compagnon (ou viseur) et cible du pointeur en % du terrain, dir / vdir = flèches, stars = étoiles qui tombent, bubbles = bulles ; gameKind = dernier jeu choisi (Rejouer)
 function openGame(kind) { // sans kind : le choix du jeu, le compagnon au milieu du terrain
@@ -4725,7 +4730,7 @@ function openGame(kind) { // sans kind : le choix du jeu, le compagnon au milieu
   $('#gameAgain').hidden = true; $('#gameScore').textContent = $('#gameLeft').textContent = '';
   $('#gameMsg').textContent = T.played ? 'Partie pour le plaisir : tu as déjà gagné les pièces de cette pause.'
     : G ? `${G.rule} (${CFG.gameMaxCoins} 🪙 au plus), une partie récompensée par pause.` : `Choisis un jeu : la première partie finie de la pause rapporte jusqu'à ${CFG.gameMaxCoins} 🪙.`;
-  f.classList.toggle('cards', kind === 'paires');
+  f.classList.toggle('cards', kind === 'paires'); f.classList.toggle('suite', kind === 'suite');
   f.setAttribute('aria-label', G ? `Terrain : ${G.help}` : 'Terrain du mini-jeu');
   if (!$('#gameDlg').open) $('#gameDlg').showModal();
   if (!G) { f.innerHTML = pet; return $('[data-game]').focus(); }
@@ -4735,9 +4740,13 @@ function openGame(kind) { // sans kind : le choix du jeu, le compagnon au milieu
     game.cards = shuffle([...Object.keys(PAIRS), ...Object.keys(PAIRS)]).map(s => ({ s, open: false, done: false })); game.first = game.miss = null;
     f.innerHTML = game.cards.map((c, i) => `<button class="game-card" data-pair="${i}" aria-label="Carte ${i + 1}, cachée"></button>`).join('');
   } else if (kind === 'labyrinthe') newMaze(game);
+  else if (kind === 'suite') {
+    f.innerHTML = SUITE.map((c, i) => `<button class="suite-tile" data-suite="${i}" aria-label="Dalle ${i + 1}, ${c}"><b>${i + 1}</b></button>`).join('');
+    Object.assign(game, { seq: [], miss: 0, lit: -1 }); suiteNext(game);
+  }
   else f.innerHTML = pet + (kind === 'bulles' ? `<span class="game-aim">${pix('viseur', 4)}</span>` : '');
   game.pet = f.querySelector('.game-pet'); game.aim = f.querySelector('.game-aim');
-  (f.querySelector('.game-card') || f).focus(); game.raf = requestAnimationFrame(gameLoop);
+  (f.querySelector('.game-card, .suite-tile') || f).focus(); game.raf = requestAnimationFrame(gameLoop);
 }
 function gameLoop(now) {
   const g = game; if (!g) return;
@@ -4747,6 +4756,7 @@ function gameLoop(now) {
   if (left <= 0) return gameOver();
   if (g.kind === 'etoiles') starsTick(g, dt, now, left);
   if (g.kind === 'bulles') bubblesTick(g, dt, now);
+  if (g.kind === 'suite') suiteTick(g, now);
   if (g.miss && now >= g.missAt) hideMiss(g); // Paires : deux cartes différentes se retournent
   $('#gameScore').textContent = `${GAMES[g.kind].icon} ${g.n}`; $('#gameLeft').textContent = `⏱️ ${Math.ceil(left)} s`;
 }
@@ -4810,6 +4820,28 @@ function mazeStep(dx, dy, run) { // une case (flèches, tap) ; un glissé (run) 
     [dx, dy] = ways[0];
   }
   $('#gameField .maze-pet').style.gridArea = mazeCell(g.x, g.y);
+}
+// « Suite lumineuse » : le jeu allume une suite de dalles (une de plus par manche), le joueur la rejoue ; une erreur = la suite est remontrée, deux = fin
+const SUITE = ['magenta', 'cyan', 'ambre', 'menthe'], SUITE_HZ = [523, 659, 784, 1047];
+function suiteNext(g) { g.seq.push(Math.floor(Math.random() * 4)); suiteShow(g, 'Regarde la suite…'); }
+function suiteShow(g, msg) { g.pos = 0; g.showAt = performance.now() + 600; g.offAt = 0; $('#gameMsg').textContent = msg; } // showAt !== null : les clics sont ignorés
+function suiteLight(g, k) {
+  g.lit = k; $$('#gameField .suite-tile').forEach((b, i) => b.classList.toggle('on', i === k));
+  if (k < 0 || !AC) return; // pas de son sans contexte audio déjà ouvert
+  try { const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime; o.frequency.value = SUITE_HZ[k]; o.connect(v).connect(AC.destination); v.gain.setValueAtTime(.12, t); v.gain.exponentialRampToValueAtTime(.001, t + .35); o.start(t); o.stop(t + .35); } catch {}
+}
+function suiteTick(g, now) {
+  if (g.showAt === null) { if (g.offAt && now >= g.offAt) { g.offAt = 0; suiteLight(g, -1); } return; }
+  const t = now - g.showAt, i = Math.floor(t / CFG.gameSuiteMs);
+  if (i >= g.seq.length) { g.showAt = null; suiteLight(g, -1); $('#gameMsg').textContent = 'À toi : rejoue la suite.'; return; }
+  const k = t >= 0 && t % CFG.gameSuiteMs < CFG.gameSuiteMs * .7 ? g.seq[i] : -1; // un petit noir entre deux dalles, même deux fois la même
+  if (k !== g.lit) suiteLight(g, k);
+}
+function suitePress(k) {
+  const g = game; if (g?.kind !== 'suite' || g.showAt !== null) return;
+  suiteLight(g, k); g.offAt = performance.now() + 250;
+  if (k !== g.seq[g.pos]) return ++g.miss >= 2 ? gameOver() : suiteShow(g, 'Raté ! Regarde encore une fois…');
+  if (++g.pos === g.seq.length) { g.n = g.seq.length; suiteNext(g); }
 }
 // « Paires » : deux cartes pareilles restent visibles, deux différentes se cachent après 0,8 s (ou au clic suivant)
 function drawCard(i) {
@@ -5746,6 +5778,7 @@ document.addEventListener('click', e => {
   if (b.id === 'gameAgain') openGame(gameKind);
   if (ds.game) openGame(ds.game);
   if (ds.pair) flipCard(+ds.pair);
+  if (ds.suite) suitePress(+ds.suite);
   if ('gameClose' in ds) $('#gameDlg').close();
   if (b.id === 'breakCardsBtn') { openDeck(null, breakIds); breakIds = []; renderTimer(); } // null : fiches de plusieurs matières
   if (b.id === 'stopBtn') T.phase !== 'work' || T.mode === 'chrono' ? finish() : $('#quitDlg').showModal(); // abandonner demande confirmation
@@ -6189,6 +6222,12 @@ $('#gameDlg').addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), d = GAME_KEYS[k], v = GAME_VKEYS[k], i = e.target.dataset.pair, m = { arrowleft: -1, arrowright: 1, arrowup: -4, arrowdown: 4 }[k];
   if (!game) return;
   if (game.kind === 'paires') { if (i && m) { e.preventDefault(); $(`#gameField [data-pair="${(+i + m + 12) % 12}"]`).focus(); } return; }
+  if (game.kind === 'suite') { // 1 à 4 : une dalle ; flèches : d'une dalle à l'autre (carré 2 × 2), Entrée ou Espace l'appuie
+    const j = e.target.dataset.suite, a = { arrowleft: -1, arrowright: 1, arrowup: -2, arrowdown: 2 }[k];
+    if (k >= '1' && k <= '4' && k.length === 1) { e.preventDefault(); if (!e.repeat) suitePress(k - 1); }
+    else if (j && a) { e.preventDefault(); $(`#gameField [data-suite="${(+j + a + 4) % 4}"]`).focus(); }
+    return;
+  }
   if (game.kind === 'labyrinthe') { if (d || v) { e.preventDefault(); mazeStep(d || 0, v || 0); } return; } // une case par appui (la répétition de la touche fait avancer)
   if (d) { e.preventDefault(); game.dir = d; game.to = null; }
   if (v && game.kind === 'bulles') { e.preventDefault(); game.vdir = v; }
