@@ -96,5 +96,5 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Microscope** (bureau, 150 🪙) : pendant le travail, la lampe éclaire la lame et une petite cellule magenta s'agite ; la nuit, la lampe reste allumée avec un halo cyan.
 - **Machine à coudre** (bureau, 160 🪙) : pendant le travail, l'aiguille pique, le tissu avance avec ses points et la bobine tourne ; la nuit, sa petite lampe s'allume.
 
-## Lot 20
+## Lot 20 — commit 2ec15d7
 - **Chambre Courtepointe** (350 🪙) : des carrés de tissu cousus au point avant, chacun avec sa couleur et son motif (pois, rayures, damier ou cœur). La nuit, les tissus deviennent violets et les motifs brillent en magenta et cyan. Rien ne bouge, c'est un papier peint.
