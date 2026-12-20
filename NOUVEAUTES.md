@@ -104,3 +104,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 
 ## Lot 22 — commit 1331c45
 - **Chambre Planche de BD** (380 🪙) : le mur est une page de bande dessinée, avec des cases encrées de tailles différentes, une trame de points colorés dans chacune et une explosion jaune à pointes. La nuit, l'encre devient néon magenta. Rien ne bouge, c'est un papier peint.
+
+## Lot 23
+- **Prisme** (rebord de la fenêtre, 110 🪙) : de jour, un petit arc-en-ciel de quatre couleurs part du prisme et s'incline lentement au fil des heures. Pendant les pauses, une étincelle le parcourt. La nuit, plus d'arc-en-ciel, mais le prisme luit en cyan.

@@ -968,6 +968,7 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   microscope: ['...kk.....', '..kVVk....', '..kVVk....', '...kVk....', '...kVkkk..', '....kVVk..', '...kkkVk..', '.kkkkkkVk.', '.kcccck.k.', '.kkkkkk.k.', '....kkkk..', '..kkkkkkk.', '.kVVVVVVVk', '.kkkkkkkkk'],
   coudre: ['....kkkkkkkk....', '...kPPPPPPPPk...', '..kPPkkkkkkPPk..', '..kPk......kPk..', '..kPk......kPk..', '..kPk......kPk..', 'kkkPkkkkkkkkPkkk', 'kwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkk'],
   echecs: ['..............', '..kk......kk..', '..kk......kk..', '.kkkk....kwwk.', '..............', 'kkkkkkkkkkkkkk', 'kwwPPwwPPwwPPk', 'kPPwwPPwwPPwwk', 'kwwPPwwPPwwPPk', 'kPPwwPPwwPPwwk', 'kkkkkkkkkkkkkk'],
+  prisme: ['...k...', '..kck..', '.kcwck.', '.kccck.', 'kcccCck', 'kkkkkkk'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1828,6 +1829,15 @@ const PXANIM = {
       g.p(x, y - 5, lit ? '#FFF7FE' : col); g.rect(x, y - 4, 2, 2, lit ? '#FFF7FE' : col); g.rect(x, y - 2, 2, 1, col); g.rect(x, y - 1, 2, 1, shade); g.p(x + 1, y - 4, shade);
     });
   } },
+  prisme: { w: 20, h: 14, draw(g, f, n) { // le jour, un arc-en-ciel part du prisme vers le mur et tourne lentement avec l'heure ; une étincelle le parcourt pendant les pauses ; lueur cyan la nuit
+    g.spr('prisme', 13, 8);
+    if (n) { g.halo(16, 11, 4, 'rgba(79, 227, 255, .35)'); return; }
+    const tilt = Math.sin(Date.now() / 600000) * .08;
+    ['#FF8FE6', '#FFD99A', '#4FE3B0', '#8FF0FF'].forEach((c, i) => {
+      for (let t = 1; t <= 13; t++) g.p(13 - t, Math.round(10 - t * (.25 + i * .1 + tilt)), c);
+      if (onBreak() && i === f % 4) { const t = 1 + (f >> 2) % 13; g.p(13 - t, Math.round(10 - t * (.25 + i * .1 + tilt)), '#FFF7FE'); }
+    });
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2165,6 +2175,7 @@ const DECOR = {
   cible:       { spot: 'murD', name: 'Cible de fléchettes', icon: 'cible', price: 140, html: spa('cible', 'right:6%;top:30%') },
   panierChat:  { spot: 'solG', name: 'Panier du chat', icon: 'panierChat', price: 180, html: spa('panierChat', 'left:23%;bottom:20px') },
   boiteMusique:{ spot: 'rebord', name: 'Boîte à musique', icon: 'boiteMusique', price: 130, html: spa('boiteMusique', sillL()) },
+  prisme:      { spot: 'rebord', name: 'Prisme', icon: 'prisme', price: 110, html: spa('prisme', sillL(), 2) },
   bulles:      { spot: 'rebord', name: 'Machine à bulles', icon: 'bulles', price: 120, html: spa('bulles', sillL(), 2) },
   piano:       { spot: 'murBas', name: 'Petit piano', icon: 'piano', price: 220, html: spa('piano', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)') }, // même place que la cheminée
   radiateur:   { spot: 'murBas', name: 'Radiateur', icon: 'radiateur', price: 150, html: spa('radiateur', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)') }, // même place que la cheminée et le bocal
