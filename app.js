@@ -1781,9 +1781,10 @@ const PXANIM = {
     [1, 4, 7, 10, 13].forEach((x, i) => { const h = i % 2 ? 2 : 3; for (let j = 0; j < h; j++) g.p(x + (j === h - 1 ? d : 0), 9 + j, n ? '#8FF0FF' : '#BFF6FF'); if ((f + i * 3) % 12 === 0 && onBreak()) g.p(x + d, 9 + h, '#FFF7FE'); });
     if (n) { g.halo(1, 4, 3, 'rgba(255, 196, 107, .35)'); g.halo(13, 4, 3, 'rgba(255, 196, 107, .35)'); }
   } },
-  baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase ; mouettes le jour, plancton lumineux la nuit
-    const t = (Date.now() - phaseAt) / 6000, up = t < 1 ? Math.sin(t * Math.PI) : Math.max(0, Math.sin(f * .05)) * .35, by = Math.round(31 - up * 4);
-    for (let i = 0; i < 18; i++) { const h = Math.round(Math.sqrt(Math.max(0, 1 - ((i - 8.5) / 9) ** 2)) * 4 * up); for (let j = 0; j < h; j++) g.p(12 + i, by + 3 - j, j === h - 1 ? (n ? '#C9A6E4' : '#4B1A72') : n ? '#7A2380' : '#8E5BB5'); }
+  baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase et toutes les 30 s ; mouettes le jour, plancton lumineux la nuit
+    const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
+    const up = t < 1 ? Math.sin(t * Math.PI) : Math.max(0, Math.sin(f * .05)) * .35, by = Math.round(31 - up * 4);
+    for (let i = 0; i < 18; i++) { const h = Math.round(Math.sqrt(Math.max(0, 1 - ((i - 8.5) / 9) ** 2)) * 6 * up); for (let j = 0; j < h; j++) g.p(12 + i, by + 3 - j, j === h - 1 ? (n ? '#C9A6E4' : '#4B1A72') : n ? '#7A2380' : '#8E5BB5'); }
     if (up > .5) g.p(16, by + 1, n ? '#FFC46B' : LINE); // l'œil
     if (t < 1 && t > .25 && t < .8) for (let j = 0; j < 9; j++) { const w = j > 5 ? j - 5 : 0; g.p(20 - w + (f + j) % 2, by - 1 - j, n ? '#4FE3FF' : '#FFF7FE'); g.p(20 + w, by - 1 - j, n ? '#8FF0FF' : '#BFF6FF'); } // le souffle
     if (n) { for (let k = 0; k < 8; k++) if ((f + k * 5) % 16 < 8) g.p(4 + hash2(k, 7) % 52, 34 + hash2(k, 3) % 7, '#4FE3B0'); return; }
@@ -3399,7 +3400,7 @@ const VIEWS = {
   savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
   ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
-  baleine: { name: 'Baleine', icon: '🐋', price: 400, desc: 'La baleine fait surface et souffle à chaque fin de phase ; plancton lumineux la nuit' },
+  baleine: { name: 'Baleine', icon: '🐋', price: 400, desc: 'La baleine fait surface et souffle toutes les 30 s et à chaque fin de phase ; plancton lumineux la nuit' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },

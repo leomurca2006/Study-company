@@ -107,3 +107,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 
 ## Lot 23 — commit 90cb0bd
 - **Prisme** (rebord de la fenêtre, 110 🪙) : de jour, un petit arc-en-ciel de quatre couleurs part du prisme et s'incline lentement au fil des heures. Pendant les pauses, une étincelle le parcourt. La nuit, plus d'arc-en-ciel, mais le prisme luit en cyan.
+
+## Correction — Baleine
+
+- Vue **Baleine** : la baleine sort maintenant de l'eau et souffle **toutes les 30 secondes** (en plus de chaque fin de phase), et elle dépasse un peu plus de l'eau pour bien se voir.
