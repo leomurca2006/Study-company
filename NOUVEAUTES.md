@@ -91,3 +91,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 ## Lot 18 — commit 0ed14b0
 - **Chambre Cabane en carton** (300 🪙) : des panneaux de carton ondulé, du scotch sur les jointures, une étoile et un cœur dessinés au feutre ; la nuit, carton violet et dessins néon.
 - **Petit piano** (bas du mur, 220 🪙) : une touche s'enfonce pendant le travail et quelques notes s'envolent ; après chaque fin de phase, un petit air ; la nuit, sa bougie s'allume.
+
+## Lot 19
+- **Microscope** (bureau, 150 🪙) : pendant le travail, la lampe éclaire la lame et une petite cellule magenta s'agite ; la nuit, la lampe reste allumée avec un halo cyan.
+- **Machine à coudre** (bureau, 160 🪙) : pendant le travail, l'aiguille pique, le tissu avance avec ses points et la bobine tourne ; la nuit, sa petite lampe s'allume.

@@ -965,6 +965,8 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   fourmiliere: ['kkkkkkkkkkkkkk', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'k............k', 'kkkkkkkkkkkkkk', '.kOOOOOOOOOOk.'],
   lustre: ['.......k.......', '.......k.......', '......kyk......', '.y...kyyyk...y.', '.w...kyyyk...w.', 'kOk..kyyyk..kOk', 'kOkkkkyyykkkkOk', '.kkyyyyyyyyykk.', '...kkkkkkkkk...', '.c..c..c..c..c.', '.c..c..c..c..c.', '....c.....c....'],
   piano: ['kkkkkkkkkkkkkkkkkk', 'kPPPPPPPPPPPPPPPPk', 'kPPPPkwwwwwwkPPPPk', 'kPPPPkwkwwkwkPPPPk', 'kPPPPkkkkkkkkPPPPk', 'kPPPPPPPPPPPPPPPPk', 'kkkkkkkkkkkkkkkkkk', 'kwkwkwwkwkwkwwkwkk', 'kwkwkwwkwkwkwwkwkk', 'kwwwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkkkk', 'kPPPPPPPPPPPPPPPPk', 'kPPPPPPPPPPPPPPPPk', 'kPk............kPk', 'kkk............kkk'],
+  microscope: ['...kk.....', '..kVVk....', '..kVVk....', '...kVk....', '...kVkkk..', '....kVVk..', '...kkkVk..', '.kkkkkkVk.', '.kcccck.k.', '.kkkkkk.k.', '....kkkk..', '..kkkkkkk.', '.kVVVVVVVk', '.kkkkkkkkk'],
+  coudre: ['....kkkkkkkk....', '...kPPPPPPPPk...', '..kPPkkkkkkPPk..', '..kPk......kPk..', '..kPk......kPk..', '..kPk......kPk..', 'kkkPkkkkkkkkPkkk', 'kwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkk'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1792,6 +1794,21 @@ const PXANIM = {
     if (Date.now() - phaseAt < 3000) { note(g, 4, f, 0); note(g, 11, f, 1); }
     else if (studying() && (f >> 3) % 3 === 0) note(g, 8, f, 2);
   } },
+  microscope: { w: 10, h: 14, draw(g, f, n) { // pendant le travail, la lampe éclaire la lame et une petite cellule s'agite ; la lampe reste allumée la nuit
+    const on = studying() || n;
+    g.spr('microscope', 0, 0, { c: on ? '#8FF0FF' : '#E7CFF5' });
+    if (studying()) g.p(2 + (f >> 1) % 4, 8, '#FF4FD8'); // la cellule
+    if (on) { g.p(4, 10, '#FFF7FE'); if (n) g.halo(4, 9, 3, 'rgba(143, 240, 255, .35)'); }
+  } },
+  coudre: { w: 16, h: 12, draw(g, f, n) { // pendant le travail, l'aiguille pique et le tissu avance avec ses points ; la petite lampe s'allume la nuit
+    g.spr('coudre', 0, 0);
+    const go = studying(), up = go && f % 2;
+    g.rect(4, 3, 1, up ? 2 : 4, '#C9A6E4'); // l'aiguille
+    for (let x = 0; x < 16; x++) if (x >= 2 && x < 14) g.p(x, 7, '#4FE3FF'); // le tissu sur le plateau
+    for (let x = 2; x < 14; x++) if ((x + (go ? f : 0)) % 3 === 0) g.p(x, 7, '#FF4FD8'); // les points qui défilent
+    g.p(13, 0, (go ? f >> 1 : 0) % 2 ? '#FF4FD8' : '#FFC46B'); g.p(12, 0, '#FFF7FE'); // la bobine qui tourne
+    if (n) { g.p(10, 4, '#FFD99A'); g.halo(10, 4, 3, 'rgba(255, 217, 154, .35)'); }
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2135,6 +2152,8 @@ const DECOR = {
   robot:       { spot: 'bureau', name: 'Petit robot', icon: 'robot', price: 160, html: desk(pxa('robot', 2)) },
   boulier:     { spot: 'bureau', name: 'Boulier', icon: 'boulier', price: 120, html: desk(pxa('boulier', 2)) },
   fourmiliere: { spot: 'bureau', name: 'Fourmilière', icon: 'fourmiliere', price: 140, html: desk(pxa('fourmiliere', 2)) },
+  microscope:  { spot: 'bureau', name: 'Microscope', icon: 'microscope', price: 150, html: desk(pxa('microscope', 2)) },
+  coudre:      { spot: 'bureau', name: 'Machine à coudre', icon: 'coudre', price: 160, html: desk(pxa('coudre', 2)) },
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   lustre:      { spot: 'plafond', name: 'Lustre', icon: 'lustre', price: 200, html: `<span class="d hang">${pxa('lustre')}</span>` },
