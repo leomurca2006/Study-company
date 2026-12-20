@@ -2772,6 +2772,9 @@ const ROOMS = {
   nuancier: { name: 'Nuancier', price: 350, desc: 'Des bandes de nuancier de peinture épinglées au mur, du clair au foncé ; pastilles néon la nuit' },
   graffiti: { name: 'Mur de street art', price: 400, desc: 'Un mur peint de bulles, d\'étoiles, de flèches et de coulures de bombe ; couleurs néon la nuit' },
   marbre: { name: 'Papier marbré', price: 350, desc: 'Des volutes de papier marbré peignées en bandes douces ; veines néon la nuit' },
+  kaleidoscope: { name: 'Kaléidoscope', price: 400, desc: 'Des rosaces d\'éclats colorés en miroir, comme au fond d\'un kaléidoscope ; éclats néon la nuit' },
+  vannerie: { name: 'Mur en osier tressé', price: 350, desc: 'De l\'osier couleur miel tressé dessus-dessous et un sol en jonc de mer ; reflets ambre la nuit' },
+  aquarelle: { name: 'Lavis d\'aquarelle', price: 350, desc: 'De grandes taches d\'aquarelle douces, des coulures et des éclaboussures sur un papier à grain ; bords néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -3459,6 +3462,64 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
         if (!n && f > .5 && f < .5 + 1 / BH && i % 2) return mixHex(C[i], '#FFF7FE', .45); // un trait peigné au milieu d'une bande sur deux
         return C[i]; }),
       floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#D9BDEE'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .4)',
+    };
+  },
+  // kaleidoscope, vannerie et aquarelle : tuile de 68 × 72 et mêmes zones que memphis (vannerie : une trame fine et douce, partout pareille)
+  kaleidoscope: n => { // des rosaces à 8 branches en miroir, faites d'éclats en triangles, sur un fond uni ; chaque éclat a son bord plus foncé (le néon la nuit)
+    const W = 68, H = 72, cell = {}, key = (x, y) => (x + W) % W + ',' + (y + H) % H, S = Math.PI / 4;
+    const bg = n ? '#241050' : '#FBE9FF', COL = n ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'] : ['#FF8FE6', '#8FF0FF', '#FFD99A', '#4FE3B0', '#F4B5E8', '#BFF6FF'];
+    const rosace = (cx, cy, R, s) => {
+      const cls = (x, y) => { const d = Math.hypot(x - cx, y - cy) / R; if (d >= 1) return -1;
+        let t = ((Math.atan2(y - cy, x - cx) % S) + S) % S; if (t > S / 2) t = S - t; // replié en miroir dans 1/16 de tour
+        const r = d * 4, k = r | 0; return k * 2 + (t / (S / 2) < r - k ? 0 : 1); }; // 4 anneaux, deux triangles par anneau
+      for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { const c = cls(x, y); if (c < 0) continue;
+        const col = COL[(c + s) % COL.length], edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => cls(x + i, y + j) !== c);
+        cell[key(x, y)] = Math.hypot(x - cx, y - cy) < 1.2 ? (n ? '#FFF7FE' : '#FFC46B') : edge ? (n ? col : mixHex(col, '#7A2380', .3)) : n ? mixHex(col, '#241050', .74) : col; }
+    };
+    rosace(34, 15, 6, 0); // en haut, entre le badge et le minuteur
+    rosace(15, 37, 10, 1); // à gauche de la fenêtre, au-dessus de l'étagère
+    rosace(52, 40, 10, 2); rosace(42, 53, 4, 4); // à droite ; sous la fenêtre, rien
+    const free = (x, y) => y >= 8 && !(y < 23 && (x >= 57 || x <= 11));
+    return {
+      wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (free(x, y) && hash2(x, y) % 157 === 0 ? (n ? COL[hash2(y, x) % 4] : mixHex(COL[hash2(y, x) % 6], '#7A2380', .15)) : bg)), // quelques paillettes perdues
+      floor: pxTile(16, 16, (x, y) => Math.abs((x & 15) - 7.5) + Math.abs((y & 15) - 7.5) < 7 ? (n ? '#2D1A62' : '#E7CFF5') : n ? '#201246' : '#D9BDEE'), // carreaux en losange
+      plinthe: n ? '#FF4FD8' : '#C9A6E4', glow: n && 'rgba(255, 79, 216, .4)',
+    };
+  },
+  vannerie: n => { // osier tressé en damier : des paires de brins horizontaux puis verticaux, chaque brin clair au-dessus, foncé au bord et aux bouts qui passent dessous
+    const lit = n ? mixHex('#4B1A72', '#7A2380', .6) : mixHex('#FFD99A', '#FFF7FE', .45), base = n ? '#4B1A72' : mixHex('#FFD99A', '#FFC46B', .45);
+    const dark = n ? '#35206F' : mixHex('#FFC46B', '#7A2380', .14), hole = n ? '#150B31' : mixHex('#FFC46B', '#7A2380', .32), glint = mixHex('#7A2380', '#FFC46B', .35);
+    return {
+      wall: pxTile(16, 16, (x, y) => { const hz = ((x >> 3) + (y >> 3)) % 2, a = hz ? x & 7 : y & 7, b = hz ? y & 3 : x & 3; // a : le long du brin ; b : à travers
+        if ((x & 7) === 0 && (y & 7) === 0) return hole; // un petit jour entre les tresses
+        if (b === 3 || a === 0 || a === 7) return dark;
+        if (b === 0) return n && a > 2 && a < 5 && hash2(x >> 3, y >> 2) % 3 === 0 ? glint : lit; // la nuit, un reflet ambre sur un brin sur trois
+        return hash2(x, y) % 11 === 0 ? mixHex(base, dark, .5) : base; }), // une fibre
+      floor: pxTile(8, 8, (x, y) => ((x < 4 ? x + y : 7 - x + y) & 3) < 2 ? (n ? '#2D1A62' : mixHex('#FFD99A', '#22A783', .18)) : n ? '#201246' : mixHex('#FFC46B', '#22A783', .25)), // jonc de mer en chevrons
+      plinthe: n ? '#FFC46B' : mixHex('#FFC46B', '#7A2380', .3), glow: n && 'rgba(255, 196, 107, .3)',
+    };
+  },
+  aquarelle: n => { // des lavis : cœur pâle, tramé vers un ton plus soutenu, bord plus foncé ; des coulures, des éclaboussures, un papier à grain
+    const W = 68, H = 72, cell = {}, key = (x, y) => (x + W) % W + ',' + (y + H) % H, B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const bg = n ? '#201246' : '#FFF7FE', COL = n ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'] : ['#F4B5E8', '#BFF6FF', '#FFD99A', '#4FE3B0', '#D9BDEE'];
+    const tone = (c, k) => n ? [mixHex(c, '#241050', .82), mixHex(c, '#241050', .7), c][k] : [mixHex(c, '#FFF7FE', .7), mixHex(c, '#FFF7FE', .35), mixHex(c, '#7A2380', .18)][k];
+    const put = (x, y, c) => { const k = key(x, y); cell[k] = cell[k] && !n ? mixHex(cell[k], c, .5) : c; }; // deux lavis qui se chevauchent se mélangent
+    const tache = (cx, cy, R, c, ph, drips = []) => {
+      const f = (x, y) => { const a = Math.atan2(y - cy, x - cx); return Math.hypot((x - cx) / 1.25, y - cy) / (R * (1 + .08 * Math.sin(2 * a + ph) + .06 * Math.sin(3 * a + 2 * ph))); }; // une flaque un peu plus large que haute, aux bords irréguliers
+      const ins = (x, y) => f(x, y) < 1 || drips.some(([dx, len]) => x === cx + dx && y > cy && y <= cy + R + len) || drips.some(([dx, len]) => Math.hypot(x - cx - dx, y - cy - R - len - 1) < 1.3);
+      for (let y = cy - 2 * R; y <= cy + 2 * R + 12; y++) for (let x = cx - 2 * R; x <= cx + 2 * R; x++) { if (!ins(x, y)) continue;
+        const v = Math.min(f(x, y), 1), t = (B4[(y & 3) * 4 + (x & 3)] + .5) / 16;
+        put(x, y, tone(c, [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !ins(x + i, y + j)) ? 2 : v < .5 || v < .85 && (v - .5) / .35 < t ? 0 : 1)); }
+    };
+    tache(29, 15, 5, COL[0], 1); tache(37, 13, 4, COL[1], 4); // en haut, entre le badge et le minuteur
+    tache(13, 32, 7, COL[1], 2, [[-3, 4], [2, 8]]); tache(23, 41, 5, COL[2], 5); // à gauche de la fenêtre, au-dessus de l'étagère
+    tache(52, 33, 8, COL[n ? 0 : 4], 0, [[1, 7]]); tache(44, 46, 5, COL[n ? 3 : 0], 6); tache(59, 49, 4, COL[2], 2); // à droite ; sous la fenêtre, que des éclaboussures
+    const free = (x, y) => y >= 8 && !(y < 23 && (x >= 57 || x <= 11));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (free(x, y) && !cell[key(x, y)] && hash2(x, y) % 211 === 0) { const h = hash2(y, x), c = tone(COL[h % COL.length], 2);
+      for (const [i, j] of [[0, 0], ...(h & 8 ? [[1, 0], [-2, 2]] : [[0, 1], [3, -1]])]) if (!cell[key(x + i, y + j)]) cell[key(x + i, y + j)] = c; } // des éclaboussures et leurs gouttelettes
+    return {
+      wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (hash2(x, y) % 13 === 0 ? (n ? '#241050' : mixHex('#FBE9FF', '#FFF7FE', .4)) : bg)), // le grain du papier
+      floor: boards(6, n ? '#2D1A62' : '#FBE9FF', n ? '#150B31' : '#E7CFF5'), plinthe: n ? '#4FE3FF' : '#D9BDEE', glow: n && 'rgba(79, 227, 255, .4)',
     };
   },
   bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
