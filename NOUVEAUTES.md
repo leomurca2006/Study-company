@@ -1,6 +1,6 @@
 # Nouveautés
 
-Chaque lot est un commit local (pas encore poussé sur GitHub). Tout est aussi dans la vitrine.
+Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des commits locaux, pas encore poussés.
 
 ## Lot 1 — commit da1db0b
 - **Chambre Loft en briques** (350 🪙) : briques roses en quinconce, plinthe néon cyan la nuit.
@@ -18,7 +18,7 @@ Chaque lot est un commit local (pas encore poussé sur GitHub). Tout est aussi d
 - **Vue Ferme aux moutons** 🐑 (350 🪙) : les moutons broutent le jour, sautent la barrière la nuit et pendant les pauses.
 - **Vue Potager** 🥕 (400 🪙) : les légumes poussent avec les minutes du jour, mûrs à 2 h.
 
-## Lot 3 — décorations
+## Lot 3 — commit 5b75763 (décorations)
 - **Cible de fléchettes** (mur droit, 140 🪙) : une fléchette par pomodoro fini aujourd'hui (6 au plus).
 - **Panier du chat** (sol gauche, 180 🪙) : le chat dort pendant le travail et se réveille pendant les pauses.
 - **Boîte à musique** (rebord, 130 🪙) : la danseuse tourne quand un son d'ambiance joue.
