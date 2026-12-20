@@ -1191,6 +1191,18 @@ const ENFANT = { // vue Cour d'école : c cheveux, h visage, a bras, S haut, j b
 };
 const ECOLE_MARELLE = [6, 10, 14, 18, 22, 26, 30, 34], ECOLE_FEN = [17, 23, 34, 40]; // vue Cour d'école : bords des cases de la marelle (y = 35 à 41 ; 4/5 et 7/8 doubles, puis le ciel), colonnes des fenêtres (rangées y = 16 et 24)
 console.assert(MOULIN_ROUE[0] + MOULIN_ROUE[2] + 3 < 56 && MOULIN_ROUE[1] + MOULIN_ROUE[2] + 2 >= MOULIN_EAU && MOULIN_ROUE[1] - MOULIN_ROUE[2] - 2 > 13 && ECOLE_MARELLE.at(-1) < 38, 'vues Moulin à eau et Cour d\'école : la roue trempe dans la rivière sous le bief, à gauche de la bulle');
+const vigneTop = x => 20 + Math.round(Math.sin(x * .05 + 1) * 2), vigneChemin = x => 30 + Math.round(Math.sin(x * .05)); // vue Vignoble : crête du coteau, chemin (2 rangées)
+const VIGNE_RANGS = [[0, 1], [2, 1], [5, 2], [9, 2], [14, 3], [20, 3], [27, 4], [35, 4]], VIGNE_FEN = [[7, 20], [13, 20], [17, 13]]; // vue Vignoble : rangs de vigne (écart sous la crête, épaisseur ; de plus en plus larges vers le bas), fenêtres du mas
+const TRACTEUR = ['....ccc..', '....cgc..', '.e..cgc..', '.bbbbbbb.', 'bbbbbbbbb', '.bb..WWW.', '.ww..WtW.', '.ww..WWW.']; // vue Vignoble : tourné vers la gauche ; c cabine, g vitre, e pot, b carrosserie, w/W roues, t moyeu
+const REMORQUE = ['.rRr.rRr.', 'rrrrrrrrr', 'kkkkkkkkk', 'kkkkkkkkk', '.WW...WW.', '.WW...WW.']; // r/R raisin, k caisse, W roues
+const VENDANGEUR = { // vue Vignoble : H chapeau de paille, h visage, a bras, S chemise, l jambes ; B hotte, g raisin (tournés vers la gauche)
+  debout: ['HHH', '.h.', 'aSa', '.S.', '.S.', 'l.l'], cueille: ['...', 'HHH', '.hS', 'aSS', '.S.', 'l.l'],
+  hotte: ['...gg', 'HHHBB', '.h.BB', 'aSSBB', '.SS..', 'l..l.'], hotte2: ['...gg', 'HHHBB', '.h.BB', 'aSSBB', '.SS..', '.ll..'],
+};
+const RUINES_COL = 25, RUINES_HAUT = [11, 10, 10, 11, 12]; // vue Ruines antiques : la grande colonne brisée (x de gauche, sommet de chaque pixel de large)
+const LEZARD = { pose: ['.hh.l..l...', 'hehbbbbbttt', '....l..l...'], court: ['.hh..l..l..', 'hehbbbbbttt', '...l..l....'] }; // tourné vers la gauche ; h tête, e œil, b corps et pattes, t queue
+const CHOUETTE = ['o...o', 'ooooo', 'oEoEo', 'obbbo', '.bbb.']; // o plumes, E yeux, b ventre
+console.assert([...Array(96).keys()].every(x => vigneTop(x) + 6 < vigneChemin(x) && vigneChemin(x) + 1 < 42) && [TRACTEUR, REMORQUE, CHOUETTE, ...Object.values(VENDANGEUR), ...Object.values(LEZARD)].every(s => s.every(r => r.length === s[0].length)) && RUINES_COL + RUINES_HAUT.length < 56 && Math.min(...RUINES_HAUT) - CHOUETTE.length >= 0, 'vues Vignoble et Ruines antiques : le chemin sous les rangs, au-dessus du bas coupé ; la colonne à gauche de la bulle');
 const FOURMIS = [[6, 1], [6, 4], [10, 4], [10, 7], [3, 7], [3, 10], [11, 10], [11, 12], [2, 12]].reduce((a, [x, y], i, l) => { if (i) { const [px, py] = l[i - 1]; for (let k = 1, n = Math.abs(x - px) + Math.abs(y - py); k <= n; k++) a.push([px + Math.sign(x - px) * k, py + Math.sign(y - py) * k]); } else a.push([x, y]); return a; }, []); // fourmilière : le tracé des galeries, case par case
 const ponTablier = x => x < 12 ? 8 + (12 - x) * 1.2 : x > 44 ? 8 + (x - 44) * 1.2 : 8 + 14 * (1 - ((x - 28) / 16) ** 2); // vue Pont : hauteur du câble porteur
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
@@ -2154,6 +2166,62 @@ const PXANIM = {
     if (Math.sin(ph) >= 0) corde();
     const s = (f >> 2) % 14, i = s < 7 ? s : 13 - s, hop = (f & 3) === 1 || (f & 3) === 2 ? 2 : 0; // la marelle : case par case, aller et retour
     kid(i === 3 || i === 5 ? 'debout' : 'pied', Math.round((ECOLE_MARELLE[i] + ECOLE_MARELLE[i + 1]) / 2) - 1, 32 - hop, 0);
+  } },
+  vignoble: { w: 96, h: 48, fill: true, draw(g, f, n) { // un petit tracteur et sa remorque de raisin passent toutes les 30 s et à chaque fin de phase ; pendant les pauses, les vendangeurs cueillent et portent leur hotte ; oiseaux le jour ; la nuit, mas éclairé, étoiles, lucioles
+    const dessin = (s, x, y, map, d = 1) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(d > 0 ? x + i : x + r.length - 1 - i, y + j, map[c])));
+    if (n) {
+      for (let k = 0; k < 5; k++) if ((f + k * 7) % 20 < 10) g.p(22 + hash2(k, 61) % 24, hash2(k, 62) % 9, '#FFF7FE'); // les étoiles scintillent
+      for (const [x, y] of VIGNE_FEN) g.halo(x, y, 3, 'rgba(255, 196, 107, .3)'); // le mas éclairé
+      for (let k = 0; k < 7; k++) { // les lucioles au-dessus des vignes
+        const x = 26 + hash2(k, 63) % 28 + Math.round(Math.sin(f * .07 + k) * 2), y = 23 + hash2(k, 64) % 15 + Math.round(Math.cos(f * .05 + k * 2) * 1.5);
+        if ((f + k * 9) % 24 < 14) { g.halo(x, y, 2, 'rgba(79, 227, 176, .3)'); g.p(x, y, '#4FE3B0'); }
+      }
+    } else {
+      for (let k = 0; k < (onBreak() ? 3 : 2); k++) { const x = Math.round((f * .5 + k * 30) % 64) - 6, y = 3 + k * 3, w = (f + k) % 6 < 3; // les oiseaux
+        g.p(x, y + (w ? 0 : 1), LINE); g.p(x + 1, y + 1, LINE); g.p(x + 2, y + (w ? 0 : 1), LINE); }
+      if (onBreak()) { // les vendangeurs
+        [[30, '#4FE3FF'], [41, '#FF4FD8']].forEach(([x, S], i) => { const c = (f >> 3) + i * 3 & 3; // ils cueillent, se relèvent
+          dessin(VENDANGEUR[c ? 'cueille' : 'debout'], x, 33, { H: '#FFD99A', h: '#FFE3D3', a: '#FFE3D3', S, l: LINE });
+          if (c === 2) g.p(x, 36, '#7A2380'); });
+        const s = f % 96, plein = s < 48, x = Math.round(plein ? 46 - s * .5 : 22 + (s - 48) * .5); // l'autre porte sa hotte pleine jusqu'au mas, et revient
+        dessin(VENDANGEUR[(f >> 2) % 2 ? 'hotte' : 'hotte2'], x, vigneChemin(x + 2) - 5, { H: '#FFD99A', h: '#FFE3D3', a: '#FFE3D3', S: '#FFF7FE', l: LINE, B: '#FFC46B', g: plein ? '#7A2380' : '' }, plein ? 1 : -1);
+      }
+    }
+    const tp = (Date.now() - phaseAt) / 12000, t = tp < 1 ? tp : Date.now() % 30000 / 12000; // à chaque fin de phase, sinon toutes les 30 s
+    if (t < 1) { const x = Math.round(98 - t * 122), y = vigneChemin(Math.max(0, Math.min(95, x + 9))) - 7, b = (f >> 1) % 2; // le tracteur roule vers le mas
+      const roue = n ? '#150B31' : LINE, moyeu = b ? '#FFC46B' : roue;
+      dessin(REMORQUE, x + 10, y + 2, { r: n ? '#4B1A72' : '#7A2380', R: n ? '#7A2380' : '#FF8FE6', k: n ? '#35206F' : '#FFC46B', W: roue });
+      g.p(x + 9, y + 5, roue); // l'attelage
+      dessin(TRACTEUR, x, y + (f % 4 === 0 ? -1 : 0), { c: n ? '#150B31' : '#4B1A72', g: n ? '#FFC46B' : '#BFF6FF', e: roue, b: n ? '#7A2380' : '#FF4FD8', w: roue, W: roue, t: moyeu });
+      if (!n) for (let k = 0; k < 2; k++) g.p(x + 1 + k + (f >> 2) % 2, y - 1 - k * 2 - (f >> 1) % 2, '#E7CFF5'); // la fumée
+      else { g.halo(x - 1, y + 4, 3, 'rgba(255, 217, 154, .35)'); g.p(x, y + 4, '#FFD99A'); } // le phare
+    }
+  } },
+  ruines: { w: 96, h: 48, fill: true, draw(g, f, n) { // un lézard se dore sur sa pierre et file à chaque fin de phase ; papillons pendant les pauses ; des cailloux roulent de la colonne toutes les 30 s et à chaque fin de phase ; la nuit, une chouette aux yeux qui brillent, étoiles
+    const dessin = (s, x, y, map, d = 1) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(d > 0 ? x + i : x + r.length - 1 - i, y + j, map[c])));
+    const C = RUINES_COL;
+    if (n) {
+      for (let k = 0; k < 6; k++) if ((f + k * 7) % 20 < 10) g.p(hash2(k, 51) % 46, hash2(k, 52) % 14, '#FFF7FE'); // les étoiles scintillent
+      const cligne = f % 40 < 2, eye = cligne ? '#7A2380' : '#FFC46B';
+      if (!cligne) { g.halo(C + 1, 7, 2, 'rgba(255, 196, 107, .35)'); g.halo(C + 3, 7, 2, 'rgba(255, 196, 107, .35)'); }
+      dessin(CHOUETTE, C, 5, { o: '#7A2380', b: '#4B1A72', E: eye }); // la chouette sur la grande colonne
+    } else {
+      const te = (Date.now() - phaseAt) / 5000; // le lézard file à chaque fin de phase, puis revient
+      if (te < 1) { const x = Math.round(7 - Math.sin(te * Math.PI) * 30); dessin(LEZARD[f % 2 ? 'court' : 'pose'], x, 33, { h: '#4FE3B0', e: LINE, b: '#22A783', t: '#22A783' }, Math.cos(te * Math.PI) > 0 ? 1 : -1); }
+      else { dessin(LEZARD.pose, 7, 33, { h: '#4FE3B0', e: LINE, b: '#22A783', t: '#22A783' }); // il se dore : la tête se lève, la queue bat
+        if ((f >> 3) % 8 === 0) g.p(8, 32, '#4FE3B0');
+        if ((f >> 2) % 11 === 0) g.p(17, 33, '#22A783'); }
+      if (onBreak()) ['#FF4FD8', '#FFC46B', '#4FE3FF'].forEach((c, k) => { // les papillons
+        const x = 12 + k * 12 + Math.round(Math.sin(f * .08 + k * 2) * 7), y = 18 + k * 4 + Math.round(Math.sin(f * .19 + k) * 3), up = (f + k) % 2;
+        g.p(x, y, LINE); g.p(x - 1, y - up, c); g.p(x + 1, y - up, c); });
+    }
+    const tp = (Date.now() - phaseAt) / 3500, t = tp < 1 ? tp : Date.now() % 30000 / 3500; // l'éboulis : à chaque fin de phase, sinon toutes les 30 s
+    if (t < 1) for (let k = 0; k < 5; k++) { const s = t * 3.5 - k * .25; if (s < 0) continue; // chaque caillou tombe du sommet brisé, rebondit et roule
+      const tomb = s < 1, x = Math.round(tomb ? C + 5 + s * 2 : C + 7 + k % 2 + Math.min(s - 1, .8) * 2), y = tomb ? Math.round(RUINES_HAUT[4] + (36 - RUINES_HAUT[4]) * s * s) : s - 1 < .2 ? 35 : 36;
+      const c = n ? '#4B1A72' : k % 2 ? '#8E5BB5' : '#C9A6E4';
+      if (k) g.p(x, y, c); else g.rect(x, y - 1, 2, 2, c);
+      if (!tomb && s - 1 < .3) for (const dx of [-2, 2]) g.p(x + dx, 35 - (f % 2), n ? '#4FE3FF' : '#FFF7FE'); // la poussière
+    }
   } },
   baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase et toutes les 30 s ; mouettes le jour, plancton lumineux la nuit
     const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
@@ -4465,6 +4533,73 @@ const VIEW_PX = {
       return y < 5 ? '#8FF0FF' : y < 11 ? '#BFF6FF' : y < 18 ? '#D9F7FF' : '#FBE9FF';
     };
   },
+  vignoble: n => { // un coteau de vignes en rangs de plus en plus larges vers le bas, des grappes, un chemin, un mas provençal et son pigeonnier, un cyprès, des collines (tracteur, vendangeurs, oiseaux, lucioles, halos : PXANIM.vignoble)
+    const sol = n ? '#201246' : '#F4B5E8', sol2 = n ? '#150B31' : '#FF8FE6', vigne = n ? ['#35206F', '#4B1A72'] : ['#22A783', '#4FE3B0'], raisin = '#7A2380';
+    const mur = n ? '#35206F' : '#FFD99A', mur2 = n ? '#2D1A62' : '#FFC46B', tuile = n ? '#150B31' : '#FF8FE6', tuile2 = n ? '#110927' : '#7A2380';
+    return (x, y) => {
+      const c = vigneChemin(x);
+      if (y === c || y === c + 1) return hash2(x, y) % 6 === 0 ? (n ? '#201246' : '#E7CFF5') : n ? '#241050' : '#FBE9FF'; // le chemin
+      if (y === 9 && x >= 16 && x <= 18 || y === 10 && x >= 14 && x <= 20) return y === 10 ? tuile2 : tuile; // le toit du pigeonnier
+      if (x >= 15 && x <= 19 && y >= 11 && y < c) { if (x === 17 && (y === 13 || y === 14)) return n ? '#FFC46B' : '#4B1A72'; return x === 19 || hash2(x, y) % 9 === 0 ? mur2 : mur; } // le pigeonnier
+      if (y >= 14 && y <= 16 && Math.abs(x - 9) <= 4 + (y - 14) * 2) return y === 16 || (x + y) % 3 === 0 ? tuile2 : tuile; // le toit de tuiles
+      if (x >= 2 && x <= 14 && y >= 17 && y < c) { // le mas : volets, fenêtres, porte
+        for (const [wx, wy] of VIGNE_FEN) if (wy === 20 && y >= 20 && y <= 21) { if (x === wx - 1 || x === wx) return n ? (y === 20 ? '#FFD99A' : '#FFC46B') : '#4B1A72'; if (x === wx - 2 || x === wx + 1) return n ? '#201246' : '#22A783'; }
+        if (x >= 9 && x <= 10 && y >= c - 4) return n ? '#150B31' : '#7A2380';
+        return hash2(x, y) % 9 === 0 ? mur2 : mur;
+      }
+      const w = y < 10 ? 0 : y < 14 ? 1 : 2; // le cyprès
+      if (y >= 8 && y < c && Math.abs(x - 23) <= w) return n ? '#150B31' : x < 23 ? '#4FE3B0' : '#22A783';
+      const d = y - vigneTop(x);
+      if (d >= 0) { // les rangs de vigne
+        let i = VIGNE_RANGS.length - 1; while (VIGNE_RANGS[i][0] > d) i--;
+        const [o, t] = VIGNE_RANGS[i], l = d - o, grappe = i >= 3 && x % 3 === 1 && hash2(x >> 1, i) % 3 === 0;
+        if (l < t) return grappe && l === t - 1 ? raisin : i < 3 && (x + i) % 3 === 0 ? sol : l === 0 && hash2(x >> 1, i) % 3 ? vigne[1] : vigne[0]; // des ceps espacés au loin, le haut des feuilles éclairé
+        if (grappe && l === t) return raisin; // le bas de la grappe
+        return hash2(x, y) % 17 === 0 ? sol2 : sol;
+      }
+      if (y >= 13 + Math.round(Math.sin(x * .08 + 2) * 2 + Math.sin(x * .23))) return n ? '#2D1A62' : '#D9BDEE'; // les collines
+      const m = (x - 38) ** 2 + (y - 5) ** 2;
+      if (n) return m <= 9 && (x - 40) ** 2 + (y - 4) ** 2 > 6 ? '#FFF7FE' : hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 6 ? '#110927' : y < 11 ? '#241050' : '#4B1A72';
+      if (m <= 8) return m <= 2 ? '#FFF7FE' : '#FFD99A';
+      return y < 4 ? '#8FF0FF' : y < 9 ? '#BFF6FF' : y < 13 ? '#D9F7FF' : '#FBE9FF';
+    };
+  },
+  ruines: n => { // des ruines face à la Méditerranée : un arc, une grande colonne brisée, une plus courte, une colonnade et son architrave, un fronton tombé, une pierre, du lierre et des herbes, un cap (lézard, papillons, cailloux, chouette : PXANIM.ruines)
+    const pierre = n ? '#35206F' : '#FBE9FF', ombre = n ? '#2D1A62' : '#E7CFF5', joint = n ? '#201246' : '#D9BDEE', bord = n ? '#4FE3FF' : '#FFF7FE', lierre = n ? ['#150B31', '#201246'] : ['#22A783', '#4FE3B0'], C = RUINES_COL;
+    const colonne = (x, y, x0, top) => x === x0 ? bord : x === x0 + 4 || y === top || y % 6 === 4 ? joint : x === x0 + 1 || x === x0 + 3 ? ombre : pierre; // fûts cannelés, tambours
+    return (x, y) => {
+      if (x >= 6 && x <= 16 && y >= 36 && !(y === 36 && (x === 6 || x === 16))) return y === 36 ? (n ? '#4B1A72' : '#FFF7FE') : x === 16 ? joint : ombre; // la pierre du lézard
+      const pw = (y - 34) * 1.5; // le fronton tombé, sa corniche et sa fissure
+      if (y >= 34 && y <= 40 && Math.abs(x - 52) <= pw) return Math.abs(x - 52) > pw - 1.5 || y === 40 ? (x < 52 && y < 40 && n ? bord : pierre) : x === 54 - (y % 2) ? joint : ombre;
+      if (x >= C && x < C + 5 && y >= RUINES_HAUT[x - C] && y <= 34) return x <= C + 1 && y >= 18 && y <= 30 && hash2(x, y >> 1) % 3 === 0 ? lierre[(x + y) % 2] : colonne(x, y, C, RUINES_HAUT[x - C]); // la grande colonne
+      const ct = 22 + [1, 0, 2, 1, 3][x - 37]; // la colonne courte
+      if (x >= 37 && x <= 41 && y >= ct && y <= 34) return colonne(x, y, 37, ct);
+      if ((y === 35 || y === 36) && (x >= C - 2 && x <= C + 6 || x >= 35 && x <= 43)) return y === 35 ? pierre : joint; // leurs socles
+      const ad = Math.hypot(x - 11, y - 15); // l'arc, ébréché en haut à droite
+      if (y <= 15 && ad > 4.5 && ad <= 8.5 && !(x > 14 && y < 10) || y > 15 && y <= 36 && (x >= 3 && x <= 6 || x >= 16 && x <= 19)) {
+        if (x <= 8 && y >= 8 && y <= 26 && hash2(x, y >> 1) % 3 === 0) return lierre[(x + y) % 2]; // le lierre qui pend
+        if (y > 15 ? x === 3 || x === 16 : ad > 7.7) return bord;
+        if (y > 15 ? y % 4 === 0 : Math.atan2(15 - y, x - 11) / Math.PI * 7 % 1 < .18) return joint;
+        return x === 19 || x === 6 ? ombre : pierre;
+      }
+      for (const cx of [62, 72, 82]) { // la colonnade
+        if (x >= cx && x < cx + 4 && y >= 15 && y <= 34) return x === cx ? bord : x === cx + 3 || y % 6 === 4 ? joint : x === cx + 2 ? ombre : pierre;
+        if (x >= cx - 1 && x <= cx + 4 && (y === 35 || y === 36)) return y === 35 ? pierre : joint;
+      }
+      if (y >= 12 && y <= 14 && x >= 60 && x <= 86 - (y - 12) * 2) return y === 14 ? joint : y === 12 && n ? bord : pierre; // l'architrave, cassée à droite
+      if ((y === 35 || y === 36) && hash2(x, 5) % 5 === 0 && (y === 36 || hash2(x, 6) % 2)) return lierre[1]; // les herbes
+      if (y >= 37) return y === 37 && hash2(x, 3) % 4 === 0 ? lierre[0] : hash2(x, y) % 7 === 0 ? (n ? '#2D1A62' : '#FFC46B') : n ? '#201246' : '#FFD99A'; // le sol
+      if (x >= 66 && y >= 19 && y < 24 && y >= 24 - Math.round(4 * Math.sin((x - 66) / 30 * Math.PI))) return n ? '#2D1A62' : '#D9BDEE'; // le cap
+      if (y >= 24) { // la mer et le reflet du soleil ou de la lune
+        if (x >= 34 && x <= 38 && (x + y) % 3 === 0) return n ? '#E7CFF5' : '#FFF7FE';
+        return hash2(x, y) % 31 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : n ? '#241050' : y < 27 ? '#4FE3FF' : '#8FF0FF';
+      }
+      const m = (x - 36) ** 2 + (y - 6) ** 2;
+      if (n) return m <= 9 && (x - 38) ** 2 + (y - 5) ** 2 > 6 ? '#FFF7FE' : hash2(x, y) % 37 === 0 ? '#FFF7FE' : y < 8 ? '#110927' : y < 16 ? '#241050' : '#4B1A72';
+      if (m <= 8) return m <= 2 ? '#FFF7FE' : '#FFD99A';
+      return y < 6 ? '#4FE3FF' : y < 12 ? '#8FF0FF' : y < 18 ? '#BFF6FF' : '#D9F7FF';
+    };
+  },
   baleine: n => (x, y) => { // le large : un horizon, la mer qui moutonne et le reflet du soleil ou de la lune (la baleine : PXANIM.baleine)
     if (y >= 24) { const ref = Math.abs(x - 40) < 3 - (y - 24) * .08 && (x + y) % 3; if (ref) return n ? '#E7CFF5' : '#FFF7FE';
       return hash2(x >> 1, y) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : y < 30 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
@@ -4612,6 +4747,8 @@ const VIEWS = {
   souk: { name: 'Marché aux épices', icon: '🌶️', price: 400, desc: 'Des passants flânent entre les étals (plus nombreux pendant les pauses), les lanternes se balancent et un chat traverse toutes les 30 s et à chaque fin de phase ; lanternes allumées la nuit' },
   moulinEau: { name: 'Moulin à eau', icon: '🏞️', price: 450, desc: 'La grande roue à aubes tourne (plus vite pendant le travail), l\'eau tombe des aubes et éclabousse, un canard nage le jour ; une barque ou une feuille descend la rivière toutes les 30 s et à chaque fin de phase ; fenêtre allumée, reflets de lune et lucioles la nuit' },
   ecole: { name: 'Cour d\'école', icon: '🏫', price: 400, desc: 'Pendant les pauses, des enfants sautent à la corde et jouent à la marelle ; pendant le travail, un seul lit sur le banc ; la cloche sonne toutes les 30 s et à chaque fin de phase ; la nuit, cour vide, une fenêtre allumée et le lampadaire' },
+  vignoble: { name: 'Vignoble', icon: '🍇', price: 400, desc: 'Des coteaux de vignes en rangs et un mas provençal ; pendant les pauses, les vendangeurs cueillent le raisin et portent leur hotte ; un petit tracteur et sa remorque de raisin passent toutes les 30 s et à chaque fin de phase ; oiseaux le jour ; la nuit, mas éclairé, lune et lucioles' },
+  ruines: { name: 'Ruines antiques', icon: '🏛️', price: 450, desc: 'Colonnes brisées, un arc, un fronton tombé et du lierre face à la Méditerranée ; un lézard se dore sur une pierre et file à chaque fin de phase ; papillons pendant les pauses ; des cailloux roulent d\'une colonne toutes les 30 s ; la nuit, une chouette aux yeux brillants veille' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
