@@ -778,6 +778,14 @@ const PXC = {
   p: '#FF8FE6', P: '#FF4FD8', r: '#FFB8EE', R: '#FF4F6D', c: '#8FF0FF', C: '#4FE3FF', b: '#BFF6FF',
   y: '#FFD99A', o: '#FFC46B', O: '#E8943A', g: '#4FE3B0', G: '#22A783', h: '#B8F5E0', s: '#FFE3D3',
 };
+function cubeAt(x, y) { // cube casse-tête 16 × 16 vu en 3/4 : face (0 dessus, 1 devant, 2 droite), case (a, b), trait de grille, rangée du haut
+  if (y >= 6 && x <= 9) { const r = y - 6; return { fi: 1, a: x / 3 | 0, b: r / 3 | 0, line: x % 3 === 0 || r % 3 === 0, top: r <= 3 }; }
+  const j = 6 - y, u = x - j;
+  if (y < 6 && u >= 0 && u <= 9) return { fi: 0, a: u / 3 | 0, b: (j - 1) >> 1, line: u % 3 === 0 || j % 2 === 0, top: true };
+  const i = x - 9, v = y + i - 6;
+  if (i >= 1 && i <= 6 && v >= 0 && v <= 9) return { fi: 2, a: (i - 1) >> 1, b: v / 3 | 0, line: i % 2 === 0 || v % 3 === 0, top: v <= 3 };
+  return null;
+}
 const SPR = {
   livres: ['kkk......', 'kpkkkk...', 'kpkcck...', 'kwkcckkkk', 'kpkwwkyyk', 'kpkcckyyk', 'kpkcckwwk', 'kwkcckyyk', 'kpkcckyyk', 'kkkkkkkkk'],
   bougie: ['..o..', '.oyo.', '.oyo.', '..k..', '.kkk.', '.kwk.', '.kwk.', '.klk.', '.kwk.', 'kkkkk'],
@@ -987,6 +995,10 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
     return d > 10.2 ? '.' : d > 9.3 ? 'k' : d > 7.7 ? (x + y < 16 ? 'o' : 'O') : d > 6.9 ? 'k' : d < .5 ? 'o' : [1, 2, 3, 4, 5].some(r => on(Math.PI * 1.7, r)) ? 'K'
       : cloud > '.' ? cloud : sun > '.' ? sun : tick >= 0 ? 'CCCLLLooo'[tick] : 'w';
   }).join('')),
+  oiseauBuveur: ['.........kkk......', '........kkkkk.....', '.........ppp......', '......oopkppp.....', '.........ppp......', '..........b.......', '..........b.......', '..........b.......', '..........b.......',
+    'L.....L.vvbvv.....', 'L.....L.v.b.v.....', 'LcccccL.v.P.v.....', 'LcccccL.vPPPv.....', 'LcccccLvPwPPPv....', 'LcccccLvPPPPPv....', 'LcccccLv.PPP.v....', 'LLLLLLLvv....vv...'],
+  cubeCasseTete: Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => { const c = cubeAt(x, y); return !c ? '.' : c.line ? 'k' : (c.a + c.b * 2 + c.fi) % 4 === 0 && !(c.a === 1 && c.b === 1) ? 'oLg'[c.fi] : 'wPC'[c.fi]; }).join('')), // mélangé (icône)
+  lampeSel: ['....kk....', '..kkyrk...', '.kyyrrrk..', '.kyrryrrkk', 'kyrrryrrrk', 'kyrrrryrrk', 'krrrrrryk.', 'kyrrrrrrrk', 'krrrrrrrrk', '.krrrrrrk.', 'kkkkkkkkkk', 'kOOOOOOOOk', 'kOoOOOOoOk', 'kkkkkkkkkk'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -2262,6 +2274,42 @@ const PXANIM = {
     const a = Math.PI * (1 + Math.min(1, dayStats().minutes / 120)) + (studying() ? [0, .12, -.1, .06][f % 4] : 0), c = n ? '#FF4FD8' : LINE;
     g.line(10, 10, 10 + Math.cos(a) * 5.5, 10 + Math.sin(a) * 5.5, c); g.line(10, 10, 10 - Math.cos(a) * 2, 10 - Math.sin(a) * 2, c); g.p(10, 10, '#FFC46B');
   } },
+  oiseauBuveur: { w: 19, h: 17, draw(g, f, n) { // pendant le travail, le liquide monte dans le cou, l'oiseau bascule, boit dans le verre et se relève (toutes les 6 s) ; immobile sinon ; reflets la nuit
+    const T_ = 'transparent';
+    g.spr('oiseauBuveur', 0, 0, { k: T_, p: T_, o: T_, b: T_, P: T_, w: T_, c: n ? '#4FE3FF' : '#8FF0FF' }); // le verre d'eau et le support
+    const t = studying() ? f % 48 : -1;
+    const a = t < 0 ? 0 : t < 34 ? .25 * (t / 34) ** 2 : t < 38 ? .25 + 1.55 * (t - 33) / 4 : t < 42 ? 1.8 : t < 46 ? 1.8 * (45 - t) / 4 : 0;
+    const L = t < 0 ? -2 : t < 34 ? -2 + 6 * t / 34 : t < 38 ? 4 : -2; // niveau du liquide dans le cou
+    const P = (d, o) => [10.5 - d * Math.sin(a) + o * Math.cos(a), 9.5 - d * Math.cos(a) - o * Math.sin(a)]; // d le long du corps depuis le pivot, o en travers
+    g.ell(...P(-4.5, 0), 2.3, '#FF4FD8');
+    for (let d = -2; d <= 4; d += .5) g.p(...P(d, 0), d < L ? '#FF4FD8' : n ? '#4FE3FF' : '#BFF6FF');
+    g.ell(...P(6, 0), 2.1, '#FF8FE6');
+    g.p(...P(6, -3), '#FFC46B'); g.p(...P(6, -4), '#FFC46B'); g.p(...P(6, -1), LINE);
+    for (let o = -2; o <= 2; o += .5) g.p(...P(8, o), n ? '#4FE3FF' : LINE); // le chapeau (bord néon la nuit)
+    for (let o = -1; o <= 1; o += .5) g.p(...P(9, o), n ? '#4B1A72' : LINE);
+    g.p(10, 9, '#8E5BB5'); g.p(...P(-4, -1), '#FFF7FE');
+    if (n) g.p(...P(7, -1), '#FFF7FE');
+  } },
+  cubeCasseTete: { w: 16, h: 16, draw(g, f, n) { // un peu plus résolu à chaque pomodoro du jour (faces unies à 6) ; la rangée du haut tourne après une fin de phase et toutes les 10 s pendant le travail ; néon la nuit
+    const day = +today().replace(/-/g, ''), s = Math.max(0, 6 - dayStats().pomos), dt = Date.now() - phaseAt;
+    const k = dt < 390 ? dt / 130 | 0 : studying() && f % 80 < 3 ? f % 80 : -1, off = [1, 2, 1][k] || 0, sw = k >= 1;
+    const C = n ? ['#FF4FD8', '#FFF7FE', '#4FE3FF', '#FFC46B', '#4FE3B0', '#C9A6E4'] : ['#FF8FE6', '#FFF7FE', '#8FF0FF', '#FFD99A', '#B8F5E0', '#D9BDEE'], OWN = [1, 0, 2];
+    const own = (fi, a, b) => { const id = fi * 9 + a * 3 + b; return a === 1 && b === 1 || hash2(id, day) % 6 >= s ? OWN[fi] : (OWN[fi] + 1 + hash2(id, day + 1) % 5) % 6; }; // le centre ne bouge jamais
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const c = cubeAt(x, y); if (!c) continue;
+      let { fi, a, b } = c;
+      if (sw && c.top) { if (fi && b === 0) fi = 3 - fi; else if (!fi) [a, b] = [b, 2 - a]; } // à mi-rotation, devant et droite échangent leur rangée
+      const h = C[own(fi, a, b)];
+      g.p(c.top ? x - off : x, y, c.line ? (n ? '#150B31' : LINE) : fi === 2 ? mixHex(h, '#2D1A62', .22) : h);
+    }
+  } },
+  lampeSel: { w: 10, h: 14, draw(g, f, n) { // la lumière à l'intérieur du sel respire lentement (toutes les 5 s), plus fort pendant les pauses ; ambre-rose la nuit
+    const L = .45 + .25 * Math.sin(f * Math.PI / 20) + (onBreak() ? .3 : 0) + (n ? .15 : 0), base = mixHex(n ? '#FF4FD8' : '#FF8FE6', '#FFC46B', .35);
+    SPR.lampeSel.forEach((r, j) => [...r].forEach((ch, i) => {
+      if (ch === 'r' || ch === 'y') g.p(i, j, mixHex(base, '#FFD99A', Math.min(1, Math.max(0, L * (1.25 - Math.hypot(i - 4.5, (j - 5.5) * .8) / 4)) + (ch === 'y' ? .25 : 0))));
+      else if (ch !== '.') g.p(i, j, PXC[ch]);
+    }));
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2615,6 +2663,9 @@ const DECOR = {
   matriochka:  { spot: 'bureau', name: 'Matriochkas', icon: 'matriochka', price: 140, html: desk(pxa('matriochka', 2)) },
   petitTrain:  { spot: 'solG', name: 'Petit train', icon: 'petitTrain', price: 220, html: spa('petitTrain', 'left:16%;bottom:20px', 2.5) },
   barometre:   { spot: 'murG', name: 'Baromètre', icon: 'barometre', price: 150, html: spa('barometre', 'left:6%;top:13%;--gy:50%;--gs:4.5em', 2.5, 'lit fish') }, // halo cyan la nuit
+  oiseauBuveur: { spot: 'bureau', name: 'Oiseau buveur', icon: 'oiseauBuveur', price: 150, html: desk(`<span class="lit fish" style="--gy:40%;--gs:4em">${pxa('oiseauBuveur', 2)}</span>`) }, // petit halo cyan la nuit
+  cubeCasseTete: { spot: 'bureau', name: 'Cube casse-tête', icon: 'cubeCasseTete', price: 130, html: desk(pxa('cubeCasseTete', 2)) },
+  lampeSel:    { spot: 'rebord', name: 'Lampe de sel', icon: 'lampeSel', price: 160, html: spa('lampeSel', `${sillL()};--gs:6em;--gy:45%;--gc:rgba(255, 170, 160, .55);--gl:#FFC46B`, 2, 'lit') }, // halo ambre-rose la nuit
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   lustre:      { spot: 'plafond', name: 'Lustre', icon: 'lustre', price: 200, html: `<span class="d hang">${pxa('lustre')}</span>` },
