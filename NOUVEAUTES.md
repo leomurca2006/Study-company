@@ -42,3 +42,8 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Vue Grotte de cristaux** 💎 (450 🪙) : des cristaux cyan et magenta qui scintillent (plus pendant les pauses), des gouttes qui tombent des stalactites dans le bassin ; halos néon la nuit.
 - **Vue Place du village** ⛲ (350 🪙) : la fontaine coule, des pigeons picorent et s'envolent à chaque fin de phase (plus nombreux pendant les pauses) ; la nuit, le réverbère s'allume et les pigeons dorment.
 - **Pendule de Newton** (bureau, 140 🪙) : les billes du bout se renvoient le choc pendant le travail.
+
+## Lot 8
+- **Chambre Damassé** (450 🪙) : papier peint baroque ton sur ton, losanges à filets lilas le jour, violets la nuit.
+- **Vue Chantier** 🏗️ (400 🪙) : la tour gagne un étage par quart d'heure révisé aujourd'hui (8 au plus), la grue monte des blocs pendant le travail ; fenêtres allumées et feu clignotant la nuit.
+- **Fontaine de bambou** (rebord, 130 🪙) : un filet d'eau coule pendant le minuteur, et le bambou bascule à chaque fin de phase.
