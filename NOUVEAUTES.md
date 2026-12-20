@@ -52,6 +52,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Chambre Station de métro** (350 🪙) : des carreaux biseautés blancs en quinconce avec une frise cyan ; la nuit, carreaux violets et frise magenta néon.
 - **Vue Mare aux grenouilles** 🐸 (350 🪙) : une grenouille saute de nénuphar en nénuphar à chaque fin de phase et fait des ronds dans l'eau ; des libellules volent le jour (plus pendant les pauses) ; la nuit, ses yeux brillent et elle coasse.
 
-## Lot 10
+## Lot 10 — commit 4ce147a
 - **Vue Camping** 🏕️ (350 🪙) : une tente rayée et un feu de camp qui crépite, avec plus d'étincelles pendant les pauses ; fumée le jour ; la nuit, le feu éclaire autour de lui et la lanterne s'allume dans la tente.
 - **Toupie** (bureau, 100 🪙) : elle tourne pendant le travail et se couche sur le côté quand on s'arrête.
