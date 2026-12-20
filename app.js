@@ -956,6 +956,9 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   panierChat: ['................', '................', '..k.k...........', '.kLkLk..kkkkk...', '.kLLLLkkLLLLLk..', 'kLkLkLLLLLLLLLk.', 'kLLsLLLLLLvLLLLk', '.kkLLLLLLLLvvvvk',
     'kkkkkkkkkkkkkkkk', 'koOoOoOoOoOoOoOk', 'kOoOoOoOoOoOoOok', '.koOoOoOoOoOoOk.', '..kkkkkkkkkkkk..'],
   boiteMusique: ['...........', '...........', '...........', 'kkkkkkkkkkk', 'krrrrsrrrrk', 'krbbbPbbbrk', 'krbbwwwbbrk', 'krrrrsrrrrk', 'kkkkkokkkkk', 'kPPPPPPPPPk', 'kPoooooooPk', 'kPPPPPPPPPk', 'kPPPPoPPPPk', 'kkkkkkkkkkk'],
+  cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
+  plasma: ['...kkkkk....', '..kKKKKKk...', '.kKKKKKKKk..', 'kKKKKwKKKKk.', 'kKKKwwwKKKk.', 'kKKKKwKKKKk.', '.kKKKKKKKk..', '..kKKKKKk...', '...kkkkk....', '...kuuuk....', '..kuuuuuk...', '.kkkkkkkkk..'],
+  aspirateur: ['..lllll..', '.lLLcLLl.', 'LLLLLLLLL', 'kkkkkkkkk'],
   metronome: ['....k....', '...kVk...', '...kVk...', '..kVVVk..', '..kVVVk..', '..kVVVk..', '.kVVVVVk.', '.kVVVVVk.', '.kVVVVVk.', 'kVVVVVVVk', 'kOOOOOOOk', 'kkkkkkkkk'],
   bouilloire: ['....kk.....', '...kkkk....', '..kCCCCk...', '.kCbCCCCk.k', '.kCbCCCCkkk', '.kCCCCCCkk.', '.kCCCCCCk..', '..kkkkkk...'],
   consoleTv: ['..k.......k...', '...k.....k....', '....k...k.....', '.kkkkkkkkkkkk.', 'kVVVVVVVVVVVVk', 'kVkkkkkkkkkVVk', 'kVkKKKKKKKkVLk', 'kVkKKKKKKKkVVk',
@@ -1578,6 +1581,29 @@ const PXANIM = {
     if (n) { for (let k = 0; k < 5; k++) if ((f + k * 4) % 12 < 7) g.p(6 + hash2(k, f >> 5) % 66, 6 + hash2(k, (f >> 5) + 1) % 26, '#FFD99A'); }
     else for (let k = 0; k < 2; k++) { const bx = (Math.round(f * .4) + k * 7) % 120 - 12, by = 5 + k * 3, w = (f >> 2) % 2; g.p(bx, by + w, LINE); g.p(bx + 1, by + 1 - w, LINE); g.p(bx + 2, by + w, LINE); }
   } },
+  cage: { w: 11, h: 16, draw(g, f, n) { // l'oiseau sautille pendant les pauses, chante à chaque fin de phase et dort la nuit
+    const sing = Date.now() - phaseAt < 4000, hop = onBreak() && (f >> 2) % 3 === 0 ? 1 : 0, y = 7 - hop;
+    g.rect(2, 10, 7, 1, '#8E5BB5'); // le perchoir
+    ['.ccy', 'cCcc', '.cc.'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(3 + i, y + j, { c: '#8FF0FF', C: '#4FE3FF', y: '#FFC46B' }[ch])));
+    g.p(2, y + 1, '#4FE3FF'); // la queue
+    if (!n || sing) g.p(5, y, '#150B31'); // l'œil, fermé la nuit
+    if (sing && f % 4 < 2) g.p(8, y - 1 - (f >> 1) % 2, '#FF4FD8');
+    g.spr('cage', 0, 0);
+  } },
+  plasma: { w: 12, h: 12, draw(g, f) { // des éclairs néon partent du cœur ; plus nombreux et plus vifs pendant le travail
+    g.spr('plasma', 0, 0);
+    const k = studying() ? 5 : 3, sp = studying() ? .3 : .1;
+    for (let i = 0; i < k; i++) {
+      const a = i * 6.28 / k + Math.sin(f * sp + i * 1.7) * .6, ex = 5 + Math.cos(a) * 3.6, ey = 4 + Math.sin(a) * 3.6;
+      g.line(5 + Math.cos(a), 4 + Math.sin(a), ex, ey, i % 2 ? '#4FE3FF' : '#FF4FD8'); g.p(ex, ey, '#FFF7FE');
+    }
+  } },
+  aspirateur: { w: 26, h: 6, draw(g, f) { // il fait le ménage pendant les pauses ; sinon il se recharge sur sa base
+    g.rect(21, 0, 4, 6, '#2D1A62'); g.p(22, 1, onBreak() ? '#FFC46B' : '#4FE3FF');
+    const P = 40, u = f % (2 * P), x = onBreak() ? Math.round((u < P ? u : 2 * P - u) * 12 / P) : 12;
+    g.spr('aspirateur', x, 2);
+    g.p(x + 4, 3, onBreak() ? '#4FE3FF' : (f >> 3) % 2 ? '#4FE3B0' : '#22A783'); // le voyant : vert qui clignote en charge
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -1915,6 +1941,9 @@ const DECOR = {
   cible:       { spot: 'murD', name: 'Cible de fléchettes', icon: 'cible', price: 140, html: spa('cible', 'right:6%;top:30%') },
   panierChat:  { spot: 'solG', name: 'Panier du chat', icon: 'panierChat', price: 180, html: spa('panierChat', 'left:23%;bottom:20px') },
   boiteMusique:{ spot: 'rebord', name: 'Boîte à musique', icon: 'boiteMusique', price: 130, html: spa('boiteMusique', sillL()) },
+  cage:        { spot: 'plafond', name: 'Cage à oiseau', icon: 'cage', price: 150, html: `<span class="d hang">${pxa('cage')}</span>` },
+  plasma:      { spot: 'bureau', name: 'Boule plasma', icon: 'plasma', price: 160, html: desk(pxa('plasma', 2)) }, // k = 2 : plus haute, elle toucherait l'étagère
+  aspirateur:  { spot: 'solD', name: 'Aspirateur robot', icon: 'aspirateur', price: 170, html: spa('aspirateur', 'right:14%;bottom:22px') },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
   tapisArc:    { name: 'Tapis arc-en-ciel', price: 150, rug: 'arcEnCiel' },
