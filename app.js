@@ -1125,6 +1125,10 @@ const FLAMANT = { // vue Lagune : le flamant tourné vers la droite, le pied en 
 };
 const FLAMANTS = [[6, 38, 1], [21, 41, -1], [29, 37, 1], [43, 39, -1]]; // vue Lagune : pied (x, y) et sens de chaque flamant (à gauche de la bulle)
 const GEYSERS = [[40, 34, 8, 2], [8, 39, 6, 1.6], [54, 41, 6, 1.6], [78, 33, 10, 2.2]]; // vue Geysers : bassins (centre, rayons) ; le geyser jaillit du cône en x = 21
+const plageBord = x => 30 + Math.round(Math.sin(x * .08) * 1.2); // vue Plage : le bord de l'eau sur le sable
+const CRABE = ['P.......P', 'PP.k.k.PP', '.PBBBBBP.', '..BBBBB..']; // vue Plage : P pinces, B carapace, k yeux (les pattes sont dessinées à part)
+const ANTENNES = [[16, 35, 11, 42], [37, 33, 6, 37], [57, 30, 4, 33]]; // vue Radiotélescopes : pivot (x, y), rayon de la parabole, sol (à gauche de la bulle)
+console.assert(ANTENNES.every(([x, , R, sol]) => x + R + 1 < 63 && sol <= 42) && Array.from({ length: 96 }, (_, x) => plageBord(x)).every(b => b >= 29 && b <= 31), 'vues Plage et Radiotélescopes : à gauche de la bulle, au-dessus du bas coupé');
 const FOURMIS = [[6, 1], [6, 4], [10, 4], [10, 7], [3, 7], [3, 10], [11, 10], [11, 12], [2, 12]].reduce((a, [x, y], i, l) => { if (i) { const [px, py] = l[i - 1]; for (let k = 1, n = Math.abs(x - px) + Math.abs(y - py); k <= n; k++) a.push([px + Math.sign(x - px) * k, py + Math.sign(y - py) * k]); } else a.push([x, y]); return a; }, []); // fourmilière : le tracé des galeries, case par case
 const ponTablier = x => x < 12 ? 8 + (12 - x) * 1.2 : x > 44 ? 8 + (x - 44) * 1.2 : 8 + 14 * (1 - ((x - 28) / 16) ** 2); // vue Pont : hauteur du câble porteur
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
@@ -1849,6 +1853,65 @@ const PXANIM = {
       if (H > 6) for (let k = 0; k < 10; k++) { const s = (f + k * 3) % 12, d = hash2(k, 4) % 2 ? 1 : -1, v = 1 + hash2(k, 5) % 3; g.p(VX + d * (2 + s * v * .35), VY - H + s * s * .25, side); } // les gouttes retombent
       if (t > .3) for (let k = 0; k < 4; k++) { const s = (f * .6 + k * 8) % 24; g.ell(VX + 2 + s * .4 + k, VY - H - 1 - s * .3, 1.5 + s / 10, n ? 'rgba(143, 240, 255, .35)' : 'rgba(255, 247, 254, .85)'); } // le panache
     } else { const s = f % 16; vapeur(VX, VY, 8, 20); if (n) g.halo(VX, VY, 2, 'rgba(79, 227, 255, .35)'); if (s < 4) { g.p(VX, VY - s, core); g.p(VX + (s & 1 ? 1 : -1), VY - (s >> 1), side); } } // le geyser fume et gargouille
+  } },
+  plage: { w: 96, h: 48, fill: true, draw(g, f, n) { // les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) ; une noix de coco tombe à chaque fin de phase ; la nuit, les vagues luisent
+    if (n) for (let k = 0; k < 6; k++) if ((f + k * 7) % 20 < 10) g.p(2 + hash2(k, 11) % 60, 1 + hash2(k, 12) % 14, '#FFF7FE'); // les étoiles scintillent
+    for (let k = 0; k < 3; k++) g.p(42 + hash2(k, f >> 1) % 5, 20 + hash2(k, (f >> 1) + 3) % 9, n ? '#E7CFF5' : '#FFF7FE'); // le soleil ou la lune scintille sur l'eau
+    for (let k = 0; k < 3; k++) { const c = f + k * 16, s = c % 48 / 48, w = Math.floor(c / 48) * 3 + k; // trois vagues de 6 s, décalées ; w change l'écume à chaque passage
+      if (s < .7) { const q = (s / .7) ** 1.3; // la vague roule vers le rivage, son écume s'allonge
+        for (let x = 0; x < 96; x++) if (hash2(x >> 2, w) % 10 < 3 + q * 7) { const y = Math.round(20 + q * (plageBord(x) - 21));
+          if (n) { g.p(x, y - 1, 'rgba(79, 227, 255, .3)'); g.p(x, y + 1, 'rgba(79, 227, 255, .3)'); g.p(x, y, (x + f) % 4 ? '#4FE3FF' : '#8FF0FF'); }
+          else { g.p(x, y, '#FFF7FE'); if (q > .3) g.p(x, y + 1, '#4FE3FF'); } }
+      } else { const e = Math.sin((s - .7) / .3 * Math.PI) * 4; // elle s'étale sur le sable, puis se retire
+        for (let x = 0; x < 96; x++) { const b = plageBord(x), h = Math.round(e + Math.sin(x * .3 + w) * .8);
+          for (let j = 0; j < h; j++) g.p(x, b + j, j === h - 1 ? (n ? '#4FE3FF' : '#FFF7FE') : n ? (hash2(x, j + f) % 9 ? '#241050' : '#8FF0FF') : '#BFF6FF');
+          if (n && h > 0) g.p(x, b + h, 'rgba(79, 227, 255, .3)'); } }
+    }
+    const tronc = n ? '#150B31' : '#8E5BB5', mid = n ? '#4B1A72' : '#4FE3B0', feuille = n ? '#150B31' : '#22A783';
+    for (let y = 11; y <= 41; y++) { const u = (41 - y) / 30; g.rect(Math.round(7 + 8 * u + 1.5 * Math.sin(u * Math.PI)), y, 2, 1, y % 3 ? tronc : n ? '#201246' : '#74449B'); } // le tronc penché
+    [[2.95, 12], [2.4, 10], [1.85, 7], [1.25, 8], [.6, 11], [.1, 13], [3.4, 10], [-.3, 9]].forEach(([a, L], i) => { a += Math.sin(f * .15 + i * 1.7) * .1; // les palmes ondulent
+      for (let t = 1; t <= L; t++) { const x = 16 + Math.cos(a) * t, y = 10 - Math.sin(a) * t + t * t / L * .45; // elles s'arquent
+        if (t > 1 && t < L) { g.p(x, y + 1, feuille); if (t % 2 && t < L - 2) g.p(x, y + 2, feuille); } g.p(x, y, mid); }
+    });
+    const noix = (x, y) => { g.rect(x, y, 2, 2, n ? '#201246' : '#7A2380'); g.p(x, y, n ? '#7A2380' : '#FF8FE6'); };
+    const tc = (Date.now() - phaseAt) / 1000; noix(13, 11); noix(15, 12); if (tc >= 8) noix(17, 11); // à chaque fin de phase, une noix de coco tombe et reste 8 s sur le sable
+    const course = (k, x0, span) => { const c = (f + k * 37) % 112; // aller, pause, retour, pause
+      return c < 40 ? [x0 + c / 40 * span, 0] : c < 56 ? [x0 + span, 1] : c < 96 ? [x0 + span - (c - 56) / 40 * span, 0] : [x0, 1]; };
+    const crabe = ([x, pause], y, k) => { x = Math.round(x); // il court de côté en agitant les pattes ; à l'arrêt, il claque des pinces
+      CRABE.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && !(j === 0 && pause && (f >> 1) % 2) && g.p(x + i, y + j, c === 'k' ? (n ? '#FFF7FE' : LINE) : '#FF4FD8')));
+      for (let i = 0; i < 4; i++) g.p(x + 1 + i * 2 + (!pause && (f + k) % 2), y + 4, n ? '#FF8FE6' : '#7A2380');
+    };
+    crabe(course(0, 24, 22), 34, 0); if (onBreak()) crabe(course(1, 30, 18), 37, 1);
+    if (tc < 8) { let x = 17, y = 39;
+      if (tc < .9) y = 11 + 28 * (tc / .9) ** 2; // elle tombe
+      else if (tc < 1.5) { const u = (tc - .9) / .6; x += u * 2; y -= Math.sin(u * Math.PI) * 3; if (u < .5) for (let k = 0; k < 4; k++) g.p(15 + k * 2, 40 - k % 2 - Math.round(u * 4), n ? '#4B1A72' : '#FFF7FE'); } // elle rebondit, le sable gicle
+      else x = 19 + Math.min(2, (tc - 1.5) * 2); // elle roule un peu
+      noix(Math.round(x), Math.round(y));
+    }
+  } },
+  radiotelescopes: { w: 96, h: 48, fill: true, draw(g, f, n) { // les paraboles pivotent lentement ; la grande émet des ondes pendant le travail ; un signal arrive à chaque fin de phase et toutes les 30 s ; feux magenta la nuit
+    const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
+    const ink = n ? '#7A2380' : '#8E5BB5', face = n ? '#4B1A72' : '#FFF7FE', creux = n ? '#35206F' : '#E7CFF5', coque = n ? '#241050' : '#C9A6E4';
+    const A = ANTENNES.map(([px, py, R, sol], i) => { const a = Math.PI / 3 + Math.sin(f * .012 + i * .5) * .35, dx = Math.cos(a), dy = -Math.sin(a); // l'angle visé : en haut à droite, de 40 à 80°
+      const ex = px + dx * 2, ey = py + dy * 2; // le centre de la parabole, qui tourne autour du pivot
+      return { px, py, R, sol, a, dx, dy, ex, ey, fx: ex + dx * R * .7, fy: ey + dy * R * .7 }; }), G = A[0]; // fx, fy : le récepteur au foyer
+    const arc = (r, da, col) => { for (let b = -da; b <= da; b += .6 / r) g.p(G.fx + Math.cos(G.a + b) * r, G.fy - Math.sin(G.a + b) * r, col); };
+    if (t < .75) for (let k = 0; k < 3; k++) { const r = 22 - t / .75 * 28 + k * 6; if (r > 1 && r < 24) arc(r, Math.PI, k % 2 ? '#FF8FE6' : '#FF4FD8'); } // le signal arrive : des anneaux qui se resserrent sur la grande antenne
+    A.forEach(({ px, py, R, sol, dx, dy, ex, ey, fx, fy }, i) => {
+      const w = R * .6, h = sol - py; // le pied en A, avec des traverses
+      g.line(px, py, px - w, sol, ink); g.line(px, py, px + w, sol, ink); for (let y = 4; y < h; y += 6) g.line(px - w * y / h, py + y, px + w * y / h, py + y, ink);
+      const bol = (x, y) => { const u = x + .5 - ex, v = y + .5 - ey, al = u * dx + v * dy, ac = v * dx - u * dy; // 1 face, 2 creux au fond du bol, 3 dos de la coque, 0 dehors
+        return (ac / R) ** 2 + (al / (R * .55)) ** 2 <= 1 ? ((ac / R / .6) ** 2 + ((al + R * .1) / (R * .33)) ** 2 <= 1 ? 2 : 1) : al < 0 && (ac / R) ** 2 + ((al + R * .14) / (R * .55)) ** 2 <= 1 ? 3 : 0; };
+      for (let y = Math.floor(ey - R - 1); y <= ey + R + 1; y++) for (let x = Math.floor(ex - R - 1); x <= ex + R + 1; x++) { const v = bol(x, y); // la parabole vue de trois quarts, cernée
+        if (v) g.p(x, y, !bol(x + 1, y) || !bol(x - 1, y) || !bol(x, y + 1) || !bol(x, y - 1) ? ink : [, face, creux, coque][v]); }
+      g.line(ex, ey, fx, fy, ink); g.line(ex - dy * R * .6, ey + dx * R * .6, fx, fy, ink); g.line(ex + dy * R * .6, ey - dx * R * .6, fx, fy, ink); g.p(fx + dx, fy + dy, ink); // le récepteur et ses bras
+      if (n && (f + i * 5) % 16 < 8) { g.halo(Math.round(fx), Math.round(fy), 2, 'rgba(255, 79, 216, .35)'); g.p(fx, fy, '#FF4FD8'); } else g.p(fx, fy, n ? ink : LINE); // les feux clignotent la nuit
+    });
+    if (studying()) for (let k = 0; k < 3; k++) { const r = 3 + (f * .6 + k * 6) % 18; arc(r, .45, r < 12 ? (n ? '#4FE3FF' : '#FF8FE6') : n ? '#8FF0FF' : '#F4B5E8'); } // pendant le travail, la grande émet
+    const capte = t >= .75 && t < 1; // le signal est reçu : le récepteur s'illumine, la fenêtre de la cabine clignote
+    if (capte) { g.halo(Math.round(G.fx), Math.round(G.fy), 3, 'rgba(255, 196, 107, .45)'); g.p(G.fx, G.fy, '#FFD99A'); }
+    if (n) g.halo(53, 38, 3, 'rgba(255, 196, 107, .2)');
+    g.rect(52, 38, 3, 2, capte && f % 2 ? '#FF4FD8' : n ? '#FFC46B' : '#BFF6FF');
   } },
   baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase et toutes les 30 s ; mouettes le jour, plancton lumineux la nuit
     const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // à chaque fin de phase, sinon toutes les 30 s
@@ -3532,6 +3595,27 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 10 ? '#110927' : y < 18 ? '#241050' : '#4B1A72';
     return y < 8 ? '#8FF0FF' : y < 15 ? '#BFF6FF' : y < 20 ? '#D9F7FF' : '#FBE9FF';
   },
+  plage: n => (x, y) => { // le sable, des coquillages, le lagon et le reflet du soleil ou du croissant de lune (palmier, vagues, crabe : PXANIM.plage)
+    const b = plageBord(x);
+    if (y >= b + 2) return hash2(x, y) % 89 === 0 ? '#FF8FE6' : hash2(x, y) % 19 === 0 ? (n ? '#7A2380' : '#FFF7FE') : n ? '#4B1A72' : '#FFD99A'; // le sable sec, des coquillages
+    if (y >= b) return n ? '#35206F' : '#FFC46B'; // le sable mouillé
+    if (y >= 19) { if (Math.abs(x - 44) < 3 && (x + y) % 3 === 0) return n ? '#E7CFF5' : '#FFF7FE'; // le reflet
+      return y < 22 ? (n ? '#241050' : '#4FE3FF') : hash2(x >> 2, y) % 29 === 0 ? (n ? '#35206F' : '#D9F7FF') : n ? '#2D1A62' : '#8FF0FF'; } // le large, puis le lagon
+    if (n) { if ((x - 44) ** 2 + (y - 8) ** 2 <= 10 && (x - 46) ** 2 + (y - 7) ** 2 > 8) return '#FFF7FE'; // le croissant de lune
+      return hash2(x, y) % 37 === 0 ? '#FFF7FE' : y < 9 ? '#110927' : y < 15 ? '#241050' : '#4B1A72'; }
+    if ((x - 44) ** 2 + (y - 8) ** 2 <= 10) return '#FFD99A'; // le soleil
+    return y < 6 ? '#8FF0FF' : y < 12 ? '#BFF6FF' : y < 16 ? '#D9F7FF' : '#FBE9FF';
+  },
+  radiotelescopes: n => (x, y) => { // une plaine au pied des collines et la cabine de contrôle ; la nuit, la Voie lactée (les antennes : PXANIM.radiotelescopes)
+    if (x >= 50 && x <= 56 && y >= 36 && y <= 41) return y === 36 ? (n ? '#4B1A72' : '#8E5BB5') : n ? '#2D1A62' : '#FFF7FE'; // la cabine (sa fenêtre : PXANIM)
+    if (y >= 31) return hash2(x >> 1, y) % 7 === 0 ? (n ? '#150B31' : '#22A783') : n ? '#201246' : '#4FE3B0'; // la plaine
+    if (y >= 28 + Math.round(Math.sin(x * .09 + 2) * 2 + Math.sin(x * .23))) return n ? '#150B31' : '#D9BDEE'; // les collines au loin
+    if (n) { const v = Math.abs(x - 22 - y * 1.2) / 1.56; // la Voie lactée traverse le ciel en diagonale, à droite de la grande antenne
+      if (hash2(x, y) % (v < 4 ? 4 : 41) === 0) return v < 4 && hash2(y, x) % 3 === 0 ? '#8FF0FF' : '#FFF7FE';
+      return v < 1.5 && (x + y) % 2 ? '#4B1A72' : v < 4 ? '#35206F' : y < 12 ? '#110927' : '#241050'; }
+    if (((x - 36) / 6) ** 2 + ((y - 6) / 1.6) ** 2 <= 1 || ((x - 39) / 3) ** 2 + ((y - 4.5) / 1.5) ** 2 <= 1 || ((x - 76) / 8) ** 2 + ((y - 10) / 1.8) ** 2 <= 1) return '#FFF7FE'; // des nuages
+    return y < 8 ? '#8FF0FF' : y < 16 ? '#BFF6FF' : y < 24 ? '#D9F7FF' : '#FBE9FF';
+  },
   baleine: n => (x, y) => { // le large : un horizon, la mer qui moutonne et le reflet du soleil ou de la lune (la baleine : PXANIM.baleine)
     if (y >= 24) { const ref = Math.abs(x - 40) < 3 - (y - 24) * .08 && (x + y) % 3; if (ref) return n ? '#E7CFF5' : '#FFF7FE';
       return hash2(x >> 1, y) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : y < 30 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
@@ -3671,6 +3755,8 @@ const VIEWS = {
   baleine: { name: 'Baleine', icon: '🐋', price: 400, desc: 'La baleine fait surface et souffle toutes les 30 s et à chaque fin de phase ; plancton lumineux la nuit' },
   flamants: { name: 'Lagune aux flamants', icon: '🦩', price: 400, desc: 'Des flamants sur une patte plongent la tête ; l’un s’envole toutes les 30 s et à chaque fin de phase, ils dorment la nuit' },
   geysers: { name: 'Geysers', icon: '♨️', price: 450, desc: 'Des bassins turquoise qui fument ; le geyser jaillit toutes les 30 s et à chaque fin de phase, les bassins luisent la nuit' },
+  plage: { name: 'Plage tropicale', icon: '🌴', price: 400, desc: "Les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) et une noix de coco tombe à chaque fin de phase ; vagues lumineuses la nuit" },
+  radiotelescopes: { name: 'Radiotélescopes', icon: '📡', price: 450, desc: 'Les antennes pivotent lentement et émettent pendant le travail ; un signal arrive toutes les 30 s et à chaque fin de phase, feux magenta sous la Voie lactée la nuit' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
