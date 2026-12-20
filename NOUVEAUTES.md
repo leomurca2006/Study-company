@@ -144,3 +144,14 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Ville du futur** (vue, 450 🪙) : voitures volantes sur trois couloirs (plus nombreuses en pause). Un monorail passe toutes les 30 s et à chaque fin de phase. Néons la nuit.
 - **Canopée tropicale** (vue, 400 🪙) : un toucan sautille de branche en branche, un singe se balance sur une liane pendant les pauses, et un perroquet traverse toutes les 30 s. La nuit, une grenouille aux yeux brillants coasse.
 
+## Lot 27 (3 agents en parallèle)
+
+- **Béton brut** (chambre, 350 🪙) : panneaux de béton coffré et sol en résine. Plinthe néon la nuit.
+- **Collection de timbres** (chambre, 350 🪙) : timbres dentelés épinglés, chacun avec son dessin et son coup de tampon.
+- **Azulejos** (chambre, 400 🪙) : carreaux de faïence à fleurs bleues et cyan, et une frise.
+- **Base martienne** (vue, 450 🪙) : un rover sort du dôme et y revient en laissant des traces, et un tourbillon de poussière passe pendant les pauses. Toutes les 30 s et à chaque fin de phase, une navette décolle puis se repose.
+- **Marché aux épices** (vue, 400 🪙) : des lanternes se balancent et des passants flânent (plus nombreux en pause). Toutes les 30 s, un chat traverse et s'assoit. Lanternes allumées la nuit.
+- **Matriochkas** (déco bureau, 140 🪙) : une poupée de plus sort par pomodoro du jour (5 au plus), et la dernière se dandine après une fin de phase.
+- **Petit train** (déco sol, 220 🪙) : il fait le tour de son circuit pendant les pauses, puis revient en gare. Phare allumé la nuit.
+- **Baromètre** (déco mur, 150 🪙) : l'aiguille passe de la pluie au beau temps au fil des minutes du jour, et atteint le beau temps à 2 h.
+
