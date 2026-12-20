@@ -47,3 +47,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Chambre Damassé** (450 🪙) : papier peint baroque ton sur ton, losanges à filets lilas le jour, violets la nuit.
 - **Vue Chantier** 🏗️ (400 🪙) : la tour gagne un étage par quart d'heure révisé aujourd'hui (8 au plus), la grue monte des blocs pendant le travail ; fenêtres allumées et feu clignotant la nuit.
 - **Fontaine de bambou** (rebord, 130 🪙) : un filet d'eau coule pendant le minuteur, et le bambou bascule à chaque fin de phase.
+
+## Lot 9
+- **Chambre Station de métro** (350 🪙) : des carreaux biseautés blancs en quinconce avec une frise cyan ; la nuit, carreaux violets et frise magenta néon.
+- **Vue Mare aux grenouilles** 🐸 (350 🪙) : une grenouille saute de nénuphar en nénuphar à chaque fin de phase et fait des ronds dans l'eau ; des libellules volent le jour (plus pendant les pauses) ; la nuit, ses yeux brillent et elle coasse.

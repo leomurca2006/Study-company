@@ -1089,6 +1089,7 @@ const FONT3 = Object.fromEntries('A25755 B65656 C34443 D65556 E74647 F74644 G345
 const rizBord = (x, t) => 14 + t * 8 + Math.round(Math.sin(x * .06 + t * 1.7) * 2); // vue Rizières : haut de la terrasse t
 const grotteStal = x => 2 + (hash2(x >> 2, 2) % 9) * (1 - Math.abs(x % 4 - 1.5) / 2); // vue Grotte : bas des stalactites
 const CRISTAUX = [[10, 41, 13, 0], [17, 41, 19, 1], [24, 41, 10, 0], [52, 40, 11, 1], [58, 41, 7, 0]]; // vue Grotte : x, pied, hauteur, couleur (à gauche de la bulle)
+const MARE = [[10, 31, 5], [24, 36, 6], [36, 29, 4], [50, 35, 5]]; // vue Mare : nénuphars x, y, rayon (à gauche de la bulle)
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
 const PXANIM = {
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
@@ -1662,6 +1663,19 @@ const PXANIM = {
     g.line(a[0], a[1], b[0], b[1], '#4FE3B0'); g.line(a[0] + 1, a[1] + (tip ? 0 : 1), b[0], b[1] + (tip ? 1 : 0), '#22A783');
     if (tip) { g.p(2, 8, '#8FF0FF'); g.p(3, 7, '#BFF6FF'); }
   } },
+  marais: { w: 96, h: 48, fill: true, draw(g, f, n) { // la grenouille saute au nénuphar suivant à chaque fin de phase ; libellules le jour (plus pendant les pauses), elle coasse la nuit
+    const i = (T.count * 2 + (T.phase === 'work' ? 0 : 1)) % MARE.length, dt = Date.now() - phaseAt, [bx, by] = MARE[i];
+    let x = bx - 2, y = by - 3;
+    if (dt < 1200) { const [ax, ay] = MARE[(i + MARE.length - 1) % MARE.length], t = dt / 1200; x = Math.round(ax - 2 + (bx - ax) * t); y = Math.round(ay - 3 + (by - ay) * t - Math.sin(t * Math.PI) * 10); }
+    else if ((f + 3) % 30 < 2) { const r = (f + 3) % 30 + 3; g.p(bx - r - 2, by + 1, n ? '#4FE3FF' : '#FFF7FE'); g.p(bx + r + 2, by + 1, n ? '#4FE3FF' : '#FFF7FE'); } // un rond dans l'eau
+    const v = n ? '#4FE3B0' : '#22A783', d = n ? '#22A783' : LINE;
+    g.rect(x, y + 1, 5, 2, v); g.p(x, y + 3, d); g.p(x + 4, y + 3, d); g.p(x + 1, y, v); g.p(x + 3, y, v);
+    g.p(x + 1, y, n ? '#4FE3FF' : LINE); g.p(x + 3, y, n ? '#4FE3FF' : LINE); // les yeux (qui brillent la nuit)
+    if (n && dt >= 1200 && f % 24 < 6) g.rect(x + 1, y + 3, 3, 1, '#FF8FE6'); // la gorge qui se gonfle
+    if (n) return;
+    for (let k = 0; k < (onBreak() ? 3 : 2); k++) { const lx = Math.round(14 + k * 16 + Math.sin((f + k * 20) * .09) * 10), ly = Math.round(12 + k * 3 + Math.sin((f + k * 9) * .23) * 3);
+      g.rect(lx, ly, 3, 1, '#FF4FD8'); g.p(lx + 1, ly - 1 + (f % 2), '#FFF7FE'); }
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2131,6 +2145,7 @@ const ROOMS = {
   tricot: { name: 'Pull tricoté', price: 300, desc: 'Des mailles en V, rayées rose, lavande et ciel' },
   ecailles: { name: 'Écailles de sirène', price: 400, desc: 'Des écailles irisées rose et cyan, avec un reflet néon la nuit' },
   damasse: { name: 'Damassé', price: 450, desc: 'Un papier peint baroque ton sur ton, motifs lilas le jour et violets la nuit' },
+  metro: { name: 'Station de métro', price: 350, desc: 'Des carreaux biseautés, une frise colorée et un quai ; frise néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2434,6 +2449,12 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       return y % 3 === 0 && xx < 15 - hash2(c, y) % 5 ? (n ? '#35206F' : '#D9BDEE') : bg;
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
+  }),
+  metro: n => ({ // carreaux de métro biseautés en quinconce, une frise tous les 48 px
+    wall: pxTile(16, 48, (x, y) => { if (y >= 40 && y < 44) return y === 40 || y === 43 ? (n ? '#201246' : '#D9BDEE') : n ? '#FF4FD8' : '#8FF0FF';
+      const r = y >> 2, xx = (x + (r % 2) * 4) % 8, yy = y % 4; if (yy === 3 || xx === 7) return n ? '#201246' : '#D9BDEE';
+      return yy === 0 || xx === 0 ? (n ? '#4B1A72' : '#FFF7FE') : yy === 2 && xx > 3 ? (n ? '#2D1A62' : '#E7CFF5') : n ? '#35206F' : '#FBE9FF'; }),
+    floor: boards(8, n ? '#201246' : '#C9A6E4', n ? '#FFC46B' : '#FFD99A'), plinthe: n ? '#4FE3FF' : '#8E5BB5', glow: n && 'rgba(255, 79, 216, .4)',
   }),
   damasse: n => { // un motif baroque symétrique (une demi-forme en miroir), en quinconce, ton sur ton
     const M = ['.......a', '......a.', '.....a.a', '....a..a', '...a.aa.', '..a.a..a', '.a.a.aa.', 'a.a.a..a', '.a.a.aa.', '..a.a..a', '...a.aa.', '....a..a', '.....a.a', '......a.', '.......a', '........']; // un losange à filets imbriqués
@@ -2944,6 +2965,15 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 43 === 0 ? '#FFF7FE' : y < 14 ? '#110927' : '#241050';
     return y < 12 ? '#8FF0FF' : y < 24 ? '#BFF6FF' : '#D9F7FF';
   },
+  marais: n => (x, y) => { // une mare, des roseaux et des nénuphars (la grenouille et les libellules : PXANIM.marais)
+    for (const [cx, cy, r] of MARE) { const q = (x - cx) ** 2 / (r * r) + (y - cy) ** 2 / (r * r * .4); if (q <= 1 && !(x > cx && Math.abs(y - cy) < 1 && x < cx + r)) return q > .55 ? (n ? '#4FE3B0' : '#22A783') : n ? '#2D1A62' : '#8FF0B8'; }
+    if (x === 37 && y === 28 || x === 36 && y === 28) return n ? '#FF4FD8' : '#FF8FE6'; // une fleur de nénuphar
+    if (x < 7 && y > 10 + (x * 5) % 4 && y < 40 && x % 2 === 0) return y < 14 + (x * 5) % 4 ? (n ? '#4B1A72' : '#8E5BB5') : n ? '#22A783' : '#4FE3B0'; // les roseaux et leurs massettes
+    if (y >= 22) { const rid = (y + (x >> 3)) % 5 === 0 && hash2(x >> 2, y) % 3 === 0; return rid ? (n ? '#4B1A72' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
+    if (y >= 18) return hash2(x, y) % 4 === 0 ? (n ? '#150B31' : '#22A783') : n ? '#201246' : '#4FE3B0'; // la berge en face
+    if (n) return hash2(x, y) % 43 === 0 ? '#FFF7FE' : y < 9 ? '#110927' : '#241050';
+    return y < 8 ? '#BFF6FF' : '#D9F7FF';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -3073,6 +3103,7 @@ const VIEWS = {
   savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
   ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
+  marais: { name: 'Mare aux grenouilles', icon: '🐸', price: 350, desc: 'Une grenouille saute de nénuphar en nénuphar à chaque fin de phase, des libellules le jour' },
   chantier: { name: 'Chantier', icon: '🏗️', price: 400, desc: 'La tour gagne un étage par quart d’heure révisé aujourd’hui, la grue monte des blocs pendant le travail' },
   grotte: { name: 'Grotte de cristaux', icon: '💎', price: 450, desc: 'Des cristaux qui scintillent, des gouttes qui tombent dans le bassin' },
   place: { name: 'Place du village', icon: '⛲', price: 350, desc: 'Une fontaine et des pigeons qui s’envolent à chaque fin de phase' },
