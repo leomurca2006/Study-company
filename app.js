@@ -2331,6 +2331,9 @@ const ROOMS = {
   carton: { name: 'Cabane en carton', price: 300, desc: 'Des panneaux de carton ondulé, du ruban adhésif et des petits dessins au feutre ; néon la nuit' },
   patchwork: { name: 'Courtepointe', price: 350, desc: 'Des carrés de tissu cousus ensemble : pois, rayures, damier et cœurs ; coutures néon la nuit' },
   bd: { name: 'Planche de BD', price: 380, desc: 'Des cases encrées, des trames de points et une explosion au milieu ; encre néon la nuit' },
+  liege: { name: 'Mur en liège', price: 300, desc: 'Un mur de liège couvert de fiches et de post-it punaisés ; punaises néon la nuit' }, // pas « Tableau de liège » : c'est déjà une déco (DECOR.liege)
+  circuit: { name: 'Circuit imprimé', price: 400, desc: 'Des pistes, des pastilles dorées et une puce ; pistes néon cyan et magenta la nuit' },
+  jouy: { name: 'Toile de Jouy', price: 350, desc: 'Des maisonnettes, des arbres et des moutons ton sur ton, comme sur un vieux tissu' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2635,6 +2638,66 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
   }),
+  // Chambres liege, circuit et jouy : la pièce fait toujours ~136 pixels de tuile de large (900 / (35,2 × 3/16)), donc une tuile de 68 met son x = 0 au centre :
+  // rien de marqué en haut entre x 57 et 11 (modulo 68), là où s'affiche le minuteur, ni en haut à gauche sous le badge « Je suis là »
+  liege: n => { // liège granuleux ; fiches et post-it punaisés en haut et un de chaque côté de la fenêtre (72 px de haut : une seule rangée dans la pièce)
+    const notes = [[13, 10, 11, 9], [28, 3, 10, 10], [42, 6, 13, 10], [6, 34, 9, 8], [56, 42, 8, 8]], pap = n ? ['#4B1A72', '#2D1A62', '#7A2380'] : ['#FBE9FF', '#D9F7FF', '#F4B5E8'], pin = ['#FF4FD8', '#4FE3FF', '#4FE3B0']; // [x, y, largeur, hauteur]
+    return {
+      wall: pxTile(68, 72, (x, y) => {
+        for (const [k, [a, b, w, h]] of notes.entries()) {
+          const u = x - a, v = y - b, c = (w >> 1) - 1, i = k % 3;
+          if ((u === c || u === c + 1) && (v === 0 || v === 1)) return u === c && !v ? mixHex(pin[i], '#FFF7FE', .5) : pin[i]; // la punaise, un reflet en haut à gauche
+          if (u === c + 2 && v === 2) return mixHex(pap[i], '#2D1A62', n ? .4 : .15); // son ombre
+          if (u >= 0 && v >= 0 && u < w && v < h) return v > 2 && v % 2 && u > 1 && u < w - 2 - hash2(i, v) % 4 ? mixHex(pap[i], n ? '#FF8FE6' : '#7A2380', n ? .3 : .2) : pap[i]; // lignes d'écriture
+          if (u >= 1 && v >= 1 && u <= w && v <= h) return n ? '#201246' : '#FFC46B'; // ombre portée sur le liège
+        }
+        const g = hash2(x, y) % 32;
+        return !g ? (n ? '#4B1A72' : '#E8943A') : g < 7 ? (n ? '#2D1A62' : '#FFC46B') : n ? '#35206F' : '#FFD99A';
+      }),
+      floor: boards(6, n ? '#241050' : '#E7CFF5', n ? '#150B31' : '#D9BDEE'), plinthe: n ? '#FF4FD8' : '#E8943A', glow: n && 'rgba(255, 79, 216, .45)',
+    };
+  },
+  circuit: n => { // une puce en haut de la tuile, pistes droites et à 45° jusqu'à des pastilles ; tout est pris modulo la tuile, donc sans couture
+    const W = 68, H = 72, cell = {}, set = (x, y, c) => { cell[(x + W) % W + ',' + (y + H) % H] = c; };
+    const tr = n ? ['#4FE3FF', '#FF4FD8'] : ['#8FF0FF', '#F4B5E8'], gold = n ? '#FFC46B' : '#FFD99A', hole = n ? '#150B31' : '#FFF7FE';
+    const paths = [ // [couleur, points…] : chaque piste finit sur une pastille
+      [0, [29, 11], [29, 15], [24, 20], [24, 30]], [1, [33, 11], [33, 18], [39, 24], [52, 24]], [0, [37, 11], [37, 13], [41, 17], [50, 17]],
+      [1, [31, 4], [31, -4]], [0, [35, 4], [35, 1], [38, -2], [46, -2]],
+      [1, [6, 42], [6, 36], [12, 30], [18, 30]], [0, [24, 34], [24, 38], [20, 42], [14, 42]], [0, [6, 46], [6, 54], [10, 58], [22, 58]], // à gauche de la fenêtre
+      [1, [54, 26], [54, 34], [60, 40], [66, 40]], [0, [42, 32], [42, 46], [48, 52], [60, 52]], [1, [38, 40], [38, 56], [44, 62], [56, 62]], // à droite
+    ];
+    for (const [k, ...p] of paths) for (let i = 1; i < p.length; i++) {
+      let [x, y] = p[i - 1]; const [bx, by] = p[i];
+      for (;; x += Math.sign(bx - x), y += Math.sign(by - y)) { set(x, y, tr[k]); if (x === bx && y === by) break; }
+    }
+    for (const [x, y] of [[24, 32], [54, 24], [52, 17], [31, -6], [48, -2], [6, 44], [20, 30], [12, 42], [24, 58], [68, 40], [42, 30], [62, 52], [38, 38], [58, 62]]) // pastilles : un anneau doré percé
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) set(x + i, y + j, i || j ? gold : hole);
+    for (let y = 4; y <= 11; y++) for (let x = 28; x <= 38; x++) // la puce, pattes en haut et en bas
+      if (y > 4 && y < 11) set(x, y, x === 29 && y === 6 ? (n ? '#7A2380' : '#FBE9FF') : y === 5 ? (n ? '#35206F' : '#E7CFF5') : n ? '#2D1A62' : '#D9BDEE');
+      else if (x % 2) set(x, y, n ? '#7A2380' : '#C9A6E4');
+    return {
+      wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (n ? '#150B31' : '#D9F7FF')),
+      floor: pxTile(16, 16, (x, y) => !x || !y ? (n ? '#150B31' : '#D9BDEE') : (x === 4 || x === 11) && (y === 4 || y === 11) ? (n ? '#35206F' : '#C9A6E4') : n ? '#241050' : '#E7CFF5'), // dalles de faux plancher
+      plinthe: n ? '#4FE3FF' : '#8FF0FF', glow: n && 'rgba(79, 227, 255, .5)',
+    };
+  },
+  jouy: n => { // toile de Jouy : de petites scènes (maison, arbre, moutons, oiseaux) en haut et de chaque côté de la fenêtre, trait et demi-teinte d'une seule couleur
+    const TREE = ['...aaa...', '.aabbbaa.', 'abbbabbba', 'abbabbbba', 'abbbbbaba', '.abbabba.', '..aabaa..', '....a....', '....a....', '...aaa...'];
+    const HOUSE = ['.....a..a..', '....aba.a..', '...abbbaa..', '..abbbbba..', '.abbbbbbba.', 'aaaaaaaaaaa', '.a.......a.', '.a.bb.aa.a.', '.a.bb.ab.a.', '.a....ab.a.', 'aaaaaaaaaaa'];
+    const SHEEP = ['..bbbbb.', 'aabbbbbb', 'aabbbbbb', '..bbbbb.', '..a...a.'], BIRD = ['aa.aa', '..a..'], GRASS = ['a.a', '.a.'];
+    const W = 68, H = 72, cell = {}, stamp = (s, x0, y0, flip) => s.forEach((r, j) => [...r].forEach((ch, i) => {
+      if (ch !== '.') cell[(x0 + (flip ? r.length - 1 - i : i)) % W + ',' + (y0 + j) % H] = ch;
+    }));
+    for (const [a, b, y] of [[12, 46, 19], [2, 31, 44], [38, 67, 41]]) for (let x = a; x < b; x++) if (x % 4) stamp(['b'], x, y); // le sol de chaque scène
+    stamp(HOUSE, 14, 8); stamp(TREE, 27, 9); stamp(SHEEP, 37, 14); stamp(BIRD, 50, 10); stamp(GRASS, 47, 17); // en haut, entre x 12 et 56, sous le badge (y < 8)
+    stamp(TREE, 4, 34); stamp(SHEEP, 15, 39); stamp(GRASS, 26, 42); stamp(BIRD, 20, 29); // à gauche de la fenêtre (x 0 à 31)
+    stamp(HOUSE, 41, 30); stamp(SHEEP, 55, 36, true); stamp(BIRD, 60, 25); // à droite (x 37 à 67)
+    const col = { a: n ? '#7A2380' : '#D9BDEE', b: n ? '#35206F' : '#E7CFF5' };
+    return {
+      wall: pxTile(W, H, (x, y) => col[cell[x + ',' + y]] || (n ? '#241050' : '#FBE9FF')),
+      floor: boards(6, n ? '#201246' : '#E7CFF5', n ? '#150B31' : '#D9BDEE'), plinthe: n ? '#FF8FE6' : '#D9BDEE', glow: n && 'rgba(255, 143, 230, .4)',
+    };
+  },
   bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
     const bg = n ? ['#2D1A62', '#35206F', '#241050', '#4B1A72'] : ['#D9F7FF', '#FBE9FF', '#FFD99A', '#F4B5E8'];
     const dot = n ? ['#4FE3FF', '#FF4FD8', '#FFC46B', '#8FF0FF'] : ['#8FF0FF', '#FF8FE6', '#FFC46B', '#BFF6FF'];
