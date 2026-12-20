@@ -1600,19 +1600,6 @@ const PXANIM = {
     g.line(x0 - 2, 0, x0 + tw + 1, 0, fr); g.line(x0 - 2, 8, x0 + tw + 1, 8, fr); g.line(x0 - 2, 0, x0 - 2, 8, fr); g.line(x0 + tw + 1, 0, x0 + tw + 1, 8, fr);
     [...s].forEach((c, i) => (FONT3[c] || []).forEach((bits, j) => { for (let b = 0; b < 3; b++) if (bits & 4 >> b) g.p(x0 + i * 4 + b, 2 + j, col); }));
   } },
-  port: { w: 96, h: 48, fill: true, draw(g, f, n) { // un voilier passe ; la nuit, le faisceau du phare balaie la mer
-    if (n) {
-      const a = f * .12, c = Math.cos(a), L = Math.round(Math.abs(c) * 64), s = c < 0 ? -1 : 1;
-      for (let i = 3; i < L; i++) for (let d = -Math.floor(i * .08); d <= i * .08; d++) if ((i + d) % 2 === 0) g.p(14 + s * i, 12 + d, '#FFD99A');
-      g.halo(14, 12, 3, '#FFD99A');
-    }
-    const x = 112 - Math.round(f * .4) % 130, hull = n ? '#7A2380' : '#FF4FD8', sail = n ? '#E7CFF5' : '#FFF7FE';
-    g.line(x + 4, 30, x + 4, 37, '#2D1A62');
-    for (let j = 0; j < 7; j++) { g.rect(x + 5, 31 + j, Math.ceil(j * .6) + 1, 1, sail); if (j > 2) g.rect(x + 3 - Math.ceil((j - 3) * .6), 31 + j, Math.ceil((j - 3) * .6) + 1, 1, sail); }
-    g.rect(x, 38, 10, 1, hull); g.rect(x + 1, 39, 8, 1, hull);
-    if (n) g.p(x + 7, 38, '#FFC46B');
-    else { const m = Math.round(f * .7) % 120 - 10, w = f % 6 < 3 ? 0 : 1; g.p(m, 8 + w, '#2D1A62'); g.p(m + 1, 9 - w, '#2D1A62'); g.p(m + 2, 8 + w, '#2D1A62'); } // une mouette
-  } },
   desert: { w: 96, h: 48, fill: true, draw(g, f, n) { // la nuit, une étoile filante ; le jour, une boule d'herbe roule sur la dune
     if (n) {
       const t = f % 90; if (t < 14) for (let k = 0; k < 5; k++) g.p(10 + t * 5 - k * 2, 4 + t * 1.5 - k * .6, k ? '#BFF6FF' : '#FFF7FE');
@@ -2509,17 +2496,6 @@ const VIEW_PX = {
     if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
     return n ? (y < 10 ? '#110927' : y < 20 ? '#241050' : '#35206F') : (y < 10 ? '#BFF6FF' : y < 20 ? '#D9F7FF' : '#FBE9FF');
   },
-  port: n => (x, y) => { // phare sur son rocher, mer et colline (voilier, mouette et faisceau : PXANIM.port)
-    if (y === 9 && x >= 13 && x <= 16 || y === 10 && x >= 11 && x <= 18) return '#2D1A62';
-    if (y >= 11 && y <= 13 && x >= 12 && x <= 17) return x === 12 || x === 17 ? '#2D1A62' : n ? '#FFC46B' : '#FFD99A';
-    if (y >= 14 && y < 34 && x >= 12 && x <= 17) return (y - 14 >> 2) % 2 ? (n ? '#7A2380' : '#FF4FD8') : (n ? '#C9A6E4' : '#FFF7FE');
-    if (((x - 14) / 12) ** 2 + ((y - 37) / 5) ** 2 <= 1) return n ? '#201246' : '#74449B';
-    if (y >= 32) return y % 2 === 0 && hash2(x, y) % 13 === 0 ? (n ? '#4FE3FF' : '#FFF7FE') : n && x >= 72 && x <= 76 && y % 2 ? '#FFD99A' : n ? (y < 40 ? '#201246' : '#150B31') : (y < 40 ? '#8FF0FF' : '#4FE3FF');
-    if (x > 50 && y >= 24 + Math.abs(x - 82) * .3) return n ? '#201246' : '#C9A6E4';
-    if (n && (x - 74) ** 2 + (y - 8) ** 2 <= 9) return '#FFF7FE';
-    if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
-    return n ? (y < 12 ? '#110927' : y < 24 ? '#241050' : '#35206F') : (y < 12 ? '#BFF6FF' : y < 24 ? '#D9F7FF' : '#FBE9FF');
-  },
   desert: n => (x, y) => { // dunes, cactus, soleil ou lune (étoile filante, boule d'herbe : PXANIM.desert)
     const d1 = 28 + Math.round(Math.sin(x * .08) * 3), d2 = 37 + Math.round(Math.sin(x * .11 + 2) * 3);
     for (const [cx, h] of [[20, 10], [71, 7]]) {
@@ -2755,7 +2731,6 @@ const VIEWS = {
   train: { name: 'Train de nuit', icon: '🚂', price: 400, desc: 'Le paysage défile : montagnes, villages éclairés, poteaux et passages à niveau' },
   abysses: { name: 'Abysses', icon: '🪼', price: 400, desc: 'Le grand fond, avec des méduses qui brillent la nuit' },
   toits: { name: 'Toits de Paris', icon: '🐈', price: 350, desc: 'Toits de zinc et un chat qui se promène pendant les pauses' },
-  port: { name: 'Port et phare', icon: '⚓', price: 350, desc: 'Des voiliers passent, et le phare balaie la mer la nuit' },
   desert: { name: 'Désert', icon: '🏜️', price: 300, desc: 'Des dunes et des cactus, des étoiles filantes la nuit' },
   cafeFace: { name: "Café d'en face", icon: '☕', price: 350, desc: 'Une vitrine animée, et plus de passants pendant les pauses' },
   montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance' },
@@ -4396,6 +4371,7 @@ const shareCodeOf = s => { const c = String(s ?? '').trim().toUpperCase().replac
 const roomSnap = () => ({ ...favOf(), sp: S.species, eq: { ...S.equip }, chroma: S.shiny.includes(S.species), partner: S.partner ? { ...S.partnerEquip } : null });
 const cleanEq = e => Object.fromEntries(['tete', 'yeux', 'cou'].map(k => [k, e && typeof e === 'object' && Object.hasOwn(COSMETICS, e[k]) && COSMETICS[e[k]].slot === k ? e[k] : null]));
 function cleanSnap(d) { // copie venue du serveur : entrée non fiable, comme une sauvegarde importée
+  if (d && typeof d === 'object') d = { ...d, view: viewOf(d.view) };
   if (!d || typeof d !== 'object' || !Object.hasOwn(ROOMS, d.room) || !Object.hasOwn(VIEWS, d.view) || !SEASON_KEYS.includes(d.season)
     || !Array.isArray(d.on) || !(Object.hasOwn(SPECIES, d.sp) && SPECIES[d.sp].rarity)) return null;
   return { room: d.room, view: d.view, season: d.season, on: d.on.filter(id => Object.hasOwn(DECOR, id)), pos: cleanPos(d.pos),
@@ -4755,6 +4731,9 @@ const cleanPos = o => Object.fromEntries(Object.entries(o && typeof o === 'objec
 S.decoPos = cleanPos(S.decoPos);
 console.assert(JSON.stringify(cleanPos({ etagere: [200, 5], inconnu: [1, 1], plante: [1, 'x'] })) === '{"etagere":[90,5]}' && JSON.stringify(cleanPos([1])) === '{}', 'cleanPos');
 console.assert([SOUNDS, AMBIANCES].every(o => Object.keys(o).join() === Object.keys(DEFAULT.vol).join()), 'chaque son a un volume par défaut et une fiche en boutique');
+const viewOf = v => v === 'port' ? 'phare' : v; // l'ancienne vue « Port et phare » est remplacée par « Phare »
+S.views = [...new Set(S.views.map(viewOf))]; S.view = viewOf(S.view); S.favRooms.forEach?.(p => { if (p) p.view = viewOf(p.view); });
+console.assert(viewOf('port') === 'phare' && viewOf('ciel') === 'ciel' && !VIEWS.port && VIEWS.phare, 'ancienne vue port → phare');
 // chambres préférées : mêmes règles que la chambre en cours (ids connus seulement, nom coupé et échappé à l'affichage)
 S.favRooms = (Array.isArray(S.favRooms) ? S.favRooms : []).filter(p => p && typeof p === 'object' && Object.hasOwn(ROOMS, p.room)
   && Object.hasOwn(VIEWS, p.view) && SEASON_KEYS.includes(p.season) && Array.isArray(p.on)).slice(0, CFG.favMax)
