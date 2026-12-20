@@ -28,7 +28,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Vue Rizières en terrasses** 🌾 (400 🪙) : une aigrette marche et pêche, l'eau scintille, la lune se reflète dans chaque terrasse la nuit.
 - **Vue Îles flottantes** 🏝️ (450 🪙) : trois îles qui se balancent au-dessus d'une mer de nuages, une cascade, des oiseaux le jour, des lucioles la nuit.
 
-## Lot 5
+## Lot 5 — commit c5bdaf8
 - **Cage à oiseau** (plafond, 150 🪙) : l'oiseau sautille pendant les pauses, chante à chaque fin de phase et dort la nuit.
 - **Boule plasma** (bureau, 160 🪙) : des éclairs magenta et cyan partent du cœur, plus nombreux et plus vifs pendant le travail.
 - **Aspirateur robot** (sol droit, 170 🪙) : il fait le ménage pendant les pauses, sinon il se recharge sur sa base (voyant vert qui clignote).
