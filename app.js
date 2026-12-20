@@ -960,6 +960,7 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   bulles: ['..........', '..kkkkkk..', '.kcccccck.', '.kcCCCCck.', '.kcCwwCck.', '.kcCCCCck.', '.kcccccck.', 'kkkkkkkkkk', 'kPPPPPPPPk', 'kPpPPPPpPk', 'kkkkkkkkkk'],
   radiateur: ['.kkkkkkkkkkkkkk.', 'kvkvkvkvkvkvkvkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kvkvkvkvkvkvkvkk', '.kkkkkkkkkkkkkk.', '.k............k.'],
   robot: ['....y.....', '....k.....', '.kkkkkkkk.', 'kVVVVVVVVk', 'kVccVVccVk', 'kVccVVccVk', 'kVVVVVVVVk', 'kVVkkkkVVk', '.kkkkkkkk.', '..kPPPPk..', '.kkPppPkk.', '..kPPPPk..', '..kk..kk..'],
+  popcorn: ['..kkkkkkkk..', '.kPpPpPpPpk.', 'kPPPPPPPPPPk', 'kkkkkkkkkkkk', 'kcccccccccck', 'kcccccccccck', 'kcccccccccck', 'kcwwcccccwck', 'kwwwwcwwwwwk', 'kkkkkkkkkkkk', '.kPPPPPPPPk.', '.kPpppppPPk.', '.kPPPPPPPPk.', '.kkkkkkkkkk.', '.k........k.', 'kk........kk'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1716,6 +1717,18 @@ const PXANIM = {
     if (studying()) { g.p(dx + 1, 11, f % 2 ? '#FF8FE6' : LINE); g.p(dx + 8, 11, f % 2 ? LINE : '#FF8FE6'); } // les petits bras qui tapent
     if (dance) { g.p(dx - (f % 4 < 2 ? 1 : 0), 9 + dy, LINE); g.p(dx + 10 + (f % 4 < 2 ? 0 : 1), 9 + dy, LINE); }
   } },
+  patinoire: { w: 96, h: 48, fill: true, draw(g, f, n) { // des patineurs tournent sur la glace (plus nombreux et plus vite pendant les pauses) ; la nuit, une guirlande clignote
+    if (n) for (let x = 4; x < 50; x += 4) { const y = 22 + Math.round(Math.sin(x * .12) * 1.5); g.p(x, y, (x / 4 + (f >> 2)) % 3 === 0 ? '#FFF7FE' : x % 8 ? '#FF4FD8' : '#4FE3FF'); }
+    const nb = onBreak() ? 5 : 3, v = onBreak() ? .06 : .035;
+    [...Array(nb)].map((_, k) => { const a = f * v + k * 2 * Math.PI / nb; return [Math.round(26 + Math.cos(a) * 16), Math.round(34 + Math.sin(a) * 3.5), k]; })
+      .sort((p, q) => p[1] - q[1]).forEach(([x, y, k]) => { const c = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#FF8FE6', '#4FE3B0'][k];
+        g.p(x, y - 4, n ? '#E7CFF5' : '#FFD99A'); g.p(x, y - 3, c); g.p(x + 1, y - 3, c); g.p(x, y - 2, n ? '#4B1A72' : LINE); g.p(x, y - 1, n ? '#4B1A72' : LINE); g.p(x, y, n ? '#8FF0FF' : '#8E5BB5'); });
+  } },
+  popcorn: { w: 12, h: 20, draw(g, f, n) { // pendant les pauses, le maïs éclate et saute dans la vitrine ; l'enseigne s'allume la nuit
+    g.spr('popcorn', 0, 4, n ? { P: '#FF4FD8', p: '#FFD99A' } : {});
+    if (onBreak()) for (let k = 0; k < 6; k++) { const t = (f + k * 3) % 8, x = 2 + (k * 5 + (f >> 3)) % 8, y = 11 - Math.round(Math.sin(t / 8 * Math.PI) * 3); g.p(x, y, '#FFF7FE'); }
+    if (onBreak() && f % 12 < 6) g.p(4 + f % 4, 2 + (f >> 1) % 2, '#FFF7FE'); // un grain qui s'échappe
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2061,6 +2074,7 @@ const DECOR = {
   cage:        { spot: 'plafond', name: 'Cage à oiseau', icon: 'cage', price: 150, html: `<span class="d hang">${pxa('cage')}</span>` },
   plasma:      { spot: 'bureau', name: 'Boule plasma', icon: 'plasma', price: 160, html: desk(pxa('plasma', 2)) }, // k = 2 : plus haute, elle toucherait l'étagère
   shishi:      { spot: 'rebord', name: 'Fontaine de bambou', icon: 'shishi', price: 130, html: spa('shishi', sillL()) },
+  popcorn:     { spot: 'solD', name: 'Machine à pop-corn', icon: 'popcorn', price: 170, html: spa('popcorn', 'right:14%;bottom:22px') },
   aspirateur:  { spot: 'solD', name: 'Aspirateur robot', icon: 'aspirateur', price: 170, html: spa('aspirateur', 'right:14%;bottom:22px') },
   tapisCiel:   { name: 'Tapis ciel', price: 100, rug: '#BFF6FF' },
   tapisNuit:   { name: 'Tapis prune', price: 120, rug: '#8E5BB5' },
@@ -3043,6 +3057,14 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 12 ? '#110927' : '#241050';
     return y < 10 ? '#BFF6FF' : y < 22 ? '#D9F7FF' : '#FBE9FF';
   },
+  patinoire: n => (x, y) => { // une piste de glace ovale entourée d'une balustrade, des sapins derrière (patineurs et guirlande : PXANIM.patinoire)
+    const q = ((x - 26) / 22) ** 2 + ((y - 34) / 6) ** 2;
+    if (q <= 1) return q > .82 ? (n ? '#7A2380' : '#FF8FE6') : (x + y * 3) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : n ? '#35206F' : '#D9F7FF'; // la glace et sa bordure
+    for (const cx of [6, 20, 40, 58, 74, 88]) if (y < 28 && y > 14 && Math.abs(x - cx) <= (y - 14) * .3) return hash2(x, y) % 9 === 0 ? (n ? '#FFF7FE' : '#FBE9FF') : n ? '#150B31' : '#22A783'; // sapins enneigés
+    if (y >= 26) return n ? '#201246' : '#FBE9FF'; // la neige
+    if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 12 ? '#110927' : '#241050';
+    return y < 10 ? '#BFF6FF' : y < 20 ? '#D9F7FF' : '#E7CFF5';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -3172,6 +3194,7 @@ const VIEWS = {
   savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
   ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
+  patinoire: { name: 'Patinoire', icon: '⛸️', price: 350, desc: 'Des patineurs tournent sur la glace, plus nombreux pendant les pauses ; une guirlande la nuit' },
   verger: { name: 'Verger', icon: '🍎', price: 350, desc: 'Une pomme tombe dans le panier à chaque fin de phase ; une chouette veille la nuit' },
   camping: { name: 'Camping', icon: '🏕️', price: 350, desc: 'Une tente et un feu de camp qui crépite, la lanterne s’allume la nuit' },
   marais: { name: 'Mare aux grenouilles', icon: '🐸', price: 350, desc: 'Une grenouille saute de nénuphar en nénuphar à chaque fin de phase, des libellules le jour' },
