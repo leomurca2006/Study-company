@@ -29,6 +29,7 @@ const CFG = {
   bestHourMin: 120,     // min sur 30 jours : en dessous, pas de « meilleure heure » dans les Stats (trop peu de données)
   questReward: 120,     // pièces de la quête de la semaine (en plus d'un accélérateur d'œuf)
   gameSec: 30, gameStars: 5, gameMaxCoins: 3, // mini-jeu de la pause : 30 s au plus, 1 pièce toutes les 5 étoiles, 3 au plus (une partie récompensée par pause, jamais d'amitié)
+  gamePairCoin: 2, gameBubbles: 6, gameTrap: 0.25, // autres mini-jeux : « Paires » 1 pièce toutes les 2 paires (6 paires), « Bulles » 1 pièce tous les 6 points, une bulle sur 4 est piégée (-1 point)
   expeMinMin: 10, expeCoinMin: 3, expeMaxCoins: 100, expeBoostMin: 90, expeLong: 120, expeSpare: 30, // expédition : rien sous 10 min, 1 pièce / 3 min (100 au plus), accélérateur dès 90 min, souvenir dès 120 min (pièces si déjà là)
   adventSpare: 50,      // Calendrier de l'Avent : pièces à la place d'un gel (réserve pleine) ou d'un objet déjà possédé
   journalMax: 300,      // souvenirs gardés dans le journal des compagnons (les plus anciens partent)
@@ -856,6 +857,8 @@ SPR.perle = ['.k.', 'kkk', 'PPP', 'PwP', 'PPP', '.P.']; // ampoule de la guirlan
 SPR.coeurMini = ['.kk.kk.', 'kPPkPPk', 'kPwPPPk', 'kPPPPPk', '.kPPPk.', '..kPk..', '...k...'];
 SPR.zed = ['CCCCCCC', 'CCCCCCC', '....CC.', '...CC..', '..CC...', '.CC....', 'CCCCCCC', 'CCCCCCC']; // Z épais en cyan néon, lisible le jour comme la nuit
 SPR.etoile = ['..k..', '.kyk.', 'kyyyk', '.kyk.', '..k..'];
+SPR.bulle = ['..CCCCC..', '.CbbbbbC.', 'CbwwbbbbC', 'CbwbbbbbC', 'CbbbbbbbC', 'CbbbbbbbC', 'CbbbbbbcC', '.CbbbccC.', '..CCCCC..']; // mini-jeu « Bulles » (piégée : swap 'buCPcV')
+SPR.viseur = ['CC...CC', 'C.....C', '.......', '...C...', '.......', 'C.....C', 'CC...CC'];
 // objets de la boutique ajoutés avec les nouvelles chambres
 Object.assign(SPR, {
   tourneDisque: ['...kkkkkkk....', '..kKKKKKKKk.k.', '.kKKKPPKKKKkok', '.kKKKPPKKKKk.k', '..kKKKKKKKk..k', 'kkkkkkkkkkkkkk', 'koooooooooooOk', 'kooPoooooooyOk', 'kkkkkkkkkkkkkk'],
@@ -3815,18 +3818,43 @@ function phaseEnd() {
 // Fiches de la pause : seulement celles à revoir aujourd'hui, les plus en retard d'abord (rien n'est proposé si aucune n'est due)
 let breakIds = [];
 const breakPick = (cards, n) => cards.filter(isDue).sort((a, b) => (a.due || '').localeCompare(b.due || '')).slice(0, n).map(c => c.id);
-// Mini-jeu de la pause « Attrape les étoiles » : quelques pièces (première partie de chaque pause), jamais d'amitié (1 PA = 1 min de révision)
+// Mini-jeux de la pause : quelques pièces (première partie terminée de chaque pause, tous jeux confondus), jamais d'amitié (1 PA = 1 min de révision)
 const gameCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gameStars));
-let game = null; // partie en cours (pas sauvegardée) : x / to = compagnon et cible du pointeur en % du terrain, dir = flèches, stars = étoiles qui tombent
-function openGame() {
-  const f = $('#gameField');
-  f.innerHTML = `<div class="game-pet">${petSVG(S.species, S.equip)}</div>`;
-  game = { end: Date.now() + Math.min(CFG.gameSec, Math.max(1, T.left)) * 1000, x: 50, to: null, dir: 0, n: 0, stars: [], next: 0, last: 0, pet: f.firstChild };
-  $('#gameAgain').hidden = true;
+const PAIRS = { etoile: 'Étoile', coeurMini: 'Cœur', flocon: 'Flocon', fraise: 'Fraise', pousse: 'Pousse', tasse: 'Tasse' }; // « Paires » : 12 cartes, 2 de chaque sprite
+const pairCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gamePairCoin));
+console.assert(pairCoins(0) === 0 && pairCoins(CFG.gamePairCoin * 2 + 1) === 2 && pairCoins(Object.keys(PAIRS).length) === CFG.gameMaxCoins, 'pairCoins : toutes les paires = le maximum');
+const bubbleCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gameBubbles)); // n = points, jamais négatif (popBubble)
+console.assert(bubbleCoins(0) === 0 && bubbleCoins(CFG.gameBubbles * 2 + 1) === 2 && bubbleCoins(999) === CFG.gameMaxCoins, 'bubbleCoins');
+const GAMES = {
+  etoiles: { name: '⭐ Attrape les étoiles', icon: '⭐', unit: 'étoile', coins: gameCoins, rule: `1 🪙 toutes les ${CFG.gameStars} étoiles`,
+    help: 'déplace ton compagnon avec les flèches (ou A/Q et D), ou en glissant le doigt' },
+  paires: { name: '🃏 Paires', icon: '🃏', unit: 'paire', coins: pairCoins, rule: `1 🪙 toutes les ${CFG.gamePairCoin} paires`,
+    help: 'retourne les cartes deux par deux (clic, ou flèches et Entrée) et retrouve toutes les paires' },
+  bulles: { name: '🫧 Bulles', icon: '🫧', unit: 'point', coins: bubbleCoins, rule: `1 🪙 tous les ${CFG.gameBubbles} points, les bulles violettes en enlèvent un`,
+    help: 'éclate les bulles bleues en les touchant, ou vise avec les flèches et appuie sur Espace ; évite les violettes' },
+};
+let game = null, gameKind = 'etoiles'; // partie en cours (pas sauvegardée) : x / to = compagnon (ou viseur) et cible du pointeur en % du terrain, dir / vdir = flèches, stars = étoiles qui tombent, bubbles = bulles ; gameKind = dernier jeu choisi (Rejouer)
+function openGame(kind) { // sans kind : le choix du jeu, le compagnon au milieu du terrain
+  const f = $('#gameField'), G = GAMES[kind], pet = `<div class="game-pet">${petSVG(S.species, S.equip)}</div>`;
+  if (game) cancelAnimationFrame(game.raf); // changer de jeu en pleine partie : celle-ci ne rapporte rien
+  game = null;
+  $$('[data-game]').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === kind));
+  $('#gameTitle').textContent = G ? G.name : '🎮 Mini-jeux de la pause';
+  $('#gameAgain').hidden = true; $('#gameScore').textContent = $('#gameLeft').textContent = '';
   $('#gameMsg').textContent = T.played ? 'Partie pour le plaisir : tu as déjà gagné les pièces de cette pause.'
-    : `1 🪙 toutes les ${CFG.gameStars} étoiles (${CFG.gameMaxCoins} 🪙 au plus), une partie récompensée par pause.`;
+    : G ? `${G.rule} (${CFG.gameMaxCoins} 🪙 au plus), une partie récompensée par pause.` : `Choisis un jeu : la première partie finie de la pause rapporte jusqu'à ${CFG.gameMaxCoins} 🪙.`;
+  f.classList.toggle('cards', kind === 'paires');
+  f.setAttribute('aria-label', G ? `Terrain : ${G.help}` : 'Terrain du mini-jeu');
   if (!$('#gameDlg').open) $('#gameDlg').showModal();
-  f.focus(); game.raf = requestAnimationFrame(gameLoop);
+  if (!G) { f.innerHTML = pet; return $('[data-game]').focus(); }
+  gameKind = kind;
+  game = { kind, end: Date.now() + Math.min(CFG.gameSec, Math.max(1, T.left)) * 1000, x: 50, y: 40, to: null, dir: 0, vdir: 0, n: 0, stars: [], bubbles: [], next: 0, last: 0 };
+  if (kind === 'paires') {
+    game.cards = shuffle([...Object.keys(PAIRS), ...Object.keys(PAIRS)]).map(s => ({ s, open: false, done: false })); game.first = game.miss = null;
+    f.innerHTML = game.cards.map((c, i) => `<button class="game-card" data-pair="${i}" aria-label="Carte ${i + 1}, cachée"></button>`).join('');
+  } else f.innerHTML = pet + (kind === 'bulles' ? `<span class="game-aim">${pix('viseur', 4)}</span>` : '');
+  game.pet = f.querySelector('.game-pet'); game.aim = f.querySelector('.game-aim');
+  (f.querySelector('.game-card') || f).focus(); game.raf = requestAnimationFrame(gameLoop);
 }
 function gameLoop(now) {
   const g = game; if (!g) return;
@@ -3834,6 +3862,12 @@ function gameLoop(now) {
   if (now - g.last < 33) return; // ~30 images par seconde
   const dt = Math.min(.1, g.last ? (now - g.last) / 1000 : 0), left = (g.end - Date.now()) / 1000; g.last = now;
   if (left <= 0) return gameOver();
+  if (g.kind === 'etoiles') starsTick(g, dt, now, left);
+  if (g.kind === 'bulles') bubblesTick(g, dt, now);
+  if (g.miss && now >= g.missAt) hideMiss(g); // Paires : deux cartes différentes se retournent
+  $('#gameScore').textContent = `${GAMES[g.kind].icon} ${g.n}`; $('#gameLeft').textContent = `⏱️ ${Math.ceil(left)} s`;
+}
+function starsTick(g, dt, now, left) {
   const step = 70 * dt; // % du terrain par seconde
   if (g.to !== null) g.x += Math.max(-step, Math.min(step, g.to - g.x)); else g.x += g.dir * step;
   g.x = Math.max(10, Math.min(90, g.x));
@@ -3850,14 +3884,55 @@ function gameLoop(now) {
     s.el.style.left = `${s.x}%`; s.el.style.top = `${s.y}%`; return true;
   });
   g.pet.style.left = `${g.x}%`;
-  $('#gameScore').textContent = `⭐ ${g.n}`; $('#gameLeft').textContent = `⏱️ ${Math.ceil(left)} s`;
+}
+// « Bulles » : le compagnon souffle des bulles qui montent en rebondissant sur les bords ; le viseur suit les flèches ou le doigt
+function bubblesTick(g, dt, now) {
+  const step = 70 * dt;
+  g.x = Math.max(4, Math.min(96, g.x + g.dir * step)); g.y = Math.max(6, Math.min(94, g.y + g.vdir * step));
+  if (now >= g.next) {
+    const trap = Math.random() < CFG.gameTrap, el = document.createElement('span');
+    el.className = 'game-bubble'; el.innerHTML = pix('bulle', 4, trap ? 'buCPcV' : '');
+    $('#gameField').append(el); g.bubbles.push({ x: 50, y: 68, vx: (Math.random() - .5) * 70, vy: -(14 + Math.random() * 12), trap, el });
+    g.next = now + 380 + Math.random() * 380;
+  }
+  g.bubbles = g.bubbles.filter(b => {
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < 7 || b.x > 93) { b.vx = -b.vx; b.x = Math.max(7, Math.min(93, b.x)); }
+    if (b.y < -10) { b.el.remove(); return false; }
+    b.el.style.left = `${b.x}%`; b.el.style.top = `${b.y}%`; return true;
+  });
+  g.aim.style.left = `${g.x}%`; g.aim.style.top = `${g.y}%`;
+}
+function popBubble(x, y) { // x, y en % du terrain : la bulle la plus proche (24 px au plus) éclate
+  const g = game, f = $('#gameField'), w = f.clientWidth / 100, h = f.clientHeight / 100;
+  const b = g.bubbles.map(b => [Math.hypot((b.x - x) * w, (b.y - y) * h), b]).filter(([d]) => d < 24).sort((p, q) => p[0] - q[0])[0]?.[1];
+  if (!b) return;
+  g.n = Math.max(0, g.n + (b.trap ? -1 : 1)); g.bubbles.splice(g.bubbles.indexOf(b), 1);
+  b.el.classList.add('pop'); setTimeout(() => b.el.remove(), 200);
+}
+// « Paires » : deux cartes pareilles restent visibles, deux différentes se cachent après 0,8 s (ou au clic suivant)
+function drawCard(i) {
+  const c = game.cards[i], b = $(`#gameField [data-pair="${i}"]`);
+  b.innerHTML = c.open ? thumb(c.s) : ''; b.className = `game-card${c.open ? ' open' : ''}${c.done ? ' done' : ''}`;
+  b.setAttribute('aria-label', c.open ? `${PAIRS[c.s]}${c.done ? ', paire trouvée' : ''}` : `Carte ${i + 1}, cachée`);
+}
+function hideMiss(g) { g.miss.forEach(i => { g.cards[i].open = false; drawCard(i); }); g.miss = null; }
+function flipCard(i) {
+  const g = game; if (!g || g.kind !== 'paires' || g.cards[i].open) return;
+  if (g.miss) hideMiss(g);
+  g.cards[i].open = true; drawCard(i);
+  if (g.first === null) { g.first = i; return; }
+  const a = g.first; g.first = null;
+  if (g.cards[a].s !== g.cards[i].s) { g.miss = [a, i]; g.missAt = performance.now() + 800; return; }
+  g.cards[a].done = g.cards[i].done = true; drawCard(a); drawCard(i); g.n++;
+  if (g.cards.every(c => c.done)) gameOver(); // toutes trouvées avant la fin du temps
 }
 function gameOver() {
-  const g = game; cancelAnimationFrame(g.raf); g.stars.forEach(s => s.el.remove()); g.stars = [];
-  const paid = !T.played, coins = paid ? gameCoins(g.n) : 0;
+  const g = game, G = GAMES[g.kind]; cancelAnimationFrame(g.raf); [...g.stars, ...g.bubbles].forEach(s => s.el.remove());
+  const paid = !T.played, coins = paid ? G.coins(g.n) : 0;
   if (paid) { T.played = true; addCoins(coins, 'Mini-jeu de la pause'); saveTimer(); save(); renderHeader(); }
-  $('#gameLeft').textContent = '⏱️ 0 s';
-  $('#gameMsg').textContent = `${g.n} étoile${g.n > 1 ? 's' : ''}, +${coins} 🪙${paid ? '' : ' (partie pour le plaisir)'}`;
+  $('#gameScore').textContent = `${G.icon} ${g.n}`; $('#gameLeft').textContent = '⏱️ 0 s';
+  $('#gameMsg').textContent = `${g.n} ${G.unit}${g.n > 1 ? 's' : ''}, +${coins} 🪙${paid ? '' : ' (partie pour le plaisir)'}`;
   $('#gameAgain').hidden = false; $('#gameAgain').focus(); game = null;
 }
 // Abandonner (travail), Terminer (chrono) ou Passer la pause
@@ -4766,7 +4841,10 @@ document.addEventListener('click', e => {
   }
   if (b.id === 'startBtn') start();
   if (b.id === 'pipBtn') togglePip();
-  if (b.id === 'gameBtn' || b.id === 'gameAgain') openGame();
+  if (b.id === 'gameBtn') openGame(); // le choix du jeu
+  if (b.id === 'gameAgain') openGame(gameKind);
+  if (ds.game) openGame(ds.game);
+  if (ds.pair) flipCard(+ds.pair);
   if ('gameClose' in ds) $('#gameDlg').close();
   if (b.id === 'breakCardsBtn') { openDeck(null, breakIds); breakIds = []; renderTimer(); } // null : fiches de plusieurs matières
   if (b.id === 'stopBtn') T.phase !== 'work' || T.mode === 'chrono' ? finish() : $('#quitDlg').showModal(); // abandonner demande confirmation
@@ -5204,12 +5282,22 @@ $('#deckBody').addEventListener('submit', e => { // « Vérifier » ou Entrée e
   $('#deckBody .flipcard').focus(); // pas sur un cœur : un 2e Entrée ne doit pas noter la carte à la place du joueur
 });
 $('#gameDlg').addEventListener('close', () => { if (game) { cancelAnimationFrame(game.raf); game = null; } }); // partie quittée avant la fin : rien n'est gagné
-// mini-jeu : flèches ou A/Q-D (clavier), ou le compagnon suit le doigt / la souris sur le terrain
-const GAME_KEYS = { arrowleft: -1, a: -1, q: -1, arrowright: 1, d: 1 };
-$('#gameDlg').addEventListener('keydown', e => { const d = GAME_KEYS[e.key.toLowerCase()]; if (d && game) { e.preventDefault(); game.dir = d; game.to = null; } });
-$('#gameDlg').addEventListener('keyup', e => { if (game && GAME_KEYS[e.key.toLowerCase()] === game.dir) game.dir = 0; });
+// mini-jeux : flèches ou A/Q-D (clavier), ou le compagnon suit le doigt / la souris sur le terrain ; Bulles : le viseur monte aussi (flèches, Z/W-S), Espace ou Entrée éclate ; Paires : les flèches passent d'une carte à l'autre
+const GAME_KEYS = { arrowleft: -1, a: -1, q: -1, arrowright: 1, d: 1 }, GAME_VKEYS = { arrowup: -1, z: -1, w: -1, arrowdown: 1, s: 1 };
+$('#gameDlg').addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(), d = GAME_KEYS[k], v = GAME_VKEYS[k], i = e.target.dataset.pair, m = { arrowleft: -1, arrowright: 1, arrowup: -4, arrowdown: 4 }[k];
+  if (!game) return;
+  if (game.kind === 'paires') { if (i && m) { e.preventDefault(); $(`#gameField [data-pair="${(+i + m + 12) % 12}"]`).focus(); } return; }
+  if (d) { e.preventDefault(); game.dir = d; game.to = null; }
+  if (v && game.kind === 'bulles') { e.preventDefault(); game.vdir = v; }
+  if ((k === ' ' || k === 'enter') && game.kind === 'bulles' && e.target.id === 'gameField') { e.preventDefault(); if (!e.repeat) popBubble(game.x, game.y); }
+});
+$('#gameDlg').addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (game && GAME_KEYS[k] === game.dir) game.dir = 0; if (game && GAME_VKEYS[k] === game.vdir) game.vdir = 0; });
 const gameAim = e => { if (!game || !(e.buttons || e.type === 'pointerdown')) return; const r = $('#gameField').getBoundingClientRect(); game.to = (e.clientX - r.left) / r.width * 100; };
-$('#gameField').addEventListener('pointerdown', e => { $('#gameField').setPointerCapture(e.pointerId); gameAim(e); });
+$('#gameField').addEventListener('pointerdown', e => {
+  if (game?.kind === 'bulles') { const r = $('#gameField').getBoundingClientRect(); game.x = (e.clientX - r.left) / r.width * 100; game.y = (e.clientY - r.top) / r.height * 100; return popBubble(game.x, game.y); }
+  if (game?.kind === 'etoiles') { $('#gameField').setPointerCapture(e.pointerId); gameAim(e); } // pas pour Paires : la capture enverrait le clic au terrain, pas à la carte
+});
 $('#gameField').addEventListener('pointermove', gameAim);
 $('#loginForm').addEventListener('submit', e => { e.preventDefault(); login($('#loginEmail').value.trim(), $('#loginPass').value, false); });
 addEventListener('visibilitychange', () => { if (document.hidden && pushT) pushCloud(); tabAway(document.hidden); }); // envoie tout de suite ce qui attendait

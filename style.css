@@ -537,7 +537,23 @@ body.night .memo-bar { border-color: #4B1A72; box-shadow: 0 0 8px rgba(79, 227, 
 .game-star svg { filter: drop-shadow(0 0 4px #FFC46B); }
 .game-pet { position: absolute; bottom: 4px; left: 50%; width: 76px; translate: -50% 0; filter: drop-shadow(0 0 8px #FF4FD8); }
 .game-pet svg { width: 100%; height: auto; }
-@media (prefers-reduced-motion: reduce) { .game-star svg, .game-pet { filter: none; } }
+.game-pick { gap: .4rem; margin: .3rem 0 0; }
+.game-pick .btn { flex: 1; padding-inline: .4rem; }
+.game-info { min-height: 1.4em; }
+/* Paires : 12 cartes au dos en damier violet, face claire ; paire trouvée = halo magenta */
+.game.cards { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; cursor: default; }
+.game-card { display: grid; place-items: center; padding: 0; border: 3px solid #7A2380; cursor: pointer;
+  box-shadow: inset 3px 3px 0 #7A2380; background: repeating-conic-gradient(#4B1A72 0 25%, #35206F 0 50%) 0 0 / 12px 12px; }
+.game-card.open { background: #FBE9FF; border-color: #4FE3FF; box-shadow: none; }
+.game-card.done { border-color: #FF4FD8; box-shadow: 0 0 8px #FF4FD8; }
+.game-card:focus-visible { outline: 3px solid #FFC46B; outline-offset: 1px; }
+/* Bulles : elles montent depuis le compagnon ; le viseur suit les flèches ou le doigt */
+.game-bubble, .game-aim { position: absolute; translate: -50% -50%; pointer-events: none; }
+.game-bubble svg, .game-aim svg { display: block; }
+.game-bubble { transition: scale .2s, opacity .2s; }
+.game-bubble.pop { scale: 1.6; opacity: 0; }
+.game-aim { top: 40%; left: 50%; filter: drop-shadow(0 0 4px #4FE3FF); }
+@media (prefers-reduced-motion: reduce) { .game-star svg, .game-pet, .game-aim { filter: none; } .game-bubble { transition: none; } }
 #deckDlg h2 { padding-right: 2.4rem; }
 .deck-close {
   position: absolute; top: .9rem; right: .9rem; width: 2rem; height: 2rem; border-radius: 50%;
