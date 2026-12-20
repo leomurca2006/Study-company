@@ -959,6 +959,7 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   shishi: ['..............', '..............', 'gggggG........', '.....c........', '..............', '....gG........', '.....ggG......', '.......ggGg...', '........v.ggG.', 'LLLLLLLLvLLLLL'],
   bulles: ['..........', '..kkkkkk..', '.kcccccck.', '.kcCCCCck.', '.kcCwwCck.', '.kcCCCCck.', '.kcccccck.', 'kkkkkkkkkk', 'kPPPPPPPPk', 'kPpPPPPpPk', 'kkkkkkkkkk'],
   radiateur: ['.kkkkkkkkkkkkkk.', 'kvkvkvkvkvkvkvkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kVkVkVkVkVkVkVkk', 'kvkvkvkvkvkvkvkk', '.kkkkkkkkkkkkkk.', '.k............k.'],
+  robot: ['....y.....', '....k.....', '.kkkkkkkk.', 'kVVVVVVVVk', 'kVccVVccVk', 'kVccVVccVk', 'kVVVVVVVVk', 'kVVkkkkVVk', '.kkkkkkkk.', '..kPPPPk..', '.kkPppPkk.', '..kPPPPk..', '..kk..kk..'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1709,6 +1710,12 @@ const PXANIM = {
     if (n && studying()) for (let x = 1; x < 15; x += 2) g.p(x, 12, '#FF4FD8');
     if (studying()) for (let k = 0; k < 3; k++) for (let j = 0; j < 6; j++) g.p(3 + k * 5 + Math.round(Math.sin((j + f + k * 2) * .8)), 6 - j, n ? 'rgba(255, 196, 107, .5)' : 'rgba(255, 143, 230, .45)');
   } },
+  robot: { w: 12, h: 14, draw(g, f, n) { // il tape pendant le travail, danse pendant les pauses ; l'antenne clignote, ses yeux brillent la nuit
+    const dance = onBreak(), dx = dance ? (f % 8 < 4 ? 0 : 2) : 1, dy = dance && f % 4 < 2 ? -1 : 0;
+    g.spr('robot', dx, 1 + dy, { y: f % 6 < 3 ? '#FF4FD8' : '#FFD99A', c: n ? '#4FE3FF' : studying() && f % 10 === 0 ? '#C9A6E4' : '#8FF0FF' });
+    if (studying()) { g.p(dx + 1, 11, f % 2 ? '#FF8FE6' : LINE); g.p(dx + 8, 11, f % 2 ? LINE : '#FF8FE6'); } // les petits bras qui tapent
+    if (dance) { g.p(dx - (f % 4 < 2 ? 1 : 0), 9 + dy, LINE); g.p(dx + 10 + (f % 4 < 2 ? 0 : 1), 9 + dy, LINE); }
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2048,6 +2055,7 @@ const DECOR = {
   boiteMusique:{ spot: 'rebord', name: 'Boîte à musique', icon: 'boiteMusique', price: 130, html: spa('boiteMusique', sillL()) },
   bulles:      { spot: 'rebord', name: 'Machine à bulles', icon: 'bulles', price: 120, html: spa('bulles', sillL(), 2) },
   radiateur:   { spot: 'murBas', name: 'Radiateur', icon: 'radiateur', price: 150, html: spa('radiateur', 'right:5%;top:calc(74% + .4em);transform:translateY(-100%)') }, // même place que la cheminée et le bocal
+  robot:       { spot: 'bureau', name: 'Petit robot', icon: 'robot', price: 160, html: desk(pxa('robot', 2)) },
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   cage:        { spot: 'plafond', name: 'Cage à oiseau', icon: 'cage', price: 150, html: `<span class="d hang">${pxa('cage')}</span>` },
@@ -2182,6 +2190,7 @@ const ROOMS = {
   ecailles: { name: 'Écailles de sirène', price: 400, desc: 'Des écailles irisées rose et cyan, avec un reflet néon la nuit' },
   damasse: { name: 'Damassé', price: 450, desc: 'Un papier peint baroque ton sur ton, motifs lilas le jour et violets la nuit' },
   metro: { name: 'Station de métro', price: 350, desc: 'Des carreaux biseautés, une frise colorée et un quai ; frise néon la nuit' },
+  mariniere: { name: 'Marinière', price: 300, desc: 'Des rayures de marin cyan sur fond blanc ; rayures néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2485,6 +2494,10 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       return y % 3 === 0 && xx < 15 - hash2(c, y) % 5 ? (n ? '#35206F' : '#D9BDEE') : bg;
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
+  }),
+  mariniere: n => ({ // rayures horizontales de marinière, de petits points entre les bandes
+    wall: pxTile(16, 12, (x, y) => y % 12 < 4 ? (n ? (y % 12 === 0 ? '#4FE3FF' : '#35206F') : y % 12 === 0 ? '#BFF6FF' : '#8FF0FF') : y % 12 === 6 && x % 4 === 0 ? (n ? '#2D1A62' : '#FBE9FF') : n ? '#241050' : '#FFF7FE'),
+    floor: boards(7, n ? '#201246' : '#D9BDEE', n ? '#4FE3FF' : '#8E5BB5'), plinthe: n ? '#FF4FD8' : '#4FE3FF', glow: n && 'rgba(79, 227, 255, .4)',
   }),
   metro: n => ({ // carreaux de métro biseautés en quinconce, une frise tous les 48 px
     wall: pxTile(16, 48, (x, y) => { if (y >= 40 && y < 44) return y === 40 || y === 43 ? (n ? '#201246' : '#D9BDEE') : n ? '#FF4FD8' : '#8FF0FF';
