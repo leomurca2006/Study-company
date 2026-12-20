@@ -2294,6 +2294,7 @@ const ROOMS = {
   piedDePoule: { name: 'Pied-de-poule', price: 350, desc: 'Le motif tissé en dents de chien, lilas le jour, violet et magenta la nuit' },
   bouleau: { name: 'Forêt de bouleaux', price: 400, desc: 'Des troncs blancs tachetés du sol au plafond, un plancher aux joints menthe ; troncs lilas la nuit' },
   carton: { name: 'Cabane en carton', price: 300, desc: 'Des panneaux de carton ondulé, du ruban adhésif et des petits dessins au feutre ; néon la nuit' },
+  patchwork: { name: 'Courtepointe', price: 350, desc: 'Des carrés de tissu cousus ensemble : pois, rayures, damier et cœurs ; coutures néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2598,6 +2599,21 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
   }),
+  patchwork: n => { // carrés de 16 px cousus (point avant en pointillé), chacun avec son motif et sa couleur
+    const day = ['#FBE9FF', '#D9F7FF', '#F4B5E8', '#BFF6FF', '#E7CFF5', '#FFD99A'], nite = ['#2D1A62', '#35206F', '#4B1A72', '#241050', '#3A1C6E', '#201246'];
+    return { wall: pxTile(48, 48, (x, y) => {
+      const i = x >> 4, j = y >> 4, u = x & 15, v = y & 15, h = hash2(i, j + 7), c = (n ? nite : day)[h % 6];
+      const ink = n ? (h % 2 ? '#FF4FD8' : '#4FE3FF') : mixHex(c, '#7A2380', .35);
+      if ((u === 1 || u === 14 || v === 1 || v === 14) && u > 0 && v > 0 && u < 15 && v < 15 && (u + v) % 2) return n ? '#7A2380' : mixHex(c, '#4B1A72', .25); // la couture
+      if (u === 0 || v === 0) return n ? '#150B31' : '#D9BDEE';
+      const m = h >> 3 & 3;
+      if (m === 0 && (u - 2) % 4 === 1 && (v - 2) % 4 === 1 && u < 13 && v < 13) return ink; // pois
+      if (m === 1 && v > 2 && v < 13 && v % 3 === 0) return ink; // rayures
+      if (m === 2 && u > 2 && v > 2 && u < 13 && v < 13 && ((u >> 1) + (v >> 1)) % 2) return mixHex(c, ink, .5); // damier
+      if (m === 3 && [[6, 6], [9, 6], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [6, 8], [7, 8], [8, 8], [9, 8], [7, 9], [8, 9]].some(([a, b]) => a === u && b === v)) return ink; // cœur
+      return c; }),
+      floor: boards(8, n ? '#201246' : '#E7CFF5', n ? '#4B1A72' : '#D9BDEE'), plinthe: n ? '#FF4FD8' : '#D9BDEE', glow: n && 'rgba(255, 79, 216, .35)' };
+  },
   carton: n => ({ // carton ondulé en panneaux, un bout de scotch sur chaque jointure, une étoile et un cœur dessinés au feutre
     wall: pxTile(48, 48, (X, Y) => { const x = X % 24, y = Y % 24, star = X < 24 && Y < 24, heart = X >= 24 && Y < 24;
       if (star && ((x === 3 || x === 7 || x === 5) && y === 6 || x === 5 && (y === 4 || y === 8) || (x === 4 || x === 6) && (y === 5 || y === 7))) return n ? '#4FE3FF' : '#FF4FD8'; // l'étoile
