@@ -1776,6 +1776,14 @@ const PXANIM = {
     [1, 4, 7, 10, 13].forEach((x, i) => { const h = i % 2 ? 2 : 3; for (let j = 0; j < h; j++) g.p(x + (j === h - 1 ? d : 0), 9 + j, n ? '#8FF0FF' : '#BFF6FF'); if ((f + i * 3) % 12 === 0 && onBreak()) g.p(x + d, 9 + h, '#FFF7FE'); });
     if (n) { g.halo(1, 4, 3, 'rgba(255, 196, 107, .35)'); g.halo(13, 4, 3, 'rgba(255, 196, 107, .35)'); }
   } },
+  baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase ; mouettes le jour, plancton lumineux la nuit
+    const t = (Date.now() - phaseAt) / 6000, up = t < 1 ? Math.sin(t * Math.PI) : Math.max(0, Math.sin(f * .05)) * .35, by = Math.round(31 - up * 4);
+    for (let i = 0; i < 18; i++) { const h = Math.round(Math.sqrt(Math.max(0, 1 - ((i - 8.5) / 9) ** 2)) * 4 * up); for (let j = 0; j < h; j++) g.p(12 + i, by + 3 - j, j === h - 1 ? (n ? '#C9A6E4' : '#4B1A72') : n ? '#7A2380' : '#8E5BB5'); }
+    if (up > .5) g.p(16, by + 1, n ? '#FFC46B' : LINE); // l'œil
+    if (t < 1 && t > .25 && t < .8) for (let j = 0; j < 9; j++) { const w = j > 5 ? j - 5 : 0; g.p(20 - w + (f + j) % 2, by - 1 - j, n ? '#4FE3FF' : '#FFF7FE'); g.p(20 + w, by - 1 - j, n ? '#8FF0FF' : '#BFF6FF'); } // le souffle
+    if (n) { for (let k = 0; k < 8; k++) if ((f + k * 5) % 16 < 8) g.p(4 + hash2(k, 7) % 52, 34 + hash2(k, 3) % 7, '#4FE3B0'); return; }
+    for (let k = 0; k < (onBreak() ? 3 : 2); k++) { const x = Math.round((f * .5 + k * 40) % 70) - 6, y = 6 + k * 4, w = (f + k) % 6 < 3; g.p(x, y + (w ? 0 : 1), LINE); g.p(x + 1, y + 1, LINE); g.p(x + 2, y + (w ? 0 : 1), LINE); }
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2256,6 +2264,7 @@ const ROOMS = {
   metro: { name: 'Station de métro', price: 350, desc: 'Des carreaux biseautés, une frise colorée et un quai ; frise néon la nuit' },
   mariniere: { name: 'Marinière', price: 300, desc: 'Des rayures de marin cyan sur fond blanc ; rayures néon la nuit' },
   piedDePoule: { name: 'Pied-de-poule', price: 350, desc: 'Le motif tissé en dents de chien, lilas le jour, violet et magenta la nuit' },
+  bouleau: { name: 'Forêt de bouleaux', price: 400, desc: 'Des troncs blancs tachetés du sol au plafond, un plancher aux joints menthe ; troncs lilas la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2559,6 +2568,12 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       return y % 3 === 0 && xx < 15 - hash2(c, y) % 5 ? (n ? '#35206F' : '#D9BDEE') : bg;
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
+  }),
+  bouleau: n => ({ // deux troncs de bouleau par tuile, taches sombres en tirets
+    wall: pxTile(32, 48, (x, y) => { for (const [a, w] of [[6, 4], [21, 3]]) if (x >= a && x < a + w) {
+        if (x === a + w - 1) return n ? '#8E5BB5' : '#E7CFF5'; return hash2(x >> 1, (y + a) >> 2) % 3 === 0 && (y + a) % 6 < 1 ? (n ? '#2D1A62' : '#8E5BB5') : n ? '#C9A6E4' : '#FFF7FE'; }
+      return n ? '#241050' : '#D9F7FF'; }),
+    floor: boards(7, n ? '#201246' : '#E7CFF5', n ? '#4FE3B0' : '#4FE3B0'), plinthe: n ? '#4FE3B0' : '#22A783', glow: n && 'rgba(79, 227, 176, .35)',
   }),
   piedDePoule: n => ({ // un carré plein, un carré vide, et des dents en diagonale dans les deux autres
     wall: pxTile(8, 8, (x, y) => (x < 4 && y < 4) || (!(x >= 4 && y >= 4) && (x - y + 8) % 4 < 2) ? (n ? '#35206F' : '#E7CFF5') : n ? '#201246' : '#FBE9FF'),
@@ -3148,6 +3163,13 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 12 ? '#110927' : '#241050';
     return y < 8 ? '#8FF0FF' : y < 18 ? '#BFF6FF' : '#FBE9FF';
   },
+  baleine: n => (x, y) => { // le large : un horizon, la mer qui moutonne et le reflet du soleil ou de la lune (la baleine : PXANIM.baleine)
+    if (y >= 24) { const ref = Math.abs(x - 40) < 3 - (y - 24) * .08 && (x + y) % 3; if (ref) return n ? '#E7CFF5' : '#FFF7FE';
+      return hash2(x >> 1, y) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : y < 30 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
+    if ((x - 40) ** 2 + (y - 14) ** 2 <= 10) return n ? '#E7CFF5' : '#FFD99A'; // la lune ou le soleil
+    if (n) return hash2(x, y) % 41 === 0 ? '#FFF7FE' : y < 12 ? '#110927' : '#241050';
+    return y < 8 ? '#8FF0FF' : y < 16 ? '#BFF6FF' : y < 21 ? '#D9F7FF' : '#F4B5E8';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -3277,6 +3299,7 @@ const VIEWS = {
   savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
   ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
+  baleine: { name: 'Baleine', icon: '🐋', price: 400, desc: 'La baleine fait surface et souffle à chaque fin de phase ; plancton lumineux la nuit' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },

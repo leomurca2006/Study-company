@@ -83,3 +83,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 ## Lot 16 — commit 2aa745e
 - **Vue Pont suspendu** 🌉 (400 🪙) : un grand pont rose au-dessus d'une baie, des voitures le traversent dans les deux sens (plus pendant les pauses) ; la nuit, phares allumés et câbles illuminés qui scintillent.
 - **Lustre** (plafond, 200 🪙) : ses pampilles de cristal se balancent ; les bougies s'allument la nuit et pendant les pauses, avec quelques éclats.
+
+## Lot 17
+- **Chambre Forêt de bouleaux** (400 🪙) : des troncs blancs tachetés du sol au plafond, un plancher aux joints menthe ; la nuit, troncs lilas sur fond violet.
+- **Vue Baleine** 🐋 (400 🪙) : le grand large ; à chaque fin de phase, la baleine fait surface et souffle ; elle affleure de temps en temps sinon ; mouettes le jour (plus pendant les pauses) ; la nuit, reflet de lune et plancton lumineux.
