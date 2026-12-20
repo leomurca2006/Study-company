@@ -30,6 +30,7 @@ const CFG = {
   questReward: 120,     // pièces de la quête de la semaine (en plus d'un accélérateur d'œuf)
   gameSec: 30, gameStars: 5, gameMaxCoins: 3, // mini-jeu de la pause : 30 s au plus, 1 pièce toutes les 5 étoiles, 3 au plus (une partie récompensée par pause, jamais d'amitié)
   gamePairCoin: 2, gameBubbles: 6, gameTrap: 0.25, // autres mini-jeux : « Paires » 1 pièce toutes les 2 paires (6 paires), « Bulles » 1 pièce tous les 6 points, une bulle sur 4 est piégée (-1 point)
+  gameMazeCoin: 1, gameMaze: [9, 7], // « Labyrinthe » : 1 pièce par labyrinthe réussi (toujours au plus gameMaxCoins), labyrinthes de 9 × 7 cases
   expeMinMin: 10, expeCoinMin: 3, expeMaxCoins: 100, expeBoostMin: 90, expeLong: 120, expeSpare: 30, // expédition : rien sous 10 min, 1 pièce / 3 min (100 au plus), accélérateur dès 90 min, souvenir dès 120 min (pièces si déjà là)
   adventSpare: 50,      // Calendrier de l'Avent : pièces à la place d'un gel (réserve pleine) ou d'un objet déjà possédé
   journalMax: 300,      // souvenirs gardés dans le journal des compagnons (les plus anciens partent)
@@ -4178,6 +4179,21 @@ const pairCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gamePairCoi
 console.assert(pairCoins(0) === 0 && pairCoins(CFG.gamePairCoin * 2 + 1) === 2 && pairCoins(Object.keys(PAIRS).length) === CFG.gameMaxCoins, 'pairCoins : toutes les paires = le maximum');
 const bubbleCoins = n => Math.min(CFG.gameMaxCoins, Math.floor(n / CFG.gameBubbles)); // n = points, jamais négatif (popBubble)
 console.assert(bubbleCoins(0) === 0 && bubbleCoins(CFG.gameBubbles * 2 + 1) === 2 && bubbleCoins(999) === CFG.gameMaxCoins, 'bubbleCoins');
+const mazeCoins = n => Math.min(CFG.gameMaxCoins, n * CFG.gameMazeCoin); // n = labyrinthes réussis
+console.assert(mazeCoins(0) === 0 && mazeCoins(1) === Math.min(CFG.gameMaxCoins, CFG.gameMazeCoin) && mazeCoins(999) === CFG.gameMaxCoins, 'mazeCoins');
+const MAZE_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function makeMaze(w, h) { // parcours en profondeur : un seul chemin entre deux cases ; lignes de (2w+1) × (2h+1) pixels, '#' = mur, '.' = passage, cases aux coordonnées impaires
+  const m = [...Array(2 * h + 1)].map(() => Array(2 * w + 1).fill('#')), stack = [[1, 1]];
+  m[1][1] = '.';
+  while (stack.length) { // une case voisine pas encore visitée (hors de la grille : undefined), sinon on revient en arrière
+    const [x, y] = stack.at(-1), next = MAZE_DIRS.filter(([dx, dy]) => m[y + 2 * dy]?.[x + 2 * dx] === '#');
+    if (!next.length) { stack.pop(); continue; }
+    const [dx, dy] = next[Math.floor(Math.random() * next.length)];
+    m[y + dy][x + dx] = m[y + 2 * dy][x + 2 * dx] = '.'; stack.push([x + 2 * dx, y + 2 * dy]);
+  }
+  return m.map(r => r.join(''));
+}
+console.assert([0, 1, 2].every(() => makeMaze(9, 7).join('').split('.').length - 1 === 2 * 9 * 7 - 1), 'makeMaze : toutes les cases ouvertes, un arbre (cases + cases - 1 passages)');
 const GAMES = {
   etoiles: { name: '⭐ Attrape les étoiles', icon: '⭐', unit: 'étoile', coins: gameCoins, rule: `1 🪙 toutes les ${CFG.gameStars} étoiles`,
     help: 'déplace ton compagnon avec les flèches (ou A/Q et D), ou en glissant le doigt' },
@@ -4185,6 +4201,8 @@ const GAMES = {
     help: 'retourne les cartes deux par deux (clic, ou flèches et Entrée) et retrouve toutes les paires' },
   bulles: { name: '🫧 Bulles', icon: '🫧', unit: 'point', coins: bubbleCoins, rule: `1 🪙 tous les ${CFG.gameBubbles} points, les bulles violettes en enlèvent un`,
     help: 'éclate les bulles bleues en les touchant, ou vise avec les flèches et appuie sur Espace ; évite les violettes' },
+  labyrinthe: { name: '🌀 Labyrinthe', icon: '🌀', unit: 'labyrinthe', coins: mazeCoins, rule: `${CFG.gameMazeCoin} 🪙 par labyrinthe réussi`,
+    help: 'mène ton compagnon jusqu\'à l\'étoile avec les flèches (ou ZQSD), en touchant à côté de lui ou en glissant le doigt' },
 };
 let game = null, gameKind = 'etoiles'; // partie en cours (pas sauvegardée) : x / to = compagnon (ou viseur) et cible du pointeur en % du terrain, dir / vdir = flèches, stars = étoiles qui tombent, bubbles = bulles ; gameKind = dernier jeu choisi (Rejouer)
 function openGame(kind) { // sans kind : le choix du jeu, le compagnon au milieu du terrain
@@ -4205,7 +4223,8 @@ function openGame(kind) { // sans kind : le choix du jeu, le compagnon au milieu
   if (kind === 'paires') {
     game.cards = shuffle([...Object.keys(PAIRS), ...Object.keys(PAIRS)]).map(s => ({ s, open: false, done: false })); game.first = game.miss = null;
     f.innerHTML = game.cards.map((c, i) => `<button class="game-card" data-pair="${i}" aria-label="Carte ${i + 1}, cachée"></button>`).join('');
-  } else f.innerHTML = pet + (kind === 'bulles' ? `<span class="game-aim">${pix('viseur', 4)}</span>` : '');
+  } else if (kind === 'labyrinthe') newMaze(game);
+  else f.innerHTML = pet + (kind === 'bulles' ? `<span class="game-aim">${pix('viseur', 4)}</span>` : '');
   game.pet = f.querySelector('.game-pet'); game.aim = f.querySelector('.game-aim');
   (f.querySelector('.game-card') || f).focus(); game.raf = requestAnimationFrame(gameLoop);
 }
@@ -4262,6 +4281,24 @@ function popBubble(x, y) { // x, y en % du terrain : la bulle la plus proche (24
   if (!b) return;
   g.n = Math.max(0, g.n + (b.trap ? -1 : 1)); g.bubbles.splice(g.bubbles.indexOf(b), 1);
   b.el.classList.add('pop'); setTimeout(() => b.el.remove(), 200);
+}
+// « Labyrinthe » : le compagnon part en haut à gauche, l'étoile (sortie en néon) est en bas à droite ; chaque sortie atteinte en génère un nouveau
+const mazeCell = (x, y) => `${y + 1} / ${x + 1} / span 1 / span 1`; // en position absolue, une ligne de fin « auto » irait jusqu'au bord de la grille
+function newMaze(g) {
+  const [w, h] = CFG.gameMaze; g.maze = makeMaze(w, h); g.x = g.y = 1;
+  $('#gameField').innerHTML = `<div class="maze" style="grid-template: repeat(${h}, 6px 1fr) 6px / repeat(${w}, 6px 1fr) 6px">${g.maze.join('').replace(/./g, c => c === '#' ? '<i class="w"></i>' : '<i></i>')}`
+    + `<span class="maze-goal" style="grid-area: ${mazeCell(2 * w - 1, 2 * h - 1)}">${pix('etoile', 3)}</span><div class="maze-pet" style="grid-area: ${mazeCell(1, 1)}">${petSVG(S.species, S.equip)}</div></div>`;
+}
+function mazeStep(dx, dy, run) { // une case (flèches, tap) ; un glissé (run) suit le couloir jusqu'au prochain carrefour
+  const g = game, m = g.maze, open = ([a, b]) => m[g.y + b][g.x + a] === '.';
+  while (open([dx, dy])) {
+    g.x += 2 * dx; g.y += 2 * dy;
+    if (g.x === m[0].length - 2 && g.y === m.length - 2) { g.n++; return newMaze(g); }
+    const ways = MAZE_DIRS.filter(([a, b]) => (a !== -dx || b !== -dy) && open([a, b]));
+    if (!run || ways.length !== 1) break;
+    [dx, dy] = ways[0];
+  }
+  $('#gameField .maze-pet').style.gridArea = mazeCell(g.x, g.y);
 }
 // « Paires » : deux cartes pareilles restent visibles, deux différentes se cachent après 0,8 s (ou au clic suivant)
 function drawCard(i) {
@@ -5641,6 +5678,7 @@ $('#gameDlg').addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), d = GAME_KEYS[k], v = GAME_VKEYS[k], i = e.target.dataset.pair, m = { arrowleft: -1, arrowright: 1, arrowup: -4, arrowdown: 4 }[k];
   if (!game) return;
   if (game.kind === 'paires') { if (i && m) { e.preventDefault(); $(`#gameField [data-pair="${(+i + m + 12) % 12}"]`).focus(); } return; }
+  if (game.kind === 'labyrinthe') { if (d || v) { e.preventDefault(); mazeStep(d || 0, v || 0); } return; } // une case par appui (la répétition de la touche fait avancer)
   if (d) { e.preventDefault(); game.dir = d; game.to = null; }
   if (v && game.kind === 'bulles') { e.preventDefault(); game.vdir = v; }
   if ((k === ' ' || k === 'enter') && game.kind === 'bulles' && e.target.id === 'gameField') { e.preventDefault(); if (!e.repeat) popBubble(game.x, game.y); }
@@ -5650,6 +5688,14 @@ const gameAim = e => { if (!game || !(e.buttons || e.type === 'pointerdown')) re
 $('#gameField').addEventListener('pointerdown', e => {
   if (game?.kind === 'bulles') { const r = $('#gameField').getBoundingClientRect(); game.x = (e.clientX - r.left) / r.width * 100; game.y = (e.clientY - r.top) / r.height * 100; return popBubble(game.x, game.y); }
   if (game?.kind === 'etoiles') { $('#gameField').setPointerCapture(e.pointerId); gameAim(e); } // pas pour Paires : la capture enverrait le clic au terrain, pas à la carte
+  if (game?.kind === 'labyrinthe') { $('#gameField').setPointerCapture(e.pointerId); game.down = [e.clientX, e.clientY]; }
+});
+$('#gameField').addEventListener('pointerup', e => { // Labyrinthe : un glissé file dans sa direction, un tap avance d'une case vers le point touché
+  const g = game; if (g?.kind !== 'labyrinthe' || !g.down) return;
+  let dx = e.clientX - g.down[0], dy = e.clientY - g.down[1]; const run = Math.hypot(dx, dy) > 20; g.down = null;
+  if (!run) { const r = $('#gameField .maze-pet').getBoundingClientRect(); dx = e.clientX - r.left - r.width / 2; dy = e.clientY - r.top - r.height / 2; }
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return; // tap sur le compagnon lui-même
+  if (Math.abs(dx) > Math.abs(dy)) mazeStep(Math.sign(dx), 0, run); else mazeStep(0, Math.sign(dy), run);
 });
 $('#gameField').addEventListener('pointermove', gameAim);
 $('#loginForm').addEventListener('submit', e => { e.preventDefault(); login($('#loginEmail').value.trim(), $('#loginPass').value, false); });

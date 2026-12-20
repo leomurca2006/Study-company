@@ -553,6 +553,15 @@ body.night .memo-bar { border-color: #4B1A72; box-shadow: 0 0 8px rgba(79, 227, 
 .game-bubble { transition: scale .2s, opacity .2s; }
 .game-bubble.pop { scale: 1.6; opacity: 0; }
 .game-aim { top: 40%; left: 50%; filter: drop-shadow(0 0 4px #4FE3FF); }
+/* Labyrinthe : murs violets fins sur chemin clair, sortie en néon ; la nuit, murs néon cyan sur violet sombre */
+.maze { position: absolute; inset: 8px; display: grid; background: #FBE9FF; }
+.maze .w { background: #4B1A72; }
+.maze-goal, .maze-pet { position: absolute; inset: 0; } /* placés par grid-area : leur case est leur bloc conteneur */
+.maze-goal { padding: 5px; background: #FF4FD8; box-shadow: 0 0 10px #FF4FD8; }
+.maze-pet { inset: -6px; } /* le compagnon déborde sur les murs fins */
+.maze-goal svg, .maze-pet svg { display: block; width: 100%; height: 100%; }
+:is(body.night, body.semi) .maze { background: #110927; }
+:is(body.night, body.semi) .maze .w { background: #4FE3FF; box-shadow: 0 0 4px #4FE3FF; }
 @media (prefers-reduced-motion: reduce) { .game-star svg, .game-pet, .game-aim { filter: none; } .game-bubble { transition: none; } }
 #deckDlg h2 { padding-right: 2.4rem; }
 .deck-close {
