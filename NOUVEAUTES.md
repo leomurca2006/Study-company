@@ -155,3 +155,12 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Petit train** (déco sol, 220 🪙) : il fait le tour de son circuit pendant les pauses, puis revient en gare. Phare allumé la nuit.
 - **Baromètre** (déco mur, 150 🪙) : l'aiguille passe de la pluie au beau temps au fil des minutes du jour, et atteint le beau temps à 2 h.
 
+## Lot 28 (3 agents en parallèle)
+
+- **Suite lumineuse** (5e mini-jeu de la pause, 🔆) : 4 dalles néon s'allument dans un ordre, à toi de rejouer la suite (clic, touches 1–4 ou flèches) ; une dalle de plus à chaque manche, une erreur rejoue la suite, la deuxième arrête la partie. 1 🪙 toutes les 3 suites réussies.
+- **Nuancier** (chambre, 350 🪙) : bandes de nuancier de peinture du clair au foncé ; pastilles néon la nuit.
+- **Mur de street art** (chambre, 400 🪙) : bulles, étoiles, flèches, cœur et coulures de bombe, sans aucun mot ; contours néon la nuit.
+- **Papier marbré** (chambre, 350 🪙) : volutes peignées en bandes douces ; veines néon la nuit.
+- **Moulin à eau** (vue, 450 🪙) : la roue tourne (plus vite au travail) et l'eau ruisselle ; un canard le jour, une libellule en pause ; une barque ou une feuille passe toutes les 30 s et à chaque fin de phase ; fenêtre allumée et lucioles la nuit.
+- **Cour d'école** (vue, 400 🪙) : horloge à l'heure réelle ; en pause les enfants sautent à la corde et jouent à la marelle, au travail un seul lit sur le banc ; la cloche sonne toutes les 30 s et à chaque fin de phase ; la nuit, cour vide et une seule fenêtre allumée.
+
