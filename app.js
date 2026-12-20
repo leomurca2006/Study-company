@@ -978,6 +978,14 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   distributeur: ['.....kkk.....', '....kPPPk....', '....kkkkk....', '...kbwbbbk...', '..kCwoogCCk..', '.kowoopggopk.', '.kppgCCpgpok.', '.kpgpppoCopk.', '.koggCCoCpCk.', '.kCopCpggpok.', '..kgpogopok..', '...kgpopgk...',
     '...kkkkkkk...', '..kPPPPPPPk..', '..kkkkkkkkk..', '.krPPPPPPPPk.', '.krPPkkkPPPk.', '.krPkLlLkPPk.', '.krPPkkkPPPk.', '.krPkKKKkPPk.', '.krPkKKKkPPk.', '.kkkkkkkkkkk.', '..kk.....kk..'], // bonbons : C o g p (seulement dans le globe)
   tortue: ['...kkkkkk.....', '..khgGgGgk....', '.khgGgGgGgk...', '.kgGgGgGgGk.yy', 'kGGGGGGGGGGyKy', '.kkkkkkkkkk.oo', '..oo....oo....'], // tête : colonnes 11 à 13
+  matriochka: ['...kkkkk...', '..koooook..', '.koosssook.', '.kosksksok.', '.kopsRspok.', '.koosssook.', '..koooook..', '.kPPoooPPk.', 'kPPwwwwwPPk', 'kPPwwpwwPPk', 'kPPwpypwPPk', 'kPPwwpwwPPk', '.kPPwwwPPk.', '..kkkkkkk..'], // la plus grande ; les autres : MATRIOCHKAS
+  petitTrain: ['........kkkkk.kkk.', '........kCCCk.kCk.', '.kkkkk...kbk..kCk.', 'kCCCCCk..kbkkkkkkk', 'kbCbCbk..kPPoPPPPy', 'kCCCCCk..kPPoPPPPk', 'kkkkkkk.kkkkkkkkkk', '.PP.PP...CC...CC..', 'LLLLLLLLLLLLLLLLLL'], // le wagon (colonnes 0 à 6) et la locomotive (8 à 17), tournés vers la droite ; dernière ligne : les rails de l'icône
+  barometre: Array.from({ length: 21 }, (_, y) => Array.from({ length: 21 }, (_, x) => { // cadran en bois : nuage (pluie) à gauche, soleil (beau temps) à droite, graduations du cyan à l'ambre ; K = aiguille de l'icône
+    const d = Math.hypot(x - 10, y - 10), on = (a, r) => Math.round(10 + r * Math.cos(a)) === x && Math.round(10 + r * Math.sin(a)) === y;
+    const cloud = ['.vv.', 'vvvv', '.C.C'][y - 12]?.[x - 4], sun = ['..O..', '.ooo.', 'OoooO', '.ooo.', '..O..'][y - 11]?.[x - 12], tick = [...Array(9)].findIndex((_, i) => on(Math.PI * (1 + i / 8), 6));
+    return d > 10.2 ? '.' : d > 9.3 ? 'k' : d > 7.7 ? (x + y < 16 ? 'o' : 'O') : d > 6.9 ? 'k' : d < .5 ? 'o' : [1, 2, 3, 4, 5].some(r => on(Math.PI * 1.7, r)) ? 'K'
+      : cloud > '.' ? cloud : sun > '.' ? sun : tick >= 0 ? 'CCCLLLooo'[tick] : 'w';
+  }).join('')),
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1145,6 +1153,17 @@ console.assert(FUTUR_VOIES.every(([y]) => y < 40) && TOUCAN_PERCHES.every(x => x
 const FOURMIS = [[6, 1], [6, 4], [10, 4], [10, 7], [3, 7], [3, 10], [11, 10], [11, 12], [2, 12]].reduce((a, [x, y], i, l) => { if (i) { const [px, py] = l[i - 1]; for (let k = 1, n = Math.abs(x - px) + Math.abs(y - py); k <= n; k++) a.push([px + Math.sign(x - px) * k, py + Math.sign(y - py) * k]); } else a.push([x, y]); return a; }, []); // fourmilière : le tracé des galeries, case par case
 const ponTablier = x => x < 12 ? 8 + (12 - x) * 1.2 : x > 44 ? 8 + (x - 44) * 1.2 : 8 + 14 * (1 - ((x - 28) / 16) ** 2); // vue Pont : hauteur du câble porteur
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
+const MATRIOCHKAS = [SPR.matriochka, ['...kkk...', '..kgggk..', '.kgsssgk.', '.gsksksg.', '.gpsRspg.', '.kgsssgk.', '.kogggok.', 'koowwwook', 'koowPwook', 'koowwwook', '.koooook.', '..kkkkk..'],
+  ['..kkk..', '.kPPPk.', '.PkskP.', '.PpspP.', '.kPPPk.', 'kCCwCCk', 'kCwywCk', 'kCCwCCk', '.kkkkk.'], ['.kkk.', 'koook', 'oksko', 'kpspk', 'kgggk', 'kgwgk', '.kkk.'], ['.k.', 'ksk', 'kPk', 'kPk', '.k.']]; // matriochkas, de la plus grande à la plus petite
+const MATRIO_X = [0, 9, 16, 22, 26]; // leur place sur l'étagère : les grandes se chevauchent un peu, les petites se touchent
+console.assert(MATRIOCHKAS.every((d, i) => d.every(r => r.length === d[0].length && [...r].every(ch => ch === '.' || PXC[ch])) && (!i || d.length < MATRIOCHKAS[i - 1].length && MATRIO_X[i] < MATRIO_X[i - 1] + MATRIOCHKAS[i - 1][0].length)), 'matriochkas : de plus en plus petites, côte à côte');
+const TRAIN_OVAL = (() => { // petit train : un point par pixel parcouru sur l'ovale (centre 15, 13), dans le sens de la marche (vers la gauche sur la voie du fond)
+  const pts = []; let d = 0, o = [25, 13];
+  for (let i = 0; i <= 720; i++) { const a = -i * Math.PI / 360, q = [15 + 10 * Math.cos(a), 13 + 3 * Math.sin(a)]; d += Math.hypot(q[0] - o[0], q[1] - o[1]); o = q; if (d >= pts.length) pts.push(q); }
+  return pts;
+})();
+const TRAIN_STOP = TRAIN_OVAL.findIndex(([x, y]) => y < 13 && x < 10.5); // la locomotive sous l'auvent de la gare
+console.assert(TRAIN_OVAL.length > 40 && TRAIN_STOP > 0, 'petit train : circuit et gare');
 const PXANIM = {
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
     g.spr('cheminee', 0, 0); g.rect(6, 6, 8, 8, '#150B31');
@@ -2058,6 +2077,40 @@ const PXANIM = {
     [2 + a, 3 + a, 8 - a, 9 - a].forEach(i => P(i, 6, PXC.o));
     P(11, 4 + b, PXC.y); SPR.tortue.slice(3, 6).forEach((r, j) => [...r.slice(11)].forEach((ch, i) => ch !== '.' && P(11 + i + b, 3 + j + b, ch === 'K' && f % 48 > 45 ? PXC.y : PXC[ch])));
   } },
+  matriochka: { w: 30, h: 14, draw(g, f, n) { // une poupée de plus sort par pomodoro du jour (5 en tout) ; celle qui vient de sortir se dandine après une fin de phase ; reflets vernis la nuit
+    const P = dayStats().pomos, last = Math.min(4, P), sw = P && Date.now() - phaseAt < 2500 ? [1, 0, -1, 0][f % 4] : 0;
+    MATRIOCHKAS.slice(0, last + 1).forEach((d, i) => {
+      const top = 14 - d.length, x = MATRIO_X[i], dx = j => i === last && j < d.length / 2 ? sw : 0; // le haut se balance, la base reste posée
+      d.forEach((r, j) => [...r].forEach((ch, c) => ch !== '.' && g.p(x + c + dx(j), top + j, PXC[ch])));
+      if (n) { g.p(x + d[1].search(/[^.k]/) + dx(1), top + 1, '#FFF7FE'); const j = d.length - 3; if (j > 2) g.p(x + d[j].search(/[^.k]/), top + j, '#FFF7FE'); }
+    });
+  } },
+  petitTrain: { w: 30, h: 18, draw(g, f, n) { // pendant les pauses, le train fait le tour du circuit en fumant et revient en gare à la fin ; il attend sous l'auvent pendant le travail ; phare et fenêtres allumés la nuit
+    const L = TRAIN_OVAL.length, brk = T.phase !== 'work' && T.total > 0, el = brk ? T.total - T.left + (T.running ? Math.min(.25, (Date.now() - T.last) / 1000) : 0) : 0;
+    const v = brk ? L * Math.max(1, Math.round(T.total / 10)) / T.total : 0, at = t => TRAIN_OVAL[((Math.round(TRAIN_STOP + t * v) % L) + L) % L]; // tours entiers : un tour toutes les 10 s environ
+    const roof = n ? '#7A2380' : '#FF8FE6';
+    for (let x = 4; x < 17; x++) { g.p(x, 0, LINE); g.p(x, 1, x % 2 ? roof : '#FFF7FE'); if (x % 2) g.p(x, 2, roof); } // l'auvent rayé de la gare
+    [5, 15].forEach(x => g.rect(x, 3, 1, 6, LINE));
+    g.p(5, 4, onBreak() ? '#4FE3B0' : '#FF4FD8'); // le signal : vert quand le train roule
+    const cars = [[el, 8, 10], [el - 9 / (v || 1), 0, 7]].map(([t, c0, w]) => { const [px, py] = v ? at(t) : TRAIN_OVAL[(TRAIN_STOP - (c0 ? 0 : 9) + L) % L]; return { px, py, c0, w }; });
+    const e = (x, y, rx, ry) => ((x + .5 - 15) / rx) ** 2 + ((y + .5 - 13) / ry) ** 2, band = (x, y) => e(x, y, 13, 4.5) <= 1 && e(x, y, 8.5, 1.6) > 1;
+    for (let y = 7; y < 18; y++) for (let x = 0; x < 30; x++) if (band(x, y)) {
+      const rail = !band(x - 1, y) || !band(x + 1, y) || !band(x, y - 1) || !band(x, y + 1);
+      g.p(x, y, rail ? (n ? '#8E5BB5' : '#74449B') : (Math.round(Math.atan2((y + .5 - 13) * 3, x + .5 - 15) * 6) % 2 ? (n ? '#4B1A72' : '#E8943A') : (n ? '#35206F' : '#FFC46B')));
+    }
+    if (n) cars.filter(c => c.c0).forEach(({ px, py }) => g.halo(Math.round(py < 13 ? px - 7 : px + 6), Math.round(py) - 3, 2.5, 'rgba(255, 217, 154, .9)')); // le faisceau du phare, devant la locomotive
+    if (brk && T.running) for (let k = 0; k < 4; k++) { const a = (f + k * 3) % 12, [px, py] = at(el - a / 8), s = py < 13 ? -1 : 1; // le panache : chaque bouffée part de là où était la cheminée
+      g.p(px + s * 3 + (k % 2), py - 8 - a / 2, a < 4 ? '#FFF7FE' : a < 8 ? '#E7CFF5' : '#C9A6E4'); if (a < 5) g.p(px + s * 3 + 1, py - 8 - a / 2, '#FFF7FE'); }
+    cars.sort((a, b) => a.py - b.py).forEach(({ px, py, c0, w }) => {
+      const left = py < 13, x0 = Math.round(px - w / 2), y0 = Math.round(py) - 7; // sur la voie du fond, il roule vers la gauche
+      SPR.petitTrain.slice(0, 8).forEach((r, j) => [...r.slice(c0, c0 + w)].forEach((ch, i) => ch !== '.' && g.p(left ? x0 + w - 1 - i : x0 + i, y0 + j, ch === 'b' && n ? '#FFC46B' : ch === 'y' && n ? '#FFF7FE' : PXC[ch])));
+    });
+  } },
+  barometre: { w: 21, h: 21, draw(g, f, n) { // l'aiguille va de la pluie (nuage) au beau temps (soleil), atteint à 2 h de travail dans la journée ; elle tremble pendant le travail ; cadran lumineux la nuit
+    g.spr('barometre', 0, 0, { K: 'transparent', ...(n ? { w: '#BFF6FF' } : {}) });
+    const a = Math.PI * (1 + Math.min(1, dayStats().minutes / 120)) + (studying() ? [0, .12, -.1, .06][f % 4] : 0), c = n ? '#FF4FD8' : LINE;
+    g.line(10, 10, 10 + Math.cos(a) * 5.5, 10 + Math.sin(a) * 5.5, c); g.line(10, 10, 10 - Math.cos(a) * 2, 10 - Math.sin(a) * 2, c); g.p(10, 10, '#FFC46B');
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2408,6 +2461,9 @@ const DECOR = {
   horlogePalettes: { spot: 'bureau', name: 'Horloge à palettes', icon: 'horlogePalettes', price: 150, html: desk(`<span class="lit" style="--gy:50%;--gs:4.5em">${pxa('horlogePalettes', 2)}</span>`) }, // halo ambré la nuit
   distributeur:{ spot: 'solD', name: 'Distributeur de bonbons', icon: 'distributeur', price: 180, html: spa('distributeur', 'right:14%;bottom:22px;--gy:30%', 3, 'lit') }, // halo autour du globe la nuit
   tortue:      { spot: 'solG', name: 'Tortue', icon: 'tortue', price: 190, html: spa('tortue', 'left:20%;bottom:20px') },
+  matriochka:  { spot: 'bureau', name: 'Matriochkas', icon: 'matriochka', price: 140, html: desk(pxa('matriochka', 2)) },
+  petitTrain:  { spot: 'solG', name: 'Petit train', icon: 'petitTrain', price: 220, html: spa('petitTrain', 'left:16%;bottom:20px', 2.5) },
+  barometre:   { spot: 'murG', name: 'Baromètre', icon: 'barometre', price: 150, html: spa('barometre', 'left:6%;top:13%;--gy:50%;--gs:4.5em', 2.5, 'lit fish') }, // halo cyan la nuit
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   lustre:      { spot: 'plafond', name: 'Lustre', icon: 'lustre', price: 200, html: `<span class="d hang">${pxa('lustre')}</span>` },
