@@ -98,3 +98,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 
 ## Lot 20 — commit 2ec15d7
 - **Chambre Courtepointe** (350 🪙) : des carrés de tissu cousus au point avant, chacun avec sa couleur et son motif (pois, rayures, damier ou cœur). La nuit, les tissus deviennent violets et les motifs brillent en magenta et cyan. Rien ne bouge, c'est un papier peint.
+
+## Lot 21
+- **Échiquier** (bureau, 130 🪙) : trois pions cyan contre trois pions magenta. La partie avance à chaque pomodoro du jour : les pions changent de case, celui qui vient de jouer saute juste après la fin de phase, et pendant le travail le prochain à jouer clignote. La nuit, le plateau passe au violet.

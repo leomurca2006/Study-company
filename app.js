@@ -967,6 +967,7 @@ Object.assign(SPR, { // déco vivante, Poisson d'avril, Chandeleur
   piano: ['kkkkkkkkkkkkkkkkkk', 'kPPPPPPPPPPPPPPPPk', 'kPPPPkwwwwwwkPPPPk', 'kPPPPkwkwwkwkPPPPk', 'kPPPPkkkkkkkkPPPPk', 'kPPPPPPPPPPPPPPPPk', 'kkkkkkkkkkkkkkkkkk', 'kwkwkwwkwkwkwwkwkk', 'kwkwkwwkwkwkwwkwkk', 'kwwwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkkkk', 'kPPPPPPPPPPPPPPPPk', 'kPPPPPPPPPPPPPPPPk', 'kPk............kPk', 'kkk............kkk'],
   microscope: ['...kk.....', '..kVVk....', '..kVVk....', '...kVk....', '...kVkkk..', '....kVVk..', '...kkkVk..', '.kkkkkkVk.', '.kcccck.k.', '.kkkkkk.k.', '....kkkk..', '..kkkkkkk.', '.kVVVVVVVk', '.kkkkkkkkk'],
   coudre: ['....kkkkkkkk....', '...kPPPPPPPPk...', '..kPPkkkkkkPPk..', '..kPk......kPk..', '..kPk......kPk..', '..kPk......kPk..', 'kkkPkkkkkkkkPkkk', 'kwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkk'],
+  echecs: ['..............', '..kk......kk..', '..kk......kk..', '.kkkk....kwwk.', '..............', 'kkkkkkkkkkkkkk', 'kwwPPwwPPwwPPk', 'kPPwwPPwwPPwwk', 'kwwPPwwPPwwPPk', 'kPPwwPPwwPPwwk', 'kkkkkkkkkkkkkk'],
   toupie: ['....k....', '...kPk...', '.kkPPPkk.', 'kPPpPPpPk', 'kpppppppk', '.kPPPPPk.', '..kpppk..', '...kPk...', '....k....'],
   newton: ['...............', '.kkkkkkkkkkkkk.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.v.v.v.v.v.k.', '.k.wLwLwLwLwLk.', '.k.LLLLLLLLLLk.', '.k...........k.', 'kkkkkkkkkkkkkkk'],
   cage: ['.....k.....', '.....o.....', '...ooooo...', '..oo.o.oo..', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', '.o.o.o.o.o.', 'ooooooooooo', 'kkkkkkkkkkk', '.k.......k.'],
@@ -1809,6 +1810,24 @@ const PXANIM = {
     g.p(13, 0, (go ? f >> 1 : 0) % 2 ? '#FF4FD8' : '#FFC46B'); g.p(12, 0, '#FFF7FE'); // la bobine qui tourne
     if (n) { g.p(10, 4, '#FFD99A'); g.halo(10, 4, 3, 'rgba(255, 217, 154, .35)'); }
   } },
+  echecs: { w: 14, h: 12, draw(g, f, n) { // les pions changent de case à chaque pomodoro du jour ; celui qui vient de jouer saute, le prochain frémit pendant le travail
+    const P = dayStats().pomos, light = n ? '#4B1A72' : '#FBE9FF', dark = n ? '#241050' : '#D9BDEE';
+    g.rect(0, 6, 14, 6, '#2D1A62');
+    for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) g.rect(1 + c * 2, 7 + r, 2, 1, (c + r) % 2 ? dark : light);
+    const used = new Set(), pcs = [];
+    for (let i = 0; i < 6; i++) {
+      let c = hash2(i, P + i * 31) % 6, r = i < 3 ? 2 + hash2(i, P) % 2 : hash2(i, P) % 2;
+      while (used.has(c * 4 + r)) c = (c + 1) % 6;
+      used.add(c * 4 + r); pcs.push([i, c, r]);
+    }
+    pcs.sort((a, b) => a[2] - b[2]).forEach(([i, c, r]) => {
+      const x = 1 + c * 2, hop = i === P % 6 && P && Date.now() - phaseAt < 2500 ? -1 : 0;
+      const col = i < 3 ? '#4FE3FF' : '#FF4FD8', shade = i < 3 ? '#22A783' : '#7A2380';
+      const lit = studying() && i === (P + 1) % 6 && (f >> 2) % 2;
+      const y = 7 + r + hop;
+      g.p(x, y - 5, lit ? '#FFF7FE' : col); g.rect(x, y - 4, 2, 2, lit ? '#FFF7FE' : col); g.rect(x, y - 2, 2, 1, col); g.rect(x, y - 1, 2, 1, shade); g.p(x + 1, y - 4, shade);
+    });
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2154,6 +2173,7 @@ const DECOR = {
   fourmiliere: { spot: 'bureau', name: 'Fourmilière', icon: 'fourmiliere', price: 140, html: desk(pxa('fourmiliere', 2)) },
   microscope:  { spot: 'bureau', name: 'Microscope', icon: 'microscope', price: 150, html: desk(pxa('microscope', 2)) },
   coudre:      { spot: 'bureau', name: 'Machine à coudre', icon: 'coudre', price: 160, html: desk(pxa('coudre', 2)) },
+  echecs:      { spot: 'bureau', name: 'Échiquier', icon: 'echecs', price: 130, html: desk(pxa('echecs', 2)) },
   toupie:      { spot: 'bureau', name: 'Toupie', icon: 'toupie', price: 100, html: desk(pxa('toupie', 2)) },
   newton:      { spot: 'bureau', name: 'Pendule de Newton', icon: 'newton', price: 140, html: desk(pxa('newton', 2)) },
   lustre:      { spot: 'plafond', name: 'Lustre', icon: 'lustre', price: 200, html: `<span class="d hang">${pxa('lustre')}</span>` },
