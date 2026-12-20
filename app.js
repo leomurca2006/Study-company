@@ -1604,6 +1604,14 @@ const PXANIM = {
     g.spr('aspirateur', x, 2);
     g.p(x + 4, 3, onBreak() ? '#4FE3FF' : (f >> 3) % 2 ? '#4FE3B0' : '#22A783'); // le voyant : vert qui clignote en charge
   } },
+  canal: { w: 96, h: 48, fill: true, draw(g, f, n) { // une gondole glisse sur le canal, l'eau scintille ; une lanterne à la proue la nuit
+    for (let k = 0; k < 12; k++) g.p(hash2(k, f >> 2) % 96, 35 + hash2(k, (f >> 2) + 5) % 8, n ? '#4B1A72' : '#FFF7FE');
+    const x = 100 - Math.round(f * .18) % 130, D = n ? '#150B31' : LINE;
+    g.rect(x, 39, 13, 1, D); g.rect(x + 1, 40, 11, 1, D); g.p(x, 38, D); g.p(x - 1, 37, D); g.p(x + 12, 38, D); // la coque, proue relevée à gauche
+    g.rect(x + 9, 35, 2, 4, '#FFF7FE'); g.rect(x + 9, 36, 2, 1, '#FF4FD8'); g.p(x + 9, 34, '#FFC46B'); g.p(x + 10, 34, '#FFC46B'); // le gondolier, maillot rayé et canotier
+    g.line(x + 8, 35 + (f >> 3) % 2, x + 5, 41, '#8E5BB5'); // la perche
+    if (n) { g.p(x - 1, 36, '#FFC46B'); g.halo(x - 1, 36, 3, 'rgba(255, 196, 107, .3)'); }
+  } },
   machineEcrire: { w: 12, h: 16, draw(g, f) { // pendant le travail, les touches tapent et la feuille monte, page après page
     const t = studying() ? (f >> 3) % 7 : 0, page = Math.floor(f / 56);
     g.rect(3, 6 - t, 6, t, '#FFF7FE'); for (let j = 1; j < t; j += 2) g.rect(4, 6 - t + j, 2 + hash2(j, page) % 3, 1, '#C9A6E4');
@@ -2070,6 +2078,8 @@ const ROOMS = {
   vitrail: { name: 'Vitraux', price: 450, desc: 'Des losanges de verre colorés sertis de plomb, reflets néon la nuit' },
   tricot: { name: 'Pull tricoté', price: 300, desc: 'Des mailles en V, rayées rose, lavande et ciel' },
   ecailles: { name: 'Écailles de sirène', price: 400, desc: 'Des écailles irisées rose et cyan, avec un reflet néon la nuit' },
+  capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
+  gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
   briques: { name: 'Loft en briques', price: 350, desc: 'Un mur de briques roses, plinthe néon cyan la nuit' },
   constellations: { name: 'Carte du ciel', price: 450, desc: 'Un papier peint de constellations, étoiles néon la nuit' },
@@ -2352,6 +2362,26 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       plinthe: n ? '#4FE3FF' : '#8FF0FF', glow: n && 'rgba(79, 227, 255, .5)',
     };
   },
+  capitonne: n => ({ // velours capitonné : losanges bombés (plus clairs en haut), un bouton à chaque coin
+    wall: pxTile(12, 12, (x, y) => {
+      const u = (x + y) % 12, v = (x - y + 12) % 12;
+      if (!u && !v) return n ? '#FF4FD8' : '#FFC46B';
+      if (!u || !v) return n ? '#150B31' : '#C9A6E4';
+      return u < 6 && v > 6 || u < 4 ? (n ? '#4B1A72' : '#FBE9FF') : n ? '#35206F' : '#E7CFF5';
+    }),
+    floor: boards(6, n ? '#241050' : '#D9BDEE', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#FF4FD8' : '#FFC46B', glow: n && 'rgba(255, 79, 216, .5)',
+  }),
+  gazette: n => ({ // trois colonnes par tuile : un titre, une photo, des lignes de texte de longueurs variées
+    wall: pxTile(48, 32, (x, y) => {
+      const c = x >> 4, xx = x % 16, bg = n ? '#241050' : '#FFF7FE';
+      if (xx === 15) return bg;
+      if (c === 0 && y < 4) return y % 2 === 0 && xx < 13 ? (n ? '#4B1A72' : '#C9A6E4') : bg; // le titre
+      if (c === 1 && y >= 2 && y < 11 && xx >= 1 && xx < 14) return n ? '#2D1A62' : '#BFF6FF'; // la photo
+      if (c === 2 && y >= 18 && y < 26 && xx >= 1 && xx < 14) return n ? '#2D1A62' : '#FBE9FF';
+      return y % 3 === 0 && xx < 15 - hash2(c, y) % 5 ? (n ? '#35206F' : '#D9BDEE') : bg;
+    }),
+    floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
+  }),
   atelier: n => { // taches de peinture : néon la nuit sur le violet des immeubles
     const cols = n ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0', '#FF8FE6'] : ['#FF8FE6', '#8FF0FF', '#FFC46B', '#4FE3B0', '#FF4FD8'];
     const splats = [[6, 7, 2], [27, 12, 1.5], [16, 26, 2], [34, 32, 1.6], [8, 34, 1.2]], drops = [[9, 4, 0], [3, 10, 0], [30, 9, 1], [24, 14, 1], [19, 23, 2], [12, 28, 2], [37, 29, 3], [31, 36, 3], [11, 31, 4]];
@@ -2814,6 +2844,21 @@ const VIEW_PX = {
     if (n) return hash2(x, y) % 43 === 0 ? '#FFF7FE' : y < 16 ? '#110927' : y < 30 ? '#241050' : '#4B1A72';
     return y < 14 ? '#8FF0FF' : y < 28 ? '#BFF6FF' : '#D9F7FF';
   },
+  canal: n => (x, y) => { // des façades colorées le long du canal et leur reflet dans l'eau (la gondole : PXANIM.canal)
+    const i = x / 12 | 0, top = 10 + hash2(i, 3) % 10, xx = x % 12;
+    const col = (n ? ['#4B1A72', '#35206F', '#7A2380', '#2D1A62'] : ['#FFD99A', '#F4B5E8', '#BFF6FF', '#E7CFF5'])[hash2(i, 4) % 4];
+    const facade = yy => { // couleur de la façade au point (x, yy), ou null au-dessus du toit
+      if (yy < top) return null;
+      if (yy === top) return n ? '#150B31' : '#8E5BB5';
+      if (yy >= 30 && xx >= 5 && xx <= 6) return LINE; // la porte
+      if ((xx === 3 || xx === 4 || xx === 7 || xx === 8) && (yy - top) % 5 >= 2 && (yy - top) % 5 <= 3 && yy < 29) return n ? (hash2(i * 7 + xx, yy) % 3 ? '#FFC46B' : '#150B31') : '#BFF6FF';
+      return xx === 11 ? (n ? '#201246' : '#C9A6E4') : col;
+    };
+    if (y >= 34) { const r = facade(67 - y), w = n ? '#201246' : '#8FF0FF'; return y === 34 ? (n ? '#4B1A72' : '#C9A6E4') : r && (x + y) % 2 ? mixHex(r, w, .55) : w; } // le quai puis le reflet tramé
+    const c = facade(y); if (c) return c;
+    if (n) return hash2(x, y) % 43 === 0 ? '#FFF7FE' : y < 14 ? '#110927' : '#241050';
+    return y < 8 ? '#BFF6FF' : '#D9F7FF';
+  },
   cafeFace: n => (x, y) => { // la façade du café d'en face, son store rayé et le trottoir (passants : PXANIM.cafeFace)
     if (x === 90 && y >= 20 && y < 42) return '#2D1A62'; // réverbère
     if (y >= 17 && y <= 18 && x >= 88 && x <= 92) return n ? '#FFC46B' : '#FFD99A';
@@ -2943,6 +2988,7 @@ const VIEWS = {
   savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
   ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
+  canal: { name: 'Canal', icon: '🛶', price: 400, desc: 'Des façades colorées qui se reflètent dans l’eau, et une gondole qui passe' },
   rizieres: { name: 'Rizières en terrasses', icon: '🌾', price: 400, desc: 'Des terrasses inondées où une aigrette pêche, la lune s’y reflète la nuit' },
   iles: { name: 'Îles flottantes', icon: '🏝️', price: 450, desc: 'Des îles qui flottent au-dessus des nuages, avec leur cascade' },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit' },

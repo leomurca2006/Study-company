@@ -32,3 +32,8 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Cage à oiseau** (plafond, 150 🪙) : l'oiseau sautille pendant les pauses, chante à chaque fin de phase et dort la nuit.
 - **Boule plasma** (bureau, 160 🪙) : des éclairs magenta et cyan partent du cœur, plus nombreux et plus vifs pendant le travail.
 - **Aspirateur robot** (sol droit, 170 🪙) : il fait le ménage pendant les pauses, sinon il se recharge sur sa base (voyant vert qui clignote).
+
+## Lot 6
+- **Chambre Capitonné** (400 🪙) : un mur en velours capitonné lavande, boutons dorés le jour et magenta néon la nuit.
+- **Chambre Papier journal** (300 🪙) : des colonnes de journal avec titres, photos et lignes de texte, en couleurs douces.
+- **Vue Canal** 🛶 (400 🪙) : des façades colorées qui se reflètent dans l'eau, une gondole qui passe ; fenêtres allumées et lanterne à la proue la nuit.
