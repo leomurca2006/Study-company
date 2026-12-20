@@ -2894,6 +2894,9 @@ const ROOMS = {
   kaleidoscope: { name: 'Kaléidoscope', price: 400, desc: 'Des rosaces d\'éclats colorés en miroir, comme au fond d\'un kaléidoscope ; éclats néon la nuit' },
   vannerie: { name: 'Mur en osier tressé', price: 350, desc: 'De l\'osier couleur miel tressé dessus-dessous et un sol en jonc de mer ; reflets ambre la nuit' },
   aquarelle: { name: 'Lavis d\'aquarelle', price: 350, desc: 'De grandes taches d\'aquarelle douces, des coulures et des éclaboussures sur un papier à grain ; bords néon la nuit' },
+  engrenages: { name: 'Salle des engrenages', price: 400, desc: 'De grandes roues dentées en laiton et en cuivre, des tuyaux et des plaques rivetées ; liserés néon la nuit' },
+  pierreSeche: { name: 'Mur en pierres sèches', price: 350, desc: 'Des pierres plates empilées sans mortier, un peu de mousse et une petite fleur ; la mousse luit la nuit' },
+  papyrus: { name: 'Papyrus', price: 400, desc: 'Des feuilles de papyrus aux fibres croisées, peintes d\'un lotus, de roseaux, d\'un ibis et d\'une frise ; motifs néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -3639,6 +3642,107 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     return {
       wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (hash2(x, y) % 13 === 0 ? (n ? '#241050' : mixHex('#FBE9FF', '#FFF7FE', .4)) : bg)), // le grain du papier
       floor: boards(6, n ? '#2D1A62' : '#FBE9FF', n ? '#150B31' : '#E7CFF5'), plinthe: n ? '#4FE3FF' : '#D9BDEE', glow: n && 'rgba(79, 227, 255, .4)',
+    };
+  },
+  // engrenages, pierreSeche et papyrus : tuile de 68 × 72 et mêmes zones que memphis (la frise du papyrus est un calque collé en bas du mur, comme les crayons)
+  engrenages: n => { // plaques de métal rivetées, de grandes roues dentées (dents nettes, jante, rayons, moyeu) et un tuyau à brides ; la nuit, liseré néon et rivets ambre
+    const W = 68, H = 72, cell = {}, key = (x, y) => (x + W) % W + ',' + (y + H) % H, at = (x, y) => cell[key(x, y)];
+    const free = (x, y) => y >= 8 && !(y < 23 && (x >= 57 || x <= 11)); // ni le badge ni le minuteur
+    const plate = n ? '#241050' : '#E7CFF5', seam = n ? '#150B31' : '#D9BDEE';
+    const BRASS = n ? ['#35206F', '#4B1A72', '#4FE3FF'] : ['#FFC46B', '#FFD99A', mixHex('#FFC46B', '#7A2380', .35)]; // [corps, reflet, bord]
+    const COPPER = n ? ['#35206F', '#4B1A72', '#FF4FD8'] : [mixHex('#FFC46B', '#FF8FE6', .55), mixHex('#FFD99A', '#F4B5E8', .5), mixHex('#FF8FE6', '#7A2380', .4)];
+    const gear = (cx, cy, R, teeth, spokes, C) => {
+      const arm = (a, d, k, N, half) => { const t = a - k * 2 * Math.PI / N; return Math.abs(Math.sin(t)) * d < half && Math.cos(t) > 0; }; // une bande droite qui part du centre
+      const part = (x, y) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), Rb = R - 2;
+        if (d > R + .5) return 0;
+        if (d > Rb) return [...Array(teeth).keys()].some(k => arm(a + Math.PI / teeth, d, k, teeth, R > 6 ? 1.6 : 1.3)) ? 1 : 0; // les dents, à bords droits
+        if (d < 1.5) return 3; if (d < 3.2) return 2; // l'axe, le moyeu
+        if (d > Rb - 2) return 1; // la jante
+        return !spokes || [...Array(spokes).keys()].some(k => arm(a, d, k, spokes, 1.1)) ? 1 : -1; }; // les rayons, et des trous entre eux
+      for (let y = cy - R - 1; y <= cy + R + 1; y++) for (let x = cx - R - 1; x <= cx + R + 1; x++) { const p = part(x, y); if (!p) continue;
+        if (p < 0) { cell[key(x, y)] = n ? '#150B31' : mixHex(plate, '#7A2380', .2); continue; }
+        const out = ([i, j]) => part(x + i, y + j) < 1, lo = [[1, 0], [0, 1]].some(out), hi = [[-1, 0], [0, -1]].some(out);
+        cell[key(x, y)] = p === 3 ? seam : p === 2 ? (n ? '#FFC46B' : C[1]) : n ? (lo || hi ? C[2] : C[0]) : lo ? C[2] : hi ? C[1] : C[0]; } // jour : clair en haut à gauche, foncé en bas à droite
+    };
+    gear(34, 15, 6, 7, 3, COPPER); // en haut, entre le badge et le minuteur
+    gear(15, 37, 11, 12, 5, BRASS); gear(22, 52, 6, 7, 4, COPPER); // à gauche de la fenêtre
+    gear(50, 37, 10, 11, 5, COPPER); gear(62, 50, 5, 6, 0, BRASS); gear(44, 53, 4, 5, 0, BRASS); // à droite
+    for (let x = 0; x < W; x++) for (let y = 61; y <= 67; y++) { const fl = x % 17 < 2, v = y - 63; // un long tuyau de cuivre à brides, sous la fenêtre
+      if (!fl && (v < 0 || v > 3) || at(x, y)) continue;
+      cell[key(x, y)] = fl ? (x % 17 ? COPPER[2] : COPPER[1]) : [COPPER[2], COPPER[1], COPPER[0], COPPER[2]][v]; }
+    return {
+      wall: pxTile(W, H, (x, y) => { const c = cell[x + ',' + y], u = x % 34, v = y % 36;
+        if (c) return c;
+        if (u === 33 || v === 35) return seam; // les joints des plaques
+        if (free(x, y) && (u === 3 || u === 30) && (v === 3 || v === 32)) return n ? '#FFC46B' : '#C9A6E4'; // les rivets
+        if (free(x, y) && (u === 2 || u === 29) && (v === 2 || v === 31)) return n ? mixHex('#FFC46B', plate, .6) : '#FBE9FF'; // leur reflet (leur lueur la nuit)
+        if (!n && at(x - 1, y - 1)) return mixHex(plate, '#7A2380', .1); // l'ombre des roues
+        return hash2(x, y) % 23 === 0 ? (n ? '#201246' : mixHex(plate, '#D9BDEE', .5)) : plate; }),
+      floor: pxTile(8, 8, (x, y) => (((x >> 2) + (y >> 2)) % 2 ? ((x - y) & 3) === 0 : ((x + y) & 3) === 0) ? (n ? '#4B1A72' : '#FBE9FF') : n ? '#201246' : '#D9BDEE'), // tôle larmée
+      plinthe: n ? '#4FE3FF' : mixHex('#FFC46B', '#7A2380', .35), glow: n && 'rgba(79, 227, 255, .4)',
+    };
+  },
+  pierreSeche: n => { // des assises de hauteurs inégales, des pierres plates de largeurs variées aux coins usés et aux joints en biais, sans mortier ; mousse et petites fleurs
+    const W = 68, rows = [], free = (x, y) => y >= 8 && !(y < 23 && (x >= 57 || x <= 11));
+    const TONE = n ? ['#35206F', '#2D1A62', mixHex('#35206F', '#4B1A72', .5), '#3A1C6E'] : ['#E7CFF5', '#D9BDEE', mixHex('#E7CFF5', '#D9F7FF', .45), mixHex('#D9BDEE', '#FBE9FF', .45)];
+    const joint = n ? '#150B31' : mixHex('#D9BDEE', '#7A2380', .2), moss = n ? [mixHex('#4FE3B0', '#35206F', .3), mixHex('#22A783', '#35206F', .3)] : [mixHex('#4FE3B0', '#FBE9FF', .3), mixHex('#22A783', '#D9BDEE', .3)];
+    let top = 0;
+    [4, 7, 3, 6, 9, 5, 4, 8, 3, 6, 5, 7, 5].forEach((h, j) => { // 72 px
+      const cuts = [0]; while (cuts.at(-1) < W) cuts.push(cuts.at(-1) + 6 + hash2(j, cuts.length) % 13);
+      if (W - cuts.at(-2) < 5) cuts.splice(-2, 1); cuts[cuts.length - 1] = W;
+      rows.push({ top, h, o: hash2(j, 5) % W, sl: hash2(j, 9) & 1 ? 1 : -1, cuts }); top += h; });
+    console.assert(top === 72 && rows.every(r => r.cuts.at(-1) === W && r.cuts.every((c, i) => !i || c - r.cuts[i - 1] >= 5)), 'pierreSeche : assises de 72 px, pierres de 5 px au moins');
+    return {
+      wall: pxTile(W, 72, (x, y) => {
+        const r = rows.find(r => y < r.top + r.h), v = y - r.top, u = (x - r.o + Math.floor(r.sl * v / 2) + 2 * W) % W, i = r.cuts.findIndex(c => c > u) - 1; // des joints en biais
+        const a = r.cuts[i], w = r.cuts[i + 1] - a, lx = u - a, s = hash2(r.top, a), h = r.h, tone = TONE[s % 4], vt = s % 3 === 0 && h > 4 ? 1 : 0; // vt : une pierre plus mince, le joint du dessus plus large
+        if (lx === w - 1 || v === h - 1 || v < vt) return joint; // les joints creux
+        if ((lx === 0 || lx === w - 2) && (v === vt || v === h - 2)) return joint; // les coins usés
+        if (v === h - 2 && (s & 2 ? lx < w / 3 : lx > w * 2 / 3)) return joint; // une pierre plus mince d'un côté
+        const len = 3 + s % 5, m0 = s & 8 ? 1 : Math.max(1, w - 2 - len), mossy = s % 6 === 0 && free(x, y) && lx >= m0 && lx < m0 + len, f = lx - m0 - 1;
+        if (mossy && (s >> 4) % 3 === 0 && v - vt < 3 && f >= 0 && f < 3 && h > 4) { // une petite fleur sur la mousse
+          if (f === 1 && v - vt === 1) return '#FFC46B';
+          if (f === 1 || v - vt === 1) return n ? '#FF4FD8' : '#FF8FE6'; }
+        if (mossy && v - vt < 2 && hash2(x, y) % 4) return moss[v - vt]; // la mousse sur le dessus
+        if (mossy && n && v - vt === 2) return mixHex(tone, '#4FE3B0', .2); // elle luit un peu la nuit
+        if (v === vt) return mixHex(tone, n ? '#4B1A72' : '#FFF7FE', .5); // le dessus éclairé
+        if (v === h - 2 || lx === w - 2) return mixHex(tone, n ? '#150B31' : '#7A2380', n ? .35 : .1); // l'ombre dans le joint
+        return hash2(x, y) % 17 === 0 ? mixHex(tone, joint, .25) : tone; }),
+      floor: pxTile(32, 16, (x, y) => { const row = y >> 3, c = row ? [6, 22] : [0, 13], s = hash2(row, x >= c[1] || x < c[0] ? 1 : 0);
+        if (y % 8 === 7 || c.includes(x)) return n ? '#150B31' : mixHex('#D9BDEE', '#7A2380', .2); // des dalles de pierre
+        return hash2(x, y) % 13 === 0 ? (n ? '#201246' : '#D9BDEE') : n ? ['#2D1A62', '#241050'][s % 2] : ['#E7CFF5', mixHex('#E7CFF5', '#D9BDEE', .5)][s % 2]; }),
+      plinthe: n ? '#4FE3B0' : mixHex('#D9BDEE', '#7A2380', .3), glow: n && 'rgba(79, 227, 176, .35)',
+    };
+  },
+  papyrus: n => { // fibres croisées (horizontales dessus, verticales dessous), deux feuilles collées par tuile aux bords irréguliers ; un lotus, des roseaux et un ibis peints, sans écriture
+    const W = 68, H = 72, cell = {}, key = (x, y) => (x + W) % W + ',' + (y + H) % H;
+    const base = n ? '#2D1A62' : mixHex('#FFD99A', '#FFF7FE', .45), ink = n ? '#4FE3FF' : '#2D1A62';
+    const COL = { p: n ? '#FF4FD8' : mixHex('#FF8FE6', '#7A2380', .25), P: n ? mixHex('#FF4FD8', base, .55) : '#F4B5E8', g: n ? '#4FE3B0' : '#22A783', G: n ? mixHex('#4FE3B0', base, .55) : '#4FE3B0',
+      k: ink, b: n ? '#4B1A72' : '#D9BDEE', e: n ? '#FFC46B' : '#FFF7FE', a: n ? '#FFC46B' : mixHex('#FFC46B', '#7A2380', .35), w: n ? '#4FE3FF' : '#8FF0FF' };
+    const stamp = (s, x0, y0) => s.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') cell[key(x0 + i, y0 + j)] = COL[ch]; }));
+    stamp(['.....p.....', '....pPp....', '..p.pPp.p..', '.pPppPppPp.', '.pPPpPpPPp.', '..pPPPPPp..', '...ppppp...', 'gg...g...gg', '.GGg.g.gGG.', '...gGgGg...'], 29, 10); // le lotus, en haut entre le badge et le minuteur
+    for (const [sx, top] of [[4, 34], [9, 28], [14, 37], [19, 31], [24, 39]]) { // des roseaux à gauche de la fenêtre, sur l'eau
+      for (let y = top; y <= 56; y++) cell[key(sx, y)] = COL.g;
+      for (let j = 0; j < 4; j++) { cell[key(sx, top + j)] = COL.a; cell[key(sx + 1, top + j)] = COL.a; } // l'épi
+      const d = hash2(sx, top) & 1 ? 1 : -1; for (let j = 0; j < 6; j++) cell[key(sx + d * (1 + (j >> 1)), top + 14 - j)] = COL.G; } // une feuille en lame
+    for (let x = 2; x <= 27; x++) if (x % 3) cell[key(x, 57 + (x % 6 < 3 ? 0 : 1))] = COL.w; // des vaguelettes
+    stamp(['.....kkk........', '....kkekk.......', '...kk..kk.......', '..k....kk.......', '.k.....kk.......', 'k......kk.......', '.......kkk......', '........bbbbbb..',
+      '.......kbbbbbbbk', '.......kbbbbbbkk', '........kbbbbkk.', '..........k.k...', '..........k.k...', '..........k..k..', '.........kk.kk..'], 44, 31); // l'ibis à droite, son long bec courbé
+    for (let x = 40; x <= 64; x++) if (x % 3) cell[key(x, 46 + (x % 6 < 3 ? 0 : 1))] = COL.w;
+    const FH = 8, frise = (x, y) => { const line = 1 + (Math.abs((x % 8) - 3.5) | 0); // une frise de zigzags en bas du mur
+      if (!y || y === FH - 1) return n ? '#FF4FD8' : COL.a;
+      if (y === line || y === line + 1) return n ? '#4FE3FF' : mixHex('#4FE3FF', '#2D1A62', .35);
+      return y < line ? (n ? '#35206F' : '#F4B5E8') : n ? '#241050' : '#BFF6FF'; };
+    return {
+      wall: `${pxURL(8, FH, frise)} 0 100% / ${8 * PX_EM}em ${FH * PX_EM}em repeat-x, ` + pxTile(W, H, (x, y) => {
+        if (cell[x + ',' + y]) return cell[x + ',' + y];
+        const e = hash2(y >> 1, 3) % 3 - 1, u = (x - e + W) % 34; // le bord irrégulier de chaque feuille
+        if (u === 0) return n ? '#150B31' : mixHex('#FFC46B', '#7A2380', .2);
+        if (u === 1) return n ? '#35206F' : mixHex(base, '#FFF7FE', .5);
+        if (hash2(7, y) % 4 === 0 && hash2(x >> 2, y) % 5) return n ? '#35206F' : mixHex(base, '#FFC46B', .3); // une fibre horizontale
+        if (hash2(x, 11) % 5 === 0 && hash2(x, y >> 1) % 3) return n ? '#241050' : mixHex(base, '#FFC46B', .15); // une fibre verticale, dessous
+        return base; }),
+      floor: boards(8, n ? '#241050' : mixHex('#FFD99A', '#FFF7FE', .2), n ? '#150B31' : '#FFC46B'), plinthe: n ? '#FF4FD8' : mixHex('#FFC46B', '#7A2380', .35), glow: n && 'rgba(255, 79, 216, .4)',
     };
   },
   bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
