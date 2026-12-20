@@ -2693,6 +2693,9 @@ const ROOMS = {
   beton: { name: 'Béton brut', price: 350, desc: 'Des panneaux de béton coffré et leurs trous de banches, un sol en résine ; plinthe néon la nuit' },
   timbres: { name: 'Collection de timbres', price: 350, desc: 'Des timbres dentelés épinglés sur un papier crème, chacun son petit dessin et son coup de tampon ; dessins néon la nuit' },
   azulejos: { name: 'Azulejos', price: 400, desc: 'Des carreaux de faïence peints de fleurs bleues et cyan, sous une frise ; motifs néon la nuit' },
+  nuancier: { name: 'Nuancier', price: 350, desc: 'Des bandes de nuancier de peinture épinglées au mur, du clair au foncé ; pastilles néon la nuit' },
+  graffiti: { name: 'Mur de street art', price: 400, desc: 'Un mur peint de bulles, d\'étoiles, de flèches et de coulures de bombe ; couleurs néon la nuit' },
+  marbre: { name: 'Papier marbré', price: 350, desc: 'Des volutes de papier marbré peignées en bandes douces ; veines néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -3306,6 +3309,80 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
         + `${pxURL(16, 16, tile)} 0 ${at(top + fh)} / ${at(16)} ${at(16)}`,
       floor: pxTile(16, 16, (x, y) => ((x >> 3) + (y >> 3)) % 2 ? (n ? '#2D1A62' : '#D9F7FF') : n ? '#201246' : '#FFF7FE'),
       plinthe: n ? '#4FE3FF' : C.a, glow: n && 'rgba(79, 227, 255, .5)',
+    };
+  },
+  // nuancier, graffiti et marbre : tuile de 68 × 72 et mêmes zones que memphis
+  nuancier: n => { // des bandes de nuancier épinglées : 4 ou 5 pastilles d'une teinte du clair au foncé, un trou en haut, un trait d'étiquette en bas
+    const W = 68, H = 72, cell = {}, solid = {}, key = (x, y) => (x + W) % W + ',' + (y + H) % H;
+    const bg = n ? '#201246' : mixHex('#FBE9FF', '#D9BDEE', .35), card = n ? '#35206F' : '#FFF7FE', ink = n ? '#4B1A72' : '#D9BDEE';
+    const ramp = c => n ? [.82, .64, .45, .22, 0].map(t => mixHex(c, '#241050', t)) : [.72, .48, .25, 0, -1].map(t => t < 0 ? mixHex(c, '#2D1A62', .35) : mixHex(c, '#FFF7FE', t));
+    const strip = (x0, y0, c, k, flat) => { // 7 de large (ou de haut si flat) : bord, 3 px pour le trou, k pastilles de 4 px, 3 px pour l'étiquette
+      const R = ramp(c), len = 1 + 3 + 5 * k - 1 + 3 + 1;
+      for (let a = 0; a < len; a++) for (let b = 0; b < 7; b++) {
+        const [x, y] = flat ? [x0 + a, y0 + b] : [x0 + b, y0 + a], s = a - 4, chip = s >= 0 && s % 5 < 4 && s < 5 * k - 1 && b > 0 && b < 6;
+        solid[key(x, y)] = 1;
+        cell[key(x, y)] = chip ? R[s / 5 | 0] : a === 2 && (b === 3) ? bg : a === len - 3 && b > 1 && b < 5 ? ink : card; // le trou, puis le trait de l'étiquette
+      }
+    };
+    strip(18, 16, '#FF4FD8', 5, 1); // en haut, couchée entre le badge et le minuteur
+    strip(4, 26, '#4FE3FF', 5); strip(17, 31, '#FFC46B', 4); // à gauche de la fenêtre
+    strip(42, 29, '#4FE3B0', 4); strip(55, 25, '#8E5BB5', 5); // à droite ; rien sous la fenêtre
+    const shadow = n ? '#150B31' : mixHex(bg, '#7A2380', .18);
+    return {
+      wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (solid[key(x - 1, y - 1)] ? shadow : bg)),
+      floor: boards(6, n ? '#2D1A62' : '#FFD99A', n ? '#150B31' : '#FFC46B'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .4)',
+    };
+  },
+  graffiti: n => { // un mur lisse bombé de grandes formes sans lettres : bulles, étoiles, flèche, cœur, coulures et éclaboussures ; contours épais, néon la nuit
+    const W = 68, H = 72, cell = {}, key = (x, y) => (x + W) % W + ',' + (y + H) % H;
+    const bg = n ? '#150B31' : '#FBE9FF', ink = '#2D1A62';
+    const COL = n ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'] : ['#FF8FE6', '#8FF0FF', '#FFC46B', '#4FE3B0'];
+    const star = (cx, cy, ro, ri) => (x, y) => { const d = Math.hypot(x - cx, y - cy), k = (((Math.atan2(y - cy, x - cx) + Math.PI / 2) / (2 * Math.PI / 5)) % 1 + 1) % 1;
+      return d <= ri + (ro - ri) * Math.abs(2 * k - 1); };
+    const disc = (cx, cy, r) => (x, y) => Math.hypot(x - cx, y - cy) <= r;
+    const heart = (cx, cy, s) => (x, y) => { const u = (x - cx) / s, v = (cy - y) / s; return (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0; };
+    const arrow = (x0, x1, cy) => (x, y) => x >= x0 && x <= x1 - 3 && Math.abs(y - cy) <= 1 || x > x1 - 4 && x <= x1 && Math.abs(y - cy) <= x1 - x;
+    const drip = (x0, y0, len) => (x, y) => x >= x0 && x <= x0 + 1 && y >= y0 && y <= y0 + len || Math.hypot(x - x0 - .5, y - y0 - len) <= 1.3; // une coulure qui finit en goutte
+    const paint = (c, ...fs) => { // fs : les morceaux de la forme ; contour de 2 px, et la nuit un halo autour
+      const inside = (x, y) => fs.some(f => f(x, y)), fill = [];
+      for (let y = -4; y < H + 4; y++) for (let x = -4; x < W + 4; x++) if (inside(x, y)) fill.push([x, y]);
+      const ring = {};
+      for (const [x, y] of fill) for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.max(Math.abs(i), Math.abs(j)), q = [x + i, y + j];
+        if (!inside(...q) && (ring[q] ?? 9) > d) ring[q] = d; }
+      for (const [q, d] of Object.entries(ring)) { const [x, y] = q.split(',').map(Number), k = key(x, y);
+        if (d <= 2) cell[k] = n ? c : ink; else if (n && !cell[k]) cell[k] = mixHex(c, bg, d === 3 ? .55 : .78); }
+      for (const [x, y] of fill) cell[key(x, y)] = n ? mixHex(c, '#2D1A62', .85) : c; // la nuit, l'intérieur reste sombre et le contour néon brille
+      return inside;
+    };
+    const shine = (x, y) => { cell[key(x, y)] = cell[key(x + 1, y)] = cell[key(x, y + 1)] = n ? '#FFF7FE' : '#FFF7FE'; }; // le reflet de la bombe
+    paint(COL[1], arrow(16, 36, 17)); paint(COL[2], star(46, 15, 5, 2.5)); // en haut, entre le badge et le minuteur : une flèche et une étoile
+    paint(COL[0], disc(10, 33, 5), drip(7, 37, 6), drip(12, 37, 9)); shine(8, 30); // à gauche : une bulle qui coule
+    paint(COL[3], heart(23, 48, 4.5), drip(22, 51, 4)); // et un cœur
+    paint(COL[2], disc(44, 47, 4)); paint(COL[1], disc(50, 39, 3)); shine(42, 45); shine(49, 38); // à droite : des bulles
+    paint(COL[0], star(59, 30, 6, 3), drip(58, 34, 7)); // et une étoile qui coule ; sous la fenêtre (y > 57), que des éclaboussures
+    const free = (x, y) => y >= 8 && !(y < 23 && (x >= 57 || x <= 11));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (free(x, y) && !cell[key(x, y)] && hash2(x, y) % 233 === 0) { // des éclaboussures : une tache et ses gouttelettes
+      const h = hash2(y, x), c = n ? COL[h % 4] : mixHex(COL[h % 4], ink, .15);
+      for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1], ...(h & 8 ? [[-2, -1], [3, 2]] : [[3, -1], [-1, 3]])]) if (!cell[key(x + i, y + j)]) cell[key(x + i, y + j)] = c;
+    }
+    return {
+      wall: pxTile(W, H, (x, y) => cell[x + ',' + y] || (hash2(x, y) % 41 === 0 ? mixHex(bg, n ? '#4B1A72' : '#D9BDEE', .5) : bg)), // un enduit lisse, à peine grenu
+      floor: pxTile(16, 16, (x, y) => !x || !y ? (n ? '#110927' : '#C9A6E4') : hash2(x, y) % 23 === 0 ? (n ? '#35206F' : '#FBE9FF') : n ? '#201246' : '#D9BDEE'), // dalles de trottoir
+      plinthe: n ? '#FF4FD8' : '#2D1A62', glow: n && 'rgba(255, 79, 216, .45)',
+    };
+  },
+  marbre: n => { // papier marbré : des bandes de couleur ondulées puis peignées ; toutes les ondes ont un nombre entier de périodes par tuile, donc pas de couture
+    const W = 68, H = 72, BH = 9, T = 2 * Math.PI; // 4 bandes de 9 px : un motif de 36 px, qui divise 72
+    const C = n ? ['#241050', '#2D1A62', '#201246', '#35206F'] : ['#F4B5E8', '#D9F7FF', '#FFD99A', '#E7CFF5'].map(c => mixHex(c, '#FFF7FE', .3));
+    const VEIN = n ? ['#FF4FD8', '#4FE3FF'].map(c => mixHex(c, '#2D1A62', .3)) : ['#FFF7FE', mixHex('#D9BDEE', '#7A2380', .2)];
+    const band = (x, y) => { const u = x + 3 * Math.sin(T * 2 * y / H); // le peigne tire les bandes de biais
+      return (y + 5 * Math.sin(T * u / W) + 3 * Math.sin(T * (3 * u / W + y / H)) + .8 * Math.sin(T * 6 * u / W)) / BH; };
+    return {
+      wall: pxTile(W, H, (x, y) => { const b = band(x, y), idx = (x, y) => ((Math.floor(band(x, y)) % 4) + 4) % 4, i = idx(x, y), f = b - Math.floor(b);
+        if (i !== idx(x, y - 1) || i !== idx(x - 1, y)) return VEIN[i % 2]; // une veine continue d'un pixel à chaque changement de bande (les ondes bouclent, donc y - 1 et x - 1 aussi)
+        if (!n && f > .5 && f < .5 + 1 / BH && i % 2) return mixHex(C[i], '#FFF7FE', .45); // un trait peigné au milieu d'une bande sur deux
+        return C[i]; }),
+      floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#D9BDEE'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .4)',
     };
   },
   bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
