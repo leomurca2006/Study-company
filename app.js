@@ -2315,6 +2315,7 @@ const ROOMS = {
   bouleau: { name: 'Forêt de bouleaux', price: 400, desc: 'Des troncs blancs tachetés du sol au plafond, un plancher aux joints menthe ; troncs lilas la nuit' },
   carton: { name: 'Cabane en carton', price: 300, desc: 'Des panneaux de carton ondulé, du ruban adhésif et des petits dessins au feutre ; néon la nuit' },
   patchwork: { name: 'Courtepointe', price: 350, desc: 'Des carrés de tissu cousus ensemble : pois, rayures, damier et cœurs ; coutures néon la nuit' },
+  bd: { name: 'Planche de BD', price: 380, desc: 'Des cases encrées, des trames de points et une explosion au milieu ; encre néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
   chevrons: { name: 'Chevrons', price: 300, desc: 'Un papier peint en zigzag et un parquet en point de Hongrie' },
@@ -2619,6 +2620,20 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     }),
     floor: boards(6, n ? '#2D1A62' : '#E7CFF5', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#4FE3FF' : '#C9A6E4', glow: n && 'rgba(79, 227, 255, .45)',
   }),
+  bd: n => { // deux rangées de cases (largeurs différentes), trame de points dans chaque case, une explosion à pointes dans l'une d'elles
+    const bg = n ? ['#2D1A62', '#35206F', '#241050', '#4B1A72'] : ['#D9F7FF', '#FBE9FF', '#FFD99A', '#F4B5E8'];
+    const dot = n ? ['#4FE3FF', '#FF4FD8', '#FFC46B', '#8FF0FF'] : ['#8FF0FF', '#FF8FE6', '#FFC46B', '#BFF6FF'];
+    const gut = n ? '#150B31' : '#FFF7FE', ink = n ? '#FF4FD8' : '#2D1A62';
+    return { wall: pxTile(48, 48, (x, y) => {
+      const row = y >= 24 ? 1 : 0, v = y % 24, cut = row ? 30 : 17;
+      if (v < 2 || x < 2 || x === cut || x === cut + 1) return gut;
+      if (v === 2 || v === 23 || x === 2 || x === 47 || x === cut - 1 || x === cut + 2) return ink;
+      const k = row * 2 + (x > cut ? 1 : 0);
+      if (k === 1) { const dx = x - 32, dy = v - 12, d = Math.hypot(dx, dy), r = Math.cos(Math.atan2(dy, dx) * 6) > 0 ? 8 : 5; // l'explosion
+        if (d < r - 1) return n ? '#FFC46B' : '#FFD99A'; if (d < r) return ink; }
+      return x % 3 === 0 && v % 3 === (row ? 1 : 0) ? dot[k] : bg[k]; }),
+      floor: boards(8, n ? '#201246' : '#E7CFF5', n ? '#4B1A72' : '#D9BDEE'), plinthe: n ? '#FF4FD8' : '#2D1A62', glow: n && 'rgba(255, 79, 216, .35)' };
+  },
   patchwork: n => { // carrés de 16 px cousus (point avant en pointillé), chacun avec son motif et sa couleur
     const day = ['#FBE9FF', '#D9F7FF', '#F4B5E8', '#BFF6FF', '#E7CFF5', '#FFD99A'], nite = ['#2D1A62', '#35206F', '#4B1A72', '#241050', '#3A1C6E', '#201246'];
     return { wall: pxTile(48, 48, (x, y) => {

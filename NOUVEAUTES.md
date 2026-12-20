@@ -101,3 +101,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 
 ## Lot 21 — commit 9306e8a
 - **Échiquier** (bureau, 130 🪙) : trois pions cyan contre trois pions magenta. La partie avance à chaque pomodoro du jour : les pions changent de case, celui qui vient de jouer saute juste après la fin de phase, et pendant le travail le prochain à jouer clignote. La nuit, le plateau passe au violet.
+
+## Lot 22
+- **Chambre Planche de BD** (380 🪙) : le mur est une page de bande dessinée, avec des cases encrées de tailles différentes, une trame de points colorés dans chacune et une explosion jaune à pointes. La nuit, l'encre devient néon magenta. Rien ne bouge, c'est un papier peint.
