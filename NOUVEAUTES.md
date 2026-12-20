@@ -61,6 +61,6 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Machine à bulles** (rebord, 120 🪙) : pendant les pauses, des bulles montent en se balançant.
 - **Radiateur** (bas du mur, 150 🪙) : l'air ondule au-dessus pendant le travail ; la nuit, ses ailettes rougeoient.
 
-## Lot 12
+## Lot 12 — commit f359cbe
 - **Chambre Marinière** (300 🪙) : des rayures cyan sur fond blanc, avec une ligne de petits points entre elles ; la nuit, rayures violettes et néon cyan.
 - **Petit robot** (bureau, 160 🪙) : il tape avec ses petits bras pendant le travail et danse pendant les pauses ; son antenne clignote et ses yeux brillent la nuit.
