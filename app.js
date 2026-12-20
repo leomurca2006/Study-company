@@ -1203,6 +1203,17 @@ const RUINES_COL = 25, RUINES_HAUT = [11, 10, 10, 11, 12]; // vue Ruines antique
 const LEZARD = { pose: ['.hh.l..l...', 'hehbbbbbttt', '....l..l...'], court: ['.hh..l..l..', 'hehbbbbbttt', '...l..l....'] }; // tourné vers la gauche ; h tête, e œil, b corps et pattes, t queue
 const CHOUETTE = ['o...o', 'ooooo', 'oEoEo', 'obbbo', '.bbb.']; // o plumes, E yeux, b ventre
 console.assert([...Array(96).keys()].every(x => vigneTop(x) + 6 < vigneChemin(x) && vigneChemin(x) + 1 < 42) && [TRACTEUR, REMORQUE, CHOUETTE, ...Object.values(VENDANGEUR), ...Object.values(LEZARD)].every(s => s.every(r => r.length === s[0].length)) && RUINES_COL + RUINES_HAUT.length < 56 && Math.min(...RUINES_HAUT) - CHOUETTE.length >= 0, 'vues Vignoble et Ruines antiques : le chemin sous les rangs, au-dessus du bas coupé ; la colonne à gauche de la bulle');
+const oasisDune = x => 20 + Math.round(Math.sin(x * .07) * 2.5 + Math.sin(x * .19 + 1)); // vue Oasis : la crête des dunes du fond, où passe la caravane
+const OASIS_PALMIERS = [[14, 14, 12], [38, 12, 41]], OASIS_BASSIN = [27, 34, 11, 3]; // vue Oasis : haut du tronc (x, y) et pied (x, au sol y 36) des palmiers ; bassin (centre, demi-largeur, demi-hauteur)
+const oasisEau = (x, y, d = 0) => ((x + .5 - OASIS_BASSIN[0]) / (OASIS_BASSIN[2] + d)) ** 2 + ((y + .5 - OASIS_BASSIN[1]) / (OASIS_BASSIN[3] + d * .4)) ** 2 <= 1; // dans le bassin (d > 0 : sa berge d'herbe)
+const DROMADAIRE = { // vue Oasis : tourné vers la gauche ; h tête et cou, s couverture sur la bosse, b corps, t queue, l pattes
+  a: ['.hh.......', 'hhh...ss..', '..h..bbbb.', '..hbbbbbbb', '...bbbbbbt', '...bbbbbb.', '...l.l.l.l', '...l.l.l.l'],
+  b: ['.hh.......', 'hhh...ss..', '..h..bbbb.', '..hbbbbbbb', '...bbbbbbt', '...bbbbbb.', '....l.ll..', '....l.ll..'],
+};
+const CHAMELIER = { a: ['.H.', '.h.', 'SSS', '.S.', '.S.', 'l.l'], b: ['.H.', '.h.', 'SSS', '.S.', '.S.', '.l.'] }; // H turban, h visage, S robe, l jambes
+const RUCHES = [[16, '#BFF6FF'], [27, '#F4B5E8'], [38, '#FFD99A']]; // vue Rucher : bord gauche et couleur de jour de chaque ruche (8 de large, toit en y 25, planche d'envol en y 36)
+const HERISSON = { a: ['...ssss.', '.sSsSsss', 'nffsssss', '..l..l..'], b: ['...ssss.', '.sSsSsss', 'nffsssss', '.l..l...'] }; // vue Rucher, la nuit : tourné vers la gauche ; s/S piquants, f museau, n nez, l pattes
+console.assert([...Array(96).keys()].every(x => oasisDune(x) >= 16 && oasisDune(x) <= 24) && OASIS_PALMIERS.every(([x, y, b]) => x + 9 < 48 && (b < OASIS_BASSIN[0] - OASIS_BASSIN[2] - 1 || b > OASIS_BASSIN[0] + OASIS_BASSIN[2] + 1)) && [...Object.values(DROMADAIRE), ...Object.values(CHAMELIER), ...Object.values(HERISSON)].every(s => s.every(r => r.length === s[0].length)) && RUCHES.every(([x]) => x + 9 < 48), 'vues Oasis et Rucher : la caravane sur les dunes, les palmiers hors du bassin et à gauche du croisillon, les ruches à gauche');
 const FOURMIS = [[6, 1], [6, 4], [10, 4], [10, 7], [3, 7], [3, 10], [11, 10], [11, 12], [2, 12]].reduce((a, [x, y], i, l) => { if (i) { const [px, py] = l[i - 1]; for (let k = 1, n = Math.abs(x - px) + Math.abs(y - py); k <= n; k++) a.push([px + Math.sign(x - px) * k, py + Math.sign(y - py) * k]); } else a.push([x, y]); return a; }, []); // fourmilière : le tracé des galeries, case par case
 const ponTablier = x => x < 12 ? 8 + (12 - x) * 1.2 : x > 44 ? 8 + (x - 44) * 1.2 : 8 + 14 * (1 - ((x - 28) / 16) ** 2); // vue Pont : hauteur du câble porteur
 const MOULINS = [[16, 18], [38, 22], [80, 20]]; // vue Moulins à vent : moyeu des ailes (x, y)
@@ -2221,6 +2232,65 @@ const PXANIM = {
       const c = n ? '#4B1A72' : k % 2 ? '#8E5BB5' : '#C9A6E4';
       if (k) g.p(x, y, c); else g.rect(x, y - 1, 2, 2, c);
       if (!tomb && s - 1 < .3) for (const dx of [-2, 2]) g.p(x + dx, 35 - (f % 2), n ? '#4FE3FF' : '#FFF7FE'); // la poussière
+    }
+  } },
+  oasis: { w: 96, h: 48, fill: true, draw(g, f, n) { // les palmes ondulent, l'eau scintille ; une caravane de dromadaires passe toutes les 30 s et à chaque fin de phase ; un oiseau vient boire pendant les pauses ; la nuit, lanterne dans la tente, étoiles et lune dans le bassin
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    const [bx, by, rx, ry] = OASIS_BASSIN;
+    if (n) {
+      for (let k = 0; k < 10; k++) if ((f + k * 7) % 22 < 9) g.p(hash2(k, 91) % 56, hash2(k, 92) % 15, '#FFF7FE'); // les étoiles scintillent
+      for (let k = 0; k < 6; k++) { const x = bx - 8 + hash2(k, 93) % 17, y = by - 1 + hash2(k, 94) % 3; if ((f + k * 5) % 18 < 11 && oasisEau(x, y)) g.p(x, y, '#E7CFF5'); } // leur reflet
+      for (let y = by - 2; y <= by + 2; y++) g.p(bx + ((f >> 2) + y) % 2, y, '#FFF7FE'); // le reflet de la lune
+      const fl = f % 9 < 2 ? 2 : 3; g.halo(5, 35, fl, 'rgba(255, 196, 107, .3)'); g.p(5, 35, '#FFC46B'); g.p(5, 34, '#FFD99A'); // la lanterne dans la tente
+    } else for (let k = 0; k < 6; k++) { const x = bx - rx + 1 + hash2(k, 95 + (f >> 3)) % (rx * 2 - 1), y = by - ry + 1 + hash2(k, 96 + (f >> 3)) % (ry * 2); if ((f + k) % 8 < 4 && oasisEau(x, y)) g.p(x, y, '#FFF7FE'); } // l'eau scintille
+    for (const [tx, ty] of OASIS_PALMIERS) [[-1, 9, .35], [1, 9, .35], [-1, 6, 1.1], [1, 6, 1.1], [-1, 3, 1.8], [1, 3, 1.8]].forEach(([d, L, r], k) => { // les palmes et leurs folioles
+      for (let i = 1; i <= L; i++) {
+        const x = tx + d * i + (d > 0), y = Math.round(ty - r * i + .12 * i * i + Math.sin(f * .15 + k * 1.7 + tx) * i / L * 1.3);
+        g.p(x, y, n ? '#201246' : '#4FE3B0');
+        if (i > 1 && i < L) g.p(x, y + 1, n ? '#150B31' : '#22A783');
+        if (i > 2 && i < L - 1 && i % 2) g.p(x, y + 2, n ? '#150B31' : '#22A783');
+      }
+    });
+    if (onBreak() && !n) { const s = f % 120; let x, y, vol = true; // l'oiseau vient boire au bord du bassin
+      if (s < 24) { x = Math.round(-3 + s * 25 / 24); y = Math.round(10 + s * 20 / 24); }
+      else if (s < 96) { x = 22; y = 30; vol = false; }
+      else { x = Math.round(22 - (s - 96) * 25 / 24); y = Math.round(30 - (s - 96) * 24 / 24); }
+      if (vol) { const w = f % 4 < 2; g.p(x, y, '#FF4FD8'); g.p(x + 1, y, '#FF4FD8'); g.p(x - 1, y - (w ? 1 : -1), '#FF4FD8'); g.p(x + 2, y - (w ? 1 : -1), '#FF4FD8'); }
+      else { const boit = (f >> 2) % 4 === 0; g.p(x, y, '#FF4FD8'); g.p(x + 1, y, '#FF4FD8'); g.p(x + 2, y - 1, '#7A2380'); g.p(x - 1, y + (boit ? 1 : -1), '#FF4FD8'); g.p(x - 2, y + (boit ? 2 : -1), '#FFC46B'); }
+    }
+    const tp = (Date.now() - phaseAt) / 14000, t = tp < 1 ? tp : Date.now() % 30000 / 14000; // la caravane : à chaque fin de phase, sinon toutes les 30 s
+    if (t < 1) { const x0 = Math.round(100 - t * 136), pas = (f >> 1) % 2 ? 'a' : 'b', sil = n ? '#150B31' : '';
+      const sol = x => oasisDune(Math.max(0, Math.min(95, x)));
+      dessin(CHAMELIER[pas], x0, sol(x0 + 1) - 6, { H: sil || '#FF4FD8', h: sil || '#FFE3D3', S: sil || '#FFF7FE', l: sil || LINE });
+      for (let k = 0; k < 3; k++) { const x = x0 + 5 + k * 12; dessin(DROMADAIRE[k % 2 ? (pas === 'a' ? 'b' : 'a') : pas], x, sol(x + 5) - 8, { h: sil || '#7A2380', b: sil || '#7A2380', t: sil || '#4B1A72', l: sil || '#4B1A72', s: n ? '#2D1A62' : ['#4FE3FF', '#FF4FD8', '#FFC46B'][k] }); }
+    }
+  } },
+  rucher: { w: 96, h: 48, fill: true, draw(g, f, n) { // des abeilles volent en boucles (nombreuses pendant le travail) et rentrent dans les ruches pendant les pauses, où passe un papillon ; un essaim tourbillonne toutes les 30 s et à chaque fin de phase ; la nuit, ruches endormies, lucioles, chouette et hérisson
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    const tp = (Date.now() - phaseAt) / 6000, t = tp < 1 ? tp : Date.now() % 30000 / 6000; // l'événement : à chaque fin de phase, sinon toutes les 30 s
+    if (n) {
+      for (let k = 0; k < 5; k++) if ((f + k * 7) % 20 < 10) g.p(14 + hash2(k, 81) % 40, hash2(k, 82) % 14, '#FFF7FE'); // les étoiles scintillent
+      for (let k = 0; k < 7; k++) { // les lucioles au-dessus du pré
+        const x = 12 + hash2(k, 83) % 42 + Math.round(Math.sin(f * .07 + k) * 2), y = 22 + hash2(k, 84) % 18 + Math.round(Math.cos(f * .05 + k * 2) * 1.5);
+        if ((f + k * 9) % 24 < 14) { g.halo(x, y, 2, 'rgba(79, 227, 176, .3)'); g.p(x, y, '#4FE3B0'); }
+      }
+      const cligne = f % 44 < 2, eye = cligne ? '#7A2380' : '#FFC46B'; // la chouette sur la branche
+      if (!cligne) { g.halo(8, 16, 2, 'rgba(255, 196, 107, .35)'); g.halo(10, 16, 2, 'rgba(255, 196, 107, .35)'); }
+      dessin(CHOUETTE, 7, 14, { o: '#7A2380', b: '#4B1A72', E: eye });
+      if (t < 1) { const x = Math.round(58 - t * 70); dessin(HERISSON[(f >> 1) % 2 ? 'a' : 'b'], x, 34, { s: '#4B1A72', S: '#7A2380', f: '#D9BDEE', n: LINE, l: '#150B31' }); } // le hérisson traverse
+      return;
+    }
+    const abeille = (x, y, k) => { g.p(x, y, '#FFC46B'); g.p(x + 1, y, LINE); if ((f + k) % 2) g.p(x, y - 1, '#FFF7FE'); };
+    if (t < 1) { const [hx] = RUCHES[1], r = 1 + Math.sin(t * Math.PI) * 5; // l'essaim tourbillonne au-dessus de la ruche rose
+      for (let k = 0; k < 14; k++) { const a = f * .45 + k * 2.4, rr = r * (.5 + hash2(k, 85) % 5 / 8); abeille(Math.round(hx + 3 + Math.cos(a) * rr * 1.5), Math.round(21 - Math.sin(t * Math.PI) * 2 + Math.sin(a) * rr * .6), k); }
+    }
+    if (onBreak()) {
+      RUCHES.forEach(([hx], k) => abeille(hx + 2 + ((f >> 2) + k * 3) % 5, 35, k)); // elles rentrent par le trou d'envol
+      const x = Math.round(f * .5 % 72) - 8, y = 26 + Math.round(Math.sin(f * .13) * 4), up = f % 3 === 0; // le papillon
+      g.p(x, y, LINE); g.p(x - 1, y - (up ? 1 : 0), '#FF4FD8'); g.p(x + 1, y - (up ? 1 : 0), '#FF4FD8'); g.p(x - 1, y + 1, '#FF8FE6'); g.p(x + 1, y + 1, '#FF8FE6');
+    } else for (let k = 0, nb = studying() ? 12 : 4; k < nb; k++) { // les abeilles butinent en boucles (en huit)
+      const cx = 12 + hash2(k, 86) % 40, cy = 26 + hash2(k, 87) % 13, a = f * .18 + k * 1.3, r = 3 + k % 3;
+      abeille(Math.round(cx + Math.sin(a) * r), Math.round(cy + Math.sin(a * 2) * 2), k);
     }
   } },
   baleine: { w: 96, h: 48, fill: true, draw(g, f, n) { // la baleine fait surface et souffle à chaque fin de phase et toutes les 30 s ; mouettes le jour, plancton lumineux la nuit
@@ -4600,6 +4670,59 @@ const VIEW_PX = {
       return y < 6 ? '#4FE3FF' : y < 12 ? '#8FF0FF' : y < 18 ? '#BFF6FF' : '#D9F7FF';
     };
   },
+  oasis: n => { // un bassin bordé d'herbe, deux palmiers dattiers et leurs dattes, une tente nomade rayée, des dunes, un ciel très étoilé la nuit (palmes, scintillement, caravane, oiseau, lanterne : PXANIM.oasis)
+    const sable = n ? ['#35206F', '#2D1A62'] : ['#FFD99A', '#FFC46B'], tronc = n ? ['#150B31', '#110927'] : ['#7A2380', '#4B1A72'];
+    return (x, y) => {
+      if (y >= 29 && y <= 37 && x >= (y === 29 ? 1 : 0) && x <= (y === 29 ? 10 : 11)) { // la tente nomade, ses bandes et son entrée
+        if (x >= 4 && x <= 7 && y >= 32) return n ? '#110927' : '#4B1A72';
+        if (y === 29 || x === 0 || x === 11) return n ? '#2D1A62' : '#7A2380';
+        return (y >> 1) % 2 ? (n ? '#4B1A72' : '#FF4FD8') : n ? '#35206F' : '#FBE9FF';
+      }
+      for (const [tx, ty, bx] of OASIS_PALMIERS) { // les troncs penchés, bagués, et les dattes
+        if (y > ty && y <= 37 && (x === tx - 1 || x === tx + 1) && y <= ty + 2 && hash2(x, y) % 3) return n ? '#4B1A72' : '#FFC46B';
+        const cx = tx + Math.round(((y - ty) / (36 - ty)) ** 2 * (bx - tx));
+        if (y >= ty && y <= 37 && (x === cx || x === cx + 1)) return y % 2 ? tronc[1] : tronc[0];
+      }
+      if (oasisEau(x, y)) return y === OASIS_BASSIN[1] - OASIS_BASSIN[3] ? (n ? '#4B1A72' : '#8FF0FF') : n ? '#110927' : '#4FE3FF'; // l'eau, miroir sombre la nuit
+      if (oasisEau(x, y, 2)) return hash2(x, y) % 4 ? (n ? '#150B31' : '#22A783') : n ? '#201246' : '#4FE3B0'; // la berge
+      const r = oasisDune(x);
+      const v = 27 + Math.round(Math.sin(x * .13 + 2)); // le sable devant, ridé, sous une petite crête
+      if (y >= v) return y === v || hash2(x >> 1, y) % 9 === 0 ? sable[1] : sable[0];
+      if (y >= r) return oasisDune(x + 1) < r || y === r && hash2(x, 3) % 3 === 0 ? sable[1] : sable[0]; // les dunes, ombrées sur leur pente
+      const m = (x - 27) ** 2 + (y - 6) ** 2;
+      if (n) return m <= 9 && (x - 29) ** 2 + (y - 5) ** 2 > 6 ? '#FFF7FE' : hash2(x, y) % 13 === 0 ? (hash2(y, x) % 3 ? '#FFF7FE' : '#BFF6FF') : y < 7 ? '#110927' : y < 14 ? '#241050' : '#4B1A72';
+      if (m <= 8) return m <= 2 ? '#FFF7FE' : '#FFD99A';
+      return y < 5 ? '#4FE3FF' : y < 10 ? '#8FF0FF' : y < 15 ? '#BFF6FF' : '#D9F7FF';
+    };
+  },
+  rucher: n => { // trois ruches en bois peintes dans un pré fleuri, des rangs de lavande devant, une haie, un arbre, des collines (abeilles, essaim, papillon, lucioles, chouette, hérisson : PXANIM.rucher)
+    return (x, y) => {
+      for (const [hx, c] of RUCHES) { // les ruches : toit, deux hausses, trou d'envol, planche, pieds
+        if (y >= 25 && y <= 26 && x >= hx - 1 && x <= hx + 8) return y === 25 ? (n ? '#4B1A72' : '#FFF7FE') : n ? '#35206F' : '#D9BDEE';
+        if (y >= 27 && y <= 35 && x >= hx && x <= hx + 7) {
+          if (y === 35 && x >= hx + 2 && x <= hx + 5) return n ? '#110927' : '#4B1A72';
+          const sh = x === hx + 7 || y === 31 ? (n ? .45 : .3) : 0;
+          return n ? mixHex('#35206F', '#150B31', sh) : mixHex(c, '#7A2380', sh);
+        }
+        if (y === 36 && x >= hx - 1 && x <= hx + 8) return n ? '#2D1A62' : '#FFC46B';
+        if (y >= 37 && y <= 38 && (x === hx || x === hx + 7)) return n ? '#150B31' : '#4B1A72';
+      }
+      if (y >= 12 && y <= 36 && (x === 4 || x === 5) || y === 19 && x >= 6 && x <= 9) return n ? '#150B31' : x === 5 ? '#4B1A72' : '#7A2380'; // le tronc et sa branche
+      if ((x - 5) ** 2 + (y - 11) ** 2 <= 36) return n ? (hash2(x, y) % 5 ? '#150B31' : '#201246') : hash2(x, y) % 5 ? '#22A783' : (x - 3) ** 2 + (y - 8) ** 2 < 10 ? '#4FE3B0' : '#7A2380'; // le feuillage, quelques fruits
+      if (y >= 38) { // les rangs de lavande : des touffes en quinconce, épis clairs en haut, tiges en bas
+        const r = Math.floor((y - 38) / 3), l = (y - 38) % 3, d = Math.abs((x + r * 3) % 6 - 2.5);
+        if (l === 0 && d < 1.5 || l === 1 && d < 2.5) return (l === 0) === (x % 2 === 0) ? (n ? '#4B1A72' : '#D9BDEE') : n ? '#35206F' : '#7A2380';
+        return l === 2 && d < 1.5 ? (n ? '#150B31' : '#22A783') : n ? '#201246' : '#4FE3B0';
+      }
+      if (y >= 27) return hash2(x, y) % 11 === 0 ? (n ? '#4B1A72' : ['#FFF7FE', '#FF4FD8', '#FFC46B'][hash2(y, x) % 3]) : n ? '#201246' : '#4FE3B0'; // le pré fleuri
+      if (y >= 22 - (hash2(x >> 2, 9) % 2)) return n ? '#150B31' : hash2(x, y) % 6 ? '#22A783' : '#4FE3B0'; // la haie
+      if (y >= 16 + Math.round(Math.sin(x * .09 + 1) * 2 + Math.sin(x * .27))) return n ? '#2D1A62' : '#D9BDEE'; // les collines
+      const m = (x - 26) ** 2 + (y - 6) ** 2;
+      if (n) return m <= 9 && (x - 28) ** 2 + (y - 5) ** 2 > 6 ? '#FFF7FE' : hash2(x, y) % 31 === 0 ? '#FFF7FE' : y < 7 ? '#110927' : y < 13 ? '#241050' : '#4B1A72';
+      if (m <= 8) return m <= 2 ? '#FFF7FE' : '#FFD99A';
+      return y < 5 ? '#4FE3FF' : y < 10 ? '#8FF0FF' : y < 15 ? '#BFF6FF' : '#D9F7FF';
+    };
+  },
   baleine: n => (x, y) => { // le large : un horizon, la mer qui moutonne et le reflet du soleil ou de la lune (la baleine : PXANIM.baleine)
     if (y >= 24) { const ref = Math.abs(x - 40) < 3 - (y - 24) * .08 && (x + y) % 3; if (ref) return n ? '#E7CFF5' : '#FFF7FE';
       return hash2(x >> 1, y) % 11 === 0 ? (n ? '#4B1A72' : '#FFF7FE') : y < 30 ? (n ? '#35206F' : '#BFF6FF') : n ? '#241050' : '#8FF0FF'; }
@@ -4749,6 +4872,8 @@ const VIEWS = {
   ecole: { name: 'Cour d\'école', icon: '🏫', price: 400, desc: 'Pendant les pauses, des enfants sautent à la corde et jouent à la marelle ; pendant le travail, un seul lit sur le banc ; la cloche sonne toutes les 30 s et à chaque fin de phase ; la nuit, cour vide, une fenêtre allumée et le lampadaire' },
   vignoble: { name: 'Vignoble', icon: '🍇', price: 400, desc: 'Des coteaux de vignes en rangs et un mas provençal ; pendant les pauses, les vendangeurs cueillent le raisin et portent leur hotte ; un petit tracteur et sa remorque de raisin passent toutes les 30 s et à chaque fin de phase ; oiseaux le jour ; la nuit, mas éclairé, lune et lucioles' },
   ruines: { name: 'Ruines antiques', icon: '🏛️', price: 450, desc: 'Colonnes brisées, un arc, un fronton tombé et du lierre face à la Méditerranée ; un lézard se dore sur une pierre et file à chaque fin de phase ; papillons pendant les pauses ; des cailloux roulent d\'une colonne toutes les 30 s ; la nuit, une chouette aux yeux brillants veille' },
+  oasis: { name: 'Oasis', icon: '🐪', price: 400, desc: 'Un bassin bordé de palmiers dattiers et une tente nomade rayée au milieu des dunes ; les palmes ondulent et l\'eau scintille ; une caravane de dromadaires traverse toutes les 30 s et à chaque fin de phase ; un oiseau vient boire pendant les pauses ; la nuit, lanterne dans la tente, étoiles et lune dans le bassin' },
+  rucher: { name: 'Rucher', icon: '🐝', price: 400, desc: 'Des ruches en bois peintes dans un pré fleuri et des rangs de lavande ; les abeilles butinent en boucles, nombreuses pendant le travail, et rentrent pendant les pauses où passe un papillon ; un essaim tourbillonne toutes les 30 s et à chaque fin de phase ; la nuit, ruches endormies, lucioles, chouette et hérisson' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
