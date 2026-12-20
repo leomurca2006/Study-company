@@ -124,3 +124,14 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Lagune aux flamants** (vue, 400 🪙) : les flamants plongent la tête ou changent de patte, et l'un s'envole toutes les 30 s et à chaque fin de phase. Plus d'activité pendant les pauses. La nuit, ils dorment la tête sous l'aile.
 - **Geysers** (vue, 450 🪙) : les bassins fument et le geyser jaillit toutes les 30 s et à chaque fin de phase. Ils luisent en cyan la nuit.
 
+## Lot 25 (3 agents en parallèle)
+
+- **Tableau noir** (chambre, 350 🪙) : formules, triangle, sinusoïde et étoiles à la craie, un coup d'éponge, un cadre en bois. Craie néon la nuit.
+- **Herbier** (chambre, 300 🪙) : planches scotchées, chacune avec une plante séchée et son étiquette.
+- **Style Memphis** (chambre, 400 🪙) : zigzags, triangles, demi-cercles et confettis des années 80. Néon la nuit.
+- **Plage tropicale** (vue, 400 🪙) : les vagues roulent sur le sable, le palmier ondule, un crabe court (deux pendant les pauses). Une noix de coco tombe toutes les 30 s et à chaque fin de phase. Vagues lumineuses la nuit.
+- **Radiotélescopes** (vue, 450 🪙) : trois paraboles pivotent lentement, la grande émet des ondes pendant le travail. Toutes les 30 s et à chaque fin de phase, un signal arrive et le récepteur s'illumine. Voie lactée la nuit.
+- **Horloge à palettes** (déco bureau, 150 🪙) : affiche la vraie heure, et la palette des minutes bascule à chaque nouvelle minute. Chiffres ambre la nuit.
+- **Distributeur de bonbons** (déco sol, 180 🪙) : une boule tombe dans la trappe à chaque fin de phase, et le globe se vide au fil des pomodoros du jour.
+- **Tortue** (déco sol, 190 🪙) : pendant les pauses, elle va grignoter une feuille. La nuit, elle rentre dans sa carapace et dort.
+

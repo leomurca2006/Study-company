@@ -1854,7 +1854,7 @@ const PXANIM = {
       if (t > .3) for (let k = 0; k < 4; k++) { const s = (f * .6 + k * 8) % 24; g.ell(VX + 2 + s * .4 + k, VY - H - 1 - s * .3, 1.5 + s / 10, n ? 'rgba(143, 240, 255, .35)' : 'rgba(255, 247, 254, .85)'); } // le panache
     } else { const s = f % 16; vapeur(VX, VY, 8, 20); if (n) g.halo(VX, VY, 2, 'rgba(79, 227, 255, .35)'); if (s < 4) { g.p(VX, VY - s, core); g.p(VX + (s & 1 ? 1 : -1), VY - (s >> 1), side); } } // le geyser fume et gargouille
   } },
-  plage: { w: 96, h: 48, fill: true, draw(g, f, n) { // les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) ; une noix de coco tombe à chaque fin de phase ; la nuit, les vagues luisent
+  plage: { w: 96, h: 48, fill: true, draw(g, f, n) { // les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) ; une noix de coco tombe toutes les 30 s et à chaque fin de phase ; la nuit, les vagues luisent
     if (n) for (let k = 0; k < 6; k++) if ((f + k * 7) % 20 < 10) g.p(2 + hash2(k, 11) % 60, 1 + hash2(k, 12) % 14, '#FFF7FE'); // les étoiles scintillent
     for (let k = 0; k < 3; k++) g.p(42 + hash2(k, f >> 1) % 5, 20 + hash2(k, (f >> 1) + 3) % 9, n ? '#E7CFF5' : '#FFF7FE'); // le soleil ou la lune scintille sur l'eau
     for (let k = 0; k < 3; k++) { const c = f + k * 16, s = c % 48 / 48, w = Math.floor(c / 48) * 3 + k; // trois vagues de 6 s, décalées ; w change l'écume à chaque passage
@@ -1874,7 +1874,7 @@ const PXANIM = {
         if (t > 1 && t < L) { g.p(x, y + 1, feuille); if (t % 2 && t < L - 2) g.p(x, y + 2, feuille); } g.p(x, y, mid); }
     });
     const noix = (x, y) => { g.rect(x, y, 2, 2, n ? '#201246' : '#7A2380'); g.p(x, y, n ? '#7A2380' : '#FF8FE6'); };
-    const tc = (Date.now() - phaseAt) / 1000; noix(13, 11); noix(15, 12); if (tc >= 8) noix(17, 11); // à chaque fin de phase, une noix de coco tombe et reste 8 s sur le sable
+    const tp = (Date.now() - phaseAt) / 1000, tc = tp < 8 ? tp : Date.now() % 30000 / 1000; noix(13, 11); noix(15, 12); if (tc >= 8) noix(17, 11); // à chaque fin de phase et toutes les 30 s, une noix de coco tombe et reste 8 s sur le sable
     const course = (k, x0, span) => { const c = (f + k * 37) % 112; // aller, pause, retour, pause
       return c < 40 ? [x0 + c / 40 * span, 0] : c < 56 ? [x0 + span, 1] : c < 96 ? [x0 + span - (c - 56) / 40 * span, 0] : [x0, 1]; };
     const crabe = ([x, pause], y, k) => { x = Math.round(x); // il court de côté en agitant les pattes ; à l'arrêt, il claque des pinces
@@ -3755,7 +3755,7 @@ const VIEWS = {
   baleine: { name: 'Baleine', icon: '🐋', price: 400, desc: 'La baleine fait surface et souffle toutes les 30 s et à chaque fin de phase ; plancton lumineux la nuit' },
   flamants: { name: 'Lagune aux flamants', icon: '🦩', price: 400, desc: 'Des flamants sur une patte plongent la tête ; l’un s’envole toutes les 30 s et à chaque fin de phase, ils dorment la nuit' },
   geysers: { name: 'Geysers', icon: '♨️', price: 450, desc: 'Des bassins turquoise qui fument ; le geyser jaillit toutes les 30 s et à chaque fin de phase, les bassins luisent la nuit' },
-  plage: { name: 'Plage tropicale', icon: '🌴', price: 400, desc: "Les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) et une noix de coco tombe à chaque fin de phase ; vagues lumineuses la nuit" },
+  plage: { name: 'Plage tropicale', icon: '🌴', price: 400, desc: "Les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) et une noix de coco tombe toutes les 30 s et à chaque fin de phase ; vagues lumineuses la nuit" },
   radiotelescopes: { name: 'Radiotélescopes', icon: '📡', price: 450, desc: 'Les antennes pivotent lentement et émettent pendant le travail ; un signal arrive toutes les 30 s et à chaque fin de phase, feux magenta sous la Voie lactée la nuit' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
   aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
