@@ -2498,7 +2498,7 @@ const ROOMS = {
   herbier: { name: 'Herbier', price: 300, desc: 'Des planches de papier avec des feuilles et des fleurs séchées scotchées, chacune son étiquette' },
   memphis: { name: 'Style Memphis', price: 400, desc: 'Des zigzags, des triangles, des demi-cercles et des confettis des années 80 ; néon la nuit' },
   labo: { name: 'Laboratoire', price: 400, desc: 'Des fioles, des erlenmeyers et des tubes à essai aux liquides colorés, et un tableau périodique ; liquides néon la nuit' },
-  etabli: { name: 'Atelier de bricolage', price: 350, desc: 'Un panneau perforé avec ses outils accrochés et un établi en bois ; contours néon la nuit' }, // pas « atelier » : c'est l'Atelier d'artiste
+  etabli: { name: 'Établi', price: 350, desc: 'Un panneau perforé avec ses outils accrochés et un établi en bois ; contours néon la nuit' }, // pas « atelier » : c'est l'Atelier d'artiste
   crayons: { name: 'Crayons de couleur', price: 300, desc: 'Une rangée de grands crayons taillés au bas du mur, sur un papier à dessin ; mines néon la nuit' },
   capitonne: { name: 'Capitonné', price: 400, desc: 'Un mur en velours capitonné, boutons dorés le jour et néon la nuit' },
   gazette: { name: 'Papier journal', price: 300, desc: 'Des colonnes de journal, des titres et des photos, tout en douceur' },
