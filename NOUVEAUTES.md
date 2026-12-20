@@ -135,3 +135,12 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Distributeur de bonbons** (déco sol, 180 🪙) : une boule tombe dans la trappe à chaque fin de phase, et le globe se vide au fil des pomodoros du jour.
 - **Tortue** (déco sol, 190 🪙) : pendant les pauses, elle va grignoter une feuille. La nuit, elle rentre dans sa carapace et dort.
 
+## Lot 26 (3 agents en parallèle)
+
+- 🌀 **Labyrinthe** (4e mini-jeu de pause) : guide le compagnon jusqu'à l'étoile néon d'un labyrinthe pixel tiré au hasard, avec les flèches, un tap ou un glissé. Chaque sortie atteinte rapporte 1 🪙 et en dessine un nouveau, 3 🪙 au plus par pause.
+- **Laboratoire** (chambre, 400 🪙) : fioles et tubes aux liquides colorés, et un tableau périodique sans lettres. Liquides néon la nuit.
+- **Établi** (chambre, 350 🪙) : un panneau perforé avec ses outils accrochés et un plan de travail en bois.
+- **Crayons de couleur** (chambre, 300 🪙) : une rangée de grands crayons taillés au bas du mur. Mines néon la nuit.
+- **Ville du futur** (vue, 450 🪙) : voitures volantes sur trois couloirs (plus nombreuses en pause). Un monorail passe toutes les 30 s et à chaque fin de phase. Néons la nuit.
+- **Canopée tropicale** (vue, 400 🪙) : un toucan sautille de branche en branche, un singe se balance sur une liane pendant les pauses, et un perroquet traverse toutes les 30 s. La nuit, une grenouille aux yeux brillants coasse.
+
