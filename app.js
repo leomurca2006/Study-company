@@ -6499,9 +6499,16 @@ function hatchScene(E, k, msg) { // l'œuf tremble, se fend deux fois, éclate e
   $('#hatchMsg').textContent = 'Il se passe quelque chose…';
   $('#hatchDlg').showModal();
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, step = (ms, f) => setTimeout(() => run === hatchRun && f(), rm ? 0 : ms);
+  const chroma = k && S.shiny.includes(k); // chromatique : l'œuf s'entrouvre, des étoiles jaillissent, il retremble deux fois, puis s'ouvre
+  if (chroma) fx.insertAdjacentHTML('beforeend', Array.from({ length: 16 }, (_, j) =>
+    `<span class="burst-star" style="--a:${j * 22.5}deg;--far:${90 + (j % 3) * 22}px;--d:${(j % 4) * .12}s">${pix('etoile', 4, j % 2 ? 'yC' : 'yP')}</span>`).join(''));
   step(800, () => fx.classList.add('f1'));
   step(1600, () => fx.classList.add('f2'));
-  step(2300, () => {
+  if (chroma) {
+    step(2300, () => { fx.classList.add('ajar', 'chroma'); $('#hatchMsg').textContent = '✨ Des étoiles s\'échappent… il est chromatique !'; });
+    step(4000, () => fx.classList.add('shake'));
+  }
+  step(chroma ? 4800 : 2300, () => {
     fx.classList.add('open');
     $('#hatchMsg').innerHTML = k
       ? `<b class="hatch-name">${esc(nameOf(k))}</b><span class="hatch-tag" style="--r:${R.color}">${R.name}</span>${S.shiny.includes(k) ? '<span class="hatch-tag shiny">✨ Chromatique</span>' : ''}<br><small>${esc(msg)}</small>`

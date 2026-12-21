@@ -424,6 +424,17 @@ dialog::backdrop { background: #11092799; }
 .hatch-egg .fente { position: absolute; inset: 0; opacity: 0; }
 .hatch-fx.f1 .f1, .hatch-fx.f2 .f2 { opacity: 1; }
 .hatch-fx.open .hatch-egg, .shell { visibility: hidden; }
+/* chromatique : l'œuf s'entrouvre, une gerbe d'étoiles néon, deux tremblements, puis l'ouverture */
+.hatch-fx.ajar .hatch-egg { visibility: hidden; }
+.hatch-fx.ajar .shell { visibility: visible; }
+.hatch-fx.ajar .shell.top { transform: translateY(-14px) rotate(-8deg); transition: transform .3s ease-out; }
+.hatch-fx.shake:not(.open) .shell { animation: hatch-shake .35s ease-in-out 2; }
+@keyframes hatch-shake { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
+.hatch-fx.chroma .rays { opacity: 1; background: repeating-conic-gradient(#FF4FD866 0 9deg, transparent 9deg 24deg, #4FE3FF66 24deg 33deg, transparent 33deg 48deg); }
+.hatch-fx.chroma .hatch-pet { filter: drop-shadow(0 0 10px #FF4FD8) drop-shadow(0 0 6px #4FE3FF); }
+.burst-star { position: absolute; left: 50%; top: 45%; margin: -10px 0 0 -10px; opacity: 0; pointer-events: none; }
+.hatch-fx.ajar .burst-star { animation: hatch-burst 1.3s ease-out var(--d) forwards; }
+@keyframes hatch-burst { 0% { opacity: 1; scale: .3; } 70% { opacity: 1; } 100% { opacity: 0; scale: 1.2; translate: calc(sin(var(--a)) * var(--far)) calc(cos(var(--a)) * var(--far) * -1); } }
 .hatch-fx.open .shell { visibility: visible; animation: hatch-top .7s ease-in forwards; }
 .hatch-fx.open .shell.bot { animation-name: hatch-bot; }
 @keyframes hatch-top { to { transform: translate(-90px, -110px) rotate(-50deg); opacity: 0; } }
@@ -438,7 +449,7 @@ dialog::backdrop { background: #11092799; }
 .hatch-name { display: block; font-size: 1.6rem; font-weight: 900; color: var(--pink-d); }
 .hatch-tag { display: inline-block; margin: .3rem .2rem; padding: .1rem .6rem; border-radius: 99px; background: var(--r); color: var(--btn-ink); font-size: .85rem; }
 .hatch-tag.shiny { background: linear-gradient(90deg, #FF4FD8, #4FE3FF); }
-@media (prefers-reduced-motion: reduce) { .hatch-fx.open .hatch-star { opacity: 1; } .hatch-fx.open .shell { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .hatch-fx.open .hatch-star { opacity: 1; } .hatch-fx.open .shell { visibility: hidden; } .burst-star { display: none; } }
 /* « Ton année » : toujours la nuit de la ville (violets, néons magenta/cyan, chiffres ambre) */
 .year-card .btn.primary { background: var(--pink); box-shadow: 0 4px 0 var(--pink-d); margin: 0; font-size: 1.1rem; }
 .year-dlg { width: min(420px, 92vw); min-height: 440px; text-align: center; color: #FBE9FF; border-color: #4FE3FF;
