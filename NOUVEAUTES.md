@@ -175,3 +175,14 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Cube casse-tête** (déco bureau, 130 🪙) : mélangé chaque matin, un peu plus résolu à chaque pomodoro (faces unies à 6) ; une rangée tourne à chaque fin de phase.
 - **Lampe de sel** (déco rebord, 160 🪙) : sa lumière respire doucement, plus fort en pause ; halo rose-ambre la nuit.
 
+## Lot 30 (3 agents en parallèle)
+
+- **Salle des engrenages** (chambre, 400 🪙) : grandes roues dentées en laiton et cuivre, tuyaux et plaques rivetées ; liserés néon la nuit.
+- **Mur en pierres sèches** (chambre, 350 🪙) : pierres plates empilées sans mortier, mousse et petites fleurs ; la mousse luit la nuit.
+- **Papyrus** (chambre, 400 🪙) : fibres croisées, un lotus, des roseaux, un ibis et une frise, sans écriture ; motifs néon la nuit.
+- **Oasis** (vue, 400 🪙) : les palmes ondulent ; une caravane de dromadaires traverse les dunes toutes les 30 s et à chaque fin de phase ; un oiseau vient boire en pause ; lanterne dans la tente et étoiles dans le bassin la nuit.
+- **Rucher** (vue, 400 🪙) : les abeilles volent (beaucoup pendant le travail) et rentrent en pause ; un essaim tourbillonne toutes les 30 s ; la nuit, une chouette et un hérisson qui passe.
+- **Château de cartes** (déco bureau, 170 🪙) : un étage de plus par pomodoro du jour (4 au plus) ; le sommet tremble au travail et vacille à chaque fin de phase.
+- **Diffuseur d'huiles** (déco rebord, 150 🪙) : des volutes de brume montent, deux fois plus en pause ; la nuit, sa lumière passe du magenta au cyan puis à l'ambre.
+- **Marionnette à fils** (déco plafond, 180 🪙) : elle se balance au travail, danse en pause et salue à chaque fin de phase ; fils cyan la nuit.
+
