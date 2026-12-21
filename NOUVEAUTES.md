@@ -186,3 +186,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Diffuseur d'huiles** (déco rebord, 150 🪙) : des volutes de brume montent, deux fois plus en pause ; la nuit, sa lumière passe du magenta au cyan puis à l'ambre.
 - **Marionnette à fils** (déco plafond, 180 🪙) : elle se balance au travail, danse en pause et salue à chaque fin de phase ; fils cyan la nuit.
 
+
+## Éclosion chromatique — commit d0155b1
+
+- **Œuf chromatique** : l'éclosion a sa propre animation. L'œuf tremble deux fois et commence à s'ouvrir, une gerbe d'étoiles magenta et cyan s'en échappe avec le message « il est chromatique ! », puis il retremble deux fois et s'ouvre ; le compagnon sort avec ses couleurs, dans un halo magenta et cyan.
