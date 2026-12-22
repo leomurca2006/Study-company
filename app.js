@@ -5495,7 +5495,7 @@ function openGame(kind) { // sans kind : le choix du jeu, le compagnon au milieu
   } else if (kind === 'labyrinthe') newMaze(game);
   else if (kind === 'suite') {
     f.innerHTML = SUITE.map((c, i) => `<button class="suite-tile" data-suite="${i}" aria-label="Dalle ${i + 1}, ${c}"><b>${i + 1}</b></button>`).join('');
-    Object.assign(game, { seq: [], miss: 0, lit: -1 }); suiteNext(game);
+    Object.assign(game, { seq: [], miss: 0, lit: -1, offAt: 0 }); suiteNext(game);
   }
   else f.innerHTML = pet + (kind === 'bulles' ? `<span class="game-aim">${pix('viseur', 4)}</span>` : '');
   game.pet = f.querySelector('.game-pet'); game.aim = f.querySelector('.game-aim');
@@ -5577,7 +5577,7 @@ function mazeStep(dx, dy, run) { // une case (flèches, tap) ; un glissé (run) 
 // « Suite lumineuse » : le jeu allume une suite de dalles (une de plus par manche), le joueur la rejoue ; une erreur = la suite est remontrée, deux = fin
 const SUITE = ['magenta', 'cyan', 'ambre', 'menthe'], SUITE_HZ = [523, 659, 784, 1047];
 function suiteNext(g) { g.seq.push(Math.floor(Math.random() * 4)); suiteShow(g, 'Regarde la suite…'); }
-function suiteShow(g, msg) { g.pos = 0; g.showAt = performance.now() + 600; g.offAt = 0; $('#gameMsg').textContent = msg; } // showAt !== null : les clics sont ignorés
+function suiteShow(g, msg) { g.pos = 0; g.showAt = Math.max(performance.now(), g.offAt) + 600; $('#gameMsg').textContent = msg; } // showAt !== null : les clics sont ignorés
 function suiteLight(g, k) {
   g.lit = k; $$('#gameField .suite-tile').forEach((b, i) => b.classList.toggle('on', i === k));
   if (k < 0 || !AC) return; // pas de son sans contexte audio déjà ouvert
@@ -5585,6 +5585,7 @@ function suiteLight(g, k) {
 }
 function suiteTick(g, now) {
   if (g.showAt === null) { if (g.offAt && now >= g.offAt) { g.offAt = 0; suiteLight(g, -1); } return; }
+  if (now < g.offAt) return; // la dernière dalle du joueur finit de s'allumer avant la suite
   const t = now - g.showAt, i = Math.floor(t / CFG.gameSuiteMs);
   if (i >= g.seq.length) { g.showAt = null; suiteLight(g, -1); $('#gameMsg').textContent = 'À toi : rejoue la suite.'; return; }
   const k = t >= 0 && t % CFG.gameSuiteMs < CFG.gameSuiteMs * .7 ? g.seq[i] : -1; // un petit noir entre deux dalles, même deux fois la même
