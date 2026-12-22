@@ -67,3 +67,11 @@ Single script, organised top to bottom:
    - One delegated `click` listener on `document` dispatches on `data-*` attributes of the clicked `<button>` (`data-tab`, `data-cos`, `data-adopt`, `data-decor`, `data-try`, `data-try-decor`, `data-preview`, `data-dress`, …). Clickable things must be buttons.
    - `change` events on dynamic inputs are delegated too.
    - Try-on and preview state (`preview`, `tryOn`, `tryDecor`, `tryTheme`, `dressing`, `shopCat`, `selSeed`) are runtime UI variables. They are not saved. `preview` also picks the companion shown in the Collection sheet (`selPet()`).
+
+## One-shot effects (`fx…`)
+
+- `fxCoin*` (next to `endFocus()`): `S.coins` is already exact; `fxCoinAir` is only subtracted from the displayed counter. `openDebrief(s)` takes the session, and the answers go to `debriefOf`. If the page is hidden, the rain and the debrief wait for `visibilitychange`.
+- `fxLevel*` (next to `addPA()`): waits 2.3 s (after the 2 s coin rain has opened the debrief), then for the room to be on screen and for any dialog except `#notesDlg` to close. `renderCompanions()` calls `fxLevelPlace()` to put the effect back after rebuilding the room; `roomPhoto()` leaves it out.
+- `fxWave(phase)` (before `start()`): sits beside `.room` in `#scene`, so `renderAll()` does not touch it. If the debrief is already open, `phaseEnd()` delays it to the dialog's `onclose`.
+- `fxDrop()` (after `roomHTML()`): `fxDropQ` is filled on purchase (memory only) and played when the Réviser tab opens or a dialog closes. WAAPI on `translate` / `scale` / `rotate`, so item transforms are untouched.
+- `fxFlame(days)` (after `checkIn()`): placed just before `#scene`, because `renderTimer()` rewrites the badge.

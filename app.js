@@ -40,6 +40,9 @@ const CFG = {
 const LEVELS = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900]; // PA cumulés pour atteindre les niveaux 1 à 10 (100 PA = 100 min par niveau)
 // Série = jours d'affilée où le joueur coche « Je suis là » ; récompenses quand la série atteint ces paliers
 const STREAK_REWARDS = { 7: { coins: 50 }, 14: { boost: 1 }, 30: { pet: 'hibou' }, 60: { pet: 'escargot' }, 90: { coins: 500 } };
+// Flamme qui s'allume sur le badge quand on coche : [série à partir de, hauteur en pixels de dessin, braises], paliers alignés sur les récompenses
+const FLAME_TIERS = [[1, 13, 3], [3, 17, 5], [7, 22, 7], [30, 29, 10]];
+const flameTier = days => FLAME_TIERS.filter(([from]) => days >= from).length - 1;
 // Calendrier de l'Avent (décembre) : récompense de la case du jour 1 à 24 ; les objets de déco sont exclusifs (lock dans DECOR)
 const ADVENT = [{ coins: 20 }, { coins: 25 }, { coins: 30 }, { decor: 'bouleNeige' }, { coins: 25 }, { boost: 1 }, { coins: 35 }, { decor: 'sucresOrge' },
   { coins: 30 }, { freeze: 1 }, { coins: 40 }, { decor: 'couronneNoel' }, { coins: 30 }, { coins: 35 }, { coins: 40 }, { decor: 'renne' },
@@ -681,9 +684,39 @@ function addPA(n) { // annonce les nouveaux niveaux
   const sp = S.species, pa = S.friend[sp] || 0;
   n = Math.max(0, n); S.friend[sp] = pa + n;
   const lv = levelOf(pa + n);
-  if (lv > levelOf(pa)) { say('level'); toast(`💗 Niveau ${lv} d'amitié avec ${nameOf(sp)} ! Débloqué : ${unlockText(LEVEL_UNLOCKS[lv])}`); }
+  if (lv > levelOf(pa)) { fxLevelSoon(sp, lv); say('level'); toast(`💗 Niveau ${lv} d'amitié avec ${nameOf(sp)} ! Débloqué : ${unlockText(LEVEL_UNLOCKS[lv])}`); }
   for (const l of [2, 5, 8, 10]) if (levelOf(pa) < l && lv >= l) addMemory(sp, 'level', l); // paliers du journal
   return n;
+}
+// Niveau gagné : colonne de lumière derrière le compagnon, cœurs et « Niveau N ». Attend la fin du bilan de session et que la chambre soit à l'écran.
+let fxLevelNext = null, fxLevelT = 0, fxLevelEl = null, fxLevelAt = 0; // niveau à fêter { sp, lv } ; élément en cours et son heure de départ
+const FX_LEVEL_HEARTS = [[-2.6, 0, 3], [1.3, 150, 4], [-1.2, 420, 2], [1.7, 560, 2], [-3.1, 700, 4], [.6, 850, 3], [-2, 1000, 2], [1.4, 1100, 3]]; // [écart en em, départ en ms, taille d'un pixel] ; à droite, 1.7 au plus : la bulle les cacherait
+function fxLevelSoon(sp, lv) { // 2,3 s : la pluie de pièces est finie et le bilan de session a eu le temps de s'ouvrir ; plusieurs niveaux d'un coup : seul le dernier compte
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fxLevelNext = { sp, lv }; clearTimeout(fxLevelT); fxLevelT = setTimeout(fxLevelTry, 2300);
+}
+function fxLevelTry() { // l'observateur ne répond que page affichée, onglet Réviser ouvert et chambre à l'écran
+  new IntersectionObserver((list, io) => {
+    if (!list.at(-1).isIntersecting) return;
+    io.disconnect();
+    const dlg = $('dialog[open]:not(#notesDlg)'); // le bloc-notes flottant peut rester ouvert toute la session
+    if (dlg) return dlg.addEventListener('close', () => setTimeout(fxLevelTry, 300), { once: true });
+    if (fxLevelNext?.sp === S.species) fxLevelPlay(fxLevelNext.lv);
+    fxLevelNext = null;
+  }, { threshold: .5 }).observe($('#scene'));
+}
+function fxLevelPlay(lv) {
+  fxLevelEl?.remove();
+  const el = fxLevelEl = document.createElement('div');
+  el.className = 'fx-level'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<i class="fx-level-beam"></i>${FX_LEVEL_HEARTS.map(([x, d, k], i) => `<span style="--x:${x}em;--d:${d}ms">${pix('coeurMini', k, i % 2 ? 'PC' : '')}</span>`).join('')}<b>Niveau ${lv}</b>`;
+  fxLevelAt = performance.now(); fxLevelPlace();
+  setTimeout(() => { el.remove(); if (fxLevelEl === el) fxLevelEl = null; }, 2600);
+}
+function fxLevelPlace() { // juste derrière le compagnon ; après un nouveau rendu de la chambre, l'effet reprend où il en était (--t négatif)
+  if (!fxLevelEl) return;
+  fxLevelEl.style.setProperty('--t', `${Math.round(fxLevelAt - performance.now())}ms`);
+  $('#scene .pet.main').before(fxLevelEl);
 }
 // Journal du compagnon : souvenirs datés { d, sp, k, v }, sans texte libre (la phrase vient de JOURNAL[k])
 const JOURNAL = {
@@ -927,6 +960,7 @@ Object.assign(SPR, {
   trophees: ['yoo.lww.sOO', 'ooo.lll.OOO', '.o...l...O.', 'kkk.kkk.kkk', 'vvvvvvvvvvv', '.k.......k.'],
   tableauExamens: ['kkkkkkkkkk', 'kwwwwwwwwk', 'kwRRwwccwk', 'kwRRwwccwk', 'kwwwwwwwwk', 'kwoowwwwwk', 'kwoowwwwwk', 'kkkkkkkkkk'],
   bougie: ['..y..', '.yoy.', '..o..', '..k..', '.wwl.', '.wwl.', '.wwl.', '.wwl.', 'ooooo', 'OOOOO'],
+  piece: ['...oooo...', '.oyyyyyoO.', '.yywwyooO.', 'oywyooOooO', 'oyyoyyOooO', 'oyyoyyOooO', 'oyooOOOooO', '.oyooooOO.', '.OoooooOO.', '...OOOO...'], // pièce d'or : pluie de pièces
   etoileFete: ['..o..', '.ooo.', 'ooyoo', '.ooo.', '.o.o.'],
   confetti: ['PP', 'P.'],
   feuArtifice: ['P..o..C', '.P.o.C.', '..PoC..', 'oooyooo', '..CoP..', '.C.o.P.', 'C..o..P'],
@@ -2938,7 +2972,34 @@ function checkIn() {
   const r = STREAK_REWARDS[st.cur];
   if (r) { grant(r, `Série de ${st.cur} jours`); toast(`🔥 ${st.cur} jours de série ! 🎁 ${rewardText(r)}`); }
   else toast(`🔥 Journée validée : ${st.cur} j de série`);
-  save(); renderAll();
+  save(); renderAll(); fxFlame(st.cur);
+}
+// Posée à côté de #scene et pas dans le badge : renderTimer() réécrit son texte à chaque tick, et .scene couperait ce qui dépasse
+function fxFlame(days) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !$('#streakBadge').offsetParent) return;
+  const i = flameTier(days), [, h, embers] = FLAME_TIERS[i], w = Math.round(h * .85) | 1, N = 6; // N images côte à côte, qui bouclent
+  const tongues = [[0, 1, .32], [.24, .62, .2], [-.25, .7, .2], [.36, .4, .13]].slice(0, i + 1); // langues : décalage, hauteur, demi-largeur ; une de plus par palier
+  const img = pxURL(w * N, h, (X, y) => {
+    const a = Math.floor(X / w) / N * 2 * Math.PI, x = X % w - (w - 1) / 2, up = h - y - .5 - (2 * x / w) ** 2 * h * .16; // up = hauteur au-dessus d'une base arrondie
+    let c = null, best = 0;
+    tongues.forEach(([dx, th, r], k) => {
+      const v = up / (h * th * (.92 + .08 * Math.sin(a + k * 2))); // 0 à la base, 1 à la pointe
+      if (v < 0 || v > 1) return;
+      const half = r * w * (v < .3 ? .5 + .5 * Math.sqrt(v / .3) : (1 - v) / .7), d = half - Math.abs(x - dx * w - Math.sin(a + k * 2 - v * 4) * v * w * .1);
+      const q = d / (r * w) - v * .3;
+      if (d <= 0 || q + 1 < best) return;
+      best = q + 1; c = d < 1 || up < 1 ? PXC.P : !k && q > .5 ? PXC.w : q > .25 ? PXC.y : PXC.o;
+    });
+    return c;
+  });
+  const fx = document.createElement('div');
+  fx.className = 'fx-flame'; fx.setAttribute('aria-hidden', 'true');
+  fx.style.cssText = `--w:${w};--h:${h}`;
+  fx.innerHTML = '<div class="fx-flame-fire"><i></i></div>' + Array.from({ length: embers }, (_, k) =>
+    `<b style="--x:${Math.round((Math.random() - .5) * w)};--d:${(.15 + k * .75 / embers).toFixed(2)}s;background:${[PXC.o, PXC.y, PXC.P][k % 3]}"></b>`).join('');
+  fx.querySelector('i').style.backgroundImage = img;
+  $('#scene').before(fx);
+  setTimeout(() => fx.remove(), 1700);
 }
 function checkAch() { // appelé à chaque rendu : débloque succès et accessoires d'amitié
   const lv = maxLevel(), before = S.ach.length + S.owned.length;
@@ -5067,6 +5128,56 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
     <select class="season-pick" data-season-pick aria-label="Saison de la chambre">${seasonOpts(season)}</select>`;
 }
 
+// ---------- Objet acheté qui se pose dans la chambre ----------
+let fxDropQ = []; // achetés depuis la dernière visite de la chambre (en mémoire seulement)
+const fxDropMove = {
+  sol: h => [{ translate: `0 -${h}em`, scale: '.96 1.06', opacity: 0, easing: 'cubic-bezier(.5, 0, .9, .6)' }, { opacity: 1, offset: .12 },
+    { translate: '0 0', scale: '.96 1.06', offset: .42 }, { translate: '0 0', scale: '1.12 .84', offset: .5, easing: 'ease-out' }, { translate: '0 -.4em', scale: '.97 1.04', offset: .68, easing: 'ease-in' },
+    { translate: '0 0', scale: '1.05 .94', offset: .84 }, { translate: '0 0', scale: '1 1', opacity: 1 }],
+  mur: (h, a) => [{ translate: `0 -${h}em`, rotate: `${a}deg`, opacity: 0, easing: 'ease-in' }, { opacity: 1, offset: .2 }, { translate: '0 0', rotate: `${a}deg`, offset: .32, easing: 'ease-in-out' },
+    ...[-.7, .45, -.2].map((k, i) => ({ translate: '0 0', rotate: `${a * k}deg`, offset: .5 + i * .17, easing: 'ease-in-out' })), { translate: '0 0', rotate: '0deg', opacity: 1 }],
+};
+// grains de poussière (au ras du sol) ou éclats (autour de l'objet), en pixels ; x, y, w, h en px dans host
+function fxDropBits(host, cls, n, x, y, w, h, delay) {
+  const box = document.createElement('div'); box.className = `fx-drop ${cls}`; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<i></i>'.repeat(n); host.append(box);
+  [...box.children].forEach((b, i) => {
+    const k = n > 1 ? i / (n - 1) * 2 - 1 : 0, dust = cls === 'poussiere'; // k : de -1 (gauche) à 1 (droite)
+    b.style.left = `${x + k * w * (dust ? .42 : .5)}px`; b.style.top = `${dust ? y : y + h * [.1, .75, -.05, .9, .3][i % 5]}px`;
+    b.animate(dust ? [{ translate: '0 0', scale: 1, opacity: 1, easing: 'ease-out' }, { opacity: .9, offset: .5 }, { translate: `${k * 1.5}em ${-.35 - (i * 7 % 5) * .22}em`, scale: .5, opacity: 0 }]
+      : [{ scale: 0, opacity: 1 }, { scale: 1, opacity: 1, offset: .4 }, { scale: 0, opacity: 1 }], { duration: dust ? 480 : 380, delay: delay + (dust ? 0 : i * 45) });
+  });
+  setTimeout(() => box.remove(), delay + 800);
+}
+function fxDrop() { // joué quand la chambre est à l'écran ; si renderAll() la redessine en route, l'objet est simplement à sa place
+  if (!fxDropQ.length || !$('#study').classList.contains('active') || document.querySelector('dialog[open]')) return;
+  const ids = fxDropQ.filter(id => S.decor.on.includes(id)); fxDropQ = [];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let delay = 200;
+  for (const id of ids) {
+    const d = DECOR[id];
+    if (d.rug) { // le tapis se déroule depuis le milieu
+      const el = $('#scene .rug'), w = el.offsetWidth;
+      el.animate([{ clipPath: 'ellipse(5% 40% at 50% 50%)', opacity: 0 }, { opacity: 1, offset: .15 }, { clipPath: 'ellipse(75% 75% at 50% 50%)', opacity: 1 }], { duration: 700, delay, fill: 'backwards', easing: 'cubic-bezier(.4, .2, .4, 1)' });
+      for (const c of [-.5, .5]) fxDropBits(el.parentNode, 'poussiere', 5, el.offsetLeft + c * w, el.offsetTop + el.offsetHeight * .7, w * .1, 0, delay + 420); // offsetLeft = milieu du tapis (translateX(-50%))
+      delay += 350; continue;
+    }
+    const dk = $(`#scene .dk[data-dk="${id}"]`); if (!dk) continue; // objet d'une autre saison
+    const pose = /bottom:/.test(d.html) || ['bureau', 'rebord', 'murBas'].includes(d.spot);
+    [...dk.children].forEach((el, i) => {
+      const at = delay + i * 80, up = el.style.transform, x = el.offsetLeft + el.offsetWidth / 2, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight; // up : objet accroché par le bas (translateY(-100%))
+      const ledge = el.classList.contains('ledge'), hang = d.spot === 'plafond', wide = w > dk.offsetWidth / 4 || el.classList.contains('curtain'); // wide : ne se balance pas
+      const origin = { transformOrigin: pose && !up ? '50% 100%' : '50% 0' }; // avec up, le bas visible de l'objet est le haut de sa boîte
+      const move = pose ? fxDropMove.sol(ledge || d.spot === 'rebord' ? 2.5 : 5) : fxDropMove.mur(hang ? 5 : .8, wide ? 0 : hang ? 7 : 5);
+      (ledge ? [...el.children] : [el]).forEach(t => t.animate(move.map(k => ({ ...k, ...origin })), { duration: 800, delay: at, fill: 'backwards' }));
+      if (pose) fxDropBits(dk, 'poussiere', ledge || d.spot === 'rebord' ? 6 : 10, x, up ? y : y + (ledge ? el.clientHeight : h), w, 0, at + 340);
+      else fxDropBits(dk, 'eclat', wide ? 9 : 5, x, y, w, h, at + 260);
+    });
+    delay += 350;
+  }
+}
+document.addEventListener('close', fxDrop, true); // une fenêtre cachait la chambre
+
 // ---------- Vue « Mini ville » : la ville en pixel-art du portfolio, en petit ----------
 // Dessinée dans un canvas hors écran de W×H pixels, puis copiée dans chaque fenêtre qui affiche cette vue.
 const VILLE = (() => {
@@ -5360,6 +5471,7 @@ function credit(sec, full, subId) { // full : session complète (bonus)
   S.eggs.forEach(e => e.min += m * (ev.eggMult || 1));
   if (S.expe) S.expe.min += m; // l'expédition avance avec les œufs, sans bonus d'événement
   if (m) toast(`+${m} min révisées · +${coins} 🪙${pa ? ` · +${pa} 💗` : ''}${d.coins >= CFG.coinsPerDay ? ' (plafond du jour atteint)' : ''}`);
+  return coins;
 }
 
 // ---------- Minuteur ----------
@@ -5387,12 +5499,38 @@ function chargePause() { // au-delà de CFG.pauseFree min de pause dans la sessi
   T.charged += due; T.paid = true; addCoins(-Math.min(due, S.coins), 'Pause trop longue');
   toast(`⏸️ Pause de plus de ${CFG.pauseFree} min : -${due} 🪙`); saveTimer(); save(); renderHeader();
 }
+// Vague de lumière qui traverse la chambre au changement de phase : magenta = travail, cyan = pause
+let fxWaveId = 0;
+function fxWave(phase) {
+  // 'loading' : reprise d'un minuteur au chargement de la page, pas un vrai passage
+  if (document.readyState === 'loading' || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('.fx-wave')?.remove(); clearTimeout(fxWaveId);
+  const w = document.createElement('div'), cv = w.appendChild(document.createElement('canvas')), g = cv.getContext('2d');
+  w.className = `fx-wave ${phase === 'work' ? 'work' : 'break'}`; w.setAttribute('aria-hidden', 'true');
+  cv.width = 56; cv.height = 100; // le CSS garde ces proportions
+  const [rgb, bord] = phase === 'work' ? ['255,79,216', '255,143,230'] : ['79,227,255', '191,246,255'], bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let y = 0; y < 100; y++) {
+    const front = 51 + Math.round(2.4 * Math.sin(y / 9) + 1.6 * Math.sin(y / 3.7)); // bord avant en escalier
+    for (let x = 0; x <= front; x++) { // 5 paliers tramés : front vif, traîne qui se défait en pixels
+      const n = Math.floor((x / front) ** 1.6 * 4 + (bayer[y % 4 * 4 + x % 4] + .5) / 16);
+      if (n) { g.fillStyle = `rgba(${front === x ? bord : rgb},${n * .12})`; g.fillRect(x, y, 1, 1); }
+    }
+  }
+  $('#scene .room').after(w); // à côté de .room, que renderAll() reconstruit ; sous le minuteur et la bulle
+  const W = w.offsetWidth, band = cv.offsetWidth; cv.style.setProperty('--fx-wave-end', `${W}px`);
+  for (let i = 0; i < 16; i++) { // étincelles allumées au passage du front
+    const s = w.appendChild(document.createElement('i')), x = (i + Math.random()) / 16;
+    s.style.cssText = `left:${x * 100}%;top:${8 + Math.random() * 84}%;animation-delay:${1.2 * (x * W + band * .3) / (W + band)}s`;
+  }
+  fxWaveId = setTimeout(() => w.remove(), 1900);
+}
 function start() {
   if (T.running) return pause();
   if (T.pausedAt) { chargePause(); T.pauseSec = pauseTotal(); T.pausedAt = 0; }
   if (!T.started) {
     if (T.phase === 'work') { T.sub = $('#subjectSelect').value; T.goal = $('#goalInput').value.trim(); T.midSaid = false; if (!T.count) T.paid = false; } // 1er pomodoro : nouvelle série
     say(T.phase === 'work' ? 'start' : 'pause');
+    if (T.phase === 'work') fxWave('work'); // celle de la pause est partie dans phaseEnd()
     // demandé une seule fois sur cet appareil (après un clic) : même si le navigateur oublie la réponse ou si la fenêtre est fermée sans choisir
     if (window.Notification?.permission === 'default' && !store.raw('jardin_notif')) { store.set('jardin_notif', '1'); Notification.requestPermission().catch(() => {}); }
   }
@@ -5429,6 +5567,11 @@ function phaseEnd() {
   } else { setPhase('work'); next = S.cfg.auto; notify(next ? 'Fin de la pause, c\'est reparti 🍅' : 'Fin de la pause. On s\'y remet quand tu veux 🍅'); }
   breakIds = T.phase === 'work' ? [] : breakPick(S.cards, CFG.breakCards);
   save(); renderAll();
+  if (T.phase !== 'work' && document.readyState !== 'loading') { // le bilan ouvert voile la chambre : la vague attend sa fermeture (rien si la phase a fini page fermée)
+    const d = $('#debrief');
+    if (d.open) d.onclose = () => { d.onclose = null; if (T.phase !== 'work') fxWave('break'); };
+    else fxWave('break');
+  }
   if (next) start(); // enchaînement automatique : la phase suivante démarre seule (jamais après le dernier pomodoro)
   if (breakIds.length) { // après start() : sa réplique « pause » ne doit pas cacher la proposition
     bubble = `${breakIds.length} fiche${breakIds.length > 1 ? 's' : ''} à revoir pendant la pause ? 📇`; bubbleAt = Date.now(); renderTimer();
@@ -5633,7 +5776,7 @@ let happyUntil = 0;
 function endFocus(full) { // fin d'une session de concentration : gains, historique, bilan
   const sec = T.pending; T.pending = 0;
   const long = sec >= CFG.minSession * 60;
-  credit(sec, full && long, T.sub); // abandonner garde toujours ce qui a été gagné
+  const coins = credit(sec, full && long, T.sub); // abandonner garde toujours ce qui a été gagné
   // toute minute travaillée (chrono, pomodoro, temps libre) entre dans l'historique, d'où viennent les stats semaine/mois/matières
   if ((sec >= 60 || full) && new Date(Date.now() - sec * 1000).getHours() < CFG.earlyHour) dayStats().early = 1; // commencée avant 9 h (les pauses la font commencer plus tôt encore)
   if (sec >= 60 || full) S.sessions.push({ at: Date.now(), date: today(), sec: Math.round(sec), sub: +T.sub || null, goal: T.goal, full, result: null, feel: null, sp: S.species });
@@ -5641,10 +5784,42 @@ function endFocus(full) { // fin d'une session de concentration : gains, histori
   const h = S.sessions.filter(x => x.sp === S.species).reduce((a, x) => a + x.sec, 0) / 3600;
   [10, 50, 100].forEach(n => h >= n && addMemory(S.species, 'hours', n));
   if (full) addMemory(S.species, 'first');
-  if (!full && !long) return; // trop court pour le bilan
+  if (!full && !long) return fxCoinStart(coins, null); // trop court pour le bilan
   $('#goalInput').value = '';
-  happyUntil = Date.now() + 8000; if (full) partyUntil = Date.now() + 30000; say('end'); openDebrief();
+  happyUntil = Date.now() + 8000; if (full) partyUntil = Date.now() + 30000; say('end'); fxCoinStart(coins, S.sessions.at(-1));
 }
+// Pluie de pièces : elle tombe du haut de l'écran, puis le bilan. fxCoinAir = pièces déjà dans S.coins mais encore en l'air, retirées du compteur affiché
+let fxCoinAir = 0, fxCoinDebrief = null; // session dont le bilan attend la fin de la pluie
+function fxCoinCount(air) { fxCoinAir = air; $('#coins').textContent = Math.max(0, S.coins - air); }
+function fxCoinStart(n, session) {
+  if (session) fxCoinDebrief = session;
+  if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return fxCoinEnd();
+  fxCoinAir += n;
+  setTimeout(fxCoinFly); // après le renderAll() de la fin de session ; onglet caché : visibilitychange relance
+}
+function fxCoinFly() {
+  if (!fxCoinAir || document.hidden || $('.fx-coins')) return; // rien à payer, onglet caché ou pluie en cours
+  if ($('dialog:modal')) return fxCoinEnd(); // une fenêtre cacherait la pluie
+  const total = fxCoinAir, n = Math.min(60, 30 + total), H = innerHeight + 80, box = document.createElement('div');
+  box.className = 'fx-coins'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${(i * 7 % n + Math.random()) / n * 100}%">${pix('piece', 2 + i % 3)}</i>`).join(''); // 3 tailles : les petites, plus loin, tombent moins vite
+  document.body.append(box);
+  [...box.children].forEach((c, i) => {
+    c.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${H}px)` }], { duration: 1250 - i % 3 * 200, delay: 750 * i / n, easing: 'cubic-bezier(.4, .1, .8, .7)', fill: 'forwards' });
+    c.firstChild.animate([{ scale: '1 1' }, { scale: '.2 1' }], { duration: 160 + i % 5 * 30, iterations: Infinity, direction: 'alternate' });
+  });
+  for (let k = 1; k <= 10; k++) setTimeout(() => { // le compteur monte pendant la pluie
+    if (fxCoinAir) fxCoinCount(Math.round(total * (1 - k / 10)));
+    $('.coins').animate([{ transform: `scale(${k === 10 ? 1.2 : 1.1})` }, { transform: 'none' }], { duration: k === 10 ? 300 : 110, easing: 'ease-out' });
+  }, 500 + k * 120);
+  setTimeout(() => { box.remove(); fxCoinEnd(); }, 2000);
+}
+function fxCoinEnd() {
+  fxCoinCount(0);
+  const s = fxCoinDebrief; fxCoinDebrief = null;
+  if (s) openDebrief(s);
+}
+addEventListener('visibilitychange', fxCoinFly);
 function notify(msg) {
   if (!document.hidden || window.Notification?.permission !== 'granted') return;
   try { new Notification('Chambre d\'Étude', { body: msg }); } catch {}
@@ -5661,8 +5836,9 @@ function beep() {
     });
   } catch {}
 }
-function openDebrief() {
-  const s = S.sessions.at(-1), dlg = $('#debrief');
+let debriefOf = null; // session notée par le bilan ouvert
+function openDebrief(s) {
+  debriefOf = s; const dlg = $('#debrief');
   $('#debriefGoal').hidden = !s.goal;
   $('#debriefGoal p').textContent = `Objectif atteint ? « ${s.goal} »`;
   dlg.querySelectorAll('[data-result],[data-feel]').forEach(b => b.setAttribute('aria-pressed', 'false'));
@@ -5768,7 +5944,7 @@ function syncNight() { // nuit automatique : S.night suit l'heure ; ne sauve et 
   S.night = !S.night; save(); renderHeader(); return true;
 }
 function renderHeader() {
-  $('#coins').textContent = S.coins;
+  fxCoinCount(fxCoinAir);
   document.documentElement.style.fontSize = `${S.font * 100}%`;
   document.body.classList.toggle('night', S.night);
   document.body.classList.toggle('semi', S.semi && !S.night); // interface sombre, chambre de jour un peu voilée
@@ -6148,7 +6324,7 @@ function exportSave() {
 async function roomPhoto() {
   const W = 900, H = 648, k = 2, sc = $('#scene'), src = sc.querySelector('.room'), room = src.cloneNode(true);
   try {
-    room.querySelectorAll('.season-pick').forEach(e => e.remove());
+    room.querySelectorAll('.season-pick, .fx-level').forEach(e => e.remove());
     const cvs = src.querySelectorAll('canvas'); // objets animés et mini ville : leur image du moment
     room.querySelectorAll('canvas').forEach((c, i) => {
       const img = new Image(); img.src = cvs[i].toDataURL(); img.className = c.className; img.style.cssText = c.style.cssText;
@@ -6328,7 +6504,7 @@ function expeBack() {
 function renderCompanions() {
   $$('.scene:not(.friend-room)').forEach(s => s.classList.toggle('has-partner', S.partner));
   $('#scene').dataset.chambre = S.room; $('#scene').dataset.saison = S.season;
-  $('#scene .room').innerHTML = roomHTML();
+  $('#scene .room').innerHTML = roomHTML(); fxLevelPlace();
   VILLE.sync(); PXA.sync();
   const sel = selPet(), owned = S.pets.includes(sel), pvPartner = S.partner || preview === 'pingouine';
   $('#bigStage').classList.toggle('has-partner', pvPartner);
@@ -6528,6 +6704,7 @@ document.addEventListener('click', e => {
     if (tryTheme) { tryTheme = null; renderHeader(); }
     $$('.tabs button').forEach(x => x.classList.toggle('active', x === b));
     $$('.panel').forEach(p => p.classList.toggle('active', p.id === ds.tab));
+    fxDrop();
   }
   if (ds.mode && ds.mode !== T.mode) {
     finish(); T.mode = ds.mode; T.count = 0;
@@ -6558,7 +6735,7 @@ document.addEventListener('click', e => {
     b.textContent = on ? '↩️ Quitter la concentration' : '🎯 Concentration';
   }
   if (ds.result || ds.feel) { // bilan de fin de session
-    const key = ds.result ? 'result' : 'feel', s = S.sessions.at(-1);
+    const key = ds.result ? 'result' : 'feel', s = debriefOf;
     s[key] = s[key] === ds[key] ? null : ds[key];
     const todo = s.result === 'oui' && S.todos.find(t => !t.done && t.text === s.goal);
     if (todo) { todo.done = true; toast(`✅ Tâche cochée : ${todo.text}`); renderTools(); }
@@ -6736,7 +6913,7 @@ document.addEventListener('click', e => {
     const id = ds.decor, d = DECOR[id];
     if (!S.decor.owned.includes(id)) {
       if (d.lock || !buy(d.price, d.name)) return; // exclusif : seulement par le Calendrier de l'Avent
-      S.decor.owned.push(id); toast(`${d.name} acheté !`);
+      S.decor.owned.push(id); fxDropQ.push(id); toast(`${d.name} acheté !`);
     } else if (S.decor.on.includes(id)) { S.decor.on = S.decor.on.filter(x => x !== id); save(); return renderAll(); }
     const gone = S.decor.on.filter(x => sameSpot(id, x)); // un seul tapis, un seul objet par emplacement
     if (gone.length && !d.rug) toast(`🔁 ${d.name} prend la place de : ${gone.map(x => DECOR[x].name).join(', ')}`);
@@ -7143,6 +7320,7 @@ console.assert(decayAfter(90, 1) === 67 && decayAfter(90, 2) === 50 && decayAfte
 const perRarity = r => COLL.filter(k => SPECIES[k].rarity === r && SPECIES[k].egg !== false).length;
 console.assert([['commun', 5], ['peuCommun', 5], ['rare', 4], ['epique', 4], ['legendaire', 3], ['mythique', 3]].every(([r, n]) => perRarity(r) === n) && SPECIES.hibou.egg === false, 'compagnons par rareté');
 console.assert(Object.keys(EGGS).every(r => RARITY[r]) && Object.values(STREAK_REWARDS).every(r => !r.pet || SPECIES[r.pet]), 'œufs et paliers de série');
+console.assert([1, 2, 3, 6, 7, 29, 30, 400].map(flameTier).join('') === '00112233', 'paliers de la flamme de série');
 console.assert(Object.keys(FONT3).length === 26 && FONT3.A.length === 5, 'police de l\'enseigne');
 console.assert(CAFE_MENU.length * 4 === 96 && [...CAFE_MENU].every(c => c === ' ' || FONT3[c]), 'ardoise du Café : 96 pixels, lettres connues');
 console.assert(COLL.length === 38 && new Set(COLL.filter(k => SPECIES[k].month).map(k => SPECIES[k].month)).size === 12 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');

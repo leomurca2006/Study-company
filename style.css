@@ -59,6 +59,11 @@ header { display: flex; justify-content: space-between; align-items: center; pad
   padding: .35rem .95rem; font-size: 1.1rem; box-shadow: 0 3px 0 var(--shadow);
 }
 .coins { border-color: var(--butter); }
+/* pluie de pièces (fxCoinFly) : chaque pièce part juste au-dessus de l'écran */
+.fx-coins { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.fx-coins i { position: absolute; top: -40px; line-height: 0; }
+.fx-coins svg { border-radius: 50%; }
+body.night .fx-coins svg { box-shadow: 0 0 10px #FFC46B; }
 .event {
   margin-top: .4rem; margin-bottom: .4rem; width: calc(100% - 2rem); padding: .55rem 1rem;
   background: var(--card); border-radius: 16px; border: 2px dashed var(--pink-d);
@@ -247,6 +252,19 @@ body.pip { display: grid; place-items: center; text-align: center; overflow: hid
 .pet.anim-etoiles svg { animation: hop .4s 3; }
 .pet.anim-etoiles::before { content: ""; position: absolute; top: -26px; left: 6%; right: 6%; height: 36px; animation: floaty 1.2s;
   background: var(--px-etoile) 0 60% / 22px no-repeat, var(--px-etoile) 50% 0 / 32px no-repeat, var(--px-etoile) 100% 60% / 22px no-repeat; }
+/* niveau d'amitié gagné (fxLevelPlay) : lumière derrière le compagnon, cœurs et texte devant ; --t = temps déjà joué */
+.fx-level { position: absolute; left: var(--px); top: 0; bottom: 24px; width: 0; pointer-events: none; }
+.fx-level > * { position: absolute; left: 0; bottom: 0; animation: fx-level-heart 1.5s ease-out calc(var(--t) + var(--d, 0ms)) both; }
+.fx-level-beam { width: 6.4em; height: 100%; margin-left: -3.2em; transform-origin: 50% 100%; animation-name: fx-level-beam; animation-duration: 2.4s;
+  background: linear-gradient(90deg, #FF4FD855 0 9%, #FF4FD8AA 9% 22%, #FF8FE6CC 22% 34%, #8FF0FFCC 34% 42%, #D9F7FFE6 42% 58%, #8FF0FFCC 58% 66%, #4FE3FFCC 66% 78%, #4FE3FFAA 78% 91%, #4FE3FF55 91%);
+  -webkit-mask: linear-gradient(0deg, #000 55%, transparent); mask: linear-gradient(0deg, #000 55%, transparent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - .5em), 91% calc(100% - .5em), 91% calc(100% - .25em), 78% calc(100% - .25em), 78% 100%, 22% 100%, 22% calc(100% - .25em), 9% calc(100% - .25em), 9% calc(100% - .5em), 0 calc(100% - .5em)); } /* pied arrondi en marches */
+.fx-level span { z-index: 4; line-height: 0; }
+.fx-level b { z-index: 5; bottom: 5.5em; font-size: max(1.15em, 28px); font-weight: 900; line-height: 1; white-space: nowrap; color: #FFF7FE; animation-name: fx-level-text; animation-duration: 2.4s;
+  text-shadow: 2px 0 #2D1A62, -2px 0 #2D1A62, 0 2px #2D1A62, 0 -2px #2D1A62, 2px 2px #2D1A62, -2px 2px #2D1A62, 2px -2px #2D1A62, -2px -2px #2D1A62, 0 0 10px #FF4FD8, 0 0 20px #FF4FD8, 0 0 32px #4FE3FF; }
+@keyframes fx-level-beam { 0% { opacity: 0; transform: scale(.25, 0); } 22% { opacity: 1; transform: scale(.7, 1); } 34%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scaleX(.1); } }
+@keyframes fx-level-heart { 0% { opacity: 0; transform: translate(calc(var(--x) - 50%), -1em) scale(.5); } 20%, 65% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15 - 50%), -11em); } }
+@keyframes fx-level-text { 0%, 12% { opacity: 0; transform: translate(-50%, 1.2em) scale(.4); } 28% { opacity: 1; transform: translate(-50%, 0) scale(1.18); } 36%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -.5em); } }
 @keyframes hug { 50% { transform: scale(1.12, .9); } }
 @keyframes dance { 25% { transform: rotate(-12deg) translateY(-8px); } 50% { transform: none; } 75% { transform: rotate(12deg) translateY(-8px); } }
 .bubble {
@@ -255,11 +273,29 @@ body.pip { display: grid; place-items: center; text-align: center; overflow: hid
   font-weight: 700; font-size: .85rem; box-shadow: 0 3px 0 #0001; text-align: left;
 }
 .bubble:empty { display: none; }
+/* vague de lumière au passage travail / pause (fxWave) : la bande glisse, les étincelles restent sur place */
+.fx-wave { --fx-wave-w: calc(var(--H, 400px) * var(--z, 1) * .56); position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: #FF4FD8; }
+.fx-wave.break { color: #4FE3FF; }
+.fx-wave canvas { position: absolute; inset: 0 auto auto 0; width: var(--fx-wave-w); height: 100%; image-rendering: pixelated; transform: translateX(-100%); animation: fx-wave-sweep 1.2s linear both; }
+.fx-wave i { position: absolute; width: 4px; height: 4px; background: #FFF7FE; box-shadow: 4px 0, -4px 0, 0 4px, 0 -4px; opacity: 0; animation: fx-wave-spark .55s steps(4) both; }
+.fx-wave i:nth-of-type(3n) { box-shadow: 4px 0, -4px 0, 0 4px, 0 -4px, 8px 0, -8px 0, 0 8px, 0 -8px; }
+@keyframes fx-wave-sweep { from { transform: translateX(-100%); } to { transform: translateX(var(--fx-wave-end)); } }
+@keyframes fx-wave-spark { 0% { opacity: 0; transform: scale(.5); } 25% { opacity: 1; transform: none; } 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 .badge { position: absolute; top: 12px; left: 12px; background: #fffc; color: var(--btn-ink); border-radius: 999px; padding: .2rem .6rem; font-weight: 800; font-size: .85rem; border: 2px solid transparent; font-family: inherit; cursor: default; }
 .badge.todo { cursor: pointer; background: var(--pink); border-color: var(--pink-d); animation: wiggle 2.4s ease-in-out infinite; }
 body.night .badge.todo { box-shadow: 0 0 10px rgba(255, 79, 216, .6); }
 @keyframes wiggle { 0%, 90%, 100% { transform: none; } 94% { transform: rotate(-3deg); } 97% { transform: rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .badge.todo { animation: none; } }
+/* flamme de série (fxFlame) : bloc sans hauteur juste avant .scene, calé sur le 🔥 du badge ; --w, --h = taille de la flamme en pixels de dessin, --u = un de ces pixels */
+.fx-flame { --u: 3px; position: relative; z-index: 4; height: 0; pointer-events: none; }
+body.focus .fx-flame { --u: 2px; } /* la scène touche presque le haut de la page */
+.fx-flame > * { position: absolute; left: 31px; top: 24px; }
+.fx-flame-fire { width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin: calc(var(--h) * var(--u) * -1) 0 0 calc(var(--w) * var(--u) / -2); overflow: hidden; transform-origin: 50% 100%; animation: fx-flame-burn 1.5s ease-out both; }
+.fx-flame i { display: block; width: 600%; height: 100%; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; animation: fx-flame-flick .5s steps(6) infinite; }
+.fx-flame b { width: var(--u); height: var(--u); margin-top: calc(var(--h) * var(--u) * -.5); opacity: 0; animation: fx-flame-ember .75s ease-out var(--d); }
+@keyframes fx-flame-burn { 0% { transform: scale(.3, 0); opacity: 0; } 14% { transform: scale(1.1, 1.12); opacity: 1; } 24%, 72% { transform: none; opacity: 1; } 100% { transform: scale(.4, .1); opacity: 0; } }
+@keyframes fx-flame-flick { to { transform: translateX(-100%); } }
+@keyframes fx-flame-ember { 0% { transform: translateX(calc(var(--x) * var(--u) * .4)); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(calc(var(--x) * var(--u)), calc(var(--h) * var(--u) * -.5 - 22px)); opacity: 0; } }
 @media (max-width: 520px) { .bubble { left: auto; right: 4%; bottom: 235px; } .shelf { display: none; } }
 
 .controls { display: flex; gap: .6rem; justify-content: center; }
@@ -703,6 +739,13 @@ body.night .season-pick { box-shadow: 0 0 8px rgba(255, 79, 216, .45); }
 .moving .dk * { pointer-events: auto; cursor: grab; touch-action: none; }
 .moving .dk > * { outline: 2px dashed var(--pink-d); outline-offset: 2px; }
 .moving .dk > *:active { cursor: grabbing; }
+/* objet acheté qui se pose (fxDrop) : poussière au sol, éclats au mur ; 1 pixel = .1875em, comme les dessins */
+.fx-drop { position: absolute; inset: 0; pointer-events: none; }
+.fx-drop i { position: absolute; width: .1875em; height: .1875em; opacity: 0; background: currentColor; }
+.fx-drop.poussiere i { width: .375em; height: .375em; margin: -.375em 0 0 -.1875em; color: #FFF7FE; box-shadow: inset -.1875em -.1875em 0 #C9A6E4; }
+.fx-drop.poussiere i:nth-child(3n + 2) { width: .5625em; height: .5625em; margin-top: -.5625em; }
+.fx-drop.eclat i { color: #FFC46B; box-shadow: .1875em 0, -.1875em 0, 0 .1875em, 0 -.1875em; }
+.fx-drop.eclat i:nth-child(3n) { color: #FF4FD8; } .fx-drop.eclat i:nth-child(3n + 2) { color: #4FE3FF; }
 #decoScene.no-pets :is(.pet, .love) { display: none; }
 /* chambres préférées (Collection) : aperçu de 200 px, la chambre de 900 de large réduite comme celle de la boutique */
 .fav { flex-wrap: wrap; }

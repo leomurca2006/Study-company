@@ -190,3 +190,11 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 ## Éclosion chromatique — commit d0155b1
 
 - **Œuf chromatique** : l'éclosion a sa propre animation. L'œuf tremble deux fois et commence à s'ouvrir, une gerbe d'étoiles magenta et cyan s'en échappe avec le message « il est chromatique ! », puis il retremble deux fois et s'ouvre ; le compagnon sort avec ses couleurs, dans un halo magenta et cyan.
+
+## Animations de récompense
+
+- **Pluie de pièces** : à la fin d'une session, des pièces tombent du ciel sur tout l'écran pendant que le compteur monte, puis le bilan s'ouvre.
+- **Niveau d'amitié** : une colonne de lumière magenta et cyan monte derrière le compagnon, avec des cœurs et « Niveau N » en néon.
+- **Vague de lumière** : elle traverse la chambre au début du travail (magenta) et de la pause (cyan).
+- **Objet acheté** : il se pose dans la chambre au retour de la Boutique ; les objets du mur se balancent, les tapis se déroulent.
+- **Flamme de série** : elle s'allume sur le badge « Je suis là », en 4 tailles selon la série.
