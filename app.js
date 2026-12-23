@@ -47,9 +47,8 @@ const flameTier = days => FLAME_TIERS.filter(([from]) => days >= from).length - 
 const ADVENT = [{ coins: 20 }, { coins: 25 }, { coins: 30 }, { decor: 'bouleNeige' }, { coins: 25 }, { boost: 1 }, { coins: 35 }, { decor: 'sucresOrge' },
   { coins: 30 }, { freeze: 1 }, { coins: 40 }, { decor: 'couronneNoel' }, { coins: 30 }, { coins: 35 }, { coins: 40 }, { decor: 'renne' },
   { coins: 35 }, { boost: 1 }, { coins: 40 }, { decor: 'painEpice' }, { coins: 45 }, { freeze: 1 }, { coins: 50 }, { decor: 'etoileNoel' }];
-// cases qu'on peut ouvrir à la date du jour : jours de décembre déjà arrivés où au moins une session est enregistrée
-const adventOpenable = (sessions, date) => date.slice(5, 7) !== '12' ? [] : [...new Set(sessions.map(x => x.date)
-  .filter(d => d && d.slice(0, 8) === date.slice(0, 8) && d <= date).map(d => +d.slice(8)).filter(n => n >= 1 && n <= 24))].sort((x, y) => x - y);
+// dernière case qu'on peut ouvrir à la date du jour : tous les jours de décembre déjà arrivés, révisés ou non (0 hors décembre)
+const adventMax = date => date.slice(5, 7) !== '12' ? 0 : Math.min(24, +date.slice(8));
 const levelOf = pa => LEVELS.filter(x => pa >= x).length;
 const PRESETS = { classique: [25, 5, 15], long: [50, 10, 20], intense: [90, 20, 30] }; // travail, pause, grande pause
 
@@ -6468,13 +6467,12 @@ function renderMissions() {
     ${S.quest?.week === wk && S.quest.claimed ? '<span>✅ Réclamé</span>' : `<button class="btn primary" data-quest-claim ${cur < 0 ? '' : 'disabled'}>Réclamer</button>`}</div>`;
   $('#adventCard').hidden = d.date.slice(5, 7) !== '12';
   if ($('#adventCard').hidden) return;
-  const ok2 = adventOpenable(S.sessions, d.date), opened = adventOf().opened, day = +d.date.slice(8);
+  const max = adventMax(d.date), opened = adventOf().opened;
   $('#adventGrid').innerHTML = ADVENT.map((r, i) => {
     const n = i + 1, label = `Case ${n}`;
     if (opened.includes(n)) return `<button class="adv open${adventJust === n ? ' just' : ''}" disabled aria-label="${label} : ouverte">${r.decor ? thumb(DECOR[r.decor].icon) : r.coins ? `<b>${r.coins}</b>🪙` : r.boost ? '⚡' : '🧊'}</button>`;
-    if (ok2.includes(n)) return `<button class="adv ready" data-advent="${n}" aria-label="${label} : à ouvrir">${n}</button>`;
-    return n < day ? `<button class="adv missed" disabled aria-label="${label} : pas de révision ce jour-là">${n}<i>✕</i></button>`
-      : `<button class="adv soon" disabled aria-label="${label} : ${n === day ? 'révise aujourd\'hui pour l\'ouvrir' : 'pas encore'}">${n}</button>`;
+    if (n <= max) return `<button class="adv ready" data-advent="${n}" aria-label="${label} : à ouvrir">${n}</button>`;
+    return `<button class="adv soon" disabled aria-label="${label} : pas encore">${n}</button>`;
   }).join('');
   adventJust = null;
 }
@@ -6483,7 +6481,7 @@ let adventJust = null; // case qui vient d'être ouverte (animation)
 const adventOf = () => { const y = +today().slice(0, 4); return S.advent?.year === y ? S.advent : (S.advent = { year: y, opened: [] }); };
 function openAdvent(n) {
   const a = adventOf(), r = ADVENT[n - 1];
-  if (a.opened.includes(n) || !adventOpenable(S.sessions, today()).includes(n)) return;
+  if (!r || a.opened.includes(n) || n > adventMax(today())) return;
   a.opened.push(n); adventJust = n;
   const why = "Calendrier de l'Avent";
   if (r.decor && !S.decor.owned.includes(r.decor)) { S.decor.owned.push(r.decor); toast(`🎄 Case ${n} : ${DECOR[r.decor].name}, un objet exclusif ! Place-le depuis Boutique › Décor`); }
@@ -7406,8 +7404,7 @@ console.assert(shinyHex('#a9b4d4') !== '#a9b4d4' && shinyHex('#4B1A72') !== '#4b
     && questDone([id('q2sub'), id('q3full'), id('q50')], ss, wk).join() === 'true,false,false', 'questVal / questDone / mondayOf'); }
 console.assert(gameCoins(0) === 0 && gameCoins(CFG.gameStars * 2 + 1) === 2 && gameCoins(999) === CFG.gameMaxCoins, 'gameCoins');
 console.assert(ADVENT.length === 24 && ADVENT.every(r => !r.decor || DECOR[r.decor]?.lock) && Object.values(DECOR).filter(d => d.lock && d !== DECOR.boussole).length === ADVENT.filter(r => r.decor).length
-  && adventOpenable([{ date: '2026-12-03' }, { date: '2026-12-03' }, { date: '2026-12-01' }, { date: '2026-12-20' }, { date: '2025-12-05' }, { date: '2026-11-30' }, { date: '2026-12-25' }, {}], '2026-12-17').join() === '1,3'
-  && adventOpenable([{ date: '2026-12-26' }, { date: '2026-12-24' }], '2026-12-31').join() === '24' && adventOpenable([{ date: '2026-12-01' }], '2027-01-02').length === 0, 'adventOpenable');
+  && adventMax('2026-12-01') === 1 && adventMax('2026-12-17') === 17 && adventMax('2026-12-31') === 24 && adventMax('2026-11-30') === 0 && adventMax('2027-01-02') === 0, 'adventMax');
 console.assert(fmtMin(59) === '59 min' && fmtMin(125) === '2 h 05', 'fmtMin');
 { // bestHours : 9 h 30-11 h 30 (30/60/30 min) et 23 h-1 h (60/60) → le créneau qui passe minuit gagne ; < 120 min ou > 30 jours → null
   const at = (d, h, m = 0) => new Date(2026, 0, d, h, m).getTime(), now = at(10, 12);

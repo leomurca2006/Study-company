@@ -202,3 +202,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 ## Chat de Noël
 
 - **Chat de Noël** (déco d'hiver au sol, 180 🪙) : un chat noir emmêlé dans une guirlande ; les ampoules clignotent chacune à leur rythme, l'étoile oscille sur son ressort, un reflet la traverse et des étincelles brillent à côté. D'après un réel de lyazgg.
+
+## Calendrier de l'Avent
+
+- Les cases des jours passés s'ouvrent même sans avoir révisé ces jours-là, jusqu'au 31 décembre.

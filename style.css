@@ -352,8 +352,6 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .adv.ready { cursor: pointer; color: #FFD99A; background: #4B1A72; border-color: #FF4FD8; box-shadow: inset 3px 3px 0 #7A2380, 0 0 10px rgba(255, 79, 216, .7); animation: advGlow 1.6s steps(2) infinite; }
 .adv.ready:hover, .adv.ready:focus-visible { border-color: #4FE3FF; box-shadow: inset 3px 3px 0 #7A2380, 0 0 12px rgba(79, 227, 255, .8); }
 .adv.soon { color: #7A2380; }
-.adv.missed { color: #4B1A72; background: #201246; }
-.adv.missed i { position: absolute; right: 3px; bottom: 1px; font-style: normal; font-size: .65rem; color: #7A2380; }
 .adv.open { background: #FBE9FF; border-color: #FFC46B; color: #2D1A62; font-size: .8rem; box-shadow: inset -3px -3px 0 #E7CFF5; }
 .adv.open b { font-size: .95rem; }
 .adv.open svg.px { width: 70% !important; height: auto !important; }
