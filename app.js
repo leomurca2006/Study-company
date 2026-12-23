@@ -876,6 +876,7 @@ const SPR = {
   sapin: ['.......y.......', '......yyy......', '.......y.......', '......kGk......', '.....kGgGk.....', '....kGGPGGk....', '...kGgGGGgGk...', '....kkGGGkk....', '....kGgGGGk....', '...kGGcGGgGk...', '..kGgGGGGoGGk..', '.kkkGGGGGgGkkk.', '...kGGGPGGGk...', '..kGGoGGgGcGk..', '.kGgGGGGGGGgGk.', 'kGGGcGGGPGGGgGk', 'kkkkkkkkkkkkkkk', '......kvk......', '......kvk......', '....kkkkkkk....', '....kLLLLLk....', '.....kkkkk.....'],
   cadeau: ['..kk.kk..', '.kPkkkPk.', 'kkkkkkkkk', 'kcccPccck', 'kcccPccck', 'kPPPPPPPk', 'kcccPccck', 'kcccPccck', 'kkkkkkkkk'],
   pereNoel: ['.....kkkk.....', '...kkRRRRk....', '..kRRRRRRRk.kk', '.kRRRRRRRRRkwk', 'kwwwwwwwwwwwkk', 'kwwwwwwwwwwwk.', '.ksssssssssk..', '.ksKssssKssk..', '.kssrsssrsskk.', 'kwwwwRRwwwwwk.', 'kwwwwwwwwwwwk.', '.kwwwwwwwwwk..', '..kwwwwwwwk...', '...kkkkkkk....'],
+  chatNoel: ['......R......', '.....RRR.....', '.kk..RvR..kk.', '.kvk..v..kvk.', '.kvvkkkkkvvk.', '.kkkkkkkkkkk.', 'kkwykkkkkwykk', 'kkyykkkkkyykk', '.kkkkkpkkkkk.', '.kkkkkkkkkkk.', '..RGGoGGCGR..', '..kkkkkkkkk..'],
   bonhomme: ['...kkkk...', '..kKKKKk..', '..kKKKKk..', '.kkkkkkkk.', '..kwwwwk..', '.kwKwwKwk.', '.kwwoowwk.', '..kwwwwk..', '.kPPPPPPk.', 'kwwwPwwwwk', 'kwwwwKwwwk', 'kwwwwwwwwk', 'kwwwwKwwwk', '.kkkkkkkk.'],
   chaussette: ['kkkkk..', 'kwwwk..', 'kkkkk..', 'kRRRk..', 'kRwRk..', 'kRRRk..', 'kRRRRkk', 'kRwRRRk', 'kRRRRRk', '.kkkkk.'],
   cloche: ['....k....', '...kok...', '..kyyok..', '.kyyyyok.', '.kyyyyok.', '.kyyyyok.', 'kyyyyyyok', 'kkkkkkkkk', '...kok...', '....k....'],
@@ -1215,6 +1216,40 @@ const SOUK_ETALS = [[1, 26], [29, 55], [61, 94]]; // vue Marché aux épices : l
 const SOUK_EPICES = [[5, 6, 0], [11, 7, 1], [17, 5, 2], [22, 6, 0], [33, 6, 1], [39, 7, 2], [45, 5, 0], [51, 6, 1], [66, 6, 2], [72, 7, 0], [78, 5, 1], [84, 6, 2], [90, 5, 0]]; // pyramides d'épices : milieu, hauteur, couleur (ambre, rose, menthe)
 const SOUK_PANIERS = [[3, 0], [19, 1], [32, 2], [46, 3], [64, 1], [86, 0]], SOUK_LANTERNES = [7, 19, 32, 44], SOUK_FENETRES = [[12, 9], [37, 10], [66, 9], [73, 9]]; // paniers (bord gauche, contenu), lanternes, fenêtres à moucharabieh
 const LANTERNE = ['.mmm.', 'mgggm', 'mgmgm', 'mgggm', '.mmm.', '..m..']; // vue Marché aux épices : m métal ajouré, g verre
+// Chat de Noël (hiver), d'après un réel de lyazgg : un chat noir assis, emmêlé dans une guirlande, une étoile sur ressort entre les oreilles.
+// Silhouette : une plage de colonnes par rangée (à partir de la rangée 10) ; le contour et les ombres sont calculés une fois.
+const CHAT_NOEL = (() => {
+  const c = 27, on = new Set(), out = [], k = (x, y) => x + ',' + y, span = (a, b, y) => { for (let x = a; x <= b; x++) on.add(k(x, y)); };
+  [9, 8, 7, 6, 5, 4].forEach((h, j) => { span(c - 12 + (j ? 0 : 1), c - h, 10 + j); span(c + h, c + 12 - (j ? 0 : 1), 10 + j); }); // oreilles
+  [-3, -1, 2].forEach(x => span(c + x, c + x, 15)); // épi entre les oreilles
+  [12, 12, 12, 13, 12, 14, 13, 14, 15, 13, 14, 14, 12, 13, 11, 9, 9, 10, 11, 11, 12, 12, 13, 12, 13, 14, 13, 13, 14, 13, 14, 13, 13, 13, 13, 13, 12, 11, 10, 9, 9].forEach((h, j) => span(c - h, c + h, 16 + j)); // tête puis corps, pelage en pointes
+  span(c - 8, c - 1, 57); span(c + 1, c + 8, 57); // pattes
+  const body = new Set(on), tail = [[45, 47], [44, 51], [43, 52], [43, 53], [43, 53], [44, 54], [45, 54], [46, 55], [47, 55], [47, 55], [47, 55], [46, 55], [46, 54], [45, 54], [44, 54], [43, 53], [42, 53], [41, 52], [40, 51], [39, 49], [38, 47], [38, 45]]; // queue
+  tail.forEach(([a, b], j) => span(a, b, 32 + j));
+  span(50, 51, 32);
+  const inside = (x, y, set) => set.has(k(x - 1, y)) && set.has(k(x + 1, y)) && set.has(k(x, y - 1)) && set.has(k(x, y + 1));
+  for (const s of on) {
+    const [x, y] = s.split(',').map(Number), dx = Math.abs(x - c), b = body.has(s);
+    let col = '#201246';
+    if (!inside(x, y, b ? body : on)) col = '#110927';
+    else if (b && y < 17 + (dx > 9) * 2 && dx > 6 && dx < 12) col = '#74449B'; // creux des oreilles
+    else if (!b && y < 38 + [0, 2, 1, 3][x % 4] && x > 43) col = '#74449B'; // bout de la queue, plus clair
+    else if (!b && x + y > 90 && x + y < 94 && y < 49) col = '#2D1A62'; // reflet de la queue
+    else if (b && (y === 31 || y === 32 || y === 33 && dx < 7)) col = '#150B31'; // ombre du menton
+    else if (b && (dx === 0 && y > 47 || dx === 9 && y > 43 && y < 54 || y > 55 && [3, 6].includes(dx))) col = '#150B31'; // pattes et doigts
+    else if (b && (y < 21 && x < c + 3 && (x + y) % 7 < 3 && y > 17 || y > 53 && dx < 9)) col = '#2D1A62'; // reflets du pelage
+    out.push([x, y, col]);
+  }
+  [c - 5, c + 5].forEach(e => ['.aoa.', 'awkka', 'okkko', 'ykkoy', '.yyy.'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && out.push([e - 2 + i, 22 + j, { a: '#E8943A', o: '#FFC46B', y: '#FFD99A', w: '#FFF7FE', k: '#150B31' }[ch]])))); // grands yeux ambre
+  [[-1, 27], [0, 27], [1, 27], [0, 28]].forEach(([x, y]) => out.push([c + x, y, '#8E5BB5'])); // museau
+  [[-2, 29], [-1, 30], [0, 29], [1, 30], [2, 29]].forEach(([x, y]) => out.push([c + x, y, '#150B31']));
+  [-1, 1].forEach(s => [[12, 27], [11, 27], [10, 27], [9, 27], [11, 29], [10, 29], [9, 29]].forEach(([x, y]) => out.push([c + s * x, y, '#C9A6E4']))); // moustaches
+  return out;
+})();
+// ampoules : x, y, couleur (0 rouge, 1 ambre, 2 menthe, 3 cyan), image où elle s'allume (boucle de 28 images, allumée 14)
+const CHAT_AMPOULES = [[24, 36, 1, 3], [32, 34, 0, 8], [36, 37, 2, 18], [29, 38, 3, 20], [15, 41, 0, 12], [21, 42, 2, 26], [26, 43, 1, 9], [31, 41, 0, 5], [37, 42, 2, 13],
+  [35, 47, 0, 7], [30, 49, 3, 11], [23, 51, 2, 4], [17, 51, 0, 24], [12, 33, 0, 25], [40, 34, 1, 10], [42, 43, 3, 18], [11, 46, 2, 27], [7, 52, 1, 12], [2, 56, 1, 21], [7, 56, 2, 26], [5, 60, 3, 16], [10, 62, 0, 22]];
+const CHAT_NUIT = { '#110927': '#8E5BB5', '#201246': '#2D1A62', '#2D1A62': '#4B1A72' }; // la nuit : liseré violet et pelage plus clair, sinon il se fond dans le sol
 const CHAT = { // vue Marché aux épices : tourné vers la droite ; k pelage, e œil, t queue
   a: ['t.......k.k', '.t......kek', '..kkkkkkkkk', '..kkkkkkk..', '..k.k..k.k.'],
   b: ['t.......k.k', '.t......kek', '..kkkkkkkkk', '..kkkkkkk..', '...k....k..'],
@@ -2552,6 +2587,27 @@ const PXANIM = {
     const yeux = f % 24 < 2 ? 'L' : 'g';
     ['.k...k.', 'kLk.kLk', 'kLLLLLk', `k${yeux}LL${yeux}Lk`, 'kLLsLLk', '.kLLLk.', 'kLLLLLk', 'kLLLLLk'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(4 + i, j, PXC[ch])));
   } },
+  chatNoel: { w: 57, h: 65, draw(g, f, n) { // comme dans le réel : le chat ne bouge pas, les ampoules clignotent chacune à son rythme, l'étoile oscille, brille et scintille
+    for (let x = 12; x < 53; x++) for (let y = 55; y < 61; y++) if (((x - 32) / 20) ** 2 + ((y - 57.5) / 3) ** 2 <= 1) g.p(x, y, '#2D1A6250'); // ombre au sol
+    CHAT_NOEL.forEach(([x, y, c]) => g.p(x, y, n && CHAT_NUIT[c] || c));
+    [[13, 34, 21, 38], [21, 38, 32, 37], [32, 37, 40, 33], [14, 41, 22, 41], [22, 41, 30, 43], [30, 43, 40, 43], [13, 47, 20, 50], [20, 50, 30, 49], [30, 49, 39, 45]].forEach(l => g.line(...l, '#22A78380')); // fils sur le pelage
+    [[14, 53, 8, 53], [8, 53, 3, 57], [3, 57, 5, 61], [5, 61, 10, 63]].forEach(l => g.line(...l, n ? '#22A783' : '#2D1A62')); // bout de guirlande au sol
+    CHAT_AMPOULES.forEach(([x, y, c, o]) => {
+      const t = (f + 28 - o) % 28, col = ['#FF4F6D', '#FFC46B', '#4FE3B0', '#4FE3FF'][c];
+      if (t >= 14) return g.rect(x, y, 2, 2, ['#8A2350', '#7F5A4E', '#1F6A66', '#2C5AA0'][c]); // éteinte
+      g.rect(x - 1, y - 2, 4, 6, col + '30'); g.rect(x - 2, y - 1, 6, 4, col + '30'); if (t && t < 13) g.rect(x - 1, y - 1, 4, 4, col + '70'); // halo, plus faible en s'allumant et en s'éteignant
+      g.rect(x, y, 2, 2, col); g.p(x, y, ['#FFB8C4', '#FFF7FE', '#D8FFF0', '#D9F7FF'][c]);
+    });
+    const s = Math.sin(f * Math.PI / 14) * 1.4, t = f % 28; // ressort puis étoile
+    ['..x..', '.xxx.', 'x....', '.xxx.', '....x', '.xxx.', 'x....', '.xx..'].forEach((r, j) => [...r].forEach((ch, i) => ch === 'x' && g.p(25 + i + Math.round(s * (7 - j) / 7), 8 + j, j % 2 ? '#8E5BB5' : '#C9A6E4')));
+    const x0 = 23 + Math.round(s);
+    ['....d....', '...dRd...', 'ddddRdddd', 'dRRRRRRRd', '.dRRRRRd.', '..dRRRd..', '.dRRdRRd.', '.dRd.dRd.', '.dd...dd.'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' &&
+      g.p(x0 + i, j, ch === 'd' ? '#A3205A' : Math.abs(i + j - (t - 3) * 2) < 2 ? '#FFB8C4' : '#FF4F6D'))); // un reflet la traverse
+    [[19, 3, 5], [35, 5, 19]].forEach(([x, y, o]) => { // étincelles à côté
+      const a = t - o; if (a < 0 || a > 4) return;
+      const r = 2 - Math.abs(a - 2); g.rect(x - r, y, 2 * r + 1, 1, '#FFD99A'); g.rect(x, y - r, 1, 2 * r + 1, '#FFD99A'); g.p(x, y, '#FFF7FE');
+    });
+  } },
   boiteMusique: { w: 11, h: 14, draw(g, f) { // quand un son d'ambiance joue, la danseuse tourne et des notes s'envolent
     g.spr('boiteMusique', 0, 0);
     if (!Object.values(S.vol).some(v => v > 0)) return;
@@ -2780,6 +2836,7 @@ const DECOR = {
   herisson:    { season: 'automne', name: 'Hérisson', icon: 'herisson', price: 80, html: sp('herisson', 'right:2%;bottom:16px') + sp('pomme', 'right:12.5%;bottom:10px') },
   gouter:      { spot: 'rebord', season: 'automne', name: 'Goûter d\'automne', icon: 'tarte', price: 70, html: sp('tasse', sillL(), 3, 'cup') + sp('tarte', sillR()) + sp('bougie', sillR(1), 2, 'lit') },
   noelGuir:    { season: 'hiver', name: 'Guirlande de Noël', icon: 'ampoule', price: 110, html: bunting('lights', LIGHTS.concat(LIGHTS, LIGHTS).map(c => `<b style="--c:${c}"></b>`)) },
+  chatNoel:    { spot: 'solG', season: 'hiver', name: 'Chat de Noël', icon: 'chatNoel', price: 180, html: spa('chatNoel', 'left:14%;bottom:34px', 1.5) }, // avant le sapin : les cadeaux passent devant lui
   sapin:       { season: 'hiver', name: 'Sapin et cadeaux', icon: 'sapin', price: 150, html: sp('sapin', 'left:1%;bottom:14px', 4) + sp('cadeau', 'left:16%;bottom:8px') + sp('cadeau2', 'left:4%;bottom:2px') },
   pereNoel:    { season: 'hiver', name: 'Père Noël', icon: 'pereNoel', price: 130, html: sp('pereNoel', 'right:2%;bottom:20px') },
   bonhomme:    { season: 'hiver', name: 'Bonhomme de neige', icon: 'bonhomme', price: 70, html: sp('bonhomme', 'right:13%;bottom:10px', 2) },

@@ -198,3 +198,7 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 - **Vague de lumière** : elle traverse la chambre au début du travail (magenta) et de la pause (cyan).
 - **Objet acheté** : il se pose dans la chambre au retour de la Boutique ; les objets du mur se balancent, les tapis se déroulent.
 - **Flamme de série** : elle s'allume sur le badge « Je suis là », en 4 tailles selon la série.
+
+## Chat de Noël
+
+- **Chat de Noël** (déco d'hiver au sol, 180 🪙) : un chat noir emmêlé dans une guirlande ; les ampoules clignotent chacune à leur rythme, l'étoile oscille sur son ressort, un reflet la traverse et des étincelles brillent à côté. D'après un réel de lyazgg.
