@@ -808,7 +808,7 @@ const talk = () => say('idle');
 const PXC = {
   k: '#2D1A62', K: '#150B31', u: '#4B1A72', v: '#8E5BB5', V: '#74449B', L: '#C9A6E4', l: '#E7CFF5', w: '#FFF7FE',
   p: '#FF8FE6', P: '#FF4FD8', r: '#FFB8EE', R: '#FF4F6D', c: '#8FF0FF', C: '#4FE3FF', b: '#BFF6FF',
-  y: '#FFD99A', o: '#FFC46B', O: '#E8943A', g: '#4FE3B0', G: '#22A783', h: '#B8F5E0', s: '#FFE3D3',
+  y: '#FFD99A', o: '#FFC46B', O: '#E8943A', m: '#B0776F', g: '#4FE3B0', G: '#22A783', h: '#B8F5E0', s: '#FFE3D3',
 };
 function cubeAt(x, y) { // cube casse-tête 16 × 16 vu en 3/4 : face (0 dessus, 1 devant, 2 droite), case (a, b), trait de grille, rangée du haut
   if (y >= 6 && x <= 9) { const r = y - 6; return { fi: 1, a: x / 3 | 0, b: r / 3 | 0, line: x % 3 === 0 || r % 3 === 0, top: r <= 3 }; }
@@ -875,6 +875,13 @@ const SPR = {
   sapin: ['.......y.......', '......yyy......', '.......y.......', '......kGk......', '.....kGgGk.....', '....kGGPGGk....', '...kGgGGGgGk...', '....kkGGGkk....', '....kGgGGGk....', '...kGGcGGgGk...', '..kGgGGGGoGGk..', '.kkkGGGGGgGkkk.', '...kGGGPGGGk...', '..kGGoGGgGcGk..', '.kGgGGGGGGGgGk.', 'kGGGcGGGPGGGgGk', 'kkkkkkkkkkkkkkk', '......kvk......', '......kvk......', '....kkkkkkk....', '....kLLLLLk....', '.....kkkkk.....'],
   cadeau: ['..kk.kk..', '.kPkkkPk.', 'kkkkkkkkk', 'kcccPccck', 'kcccPccck', 'kPPPPPPPk', 'kcccPccck', 'kcccPccck', 'kkkkkkkkk'],
   pereNoel: ['.....kkkk.....', '...kkRRRRk....', '..kRRRRRRRk.kk', '.kRRRRRRRRRkwk', 'kwwwwwwwwwwwkk', 'kwwwwwwwwwwwk.', '.ksssssssssk..', '.ksKssssKssk..', '.kssrsssrsskk.', 'kwwwwRRwwwwwk.', 'kwwwwwwwwwwwk.', '.kwwwwwwwwwk..', '..kwwwwwwwk...', '...kkkkkkk....'],
+  hibou: ['k.....P.....k', 'kk...PyP...kk', 'kvk.PPPPP.kvk', 'kvvkkkkkkkvvk', 'kvoooovoooovk', 'kvoKKovoKKovk', 'kvoKwovoKwovk', 'kvoooovoooovk', 'kvvvvvOvvvvvk', 'kvlllvOvlllvk', '.kvlllllllvk.', '..kkkkkkkkk..'],
+  lapinSV: ['..kk.....kk..', '.kwrk...krwk.', '.kwrk...krwk.', '.kwrk...krwk.', '.kwwkkkkkwwk.', 'kwwwwwwwwwwwk', 'kwwkwwwwwkwwk', 'kwwkwwwwwkwwk', 'krrwwwPwwwrrk', '.kwwwwwwwwwk.', '..kRRkRkRRk..', '..kRRRkRRRk..'],
+  renardFleurs: ['.k.........k.', 'kOk.......kOk', 'kOOkP.w.pkOOk', 'kOOGPGwGpGOOk', 'kOOOOOOOOOOOk', 'kOkkkOOOkkkOk', 'kOOOOOOOOOOOk', 'ksssOOOOOsssk', '.ksssskssssk.', '..ksskkkssk..', '...ksssssk...', '....kkkkk....'],
+  loutre: ['.kk.......kk.', 'kmmkkkkkkkmmk', 'kmmmmmmmmmmmk', 'kPPPPPPPPPPPk', 'kPKwKPPPKwKPk', 'kPKKKPmPKKKPk', 'kmPPPmmmPPPmk', 'kmsssskssssmk', 'kmssskkksssmk', '.kmsssssssmk.', '..kkkkkkkkk..', '.PPwwPPPwwPP.'],
+  ecureuil: ['.k...k..kkkk.', 'kOk.kOk.kOOOk', 'kOOkOOkkOOoOk', 'kOOOOOOkOoOOk', 'kOkOOkOkOoOk.', 'kOOOOOOkOoOk.', 'ksskkssk.kOk.', '.kssssk.kOOk.', 'PPyyPPyykOOk.', 'PPyyPPyykOk..', '.kPPOOOkOOk..', '.kyyOOOkkk...'],
+  chatCitrouille: ['......G......', '.kk..kGk..kk.', '.kvkoooookvk.', '.kvkOoooOkvk.', '.kkkkkkkkkkk.', '.kkoKkkkoKkk.', '.kkkkkpkkkkk.', 'kOkkkOOOkkkOk', 'kOyyyOyOyyyOk', 'kOOOOOOOOOOOk', 'kOyyOyyyOyyOk', '.kOyyyOyyyOk.', '..kkkkkkkkk..'],
+  panda: ['.kk.......kk.', 'kkkkkkkkkkkkk', 'kkkwwwwwwwkkk', '.kwwwwwwwwwk.', 'kwkkkwwwkkkwk', 'kwkwkwwwkwkwk', 'kwkkkwkwkkkwk', 'kwwwwwkwwwwwk', '.kwwwwwwwwwk.', '.ooookkkCCCC.', '.ooookwwCCCC.', '.oooowwwCCCC.'],
   chatNoel: ['......R......', '.....RRR.....', '.kk..RvR..kk.', '.kvk..v..kvk.', '.kvvkkkkkvvk.', '.kkkkkkkkkkk.', 'kkwykkkkkwykk', 'kkyykkkkkyykk', '.kkkkkpkkkkk.', '.kkkkkkkkkkk.', '..RGGoGGCGR..', '..kkkkkkkkk..'],
   bonhomme: ['...kkkk...', '..kKKKKk..', '..kKKKKk..', '.kkkkkkkk.', '..kwwwwk..', '.kwKwwKwk.', '.kwwoowwk.', '..kwwwwk..', '.kPPPPPPk.', 'kwwwPwwwwk', 'kwwwwKwwwk', 'kwwwwwwwwk', 'kwwwwKwwwk', '.kkkkkkkk.'],
   chaussette: ['kkkkk..', 'kwwwk..', 'kkkkk..', 'kRRRk..', 'kRwRk..', 'kRRRk..', 'kRRRRkk', 'kRwRRRk', 'kRRRRRk', '.kkkkk.'],
@@ -1249,6 +1256,98 @@ const CHAT_NOEL = (() => {
 const CHAT_AMPOULES = [[24, 36, 1, 3], [32, 34, 0, 8], [36, 37, 2, 18], [29, 38, 3, 20], [15, 41, 0, 12], [21, 42, 2, 26], [26, 43, 1, 9], [31, 41, 0, 5], [37, 42, 2, 13],
   [35, 47, 0, 7], [30, 49, 3, 11], [23, 51, 2, 4], [17, 51, 0, 24], [12, 33, 0, 25], [40, 34, 1, 10], [42, 43, 3, 18], [11, 46, 2, 27], [7, 52, 1, 12], [2, 56, 1, 21], [7, 56, 2, 26], [5, 60, 3, 16], [10, 62, 0, 22]];
 const CHAT_NUIT = { '#110927': '#8E5BB5', '#201246': '#2D1A62', '#2D1A62': '#4B1A72' }; // la nuit : liseré violet et pelage plus clair, sinon il se fond dans le sol
+// ---------- Animaux de saison (Chat de Noël et sa bande) ----------
+// Corps immobile, calculé une fois ; seul l'objet de saison s'anime. Une couche = [forme (x, y) => bool, [contour, ombre, base, reflet]] ou [x, y, grille de PXC].
+const ovale = (cx, cy, rx, ry, poils = 0) => (x, y) => ((x - cx) / (rx + [0, .9, -.3, 1.3, .2][y % 5] * poils)) ** 2 + ((y - cy) / ry) ** 2 < .97; // poils : bords en mèches
+const poly = (...pts) => (x, y) => pts.reduce((d, [x1, y1], i) => { const [x2, y2] = pts[(i + 1) % pts.length]; return y1 > y !== y2 > y && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 ? !d : d; }, false);
+const ou = (...f) => (x, y) => f.some(g => g(x, y)), sauf = (a, b) => (x, y) => a(x, y) && !b(x, y), et = (a, b) => (x, y) => a(x, y) && b(x, y);
+const miroir = (c, f) => (x, y) => f(x, y) || f(2 * c - x, y);
+const sculpte = (w, h, couches) => {
+  const px = new Map();
+  couches.forEach(([a, b, c]) => {
+    if (c) return c.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && px.set((b + j) * w + a + i, PXC[ch])));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a(x, y)) px.set(y * w + x, b[!(a(x - 1, y) && a(x + 1, y) && a(x, y - 1) && a(x, y + 1)) ? 0 : !(a(x + 2, y + 1) && a(x + 1, y + 3)) ? 1 : !(a(x - 2, y - 1) && a(x - 1, y - 2)) ? 3 : 2]);
+  });
+  return [...px].map(([k, c]) => [k % w, k / w | 0, c]);
+};
+const poseBete = (g, l, n, dy = 0) => l.forEach(([x, y, c]) => g.p(x, y + dy, n && CHAT_NUIT[c] || c)); // la nuit, seuls les pelages sombres changent
+const ombreSol = (g, cx, cy, rx) => { for (let x = cx - rx; x <= cx + rx; x++) for (let y = cy - 3; y <= cy + 3; y++) if (((x - cx) / rx) ** 2 + ((y - cy) / 3) ** 2 < .97) g.p(x, y, '#2D1A6250'); };
+const grille = (g, x, y, rows, map = {}) => rows.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(x + i, y + j, map[ch] || PXC[ch])));
+const eclat = (g, x, y, a, c = '#FFD99A') => { if (a < 0 || a > 4) return; const r = 2 - Math.abs(a - 2); g.rect(x - r, y, 2 * r + 1, 1, c); g.rect(x, y - r, 1, 2 * r + 1, c); g.p(x, y, '#FFF7FE'); }; // étincelle en croix, 5 images
+const CREME = ['#C9A6E4', '#E7CFF5', '#FBE9FF', '#FFF7FE'], NUIT_POIL = ['#110927', '#150B31', '#201246', '#2D1A62'];
+
+const HIBOU = sculpte(64, 72, (P => [
+  [miroir(32, poly([12, 14], [14, 36], [29, 25])), P], [ovale(32, 45, 19, 22), P],
+  [miroir(32, poly([15, 20], [17, 28], [23, 25])), ['#4B1A72', '#4B1A72', '#4B1A72', '#4B1A72']],
+  [ovale(32, 53, 12, 13), CREME],
+  [25, 47, ['.v...v...v.', 'v.v.v.v.v.v']], [27, 53, ['.v...v...', 'v.v.v.v..']], [28, 59, ['..v...v..', '.v.v.v.v.']],
+  [miroir(32, ovale(12, 49, 5, 14)), ['#4B1A72', '#4B1A72', '#74449B', '#8E5BB5']],
+  [miroir(32, ovale(23, 34, 9.5, 9.5)), CREME], [miroir(32, ovale(23, 34, 7, 7)), ['#E8943A', '#FFC46B', '#FFC46B', '#FFD99A']], [miroir(32, ovale(23, 34, 5, 5)), ['#150B31', '#150B31', '#150B31', '#150B31']],
+  [30, 37, ['.ooo.', '.ooO.', '.oOO.', '..O..']],
+  [miroir(32, ovale(25, 67, 4.5, 2.4)), ['#E8943A', '#E8943A', '#FFC46B', '#FFD99A']],
+  [23, 67, ['O..O', 'O..O']], [37, 67, ['O..O', 'O..O']],
+  [poly([32, 2], [23, 24], [42, 24]), ['#A3205A', '#A3205A', '#FF4FD8', '#FFB8EE']],
+]) (['#4B1A72', '#74449B', '#8E5BB5', '#C9A6E4']));
+const LAPIN = sculpte(68, 78, (P => [
+  [ovale(43, 65, 5, 5, .5), P], [ou(ovale(20, 20, 4.8, 15), ovale(35, 20, 4.8, 15)), P], [ou(ovale(20, 21, 2, 11), ovale(35, 21, 2, 11)), ['#FFB8EE', '#FF8FE6', '#FFB8EE', '#FFB8EE']],
+  [ovale(28, 61, 15.5, 13), P], [miroir(28, ovale(20, 72, 7, 3.6)), P], [ovale(28, 42, 15.5, 12.5), P], 
+  [18, 38, ['.kk..............kk.', 'kwwk............kwwk', 'kwKk............kwKk', 'kKKk............kKKk', '.kk..............kk.']],
+  [15, 45, ['rrr....................rrr', '.r......................r.']], [26, 43, ['PPPPP', '.PPP.', '..v..', 'v.v.v', '.v.v.']],
+  [miroir(28, ovale(22, 60, 3.4, 5)), P],
+])(['#B58AD1', '#E7CFF5', '#FFF7FE', '#FFFFFF']));
+const RENARD = sculpte(76, 58, ((P, B) => [
+  [ovale(44, 38, 28, 15.5, .6), P],
+  [ou(ovale(48, 48, 24, 7.5, .6), ovale(26, 50, 14, 6)), P], [et(ou(ovale(48, 48, 24, 7.5), ovale(26, 50, 14, 6)), (x, y) => x < 27 + y % 3 * 2), B],
+  [miroir(24, poly([9, 14], [8, 34], [22, 27])), P], [miroir(24, poly([11, 19], [11, 29], [18, 27])), ['#7A2350', '#7A2350', '#7A2350', '#7A2350']],
+  [ou(ovale(24, 34, 16, 10, .7), poly([9, 37], [40, 37], [25, 50])), P], [miroir(24, poly([8, 37], [19, 38], [23, 48], [17, 45])), B], [ovale(24, 43, 5, 5), B],
+  [13, 35, ['k....k', '.kkkk.']], [30, 35, ['k....k', '.kkkk.']], [22, 40, ['kkkkk', '.kkk.', '..k..']], [12, 39, ['rrr', '...']], [35, 39, ['rrr']],
+])(['#A8433F', '#D9703A', '#F2924A', '#FFC46B'], ['#FFD9C4', '#FFD9C4', '#FFF1E6', '#FFF7FE']));
+const LOUTRE_RAYURE = (x, y) => Math.floor((Math.atan2((y - 44) * 2, x - 36) + Math.PI) / Math.PI * 5) % 2; // rayures de la bouée
+const [LOUTRE_FOND, LOUTRE] = ((P, B) => {
+  const bouee = ovale(36, 45, 27, 12.5), trou = ovale(36, 40, 17, 5), rose = ['#A3205A', '#D93BB0', '#FF4FD8', '#FFB8EE'];
+  const anneau = f => [[f, rose], [et(f, (x, y) => LOUTRE_RAYURE(x, y) && f(x - 1, y) && f(x + 1, y) && f(x, y - 1) && f(x, y + 1)), ['#FFF7FE', '#E7CFF5', '#FFF7FE', '#FFFFFF']]];
+  return [sculpte(72, 66, [...anneau(sauf(bouee, trou))]), sculpte(72, 66, [
+    [poly([12, 40], [3, 30], [5, 25], [11, 29], [20, 41]), P], [ovale(36, 36, 12.5, 15), P], [ovale(36, 38, 8, 10), B],
+    ...anneau(et(sauf(bouee, trou), (x, y) => y > 41)),
+    [miroir(36, ovale(22.5, 12, 3.4, 3.4)), P], [ovale(36, 19.5, 15, 10.5), P], [ou(ovale(31, 25, 6.5, 5), ovale(41, 25, 6.5, 5)), B],
+    [34, 20, ['kkkkk', 'kkkkk', '.kkk.', '..k..', 'k.k.k', '.k.k.']], [27, 25, ['v............v', '..............', '.v..........v.']],
+    [ou(ovale(21, 41, 6, 3.6), ovale(54, 35, 3.6, 6), poly([44, 32], [52, 41], [57, 39], [46, 27])), P],
+    [miroir(36, ovale(28, 53, 4.6, 5)), P], [miroir(36, ovale(28, 53.5, 2, 2.4)), ['#FF8FE6', '#FF8FE6', '#FFB8EE', '#FFB8EE']],
+  ])];
+})(['#5E2F5C', '#8F5468', '#B0776F', '#D6A48C'], ['#D9A58F', '#FFD9C4', '#FFE9DB', '#FFF7FE']);
+const ECUREUIL = sculpte(68, 72, ((P, B) => [
+  [sauf(ou(ovale(48, 46, 12, 18, .8), ovale(51, 24, 13, 13, .8)), ovale(40, 29, 5, 6)), P], [ou(ovale(49, 45, 4, 12), ovale(52, 24, 5.5, 6.5)), ['#F2A45F', '#F2A45F', '#FFC46B', '#FFD99A']],
+  [ovale(27, 53, 14, 14.5, .5), P], [ovale(26, 55, 8, 10), B], [miroir(26, ovale(18, 66, 7, 3.4)), P],
+  [miroir(26, poly([15, 9], [13, 24], [22, 19])), P], [miroir(26, poly([16, 15], [15, 20], [18, 19])), ['#7A2350', '#7A2350', '#7A2350', '#7A2350']],
+  [ovale(26, 28, 14.5, 11, .4), P], [miroir(26, ovale(18, 33, 5.5, 4.5)), B], [ovale(26, 33, 6, 4), B],
+  [17, 25, ['.kk............kk.', 'kwwk..........kwwk', 'kwKk..........kwKk', 'kKKk..........kKKk', '.kk............kk.']], [24, 30, ['kkkk', '.kk.', 'k..k', '.kk.']], [13, 32, ['ppp']], [37, 32, ['ppp']],
+  [21, 47, ['.....kk....', '....kk.....', '..kkkkkkk..', '.kVvVvVvVk.', 'kVvVvVvVvVk', 'kkkkkkkkkkk', '.koyooooOk.', '.koyooooOk.', '.kooooooOk.', '..koooOOk..', '...koOOk...', '....kkk....']],
+  [ou(ovale(19, 57, 3.6, 3), ovale(33, 57, 3.6, 3)), P],
+])(['#8A3350', '#B85543', '#D97A4A', '#F2A45F'], ['#FFD9C4', '#FFD9C4', '#FFE9DB', '#FFF7FE']));
+const CITROUILLE = sculpte(66, 78, (P => [
+  [ou(ovale(12, 60, 11, 14), ovale(54, 60, 11, 14)), P], [ou(ovale(21, 60, 11, 15.5), ovale(45, 60, 11, 15.5)), P], [ovale(33, 60, 11, 16.5), ['#D9702F', ...P.slice(1)]],
+])(['#9C3F2E', '#D9702F', '#F2924A', '#FFC46B']));
+const LANTERNE_FACE = (() => { // découpe de la citrouille : deux yeux, un nez, un sourire à dents
+  const f = ou(miroir(33, poly([24, 51], [18, 59], [29, 59])), poly([33, 58], [30, 62], [37, 62]), sauf(sauf(ovale(33, 60, 18, 12), ovale(33, 57, 21, 8)), (x, y) => y < 67 && [23, 24, 25, 41, 42, 43].includes(x) || y > 68 && [28, 29, 37, 38].includes(x))), l = [];
+  for (let y = 48; y < 76; y++) for (let x = 10; x < 58; x++) if (f(x, y)) l.push([x, y]);
+  return l;
+})();
+const CHAT_CITROUILLE = (() => {
+  const l = CHAT_NOEL.filter(([x, y]) => y < 36 && x < 43).map(([x, y, c]) => [x + 6, y + 11, c]);
+  return [...l, ...sculpte(66, 78, [[miroir(33, ovale(23, 48, 5, 3.6)), NUIT_POIL], [20, 49, ['.K.K.K..............K.K.K.']], [ovale(33, 24, 9, 4.4), ['#9C3F2E', '#D9702F', '#F2924A', '#FFC46B']], [28, 21, ['O...O....O', 'O...O....O', '.O...O..O.']], [33, 14, ['.GGg', '.GG.', 'GGG.', '.GG.', '.GGG', 'GGGG']]])];
+})();
+const PANDA = sculpte(76, 76, ((N, B) => [
+  [miroir(38, ovale(24, 20, 5.6, 5.6)), N], [ovale(38, 58, 20, 14), N], [ovale(38, 33, 17.5, 14, .3), B],
+  [ovale(30, 33, 5, 5.5), N], [ovale(46, 33, 5, 5.5), N], [28, 31, ['www', 'wKK', '.KK']], [45, 31, ['www', 'wKK', '.KK']],
+  [36, 37, ['kkkkk', '.kkk.', '..k..', 'k.k.k', '.k.k.']], [22, 39, ['ppp']], [51, 39, ['ppp']],
+])(NUIT_POIL, ['#B58AD1', '#E7CFF5', '#FFF7FE', '#FFFFFF']));
+// feuilles : coins, couleur ; du fond vers le devant
+const PANDA_TAS = sculpte(76, 76, [
+  [[6, 58], [36, 50], [40, 66], [8, 72], 0], [[70, 57], [42, 49], [36, 66], [69, 73], 0], [[15, 53], [38, 58], [34, 74], [9, 70], 1], [[62, 54], [40, 58], [42, 74], [68, 70], 2], [[26, 56], [51, 54], [53, 73], [25, 74], 0],
+].flatMap(([a, b, c, d, k]) => [[poly(a, b, c, d), [['#8E5BB5', '#E7CFF5', '#FFF7FE', '#FFF7FE'], ['#8E5BB5', '#F4B5E8', '#FFD9F5', '#FFE9FA'], ['#3A8FB8', '#BFF6FF', '#D9F7FF', '#EFFDFF']][k]]]).concat([
+  [29, 59, ['PPPPPPPPP....', '.............', 'LLLLLLLLLLLLLLLLLL', '..', 'LLLLLLLLLLLLLLL', '..', 'LLLLLLLLLLLLLLLLL', '..', 'LLLLLLLLL..CCCC']], [12, 60, ['LLLLLLLL', '..', 'LLLLLLLLL', '..', 'LLLLLLL']], [56, 61, ['VVVVVVV', '..', 'VVVVVVVV', '..', 'VVVVV']],
+  [miroir(38, ovale(20, 54, 6, 4)), NUIT_POIL],
+]));
 const CHAT = { // vue Marché aux épices : tourné vers la droite ; k pelage, e œil, t queue
   a: ['t.......k.k', '.t......kek', '..kkkkkkkkk', '..kkkkkkk..', '..k.k..k.k.'],
   b: ['t.......k.k', '.t......kek', '..kkkkkkkkk', '..kkkkkkk..', '...k....k..'],
@@ -2761,6 +2860,108 @@ const PXANIM = {
       g.p(x, y, '#2D1A62'); g.p(x - 1, y - (wing ? 1 : 0), c); g.p(x + 1, y - (wing ? 1 : 0), c);
     });
   } },
+  hibou: { w: 64, h: 72, draw(g, f, n) { // des feux d'artifice se reflètent dans ses yeux, une lumière court le long des serpentins, des confettis tombent
+    ombreSol(g, 32, 67, 25); poseBete(g, HIBOU, n);
+    for (let y = 5; y < 24; y++) for (let x = 24; x < 41; x++) if ((x + y) % 7 < 2 && Math.abs(x - 32) < (y - 4) * .42 - .5) g.p(x, y, '#FFD99A'); // rayures du chapeau
+    g.ell(32.5, 3, 2.6, '#FFC46B'); g.p(31, 2, '#FFF7FE');
+    [[23, 0], [41, 14]].forEach(([cx, o]) => { // un feu d'artifice par œil : la fusée monte puis s'ouvre
+      const t = (f + o) % 28, c = ['#FF4FD8', '#4FE3FF', '#FFC46B'][((f + o) / 28 | 0) % 3];
+      if (t < 5) g.p(cx, 38 - t, c);
+      else if (t < 16) for (let a = 0; a < 8; a++) { const r = Math.min(3.9, (t - 4) * .8); if (t < 11 || (a + t) % 2) g.p(Math.round(cx + Math.cos(a * Math.PI / 4) * r), Math.round(34 + Math.sin(a * Math.PI / 4) * r), t < 7 ? '#FFF7FE' : c); }
+      g.rect(cx - 3, 31, 2, 2, '#FFF7FE');
+    });
+    [[x => 47 + Math.sin(x * .28) * 2.2, 10, 54, '#FF4FD8', '#A3205A', 0], [x => 57 + Math.sin(x * .25 + 2) * 2.4, 11, 53, '#4FE3FF', '#2C7AA8', 9]].forEach(([y, a, b, c, s, o]) => {
+      for (let x = a; x <= b; x++) { const lum = Math.abs(x - a - (f * 2 + o * 4) % 70) < 3; g.p(x, y(x), lum ? '#FFF7FE' : x % 6 < 3 ? c : mixHex(c, '#FFF7FE', .35)); g.p(x, y(x) + 1, c); g.p(x, y(x) + 2, s); }
+    });
+    [[55, 47, '#FF4FD8', '#A3205A', 0], [6, 57, '#4FE3FF', '#2C7AA8', 5]].forEach(([x, y, c, s, o]) => { for (let j = 0; j < 14; j++) { const dx = Math.round(Math.sin(j * .9 + Math.sin(f * .22 + o) * .8) * 2.4); g.rect(x + dx, y + j * .9, 2, 1, Math.cos(j * .9) > 0 ? c : s); } }); // bouts qui tirebouchonnent
+    for (let i = 0; i < 9; i++) { const t = (f * .7 + i * 8.3) % 72, x = (i * 23 + 5) % 62 + Math.round(Math.sin(f * .25 + i) * 1.5); if (t < 66) g.rect(x, t, (f + i) % 4 < 2 ? 2 : 1, (f + i) % 4 < 2 ? 1 : 2, ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'][i % 4]); }
+  } },
+  lapinSV: { w: 68, h: 78, draw(g, f, n) { // le ballon flotte au bout de son oreille, les cœurs du ruban s'allument l'un après l'autre
+    ombreSol(g, 29, 74, 22);
+    const bx = 53 + Math.round(Math.sin(f * Math.PI / 28) * 2), by = 9 + Math.round(Math.sin(f * Math.PI / 14) * 1.5);
+    for (let i = 0; i <= 20; i++) g.p(Math.round(36 + (bx - 36) * i / 20 + Math.sin(i / 20 * Math.PI) * 3), Math.round(29 + (by + 8 - 29) * i / 20), n ? '#C9A6E4' : '#8E5BB5');
+    poseBete(g, LAPIN, n);
+    ['..ddd...ddd..', '.dRRRd.dRRRd.', 'dRRRRRdRRRRRd', 'dRRRRRRRRRRRd', 'dRRRRRRRRRRRd', 'dRRRRRRRRRRRd', '.dRRRRRRRRRd.', '..dRRRRRRRd..', '...dRRRRRd...', '....dRRRd....', '.....dRd.....', '......d......', '.....ddd.....'].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' &&
+      g.p(bx - 6 + i, by - 6 + j, ch === 'd' ? '#A3205A' : i < 5 && j > 1 && j < 4 && i > 1 ? '#FFB8C4' : i + j > 14 ? '#D9305E' : '#FF4F6D')));
+    g.rect(31, 27, 9, 2, '#FF4F6D'); g.rect(38, 29, 2, 1, '#A3205A'); // le nœud sur l'oreille
+    const R = '#FF4F6D', S = '#A3205A';
+    [[x => 60 + (x - 28) ** 2 * -.012 + 3, 13, 43], [x => 68 + (x - 28) ** 2 * -.014 + 1, 14, 42]].forEach(([y, a, b]) => { for (let x = a; x <= b; x++) { g.p(x, y(x), R); g.p(x, y(x) + 1, S); } });
+    for (let x = 0; x < 15; x++) { const y = 71 + Math.round(Math.sin(x * .6) * 1.6); g.p(x, y, R); g.p(x, y + 1, S); }
+    grille(g, 19, 51, ['.ddd.......ddd.', 'dRRRdd...ddRRRd', 'dRrRRRdddRRRrRd', 'dRRRRRdRdRRRRRd', 'dRRRRdddddRRRRd', '.dddd.dRd.dddd.', '.....dRdRd.....', '....dRd.dRd....'], { d: S, R, r: '#FFB8C4' });
+    [[1, 68], [8, 71], [16, 62], [24, 66], [33, 65], [40, 61], [38, 70], [28, 71], [17, 70]].forEach(([x, y], i) => { // cœurs : un seul grandit à la fois, les précédents pâlissent
+      const t = (f - i * 4 + 72) % 36, on = t < 14, c = on ? '#FF4FD8' : '#C2306E';
+      if (on) { g.rect(x - 2, y - 1, 7, 5, '#FF4FD8' + (t < 6 ? '30' : '18')); g.rect(x - 1, y - 2, 5, 7, '#FF4FD8' + (t < 6 ? '30' : '18')); }
+      g.p(x, y, c); g.p(x + 2, y, c); g.rect(x, y + 1, 3, 1, c); g.p(x + 1, y + 2, c); if (on) g.p(x, y, '#FFE0F5');
+    });
+    eclat(g, 62, 26, f % 36 - 6, '#FFB8EE'); eclat(g, 8, 34, f % 36 - 24, '#FFB8EE');
+  } },
+  renardFleurs: { w: 76, h: 58, draw(g, f, n) { // les fleurs s'ouvrent et se ferment à tour de rôle, un papillon vient se poser sur le museau
+    ombreSol(g, 42, 54, 32); poseBete(g, RENARD, n);
+    for (let x = 9; x < 40; x++) { const y = 27 - Math.round(Math.sin((x - 9) / 30 * Math.PI) * 3.5); g.p(x, y, '#22A783'); g.p(x, y + 1, '#1F6A66'); if (x % 4 === 1) g.p(x, y - 1, '#4FE3B0'); }
+    [[10, 27, '#FF8FE6'], [17, 24, '#FFF7FE'], [24, 23, '#FF4FD8'], [31, 24, '#C9A6E4'], [38, 27, '#FFB8EE']].forEach(([x, y, c], i) => {
+      const o = Math.round(1.6 + Math.sin(f * Math.PI / 24 - i * 1.25) * 1.7), s = mixHex(c, '#7A2380', .35); // 0 bouton … 3 grande ouverte
+      if (o < 1) { g.rect(x - 1, y - 1, 2, 3, s); g.p(x - 1, y - 1, c); return; }
+      g.rect(x - 1, y - 1 - (o > 1), 3, 3 + 2 * (o > 1), c); g.rect(x - 1 - (o > 1), y - 1, 3 + 2 * (o > 1), 3, c);
+      if (o > 2) { g.rect(x - 1, y - 3, 2, 1, c); g.rect(x - 3, y, 1, 2, c); g.rect(x + 3, y - 1, 1, 2, c); g.rect(x, y + 3, 2, 1, s); }
+      g.p(x + 1, y + 1, s); g.rect(x, y, 1 + (o > 1), 1 + (o > 1), '#FFC46B');
+    });
+    const t = f % 120, k = t < 40 ? 1 - t / 40 : t < 84 ? 0 : (t - 84) / 36, dr = t < 60 ? 1 : -1; // arrive par la droite, se pose, repart par la gauche
+    const px = Math.round(24 + k * (dr > 0 ? 50 : -30) + Math.sin(t * .5) * k * 3), py = Math.round(36 - k * 30 + Math.sin(t * .8) * k * 5), ouv = k ? t % 2 : t % 16 < 9;
+    const A = '#4FE3FF', D = '#2C7AA8';
+    grille(g, px - 3, py - 1, ouv ? ['AA...AA', 'AbAkAbA', '.AAkAA.', '.DA.AD.'] : ['..A.A..', '..AkA..', '..AkA..', '..D.D..'], { A, D, b: '#D9F7FF', k: '#2D1A62' });
+  } },
+  loutre: { w: 72, h: 66, draw(g, f, n) { // la bouée monte et descend sur l'eau, un reflet traverse les lunettes, la boisson fait des bulles
+    const dy = Math.round(Math.sin(f * Math.PI / 16) * 1.2), e = n ? ['#2C5AA0', '#2C7AA8', '#4FE3FF'] : ['#4FE3FF', '#8FF0FF', '#FFF7FE'];
+    for (let y = 42; y < 66; y++) for (let x = 0; x < 72; x++) { const d = ((x - 35.5) / 35.5) ** 2 + ((y - 54) / 11) ** 2; if (d <= 1) g.p(x, y, d > .88 ? e[1] : (x + Math.round(Math.sin(y * 1.3 + f * .15) * 4) + y * 7) % 19 < 4 && y % 3 === 0 ? e[2] : d < .62 && d > .56 + Math.sin(f * .2) * .03 ? e[1] : e[0]); }
+    for (let x = 10; x < 63; x++) { const y = Math.round(55 + Math.sqrt(Math.max(0, 1 - ((x - 36) / 27) ** 2)) * 5); g.rect(x, y, 1, 2, '#2D1A6245'); }
+    poseBete(g, LOUTRE_FOND, n, dy);
+    for (let y = 35; y < 45; y++) for (let x = 19; x < 54; x++) if (((x - 36) / 17) ** 2 + ((y - 40) / 5) ** 2 < 1) g.p(x, y + dy, e[0]);
+    grille(g, 52, 18 + dy, ['kkkkkkkkkkk', 'kPPPPPPPPPk', '.kPPPPPPPk.', '..kPPoPPk..', '...koook...', '....kok....', '.....k.....', '.....k.....', '.....k.....', '.....k.....', '.....k.....', '...kkkkk...'], n ? { k: '#C9A6E4' } : {});
+    g.line(58, 19 + dy, 62, 9 + dy, '#FFF7FE'); g.line(62, 9 + dy, 66, 8 + dy, '#FF4F6D'); g.p(60, 14 + dy, '#FF4F6D'); g.p(59, 17 + dy, '#FF4F6D'); // la paille
+    grille(g, 50, 14 + dy, ['.OOO.', 'OyyyO', 'OywyO', 'OyyyO', '.OOO.']);
+    [[55, 0], [57, 7], [60, 13]].forEach(([x, o]) => { const t = (f + o) % 20; if (t < 5) g.p(x, 22 - t + dy, '#FFE0F5'); else if (t < 14) { const y = 16 - (t - 5) + dy; g.rect(x, y, t > 9 ? 2 : 1, t > 9 ? 2 : 1, n ? '#FFB8EE' : '#FF8FE6'); if (t > 9) g.p(x, y, '#FFF7FE'); } });
+    poseBete(g, LOUTRE, n, dy);
+    grille(g, 24, 14 + dy, ['PPPPPPPPPPPPPPPPPPPPPPPP', 'PKKKKKKKKKPPPPKKKKKKKKKP', 'PKKKKKKKKKP..PKKKKKKKKKP', '.PKKKKKKKP....PKKKKKKKP.', '..PPPPPPP......PPPPPPP..']);
+    const t = f % 40 - 6; for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) [t * 1.6 - j + i].forEach(x => { x = Math.round(x); if (x > 1 && x < 22 && !(x > 9 && x < 14)) g.p(24 + x, 15 + j + dy, i ? '#FFB8EE' : '#FFF7FE'); });
+    g.rect(27, 15 + dy, 2, 1, '#8E5BB5'); g.rect(39, 15 + dy, 2, 1, '#8E5BB5');
+  } },
+  ecureuil: { w: 68, h: 72, draw(g, f, n) { // des feuilles tombent ; l'une d'elles se pose un moment sur sa tête, un bout d'écharpe flotte
+    ombreSol(g, 34, 67, 27); poseBete(g, ECUREUIL, n);
+    const M = '#FF4FD8', S = '#A3205A', V = '#8E5BB5', W = '#5A2F86';
+    for (let y = 37; y < 47; y++) for (let x = 9; x < 44; x++) { const d = ((x - 26) / (y < 42 ? 14.5 : 16)) ** 2 + ((y - 41.5) / 4.8) ** 2; if (d <= 1) { const b = (x + (y > 41 ? 3 : 0) + y) % 9 < 4; g.p(x, y, d > .8 || y === 42 ? S : b ? '#FFD99A' : y > 43 ? '#D93BB0' : M); } }
+    for (let j = 0; j < 17; j++) { const dx = Math.round(Math.sin(f * .3 - j * .3) * j * .09 - j * .15); for (let i = 0; i < 7; i++) g.p(11 + i + dx, 45 + j, i % 6 === 0 ? S : j > 14 ? (i % 2 ? M : null) : j % 6 < 2 ? '#FFD99A' : i > 4 ? '#D93BB0' : M); }
+    const feuille = (x, y, c, s, k) => grille(g, x, y, [['..a..', 'aaaaa', '.aba.', '..b..', '...b.'], ['.a.a.', '.aaa.', 'aabaa', '..b..', '.b...']][k], { a: c, b: s });
+    [[58, 0, '#FFC46B', '#E8943A'], [4, 30, '#FF4F6D', '#A3205A'], [38, 47, '#E8943A', '#9C3F2E']].forEach(([x, o, c, s]) => { const t = (f + o) % 64; if (t < 60) feuille(x + Math.round(Math.sin(t * .2) * 4), t - 4, c, s, t >> 3 & 1); else feuille(x + Math.round(Math.sin(12) * 4), 62, c, s, 0); });
+    const t = f % 96; // la feuille du dessus de la tête : tombe, reste posée, puis glisse
+    if (t < 20) feuille(24 + Math.round(Math.sin((20 - t) * .3) * 6), t * .75 - 3, '#FFC46B', '#E8943A', t >> 2 & 1);
+    else if (t < 72) feuille(24, 13 + (t === 20), '#FFC46B', '#E8943A', 0);
+    else feuille(24 - (t - 72) * 1.1, 13 + (t - 72) ** 2 * .1, '#FFC46B', '#E8943A', t >> 2 & 1);
+  } },
+  chatCitrouille: { w: 66, h: 78, draw(g, f, n) { // la bougie vacille dans la citrouille, ses yeux brillent, une chauve-souris pend à son fil
+    ombreSol(g, 33, 73, 31); poseBete(g, CITROUILLE, 0);
+    const v = [3, 2, 3, 1, 2, 3, 2, 2, 3, 1, 3, 2][f % 12], c = ['', '#E8943A', '#FFC46B', '#FFD99A'][v];
+    LANTERNE_FACE.forEach(([x, y]) => g.rect(x - 1, y - 1, 3, 3, '#9C3F2E'));
+    if (n) g.halo(33, 62, 13 + v, '#FFC46B20');
+    LANTERNE_FACE.forEach(([x, y]) => { const d = Math.hypot(x - 33 - (f % 5 === 0), (y - 70) * 1.2); g.p(x, y, d < 2 + v ? '#FFF7FE' : d < 9 + v * 2 ? '#FFD99A' : c); }); // plus clair près de la flamme
+    poseBete(g, CHAT_CITROUILLE, n);
+    const k = Math.max(0, Math.sin(f * Math.PI / 20)); // les yeux s'allument doucement
+    [28, 38].forEach(x => { if (f % 56 > 53) { g.rect(x - 2, 33, 5, 5, n ? '#2D1A62' : '#201246'); g.rect(x - 2, 35, 5, 1, '#FFC46B'); } else if (n || k > .3) { g.rect(x - 3, 32, 7, 7, '#FFC46B' + (k > .7 ? '48' : '28')); g.rect(x - 4, 33, 9, 5, '#FFC46B' + (k > .7 ? '30' : '18')); grille(g, x - 2, 33, ['.OoO.', 'OwKKO', 'oKKKo', 'yKKoy', '.yyy.']); } });
+    const by = 9 + Math.round(Math.sin(f * Math.PI / 20) * 4), a = f % 40 > 27 && f % 2, bx = 56; // la chauve-souris bat des ailes de temps en temps
+    g.rect(bx, 0, 1, by, n ? '#C9A6E4' : '#8E5BB5');
+    grille(g, bx - 8, by, a ? ['......K...K......', '......KKKKK......', '......KoKoK......', '.uuuuuKKKKKuuuuu.', 'uuuuuuKwKwKuuuuuu', 'u.u.u..KKK..u.u.u', '........K........'] : ['......K...K......', '......KKKKK......', 'uu...uKoKoKu...uu', 'uuuuuuKKKKKuuuuuu', '.uuuuuKwKwKuuuuu.', '..u.u.uKKKu.u.u..', '........K........'], n ? { K: '#4B1A72', u: '#8E5BB5' } : {});
+  } },
+  panda: { w: 76, h: 76, draw(g, f, n) { // une ampoule s'allume au-dessus de lui, les post-it se soulèvent chacun leur tour
+    ombreSol(g, 38, 72, 36); poseBete(g, PANDA, n); poseBete(g, PANDA_TAS, n);
+    ['#FFD99A', '#FFC46B', '#E8943A'].forEach((c, i) => g.line(61, 13 + i, 48, 20 + i, c)); g.rect(61, 12, 3, 4, '#FF8FE6'); g.rect(46, 21, 2, 2, '#FFE3D3'); g.p(45, 23, '#2D1A62'); g.p(46, 22, '#2D1A62'); // crayon sur l'oreille
+    [[30, 20, '#FFC46B', '#E8943A', 0], [4, 51, '#FF8FE6', '#D93BB0', 14], [62, 48, '#8FF0FF', '#4FB8E0', 28], [46, 62, '#FFD99A', '#E8943A', 42], [16, 64, '#B8F5E0', '#22A783', 50]].forEach(([x, y, c, s, o]) => {
+      const t = (f + o) % 56, l = t < 12 ? [1, 2, 3, 4, 3, 2, 3, 4, 3, 2, 1, 0][t] : 0; // l = de combien le bas se soulève
+      g.rect(x, y, 9, 9 - l, c); g.rect(x, y, 9, 1, s); g.rect(x + 2, y + 2, 5, 1, '#2D1A6290'); if (l < 3) g.rect(x + 2, y + 4, 4, 1, '#2D1A6290');
+      if (l) { g.rect(x + 1, y + 9 - l, 9, 1, mixHex(c, '#FFF7FE', .6)); g.rect(x + 1, y + 10 - l, 8, l, '#2D1A6240'); } else g.p(x + 8, y + 8, s);
+    });
+    const t = f % 56, on = t > 16 && t < 50 && t !== 18 && t !== 20, x = 38; // l'ampoule : elle hésite, puis reste allumée
+    if (on) { g.halo(x, 6, 9, '#FFC46B38'); [[-9, 6], [9, 6], [-7, 0], [7, 0]].forEach(([dx, y]) => (t >> 2) % 2 && g.rect(x + dx - 1, y, 2, 1, n ? '#FFD99A' : '#E8943A')); }
+    grille(g, x - 4, 0, ['..kkkkk..', '.kaaaaak.', 'kawaaaaak', 'kawaraaak', 'kaararaak', '.karaark.', '..karak..', '..kvvvk..', '..kvvvk..', '...kkk...'], { a: on ? '#FFD99A' : n ? '#4B1A72' : '#E7CFF5', r: on ? '#E8943A' : '#8E5BB5', k: n ? '#8E5BB5' : '#2D1A62' });
+  } },
   petales: { w: 96, h: 48, fill: true, draw(g, f, n) { // pétales de cerisier qui tombent en tournoyant
     for (let i = 0; i < 9; i++) { const y = (f * .5 + i * 11) % 50 - 2, x = (i * 23 + 7) % 96 + Math.round(Math.sin(f * .2 + i) * 3);
       g.p(x, y, n ? '#FF8FE6' : '#FF4FD8'); if ((f + i) % 3) g.p(x + 1, y, n ? '#F4B5E8' : '#FFB8EE'); }
@@ -2821,16 +3022,19 @@ const DECOR = {
   planetes:    { spot: 'plafond', name: 'Mobile planètes', icon: 'planetes', price: 160, html: `<span class="d hang">${pxa('planetes')}</span>` }, // à la place de la plante suspendue, loin du minuteur
   disco:       { spot: 'plafond', name: 'Boule disco', icon: 'disco', price: 180, html: `<span class="d hang">${pxa('disco')}</span>` },
   fleursGuir:  { season: 'printemps', name: 'Guirlande de fleurs', icon: 'fleur', price: 90, html: bunting('', [0, 1, 0, 2, 0, 1, 0, 2].map(i => [pix('fleur'), pix('fleur', 3, 'pw'), pix('tulipeMini')][i])) },
+  renardFleurs: { spot: 'solG', season: 'printemps', name: 'Renard aux fleurs', icon: 'renardFleurs', price: 180, html: spa('renardFleurs', 'left:8%;bottom:34px', 1.5) },
   tulipes:     { season: 'printemps', name: 'Grande tulipe', icon: 'tulipe', price: 80, html: sp('tulipe', 'left:2%;bottom:20px') + sp('pousse', 'left:10%;bottom:10px') },
   poussin:     { season: 'printemps', name: 'Poussin et panier', icon: 'poussin', price: 70, html: sp('poussin', 'right:3%;bottom:20px') + sp('panier', 'right:12%;bottom:12px', 2) },
   the:         { spot: 'rebord', season: 'printemps', name: 'Thé et fraise', icon: 'theiere', price: 60, html: sp('theiere', sillL()) + sp('fraise', sillR()) },
   papillon:    { season: 'printemps', name: 'Papillon', icon: 'papillon', price: 50, html: sp('papillon', 'left:30%;top:13%', 3, 'flutter') },
   fanions:     { season: 'ete', name: 'Fanions', icon: 'fanion', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => pix('fanion', 2, 'P' + 'PCog'[i % 4]))) },
+  loutre:      { spot: 'solG', season: 'ete', name: 'Loutre en bouée', icon: 'loutre', price: 180, html: spa('loutre', 'left:10%;bottom:34px', 1.4) },
   palmier:     { season: 'ete', name: 'Palmier', icon: 'palmier', price: 120, html: sp('palmier', 'left:1%;bottom:12px') + sp('ballon', 'left:15%;bottom:8px') },
   bouee:       { season: 'ete', name: 'Bouée', icon: 'bouee', price: 60, html: sp('bouee', 'right:6%;top:46%') },
   plage:       { season: 'ete', name: 'Coquillage et tongs', icon: 'coquillage', price: 50, html: sp('coquillage', 'right:3%;bottom:16px') + sp('tong', 'right:12%;bottom:10px', 2) },
   cocktail:    { spot: 'rebord', season: 'ete', name: 'Cocktail et pastèque', icon: 'cocktail', price: 60, html: sp('cocktail', sillL()) + sp('pasteque', sillR()) },
   feuillesGuir:{ season: 'automne', name: 'Guirlande de feuilles', icon: 'erable', price: 90, html: bunting('', Array.from({ length: 8 }, (_, i) => i % 2 ? pix('feuille') : pix('erable'))) },
+  ecureuil:    { spot: 'solG', season: 'automne', name: 'Écureuil à écharpe', icon: 'ecureuil', price: 180, html: spa('ecureuil', 'left:11%;bottom:34px', 1.4) },
   citrouilles: { season: 'automne', name: 'Citrouilles', icon: 'citrouille', price: 100, html: sp('citrouille', 'left:1%;bottom:12px', 4) + sp('citrouille', 'left:12.5%;bottom:8px') + sp('champignon', 'left:20%;bottom:10px', 2) },
   herisson:    { season: 'automne', name: 'Hérisson', icon: 'herisson', price: 80, html: sp('herisson', 'right:2%;bottom:16px') + sp('pomme', 'right:12.5%;bottom:10px') },
   gouter:      { spot: 'rebord', season: 'automne', name: 'Goûter d\'automne', icon: 'tarte', price: 70, html: sp('tasse', sillL(), 3, 'cup') + sp('tarte', sillR()) + sp('bougie', sillR(1), 2, 'lit') },
@@ -2841,6 +3045,7 @@ const DECOR = {
   bonhomme:    { season: 'hiver', name: 'Bonhomme de neige', icon: 'bonhomme', price: 70, html: sp('bonhomme', 'right:13%;bottom:10px', 2) },
   chaussettes: { season: 'hiver', name: 'Chaussettes et cloche', icon: 'chaussette', price: 60, html: sp('chaussette', 'right:20.5%;top:5%', 2) + sp('chaussette', 'right:17.5%;top:6%', 2, '', 'Rc') + sp('cloche', 'right:7%;top:46%') },
   coeursGuir:  { season: 'valentin', name: 'Guirlande de cœurs', icon: 'coeurMini', price: 90, html: bunting('', Array.from({ length: 10 }, (_, i) => pix('coeurMini', 3, ['', 'Pp', 'PR'][i % 3]))) },
+  lapinSV:     { spot: 'solG', season: 'valentin', name: 'Lapin de la Saint-Valentin', icon: 'lapinSV', price: 180, html: spa('lapinSV', 'left:12%;bottom:34px', 1.3) },
   ballons:     { season: 'valentin', name: 'Ballons cœur', icon: 'ballonCoeur', price: 100, html: sp('ballonCoeur', 'left:2%;bottom:14px') + sp('ballonCoeur', 'left:12%;bottom:8px', 3, '', 'Pp') },
   roses:       { season: 'valentin', name: 'Roses et chocolats', icon: 'roses', price: 120, html: sp('roses', 'right:2%;bottom:18px') + sp('boiteCoeur', 'right:11.5%;bottom:10px', 2) },
   lettre:      { season: 'valentin', name: "Lettre d'amour", icon: 'lettre', price: 60, html: sp('lettre', 'right:6%;top:46%') },
@@ -2857,6 +3062,7 @@ const DECOR = {
   planteSerie: { spot: 'solD', name: 'Plante de série', icon: 'planteSerie', price: 120, html: spa('planteSerie', 'right:18.5%;bottom:26px') },
   aquariumSol: { spot: 'solG', name: 'Aquarium des éclosions', icon: 'aquariumSol', price: 240, html: spa('aquariumSol', 'left:21%;bottom:18px', 2.5, 'lit fish') },
   toiles:      { season: 'halloween', name: "Toiles d'araignée", icon: 'toile', price: 90, html: bunting('', Array.from({ length: 9 }, (_, i) => pix(i === 2 || i === 6 ? 'araignee' : 'toile'))) },
+  chatCitrouille: { spot: 'solG', season: 'halloween', name: 'Chat d\'Halloween', icon: 'chatCitrouille', price: 180, html: spa('chatCitrouille', 'left:12%;bottom:34px', 1.3) },
   chaudron:    { season: 'halloween', name: 'Chaudron', icon: 'chaudron', price: 120, html: spa('chaudron', 'right:3%;bottom:16px') + sp('citrouille', 'right:13%;bottom:10px', 2) },
   bocalPieces: { spot: 'bureau', name: 'Bocal à pièces', icon: 'bocalPieces', price: 110, html: desk(pxa('bocalPieces')) },
   trophees:    { spot: 'murG', name: 'Étagère à trophées', icon: 'trophees', price: 160, html: spa('trophees', 'left:4%;top:14%') },
@@ -2864,7 +3070,9 @@ const DECOR = {
   bougie:      { spot: 'rebord', name: 'Bougie du pomodoro', icon: 'bougie', price: 90, html: spa('bougie', sillL(), 3, 'lit') },
   etoilesGuir: { season: 'nouvelAn', name: "Guirlande d'étoiles", icon: 'etoileFete', price: 90, html: garland('etoileFete', 3, ['', 'oP', 'oC']) },
   feuxArtifice:{ season: 'nouvelAn', name: "Feux d'artifice", icon: 'feuArtifice', price: 150, html: `<span class="sd" style="left:var(--winL);right:var(--winL);top:24%;height:35%">${pxa('feuxArtifice')}</span>` },
+  hibou:       { spot: 'solG', season: 'nouvelAn', name: 'Hibou du Nouvel An', icon: 'hibou', price: 180, html: spa('hibou', 'left:12%;bottom:34px', 1.4) },
   chapeauFete: { season: 'nouvelAn', name: 'Chapeau de fête', icon: 'chapeauFete', price: 60, html: sp('chapeauFete', 'right:3%;bottom:16px') },
+  panda:       { spot: 'solG', season: 'examens', name: 'Panda des examens', icon: 'panda', price: 180, html: spa('panda', 'left:10%;bottom:34px', 1.3) },
   pileLivres:  { season: 'examens', name: 'Pile de livres', icon: 'pileLivres', price: 80, html: sp('pileLivres', 'left:2%;bottom:14px', 4) },
   cafeFumant:  { spot: 'rebord', season: 'examens', name: 'Café fumant', icon: 'tasse', price: 60, html: spa('tasseFumante', sillL()) },
   tableauRevision: { season: 'examens', name: 'Tableau de révision', icon: 'tableauRevision', price: 90, html: sp('tableauRevision', 'right:6%;top:46%') },

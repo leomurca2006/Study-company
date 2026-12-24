@@ -206,3 +206,15 @@ Tout est dans la vitrine. Le lot 1 est déjà sur GitHub ; les suivants sont des
 ## Calendrier de l'Avent
 
 - Les cases des jours passés s'ouvrent même sans avoir révisé ces jours-là, jusqu'au 31 décembre.
+
+## Animaux de saison
+
+Sept décos au sol (180 🪙 chacune), dans l'esprit du Chat de Noël. Une seule déco au sol à gauche est affichée à la fois.
+
+- **Hibou du Nouvel An** : chapeau de fête et serpentins ; des feux d'artifice se reflètent dans ses yeux, des confettis tombent.
+- **Lapin de la Saint-Valentin** : ficelé dans un ruban dont les cœurs s'allument un à un, un ballon cœur flotte à son oreille.
+- **Renard aux fleurs** (printemps) : il dort sous une couronne de fleurs qui s'ouvrent et se ferment ; un papillon se pose sur son museau.
+- **Loutre en bouée** (été) : elle flotte, un reflet passe sur ses lunettes de soleil, son cocktail fait des bulles.
+- **Écureuil à écharpe** (automne) : des feuilles tombent, l'une se pose sur sa tête.
+- **Chat d'Halloween** : dans une citrouille éclairée par une bougie qui vacille ; une chauve-souris pend à son fil.
+- **Panda des examens** : sous ses fiches ; les post-it se soulèvent, une ampoule s'allume.
