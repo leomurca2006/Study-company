@@ -1748,7 +1748,7 @@ const NOTE = ['.PPP', '.P.P', '.P..', 'PP..', 'PP..'];
 function pxCtx(cv) { // petites fonctions de dessin au pixel sur un canvas
   const c = cv.getContext('2d'), p = (x, y, col) => { if (col) { c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), 1, 1); } };
   return {
-    p, clear: () => c.clearRect(0, 0, cv.width, cv.height),
+    c, p, clear: () => c.clearRect(0, 0, cv.width, cv.height),
     rect: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), w, h); },
     spr: (name, x, y, map = {}) => SPR[name].forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && p(x + i, y + j, map[ch] || PXC[ch]))),
     halo: (cx, cy, r, col) => { for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const d = Math.hypot(x - cx, y - cy); if (d <= r * .5 || (d <= r && (x + y) % 2 === 0)) p(x, y, col); } },
@@ -2086,6 +2086,212 @@ const TENTACULES = (() => { const P = [], V = []; const bras = (x0, y1, amp, w0,
 // le chat assis sur le toit (chambre Toits aux chats)
 const CHAT_TOIT = ['.b..b.......', '.bbbb.......', '.bybyb......', '.bbbbb......', '..bbb.....b.', '..bbbb....b.', '..bbbbb...b.', '..bbbbbb.bb.', '..bbbbbbbb..', '..bbbbbbb...', '..bb.bbbb...', '..bb.bbbb...', '..bb.bbbb...', '..bb.bbb....'];
 const vuePx = (g, rows, x, y, pal) => rows.forEach((r, j) => [...r].forEach((c, i) => pal[c] && g.p(x + i, y + j, pal[c]))); // un petit dessin posé sur la vue
+// vue Sur la Lune : des caractères 3 × 3 (9 bits), du plus léger au plus dense, et les deux amis assis de dos
+const LUNE_CAR = [[0], [16, 128, 2], [130, 56, 84], [273, 84, 146, 56], [186, 341, 455], [381, 214, 471], [495, 511, 507]];
+const LUNE_AMIS = [[['.....hh.hhh.......', '...hhhhhhhhhh.....', '..hhHhhhhhhhhh....', '..hHhhhhhhhhhhh...', '...hhhhhhhhhhh....', '...hhhhhhhhhh.....', '....hhhhhhhh......', '.....hsssshh......', '.....Yssyy........', '...YYYyyyyoo......', '..YYYYyyyyyyoo....', '..YYyyyyyyyyyoo...', '..YywwwwwwwwyoO...', '.YYywCCCCCCwyyoO..', '.YyowwwwwwwwOyyO..', '.YyoyyyyyyyyOyyO..', '.YyOyyyyyyyyOyyO..', '.YyOyyyyyyyyOyyO..', '.YyOYyyyyyyoOyyO..', '..yyOoooooooOyO...', '..kkkkkkkkkkkkk...', '.kkkkkkkkkkkkkkk..', '.kkkkkk...kkkkkk..'], 106],
+  [['.....ppppp......', '...PPPPpppppp...', '..PPPPPppppppp..', '..PPPPppppppppq.', '.PPPPPppppppppq.', '.PPPppppppppppq.', '.PPppppppppppqq.', '.cPpppppppppqqm.', '.ccpppppppppqmm.', '..c.ppssspp..m..', '....BBbbbbbd....', '...BBbbbbbbbd...', '..BBbbbbbbbbdd..', '..BbbbbCCbbbbd..', '..BbdbbCCbbdbd..', '..BbdbbbbbbdbD..', '..BbdDbbbbDdbD..', '..BbbDbbbbDbbD..', '.BBbbddbbddbbdD.', '.BbbbbbddbbbbbD.', '.kkddddddddddkk.', 'kkkkkkkkkkkkkkkk', '.kkkkk....kkkkk.'], 160]];
+const LUNE_PAL = Object.fromEntries(Object.entries({ h: '#4B2F8F', H: '#8E6BC0', s: '#D9A58F', Y: '#FFE9A8', y: '#FFC93C', o: '#D98A2B', O: '#8A4A3A', w: '#FFF7FE', C: '#4FE3FF', k: '#150B31', P: '#FFFFFF', p: '#E7CFF5', q: '#B690D6', c: '#8FF0FF', m: '#FF8FE6', B: '#7FA8FF', b: '#3F5BC8', d: '#2B3488', D: '#1B1550' }).map(([k, c]) => [k, [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))]));
+function toile(ciel) { // image de 288 × 144 pour les vues en caractères : px (mêlé au ciel), sur (posé sur le dessin), car (un caractère par case de 4 × 4)
+  const d = new Uint8ClampedArray(288 * 144 * 4), dans = (x, y) => x >= 0 && y >= 0 && x < 288 && y < 144;
+  for (let i = 0; i < d.length; i += 4) { d[i] = ciel[0]; d[i + 1] = ciel[1]; d[i + 2] = ciel[2]; d[i + 3] = 255; }
+  const px = (x, y, c, k = 1) => { if (dans(x, y)) for (let i = (y * 288 + x) * 4, j = 0; j < 3; j++) d[i + j] = ciel[j] + (c[j] - ciel[j]) * k; };
+  const sur = (x, y, c, k = 1) => { x = Math.floor(x); y = Math.floor(y); if (dans(x, y)) for (let i = (y * 288 + x) * 4, j = 0; j < 3; j++) d[i + j] += (c[j] - d[i + j]) * k; };
+  const car = (x, y, c, l, h, fond) => { const L = LUNE_CAR[Math.max(0, Math.min(6, Math.round(l * 6)))], b = L[h % L.length];
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) px(x + i, y + j, c, i < 3 && j < 3 && b >> (8 - j * 3 - i) & 1 ? Math.min(1, .45 + l * .6) : l * fond); };
+  return { d, px, sur, car, pose: g => g.c.putImageData(new ImageData(d, 288, 144), 0, 0),
+    cases: (fn, dx = 0) => { for (let y = 0; y < 36; y++) for (let x = 0; x < 72 + dx / 4; x++) { const c = fn(x, y, hash2(x, y)); if (c) car(x * 4 - dx, y * 4, c[0], c[1], c[3] ?? hash2(x, y), c[2] ?? .5); } }, // fn rend [couleur, force, fond, caractère] ; dx : glissement vers la gauche
+    rect: (x, y, w, h, c, k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) sur(x + i, y + j, c, k); },
+    ami: (a, x, y, k = 2, lignes = 99) => LUNE_AMIS[a][0].slice(0, lignes).forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') for (let m = 0; m < k * k; m++) sur(x + i * k + m % k, y + j * k + (m / k | 0), LUNE_PAL[ch]); })) };
+}
+// vue Derniers néons : six scènes A = toile, t = avancée de 0 à 1, d'après le cadrage et les lumières de six plans du clip
+const NEON_C = { am: [255, 196, 107], mg: [255, 79, 216], cy: [79, 227, 255], bl: [255, 247, 254], vi: [122, 90, 200], te: [120, 232, 196], ja: [246, 204, 70], jo: [176, 124, 44], br: [128, 150, 52], nu: [24, 18, 56], cl: [191, 246, 255] };
+const neonPlume = (A, dx = 0, dy = 0) => ({ // dessins en pixels pleins, décalés de dx, dy
+  f(c, p, k) { // une forme : [x, y, x, y…]
+    const Y = p.filter((_, i) => i % 2);
+    for (let y = Math.floor(Math.min(...Y)); y < Math.max(...Y); y++) { const X = [], m = y + .5;
+      for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > m !== p[j + 1] > m) X.push(p[i] + (m - p[i + 1]) / (p[j + 1] - p[i + 1]) * (p[j] - p[i]));
+      X.sort((a, b) => a - b); for (let i = 0; i < X.length; i += 2) for (let x = Math.round(X[i]); x < Math.round(X[i + 1]); x++) A.sur(x + dx, y + dy, c, k); } },
+  t(c, p) { // un trait épais : [x, y, rayon, x, y, rayon…]
+    for (let i = 0; i < p.length - 3; i += 3) { const [x, y, r, X, Y, R] = p.slice(i, i + 6), n = Math.ceil(Math.hypot(X - x, Y - y)) || 1;
+      for (let j = 0; j <= n; j++) { const u = j / n, a = x + (X - x) * u, b = y + (Y - y) * u, q = r + (R - r) * u; if (q < .8) { A.sur(a + dx, b + dy, c); continue; }
+        for (let v = Math.ceil(b - q - .5); v <= b + q - .5; v++) { const l = Math.sqrt(q * q - (v + .5 - b) ** 2); for (let w = Math.round(a - l); w < Math.round(a + l); w++) A.sur(w + dx, v + dy, c); } } } },
+});
+const neonLueur = (A, x, y, rx, ry, c, k) => { for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const q = 1 - Math.hypot(i / rx, j / ry); if (q > 0) A.sur(x + i, y + j, c, q * q * k); } };
+const neonDans = (x, y, a, b, c, d) => x >= a && x < c && y >= b && y < d;
+const NEONS = [
+  (A, t, f, n) => { // la ville : tours serrées, fenêtres vert d'eau et ambre, un lampadaire cyan, des écrans magenta en bas à gauche
+    const o = Math.round(t * 10), O = Math.round(t * 18), TOURS = [[0, 10, 2, 3], [12, 23, 3, 5], [27, 43, 1, 4], [45, 53, 3, 7], [55, 63, 1, 2], [65, 80, 5, 4]];
+    A.cases((x, y, h) => {
+      const T = TOURS.find(([a, b, top]) => x >= a && x < b && y >= top + (x === a || x === b - 1 ? 2 : 0) && !(a === 27 && y < 7 && (x < 30 || x > 39))), L = Math.max(0, 1 - Math.hypot(x - 49.5, (y - 13) * .9) / 11), m = x > 26 && x < 43;
+      if (Math.hypot(x - 17.5, y - 7) < 1.8) return [NEON_C.am, f % 50 < 2 ? .6 : 1, .9]; // l'enseigne ronde
+      if (neonDans(x, y, 56, 0, 60, 2)) return [NEON_C.cy, f % 37 < 2 ? .4 : 1, .8];
+      if (y > 7 && y < 26 && Math.abs(x - 56 - (y - 8) * .17) < .9) return [NEON_C.cl, (f + y * 3) % 60 < 3 ? .5 : .95, .7]; // la longue barre de lumière
+      if (m && (y === 18 || y === 20)) return [NEON_C.am, .55 + h % 3 * .15, .5, 3];
+      if (m && y > 14 && y < 18 && (x === 28 || x === 41 || x === 33 || x === 35)) return [NEON_C.am, .9, .6];
+      if (neonDans(x, y, 22, 23, 36, 26)) return [NEON_C.te, h % 7 ? .6 : .2, .4, 3]; // les longues lignes
+      if (y > 25) return x > 33 && y % 2 ? [NEON_C.te, .3 + L * .5, .7, 1] : [[28, 62, 84], .35 + L, .9]; // les grilles au bord du quai
+      if (!T) return [[62, 122, 176], .3 + y * .016 + L * .4, .95];
+      if (x === T[0] || x === T[1] - 1) return [[20, 36, 62], .4 + L * .5, .95];
+      const g = hash2((x + (y >> 2)) >> 1, y + T[0] * 7);
+      if ((y + T[0]) % 2 && (y >> 2) % 5 !== T[0] % 5 && g % 10 < T[3] + 2) return [g % 7 < 4 ? NEON_C.te : g % 7 < 6 ? [226, 214, 110] : NEON_C.am, (g + (f >> 4)) % 13 ? .5 : .17, .4, 3];
+      return [L > .25 ? NEON_C.cy : [22, 40, 66], L > .25 ? L * .75 : .2, .95]; }, o);
+    neonLueur(A, 71 - o, 29, 17, 13, NEON_C.am, .55); neonLueur(A, 232 - o, 4, 22, 14, NEON_C.cy, .5);
+    const P = neonPlume(A, -O);
+    P.f(NEON_C.cl, [10, 26, 27, 40, 26, 50, 9, 36], f % 45 < 2 ? .4 : .95); P.f([255, 200, 225], [30, 41, 41, 50, 39, 60, 29, 51], .85); // panneaux en biais
+    P.f([14, 14, 34], [-10, 72, 40, 80, 72, 100, 140, 102, 140, 106, -10, 106]); // le pont dans l'ombre
+    for (const [x, y, w, h, c, d] of [[-12, 105, 42, 26, NEON_C.mg, 0], [62, 105, 52, 26, NEON_C.mg, 1], [56, 127, 38, 17, [255, 120, 110], 2], [102, 127, 39, 17, [170, 240, 236], 3], [147, 127, 42, 17, [150, 90, 240], 4]]) { // les écrans
+      A.rect(x - O - 1, y - 1, w + 2, h + 2, [70, 90, 150]);
+      for (let j = 0; j < h; j += 4) for (let i = 0; i < w; i += 4) { const q = Math.sin((x + i) * .13 + j * .2 + d * 2 + f * .03) + Math.sin(j * .31 - i * .09 + d); for (let k = 0; k < 16; k++) if (i + k % 4 < w && j + (k >> 2) < h) A.sur(x - O + i + k % 4, y + j + (k >> 2), q > .75 ? NEON_C.bl : c, k % 4 < 3 && k < 12 ? 1 : (f + d * 17) % 70 < 3 ? .35 : .78); } }
+    P.t([80, 110, 104], [134, 66, 1, 133, 127, 1.2]); // un poteau, puis le lampadaire
+    P.t([60, 110, 130], [193, 62, 1.6, 199, 142, 2.6]); P.t(NEON_C.cl, [192, 58, 1.4, 196, 104, 1]);
+    const v = f % 29 < 2 ? .7 : 1; neonLueur(A, 192 - O, 52, 58, 50, NEON_C.cy, .95 * v); neonLueur(A, 192 - O, 53, 16, 15, NEON_C.bl, .9 * v); P.f(NEON_C.bl, [188, 47, 196, 48, 195, 60, 187, 59]);
+    neonLueur(A, 197 - O, 143, 60, 9, NEON_C.cy, .6 * v);
+    P.f(NEON_C.ja, [211, 121, 214, 121, 216, 132, 209, 132]); P.f(NEON_C.nu, [210, 132, 215, 132, 215, 142, 211, 142]); P.t([60, 40, 70], [212, 119, 1.6, 212, 119, 1.6]); // deux passants
+    P.t(NEON_C.bl, [224, 121, 1.8, 224, 121, 1.8]); P.f([70, 60, 120], [222, 123, 227, 123, 227, 142, 222, 142]);
+  },
+  (A, t, f, n) => { // le métro : deux silhouettes face à face devant les portes éblouissantes, un passager de chaque côté
+    const e = Math.round(Math.sin(f * .2) * 1.2), P = neonPlume(A, e - 8, -17), Q = neonPlume(A, -e, -17), pas = f * .7;
+    A.cases((x, y, h) => {
+      const porte = y > 0 && y < 30 && (neonDans(x, y, 32, 0, 41, 36) || neonDans(x, y, 43, 0, 52, 36)), vitre = y < 15 && (x < 18 || x > 58);
+      if (porte || vitre) { const X = Math.floor(x + pas), b = (Math.sin(X * .16) + Math.sin(X * .07 + 1)) * .5, k = hash2(X >> 1, 4), l = Math.min(1, .86 + b * .22); // la lumière défile
+        if (porte && y === 16) return [NEON_C.ja, .7, .8, 3];
+        if (vitre && x > 58 && y > 5 && y < 8) return [[255, 170, 180], .7, .8];
+        return b < -.62 && y > 3 + k % 5 ? [[120, 180, 160], .5 + k % 3 * .1, .85] : [k % 5 ? [250, 255, 252] : [214, 252, 222], l - (y > 22 && k % 3 === 0 ? .12 : 0), 1]; }
+      if (y > 14 && y < 27 && (x < 18 || x > 58)) return [[120, 108, 150], x % 2 ? .32 : .2, .8, 2]; // les dossiers
+      if (y > 26 && y < 29 && (x < 18 || x > 58)) return [[190, 200, 215], .75, .7];
+      return [[84, 72, 124], neonDans(x, y, 31, 0, 53, 36) ? .5 : y > 31 ? .22 : .32, .9]; });
+    neonLueur(A, 166, 60, 62, 72, [235, 255, 245], .55);
+    A.rect(80, 0, 32, 43, [60, 40, 70]); A.rect(81, 0, 30, 3, [206, 226, 70]); // l'affiche orange
+    for (let j = 0; j < 38; j++) for (let i = 0; i < 30; i++) { const h = hash2(i, j + 5), r = Math.sin(i * .5 + Math.sin(j * .3) * 2) + Math.sin(j * .7 - i * .2); A.sur(81 + i, 4 + j, r > .6 && h % 3 ? NEON_C.am : h % 9 === 0 ? [255, 140, 60] : [168, 66, 20]); }
+    for (const x of [71, 231]) { A.rect(x - (x > 99 ? 8 : -3), 0, 8, 144, [120, 150, 156]); A.rect(x - (x > 99 ? 6 : -5), 0, 3, 144, [70, 84, 104]); A.rect(x, 0, 3, 92, NEON_C.ja); A.rect(x, 0, 1, 92, NEON_C.bl, .5); }
+    // le passager de gauche, de dos
+    Q.f([98, 116, 176], [7, 100, 44, 100, 43, 128, 39, 145, 30, 145, 27, 112, 21, 145, 9, 145, 6, 125]); Q.f(NEON_C.bl, [31, 145, 38, 145, 38, 156, 32, 156]); Q.f(NEON_C.bl, [10, 145, 17, 145, 17, 156, 10, 156]); Q.f(NEON_C.nu, [28, 155, 41, 155, 42, 164, 28, 164]); Q.f(NEON_C.nu, [6, 155, 18, 155, 18, 164, 5, 164]);
+    Q.f([30, 20, 62], [2, 58, 14, 48, 36, 48, 50, 62, 56, 84, 46, 102, 6, 102, -6, 70]); Q.f([92, 124, 152], [-6, 72, 4, 52, 16, 42, 32, 42, 44, 52, 52, 74, 47, 74, 41, 58, 30, 60, 22, 64, 12, 60, 6, 60, 0, 76]); Q.t([112, 146, 170], [24, 42, 9, 23, 48, 9]); Q.t([64, 74, 150], [23, 34, 7.5, 23, 34, 7.5]); Q.f([190, 80, 80], [16, 35, 31, 35, 31, 38, 16, 38]);
+    // le passager de droite, assis
+    Q.f([92, 108, 184], [240, 116, 286, 116, 290, 132, 282, 146, 272, 146, 270, 130, 256, 130, 253, 146, 242, 146]); Q.f(NEON_C.nu, [242, 144, 253, 144, 253, 164, 241, 164]); Q.f(NEON_C.nu, [272, 144, 282, 144, 284, 164, 273, 164]);
+    Q.f([40, 28, 88], [256, 78, 268, 77, 282, 84, 289, 118, 276, 124, 246, 124, 240, 118, 246, 86]); Q.f([90, 130, 170], [254, 92, 264, 92, 258, 106, 250, 110]); Q.t([214, 160, 170], [262, 74, 7, 262, 80, 6]); Q.f([214, 150, 60], [255, 71, 259, 62, 263, 58, 266, 63, 268, 71, 262, 68]); Q.f([50, 30, 60], [255, 79, 269, 79, 269, 82, 255, 82]); Q.t([214, 160, 170], [258, 120, 2.5, 266, 122, 2.5]);
+    // la veste jaune
+    P.f([44, 52, 112], [97, 100, 127, 100, 128, 130, 126, 153, 114, 153, 113, 118, 110, 153, 98, 153, 96, 126]); P.t([150, 180, 240], [98, 108, .5, 98, 150, .5]); P.f([20, 14, 44], [97, 152, 110, 152, 111, 164, 96, 164]); P.f([20, 14, 44], [115, 152, 127, 152, 130, 164, 115, 164]); P.f(NEON_C.cl, [97, 159, 111, 159, 111, 162, 97, 162]); P.f(NEON_C.cl, [115, 159, 129, 159, 129, 162, 115, 162]);
+    P.f(NEON_C.ja, [90, 62, 99, 52, 122, 52, 131, 60, 138, 63, 141, 57, 146, 61, 143, 72, 134, 75, 130, 73, 130, 94, 127, 105, 88, 105, 84, 92]); P.f(NEON_C.jo, [84, 92, 88, 78, 98, 84, 108, 88, 108, 105, 88, 105]); P.f(NEON_C.jo, [122, 74, 130, 73, 130, 94, 127, 105, 120, 105]); P.f([124, 170, 240], [87, 71, 109, 75, 109, 80, 86, 77]); P.f([124, 170, 240], [127, 60, 133, 62, 131, 71, 125, 66]);
+    P.f([20, 14, 40], [106, 55, 118, 55, 122, 78, 121, 104, 110, 104, 109, 76]); P.f([150, 200, 255], [98, 53, 104, 48, 109, 60, 112, 76, 107, 70]); P.f([150, 200, 255], [118, 50, 124, 52, 126, 62, 121, 74, 118, 60]);
+    P.t([150, 104, 112], [143, 59, 2.4, 142, 52, 2.6]); P.f([150, 104, 112], [103, 40, 117, 40, 118, 48, 114, 55, 108, 56, 103, 50]); P.f([104, 66, 92], [103, 40, 108, 40, 109, 56, 103, 50]); P.f([28, 18, 56], [100, 45, 99, 37, 103, 32, 109, 29, 113, 28, 115, 22, 118, 27, 122, 24, 122, 36, 118, 41, 108, 41, 105, 47]);
+    // les cheveux clairs
+    P.f([34, 24, 76], [166, 88, 192, 88, 194, 112, 193, 134, 197, 164, 187, 164, 183, 128, 180, 104, 177, 130, 178, 164, 169, 164, 165, 128, 163, 104]); P.t([104, 100, 190], [165, 104, .5, 168, 134, .5, 171, 163, .5]); P.f([196, 222, 255], [164, 90, 193, 90, 194, 98, 163, 98]);
+    P.f([30, 20, 62], [170, 53, 192, 53, 193, 66, 190, 78, 192, 92, 166, 92, 172, 78, 168, 64]);
+    P.f([150, 196, 255], [172, 51, 164, 54, 152, 57, 142, 50, 140, 56, 150, 65, 163, 63, 166, 73, 173, 71, 176, 58]); P.f(NEON_C.cl, [172, 51, 164, 54, 152, 57, 146, 53, 151, 60, 164, 58, 174, 56]); P.f([150, 196, 255], [189, 57, 195, 62, 196, 86, 193, 96, 190, 88, 190, 72]); P.t([246, 214, 224], [141, 52, 2.2, 138, 46, 2.4]);
+    P.f([240, 206, 220], [175, 38, 186, 38, 186, 50, 180, 53, 176, 49]); P.f([172, 186, 255], [172, 38, 174, 30, 180, 26, 187, 26, 193, 31, 194, 40, 192, 48, 187, 56, 186, 44, 183, 39, 177, 41, 175, 49, 172, 46]); P.f([222, 236, 255], [175, 32, 180, 27, 187, 27, 191, 31, 184, 32, 177, 36]);
+  },
+  (A, t, f, n) => { // les faisceaux : le couple de dos, la ville dans la brume verte
+    const FA = [[9, 12], [20, 23], [36, 41], [54, 57]], S = Math.round(Math.sin(f * .16)), P = neonPlume(A, 0, -18 + (S > 0 ? 1 : 0));
+    A.cases((x, y, h) => {
+      const b = FA.findIndex(([a, z]) => x >= a && x < z), top = 19 + [2, 0, 3, 1][b < 0 ? 0 : b], k = hash2(x >> 2, 9), toit = 22 + k % 5 - (x > 52 || x > 38 && x < 44 ? 3 : 0) - (x === 20 || x === 21 || x === 57 ? 6 : 0);
+      if (b >= 0 && y < Math.min(top, toit) && !(b === 2 && x === 38)) { const r = y + Math.floor(f * .35), g = hash2(b * 9 + (b === 2 ? x > 38 : 0), r >> 1); return [[NEON_C.cl, [96, 140, 255], [120, 190, 255], [190, 130, 255], [190, 240, 190], [96, 140, 255]][g % 6], g % 6 === 0 ? 1 : .72, .85]; }
+      const br = (Math.sin(x * .13 + f * .025) + Math.sin(x * .06 - f * .018 + y * .3)) * .07, pres = FA.some(([a, z]) => x === a - 1 || x === z) && y < top;
+      if (pres) return [[70, 130, 220], .5, .8];
+      if (y >= toit) { const g = hash2(x, y), c = [[210, 230, 90], [120, 232, 150], [150, 210, 70], NEON_C.te][g % 4]; return y === toit ? [[60, 110, 80], .5, .8] : g % 5 < 2 ? [c, ((g + (f >> 3)) % 11 ? .55 : .3) + y * .008, .55] : [y > 31 ? [120, 150, 40] : [26, 66, 62], .42 + br, .95]; }
+      return [NEON_C.br, Math.max(.08, .14 + y * .021 + br), .95]; });
+    for (const [x, y, w] of [[6, 88, 11], [21, 89, 7], [212, 79, 14], [235, 83, 6], [252, 93, 6]]) { neonLueur(A, x + w / 2 | 0, y + 1, w, 6, NEON_C.cy, .5); A.rect(x, y, w, 3, NEON_C.cl); }
+    if (f % 16 < 11) { neonLueur(A, 63, 72, 7, 7, NEON_C.mg, .8); A.rect(62, 71, 3, 3, NEON_C.bl); }
+    // elle : la tête penchée contre lui
+    P.f([26, 32, 84], [170, 126, 184, 120, 204, 118, 214, 130, 226, 126, 234, 136, 240, 166, 176, 166]); P.f([150, 164, 214], [212, 133, 220, 127, 227, 126, 234, 133, 239, 164, 233, 158, 230, 142, 224, 137]); P.t([70, 90, 180], [188, 128, .5, 200, 134, .5, 207, 164, .5]);
+    P.f([48, 66, 168], [160, 112, 204, 112, 208, 128, 200, 126, 194, 130, 180, 126, 172, 130, 164, 122]);
+    P.f([164, 176, 240], [156, 102, 163, 90, 173, 83, 184, 81, 196, 85, 205, 95, 209, 110, 209, 124, 206, 128, 203, 115, 198, 121, 188, 112, 178, 122, 173, 112, 168, 119, 160, 112]); P.f([128, 186, 240], [161, 100, 172, 99, 188, 97, 206, 98, 209, 110, 209, 124, 206, 128, 203, 115, 198, 121, 188, 112, 178, 122, 173, 112, 168, 119, 160, 112]); P.t([222, 230, 255], [166, 91, .5, 176, 85, .5, 188, 84, .5]);
+    P.t([90, 116, 200], [174, 100, .5, 175, 111, .5]); P.t([90, 116, 200], [192, 90, .5, 197, 108, .5]);
+    // lui : la grande veste au col relevé
+    const V = [198, 196, 92], O = [116, 122, 66], I = [46, 52, 76];
+    P.f([88, 114, 176], [89, 60, 131, 60, 132, 90, 88, 90]); P.t([120, 144, 204], [87, 86, 2, 87, 86, 2]); P.t([120, 144, 204], [133, 82, 2.4, 133, 82, 2.4]); P.f([58, 78, 140], [89, 60, 95, 60, 96, 90, 89, 90]);
+    P.f([30, 26, 70], [88, 66, 89, 58, 95, 51, 104, 44, 109, 38, 110, 33, 115, 39, 117, 46, 121, 40, 125, 50, 133, 47, 131, 56, 135, 63, 128, 63, 122, 73, 116, 70, 110, 79, 106, 74, 100, 77, 96, 72]); P.t([88, 92, 180], [97, 51, .5, 107, 43, .5, 111, 36, .5]);
+    P.f(V, [40, 166, 40, 146, 52, 134, 66, 124, 92, 110, 134, 108, 166, 126, 184, 135, 191, 150, 191, 166]); P.f(I, [161, 166, 168, 146, 170, 128, 184, 135, 191, 150, 191, 166]); P.f(O, [54, 160, 62, 148, 67, 136, 64, 152, 60, 166, 52, 166]);
+    P.f([130, 176, 250], [54, 130, 66, 123, 84, 114, 95, 110, 91, 119, 78, 126, 66, 133]); P.f([130, 176, 250], [132, 109, 146, 113, 160, 121, 170, 126, 166, 130, 150, 124, 136, 118]); P.t([58, 84, 170], [60, 131, .5, 76, 123, .5, 90, 114, .5]); P.t([58, 84, 170], [136, 114, .5, 152, 120, .5, 166, 128, .5]);
+    P.f([92, 124, 200], [59, 106, 66, 97, 82, 88, 100, 83, 120, 81, 140, 86, 156, 95, 163, 102, 161, 118, 152, 114, 134, 109, 92, 111, 67, 124]); P.f(V, [62, 106, 69, 98, 84, 90, 101, 85, 120, 84, 139, 89, 154, 97, 160, 103, 158, 115, 150, 112, 134, 107, 92, 109, 69, 121]); P.f(I, [110, 108, 126, 104, 144, 99, 156, 98, 160, 103, 158, 115, 150, 112, 134, 107]);
+    P.t(O, [75, 116, .5, 70, 105, .5, 86, 95, .5, 104, 90, .5, 121, 89, .5, 137, 93, .5, 150, 100, .5]); P.t(O, [113, 110, .5, 113, 165, .5]); P.t([236, 232, 150], [63, 104, .5, 70, 98, .5, 85, 90, .5, 101, 85, .5, 119, 84, .5]);
+    for (let y = 26; y < 36; y++) for (let x = 0; x < 72; x++) { const b = Math.sin(x * .17 + f * .03) + Math.sin(x * .07 - f * .02); if (b > .3 && (x < 10 || x > 60)) for (let k = 0; k < 16; k++) A.sur(x * 4 + k % 4, y * 4 + (k >> 2), [150, 180, 60], (b - .3) * .2); } // la brume passe devant la ville
+  },
+  (A, t, f, n) => { // la rue à l'arbre rose : un lampadaire orange, une lueur violette derrière l'arbre, le sol mouillé
+    A.cases((x, y, h) => {
+      const L = Math.max(0, 1 - Math.hypot(x - 38.5, (y - 6) * .7) / 13);
+      if (y >= 28) { // le sol : dalles claires à droite, bitume et reflets à gauche
+        const w = x + Math.round(Math.sin(y * 1.7 + f * .3) * 1.2), dalle = x > 37 + (y - 28) * .1;
+        if (Math.abs(w - 38) < 2 + (y - 28) * .3) return [[255, 176, 84], .85 - (y - 28) * .05, .6];
+        if (dalle) return [[178, 150, 170], Math.abs(x - 40 - (y - 28) * 2.6) < 1 || y === 31 ? .18 : .5 + h % 3 * .04, .85];
+        if (Math.abs(w - 5) < 4 && h % 4) return [[70, 226, 140], .62 - (y - 28) * .03, .6];
+        if (Math.abs(w - 14) < 2.5 && h % 3) return [[255, 150, 70], .5, .6]; if (Math.abs(w - 23) < 3 && h % 3) return [[80, 130, 255], .45, .6]; if (Math.abs(w - 31) < 2 && h % 2) return [[70, 226, 140], .5, .6];
+        return [[74, 52, 92], y === 33 && x > 14 && x < 31 || y > 32 && (x + y * 2) % 6 === 0 && x > 14 && x < 31 ? .62 : .3, .9]; }
+      if (y > 18 && y < 24) { if (x % 6 === 0 && x < 60) return [[150, 120, 120], .45, .9]; const c = x < 25 ? [60, 130, 255] : x < 36 ? [70, 226, 140] : x > 42 && x < 56 ? [130, 70, 230] : [90, 60, 80]; return [c, y % 2 ? .24 : x < 25 && y === 22 ? .95 : .55, .75, 1]; } // la rambarde
+      if (y >= 24) return [y === 27 ? [190, 70, 70] : [84, 60, 92], y === 27 ? .45 : .28, .9];
+      if (neonDans(x, y, 0, 1, 5, 6)) return [NEON_C.am, y === 1 || y === 5 || x === 4 ? .6 : .85 + h % 3 * .07, .7]; // enseignes de gauche
+      if (neonDans(x, y, 0, 12, 6, 17)) return [[80, 226, 140], x % 2 ? .75 : .4, .6];
+      if (y < 9 && x > 12 + y * 1.6 && x < 25 + y * .7) return [[255, 66, 84], .72 - y * .06, .8]; // l'auvent rouge
+      if (neonDans(x, y, 44, 0, 57, 19)) return y === 15 && x < 56 && x > 44 ? [NEON_C.cl, .9, .7] : [x > 52 ? [255, 110, 255] : [176, 80, 246], .92 - Math.abs(x - 52) * .035 - (y > 12 ? .1 : 0), .85]; // la lueur violette
+      if (L > .15) return [[255, 160, 74], L * .85, .85];
+      if (x < 37 && (y === 10 || y === 17) && x > 5) return [[120, 60, 84], .4, .9];
+      if (x > 7 && x < 34 && y > 10 && y < 17 && x % 7 > 1) return [[96, 70, 124], (x + y) % 7 === 3 ? .5 : .28, .9];
+      return h % 17 === 0 && y % 2 && x > 5 ? [x < 30 ? [90, 200, 130] : NEON_C.am, .45, .5] : [[70, 44, 78], x > 57 ? .24 : .2, .95]; });
+    neonLueur(A, 154, 24, 34, 44, [255, 170, 80], .75); A.rect(149, 40, 7, 76, [70, 46, 62]); A.rect(154, 40, 2, 76, [255, 170, 90], .6); A.rect(147, 56, 11, 5, [110, 74, 78]); A.rect(151, 2, 7, 38, [255, 214, 130]); A.rect(153, 3, 3, 36, [255, 250, 230]); A.rect(149, 0, 11, 3, [90, 60, 70]);
+    const P = neonPlume(A, 0, -12), B = [86, 48, 74], C = [190, 118, 134];
+    P.f([112, 92, 122], [212, 121, 222, 118, 288, 118, 288, 146, 224, 146, 212, 138]); P.f([206, 180, 196], [210, 119, 220, 116, 288, 116, 288, 123, 222, 123]); P.f([78, 60, 94], [212, 124, 222, 125, 222, 146, 212, 138]); // le bac
+    for (const [c, d, r] of [[B, 0, 0], [C, -1.5, 1.6]]) { const T = p => P.t(c, p.map((v, i) => i % 3 === 0 ? v + d : i % 3 === 2 ? Math.max(.6, v - r - (r && 1)) : v));
+      T([243, 120, 8, 243, 108, 5.5, 236, 98, 5, 232, 86, 5, 238, 74, 5, 238, 64, 4, 246, 52, 3.4, 254, 38, 3, 254, 18, 2.6, 248, 4, 2]); T([237, 66, 3.4, 228, 58, 2.6, 214, 60, 1.8, 204, 60, 1.4]); T([240, 60, 3, 234, 50, 2.4, 230, 38, 2, 212, 26, 1.6, 196, 30, 1.2]); T([246, 54, 2.4, 258, 52, 1.8, 264, 48, 1.4]); }
+    [[190, 27, 19, 9], [184, 37, 13, 6], [198, 57, 21, 7], [214, 64, 13, 6], [234, 43, 19, 10], [248, 53, 14, 7], [222, 13, 24, 11], [262, 14, 27, 12], [264, 50, 8, 6], [238, 22, 14, 7]].forEach(([X, Y, a, b], m) => { // le feuillage, en petites touffes
+      for (let j = -b; j < b; j += 2) for (let i = -a; i < a; i += 2) { const h = hash2(X + i, Y + j), q = Math.hypot(i / a, j / b) + (h % 10) * .045; if (q > 1.08) continue;
+        const l = -j / b - i / a * .4 + (h % 7) * .13; A.rect(X + i, Y + j - 12 + (Math.sin(f * .09 + m) > .5 && j > 0 ? 1 : 0), 2, 2, l > .85 ? [255, 190, 214] : l > .2 ? m < 2 ? [255, 140, 120] : [255, 110, 160] : l > -.35 ? [214, 62, 122] : [134, 36, 92]); } });
+    for (let i = 0; i < 26; i++) { const h = hash2(i, 21), u = (f * (.006 + h % 5 * .001) + h % 100 / 100) % 1, x = 176 + h % 112 - u * 46 + Math.sin(u * 9 + h) * 5, y = 14 + h % 40 + u * 118; A.rect(Math.round(x), Math.round(y), 2, i % 3 ? 1 : 2, i % 2 ? [255, 143, 180] : [255, 200, 220]); } // les pétales
+    for (let i = 0; i < 46; i++) { const h = hash2(i, 7), x = h % 296 - 4, y = (h % 144 + f * (11 + h % 5)) % 150; for (let j = 0; j < 5; j++) A.sur(x - (j >> 2), y + j, NEON_C.cl, .32); } // une pluie fine
+  },
+  (A, t, f, n) => { // la fusée devant la Lune : le couple reste immobile au bord du toit ; le tout à gauche de la croisée de la fenêtre
+    const R = 98, a = 126, b = -12, Y = Math.round(54 - t * 26);
+    A.cases((x, y, h) => { const X = x * 4 + 2 - a, Z = y * 4 + 2 - b, q = Math.hypot(X, Z) / R;
+      if (q < 1.03) { const m = Math.sin(X * .05 + 2) + Math.sin(Z * .06 + X * .03) + Math.sin(X * .11 - Z * .08) * .5; return [m > .75 ? [176, 236, 255] : m > .3 ? [222, 246, 255] : [255, 250, 255], .97 - (h % 9 === 0 ? .06 : 0), 1]; }
+      const k = Math.max(0, 1.45 - q) / .45; return h % 41 === 0 && k < .1 ? [[170, 200, 255], (f + h) % 50 < 6 ? .55 : .3, .16] : [[70, 134, 255], .06 + k * k * .85, .9]; });
+    for (let y = 0; y < 92; y++) for (let x = 20; x < 232; x++) { const q = Math.hypot(x + .5 - a, y + .5 - b); if (q > R && q < R + 6) A.sur(x, y, [120, 190, 255], 1 - (q - R) * .1); } // bord net, liseré bleu
+    const v = .8 + (f % 3) * .1; for (let x = 0; x < 288; x++) { const k = Math.max(0, 1 - Math.abs(x - a) / 140); A.sur(x, Y + 15, [255, 226, 110], k * .8 * v); if ((x + f) % 3) { A.sur(x, Y + 14, [255, 226, 110], k * .4 * v); A.sur(x, Y + 16, [255, 226, 110], k * .4 * v); } } // le fin halo jaune
+    for (let y = Y + 13; y < 100; y++) { const u = (y - Y - 13) / 46, l = 2 + Math.min(6, u * 6) + Math.sin(y * .55 - f * .35) * .8 + Math.sin(y * .23 + f * .2) * .7; for (let x = Math.round(a - l); x < a + l; x++) A.sur(x, y, u < .16 ? [255, 255, 236] : u < .5 ? [255, 232, 120] : u < .85 ? [206, 190, 120] : [122, 140, 160], x > a + l * .3 ? .7 : .95); } // la traînée
+    neonLueur(A, a, Y + 15, 26, 13, [255, 236, 130], .9 * v);
+    const P = neonPlume(A, a - 144); P.f([92, 82, 124], [144, Y - 5, 146, Y + 1, 147, Y + 8, 147, Y + 14, 141, Y + 14, 141, Y + 8, 142, Y + 1]); P.t([190, 170, 214], [142.5, Y + 2, .5, 142, Y + 12, .5]); A.rect(a - 4, Y + 11, 8, 3, [66, 54, 100]);
+    P.f([6, 3, 16], [56, 128, 100, 125, 144, 124, 188, 125, 232, 128, 240, 145, 48, 145]); P.t(NEON_C.mg, [56, 128, .5, 48, 144, .5]); P.t([150, 255, 110], [232, 128, .5, 240, 144, .5]); // le toit noir
+    P.f([62, 74, 178], [128, 105, 137, 103, 144, 109, 146, 125, 119, 125, 121, 115]); P.f([40, 34, 110], [124, 116, 134, 112, 146, 119, 146, 125, 120, 125]); P.t([150, 190, 255], [131, 107, 1.4, 139, 112, 1.6, 145, 109, 1.4]); P.t(NEON_C.mg, [127, 105, .5, 121, 115, .5, 119, 124, .5]); P.t(NEON_C.mg, [122, 120, .5, 133, 118, .5, 141, 123, .5]); // elle
+    P.f(NEON_C.jo, [142, 104, 150, 102, 156, 110, 158, 125, 143, 125]); P.f(NEON_C.ja, [148, 102, 153, 105, 157, 112, 158, 125, 152, 125, 153, 112]); P.f([110, 150, 220], [143, 112, 156, 112, 157, 115, 143, 115]); P.t([190, 255, 110], [152, 103, .5, 157, 112, .5, 158, 124, .5]); // lui
+    P.t([134, 90, 110], [143, 100, 3.2, 143, 100, 3.2]); P.f([24, 16, 52], [140, 98, 141, 93, 145, 94, 147, 90, 149, 95, 152, 95, 149, 102, 145, 101]); P.t([206, 214, 255], [135, 98, 5, 135, 100, 4.4]); P.t(NEON_C.bl, [132, 95, 1, 135, 94, 1]); P.t(NEON_C.mg, [130, 97, .5, 131, 103, .5]);
+  },
+  (A, t, f, n) => { // la chambre : ils se sont assoupis devant la baie vitrée ; à la fin, la veste jaune part en poussière dorée
+    const ENSEIGNES = [[26, 8, 'am'], [29, 8, 'cy'], [30, 8, 'cy'], [33, 8, 'cy'], [34, 8, 'cy'], [36, 8, 'am'], [37, 8, 'am'], [46, 9, 'vi'], [46, 11, 'mg'], [46, 14, 'am'], [46, 16, 'am'], [58, 14, 'te'], [57, 14, 'te'], [57, 15, 'te'], [58, 15, 'te'], [27, 12, 'te'], [27, 14, 'mg'], [68, 14, 'mg'], [68, 15, 'cy']];
+    A.cases((x, y, h) => { const g = hash2(x, y + 40), z = (g + (f >> 4)) % 17 ? 1 : .35, lit = (c, l = .6, k) => [c, l * z, .5, k];
+      if (y < 23 && x > 0 && x < 70) { // la ville
+        const s = ENSEIGNES.find(s => s[0] === x && s[1] === y);
+        if (s) return [NEON_C[s[2]], (f + x * 7) % 90 < 3 ? .3 : 1, .85];
+        if (x === 48 && y > 3 && y < 14 || (x === 60 || x === 61) && y > 1 - (x - 61) && y < 9) return [NEON_C.cy, (f + x) % 110 < 3 ? .4 : 1, .85]; // enseignes verticales
+        if (x < 9 && x > 3) return y % 5 && h % 5 ? lit(NEON_C.te, .5, 3) : [[30, 50, 130], .35, .9];
+        if (x === 9 && h % 3) return lit(NEON_C.cy, .7);
+        if (x > 10 && x < 26 && y > 6 - (x < 18 ? 9 : 0)) { if (y === 13 && x < 18 && x > 11) return [x % 2 ? NEON_C.mg : NEON_C.cl, .95, .8]; return (y === 8 || y === 10 || y === 12 || y > 14 && y < 20 && x > 13 && x < 25) && h % 9 ? lit(y > 14 ? NEON_C.am : [255, 232, 120], .6, 3) : x < 18 && y < 7 && h % 4 === 0 ? lit(NEON_C.am, .6, 3) : [[26, 32, 98], .4, .9]; }
+        const k = hash2(x >> 2, 3), top = 10 + k % 7 - (x > 44 && x < 54 ? 5 : 0);
+        if (y >= top) return h % 5 === 0 ? lit(x > 54 && x < 66 && y < 16 ? [200, 240, 110] : k % 2 ? NEON_C.te : NEON_C.cy, .5, 3) : [[30, 38, 112], .42, .9];
+        return [[36, 48, 150], .24 + y * .012, .9]; }
+      if (y < 25) return [y === 23 || x < 1 || x > 69 ? [110, 214, 255] : [80, 140, 240], y === 24 ? .6 : .95, .9]; // le cadre lumineux et le rebord
+      const bras = x < 7 - (y - 26) * .25 || x > 64 + (y - 26) * .25;
+      if (bras) return y === 27 && (x > 2 && x < 6 || x > 65 && x < 69) ? [[255, 214, 255], 1, .9] : [[74, 104, 232], .72 - (y - 25) * .022, .9]; // les accoudoirs
+      if (y === 25) return [[90, 130, 255], .8, .85]; if (y === 33) return [[96, 130, 250], .62, .85];
+      return [[44, 60, 186], (x % 10 === 5 ? .22 : .52) - (y - 26) * .02 + (y > 33 ? .16 : 0), .95]; }); // la banquette
+    for (let k = 0; k < 3; k++) for (let y = 0; y < 92; y++) for (let w = 0; w < [16, 5, 9][k]; w++) { const x = 60 + [0, 24, 130][k] + t * 26 - y * .5 + w; if (x > 4 && x < 280) A.sur(x, y, [150, 200, 255], .11); } // reflets sur la vitre
+    const P = neonPlume(A, 0, -16);
+    P.f([86, 170, 246], [232, 112, 246, 96, 262, 97, 275, 104, 264, 111]); P.f([54, 112, 220], [236, 112, 264, 106, 275, 104, 264, 111]); P.f([120, 212, 255], [208, 108, 222, 91, 240, 84, 260, 84, 250, 98, 236, 112]); P.f([74, 154, 246], [208, 108, 230, 104, 246, 94, 260, 84, 250, 98, 236, 112]); P.t([214, 246, 255], [212, 103, .5, 223, 91, .5, 240, 85, .5, 258, 84, .5]); // les coussins
+    P.f([44, 36, 92], [277, 116, 277, 100, 280, 96, 280, 88, 284, 88, 284, 96, 287, 100, 287, 116]); P.f(NEON_C.am, [278, 103, 286, 103, 286, 110, 278, 110]);
+    const E = neonPlume(A, 14, -16); // le couple, à droite de la croisée de la fenêtre
+    // elle, allongée le long de la vitre, la tête sur son épaule
+    E.t([46, 34, 98], [54, 108, 4, 78, 107, 5, 100, 104, 6]); E.t([96, 82, 176], [98, 103, 6, 112, 95, 8, 130, 93, 10, 150, 98, 10]); E.t([170, 150, 236], [98, 97, .6, 112, 87, .8, 124, 83, .8, 134, 83, .8]);
+    E.t([206, 218, 255], [146, 97, 9, 164, 96, 10, 172, 102, 8]); E.t([140, 154, 232], [150, 103, 5, 168, 106, 5]); E.t([206, 218, 255], [176, 98, 5, 178, 108, 4, 166, 111, 3.4]); E.t([110, 120, 210], [172, 98, .5, 173, 107, .5]);
+    E.t([238, 206, 226], [160, 80, 6, 160, 86, 5]); E.f([206, 192, 255], [153, 80, 155, 70, 162, 64, 171, 64, 178, 70, 180, 80, 178, 92, 173, 88, 168, 92, 166, 80, 160, 74, 156, 82]); E.f([250, 232, 255], [157, 70, 163, 65, 171, 65, 177, 70, 168, 69, 161, 72]); E.t([255, 143, 230], [178, 78, .5, 178, 90, .5]);
+    const avant = A.d.slice();
+    E.f([32, 38, 104], [112, 152, 124, 138, 166, 138, 178, 152, 176, 164, 114, 164]); E.t([58, 68, 160], [120, 152, 6, 144, 157, 5]); E.t([58, 68, 160], [170, 152, 6, 146, 158, 5]); E.t(NEON_C.mg, [113, 158, .5, 117, 147, .5]); E.t(NEON_C.mg, [176, 158, .5, 173, 147, .5]); // lui, assis au pied de la banquette
+    E.f(NEON_C.ja, [122, 112, 132, 103, 160, 103, 169, 112, 173, 134, 168, 148, 124, 148, 117, 134]); E.f(NEON_C.jo, [117, 134, 122, 120, 130, 128, 132, 148, 124, 148]); E.f(NEON_C.jo, [173, 134, 167, 120, 160, 128, 158, 148, 168, 148]); E.f([26, 18, 54], [137, 104, 156, 104, 154, 130, 150, 144, 140, 144, 136, 124]); E.f([124, 170, 240], [119, 124, 130, 127, 130, 131, 118, 129]); E.f([124, 170, 240], [172, 124, 161, 127, 161, 131, 173, 129]); E.t([255, 240, 170], [122, 112, .6, 132, 103, .6]); E.f([150, 200, 255], [131, 103, 137, 98, 141, 112, 138, 122]); E.f([150, 200, 255], [161, 103, 156, 98, 152, 112, 154, 122]);
+    E.t([158, 110, 122], [134, 142, 4, 146, 146, 3.4]); E.t([112, 74, 104], [147, 88, 8, 146, 98, 6]); E.t([158, 110, 122], [149, 86, 7, 148, 95, 5]); E.f([30, 20, 62], [135, 88, 135, 76, 139, 71, 137, 64, 144, 68, 149, 62, 151, 68, 158, 68, 156, 74, 159, 82, 153, 80, 147, 84, 141, 82, 139, 90]); E.t([104, 86, 190], [138, 74, .5, 144, 69, .5]);
+    const k = (t - .7) / .17;
+    if (k > 0) { const lui = A.d.slice(); A.d.set(avant); // il se défait de haut en bas, grain par grain
+      for (let y = 44; y < 144; y += 2) for (let x = 122; x < 196; x += 2) { const i = (y * 288 + x) * 4; if (lui[i] === avant[i] && lui[i + 1] === avant[i + 1] && lui[i + 2] === avant[i + 2]) continue;
+        const h = hash2(x, y), u = (k * 1.5 - (y - 44) * .006 - h % 100 * .003) / .6; if (u >= 1) continue;
+        if (u <= 0) A.rect(x, y, 2, 2, lui.slice(i, i + 3)); else if ((f + h) % 9 >= u * 4) A.rect(Math.round(x + Math.sin(u * 5 + h % 7) * u * 8 + u * 22), Math.round(y - u * u * (24 + h % 40)), u < .5 ? 2 : 1, u < .5 ? 2 : 1, u < .3 ? [255, 233, 168] : NEON_C.am, 1 - u * .5); } }
+    P.f([84, 120, 214], [89, 164, 89, 146, 92, 141, 92, 134, 97, 134, 97, 141, 100, 146, 100, 164]); P.t([200, 230, 255], [91, 147, .5, 91, 160, .5]); P.f([214, 226, 255], [90, 149, 99, 149, 99, 156, 90, 156]); P.f([150, 190, 90], [64, 155, 72, 155, 72, 164, 64, 164]); P.f(NEON_C.am, [64, 154, 72, 154, 72, 156, 64, 156]); // la bouteille et la canette, au premier plan
+  },
+];
 const vueEvent = ms => { const t = (Date.now() - phaseAt) / ms; return t < 1 ? t : Date.now() % 30000 / ms; }; // événement d'une vue : à chaque fin de phase, sinon toutes les 30 s ; joué tant que < 1
 const vueCycle = ms => Math.floor((ms + 13000) / 30000); // les scènes d'une vue changent 17 s après chaque tranche de 30 s : jamais pendant un événement (16 s au plus)
 const vueTirage = w => (w + hash2(w >> 1, 48)) % 2 ? 'work' : 'pause'; // au hasard, mais les deux passent dans chaque paire de tranches (60 s de suite au plus)
@@ -3945,6 +4151,16 @@ const PXANIM = {
       vuePx(g, ASTRO, ax, ay, { w: '#FFFFFF', C: '#BFF6FF', c: '#4FE3FF', m: '#FF4FD8' }); }
     const t = vueEvent(9000);
     if (t < 1) { const x = Math.round(-14 + t * 124), y = Math.round(30 - Math.sin(t * Math.PI) * 8); for (let i = 1; i < 12; i++) g.p(x - i, y + 2 + (i > 6 && (f + i) % 2 ? 1 : 0), i < 4 ? '#FFFFFF' : i < 7 ? '#FFC46B' : '#FF4FD8'); vuePx(g, ['mm..........', 'mwwwwwwwww..', 'wwwwwwwwcccw', '.aaaaaaaaaa.', '..mmmm......'], x, y, { m: '#FF4FD8', w: '#FFFFFF', c: '#2D1A62', a: '#C9A6E4' }); }
+  } },
+  neons: { w: 288, h: 144, fill: true, draw(g, f, n) { // six scènes de 10 s ; chacune se défait en caractères pour laisser place à la suivante
+    const ms = PXA.still ? 25000 : Date.now() % 60000, i = Math.floor(ms / 10000), t = ms % 10000 / 10000, p = (t - .85) / .15;
+    const scene = (k, u) => { const A = toile(n ? [13, 6, 32] : [38, 20, 80]); NEONS[k](A, u, f, n); return A; };
+    const A = scene(i, t); if (p <= 0) return A.pose(g);
+    const B = scene((i + 1) % 6, 0);
+    for (let y = 0; y < 36; y++) for (let x = 0; x < 72; x++) { const h = hash2(x, y), e = p * 1.3 - .15 - (h % 100 * .007 + x / 72 * .3); // de gauche à droite, un peu au hasard
+      if (e > 0) for (let k = 0; k < 4; k++) { const o = ((y * 4 + k) * 288 + x * 4) * 4; A.d.set(B.d.subarray(o, o + 16), o); }
+      if (Math.abs(e) < .1) A.car(x * 4, y * 4, [[255, 196, 107], [255, 79, 216], [79, 227, 255]][h % 3], .9 - Math.abs(e) * 5, h + f, .3); }
+    A.pose(g);
   } },
   noel: { w: 96, h: 48, fill: true, draw(g, f, n) { // il neige, le sapin clignote, les cheminées fument pendant le travail, des enfants autour du sapin pendant les pauses ; le traîneau traverse le ciel
     for (let y = 13; y < 37; y += 4) { const k = Math.floor(sapinDemi(y)) - 1; for (let i = -k; i <= k; i += 3) { const j = i + (y >> 2) % 2; if (Math.abs(j) > k) continue; const c = ['#FF4FD8', '#FFC46B', '#4FE3FF', '#FF8FE6'][(j + y + 100) & 3], on = ((f >> 2) + j + y) % 5; g.p(32 + j, y + (Math.abs(j) > k / 2 ? 0 : 1), on ? c : '#FFFFFF'); if (n && !on) g.halo(32 + j, y, 2, 'rgba(255, 196, 107, .4)'); } }
@@ -8980,6 +9196,7 @@ const VIEWS = {
   boulangerie: { name: 'Boulangerie', icon: '🥐', price: 450, desc: 'Un ours enfourne ses pains, plus vite par moments ; les clients goûtent à d’autres moments et un croissant géant s\'envole toutes les 30 s et à chaque fin de phase' },
   basket: { name: 'Match de basket', icon: '🏀', price: 450, desc: 'Les joueurs se font des passes et marquent ; à d’autres moments les gradins font la vague, et un ballon géant traverse le terrain toutes les 30 s et à chaque fin de phase' },
   serrePapillons: { name: 'Serre aux papillons', icon: '🦋', price: 450, desc: 'Des papillons volent autour d\'une fontaine, puis se posent sur les fleurs à d’autres moments ; un papillon géant traverse la serre toutes les 30 s et à chaque fin de phase' },
+  neons: { name: 'Derniers néons', icon: '🌆', price: 10000, desc: 'Un petit film en caractères lumineux : la ville, le métro, les faisceaux, la rue à l’arbre rose, la fusée devant la Lune et la chambre. Six scènes de 10 s qui se défont l’une dans l’autre' },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
 const EGG_SPOTS = [[5, 90], [26, 96], [33, 74], [72, 97], [90, 93], [9, 66], [93, 64]];
@@ -11260,6 +11477,7 @@ const cleanPos = o => Object.fromEntries(Object.entries(o && typeof o === 'objec
 S.decoPos = cleanPos(S.decoPos);
 console.assert(JSON.stringify(cleanPos({ etagere: [200, 5], inconnu: [1, 1], plante: [1, 'x'] })) === '{"etagere":[90,5]}' && JSON.stringify(cleanPos([1])) === '{}', 'cleanPos');
 console.assert([SOUNDS, AMBIANCES].every(o => Object.keys(o).join() === Object.keys(DEFAULT.vol).join()), 'chaque son a un volume par défaut et une fiche en boutique');
+console.assert(NEONS.length === 6, 'vue Derniers néons : six scènes de 10 s');
 const viewOf = v => v === 'port' ? 'phare' : v; // l'ancienne vue « Port et phare » est remplacée par « Phare »
 S.views = [...new Set(S.views.map(viewOf))]; S.view = viewOf(S.view); S.favRooms.forEach?.(p => { if (p) p.view = viewOf(p.view); });
 console.assert([...Array(50).keys()].every(k => vueTirage(2 * k) !== vueTirage(2 * k + 1)), 'vues : les deux scènes passent dans chaque paire de tranches');
