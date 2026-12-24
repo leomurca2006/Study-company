@@ -350,3 +350,9 @@ Sept décos au sol (180 🪙 chacune), dans l'esprit du Chat de Noël. Une seule
 - **4 chambres** : Cube magique (540 🪙), en losange ; Cœur de l'arbre (550), ronde ; Squelette de baleine (570), en ogive ; Bibliothèque de Babel (580), hexagonale.
 - **2 vues** (450 🪙 chacune) : Bateaux en papier, Cuisine de sorcière.
 - **4 accessoires** : pansement (60 🪙), livre ouvert (100), stéthoscope (120), petit nuage (130).
+
+## Vues toujours animées
+
+- Les animations des vues ne dépendent plus du minuteur : les scènes « travail » et « pause » passent **au hasard**, même à l'arrêt, avec un fondu entre les deux (30 à 60 s chacune).
+- Ce qui n'arrivait qu'en fin de phase (éruption du volcan, décollage de l'avion, pigeons, pomme, lézard, saut de la grenouille) revient aussi toutes les 30 s.
+- La grande roue et le téléphérique suivent toujours ta séance, et tournent en boucle quand le minuteur est arrêté.

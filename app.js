@@ -1702,7 +1702,8 @@ let partyUntil = 0, checkedAt = 0; // fête après une session complète (boule 
 let phaseAt = 0, coinAt = 0; // dernière fin de phase (coucou), dernières pièces gagnées (chat porte-bonheur)
 const weekFrom = () => { const d = new Date(); d.setDate(d.getDate() - 6); return d.toLocaleDateString('sv'); }; // premier des 7 derniers jours
 const mailWaiting = () => { const m = today().slice(0, 7); return S.mailRead !== m && monthStats(S.sessions, prevMonth(m)).n > 0; }; // lettre du bilan pas encore lue
-const studying = () => T.running && T.phase === 'work', onBreak = () => T.running && T.phase !== 'work';
+let vueMode = ''; // pendant le dessin d'une vue : 'work' ou 'pause', tiré au hasard sans regarder le minuteur (voir PXA)
+const studying = () => vueMode ? vueMode === 'work' : T.running && T.phase === 'work', onBreak = () => vueMode ? vueMode === 'pause' : T.running && T.phase !== 'work';
 const NOTE = ['.PPP', '.P.P', '.P..', 'PP..', 'PP..'];
 function pxCtx(cv) { // petites fonctions de dessin au pixel sur un canvas
   const c = cv.getContext('2d'), p = (x, y, col) => { if (col) { c.fillStyle = col; c.fillRect(Math.floor(x), Math.floor(y), 1, 1); } };
@@ -2046,6 +2047,9 @@ const TENTACULES = (() => { const P = [], V = []; const bras = (x0, y1, amp, w0,
 const CHAT_TOIT = ['.b..b.......', '.bbbb.......', '.bybyb......', '.bbbbb......', '..bbb.....b.', '..bbbb....b.', '..bbbbb...b.', '..bbbbbb.bb.', '..bbbbbbbb..', '..bbbbbbb...', '..bb.bbbb...', '..bb.bbbb...', '..bb.bbbb...', '..bb.bbb....'];
 const vuePx = (g, rows, x, y, pal) => rows.forEach((r, j) => [...r].forEach((c, i) => pal[c] && g.p(x + i, y + j, pal[c]))); // un petit dessin posé sur la vue
 const vueEvent = ms => { const t = (Date.now() - phaseAt) / ms; return t < 1 ? t : Date.now() % 30000 / ms; }; // événement d'une vue : à chaque fin de phase, sinon toutes les 30 s ; joué tant que < 1
+const vueCycle = ms => Math.floor((ms + 13000) / 30000); // les scènes d'une vue changent 17 s après chaque tranche de 30 s : jamais pendant un événement (16 s au plus)
+const vueTirage = w => (w + hash2(w >> 1, 48)) % 2 ? 'work' : 'pause'; // au hasard, mais les deux passent dans chaque paire de tranches (60 s de suite au plus)
+const vueDepuis = () => Math.min(Date.now() - phaseAt, Date.now() % 30000); // ms depuis le dernier événement d'une vue
 const CHAMPIS = [ // vue Champignons géants : [centre, haut du chapeau, demi-largeur, hauteur du chapeau, demi-pied, sol, couleur]
   [79, 7, 15, 10, 3, 41, 1], [59, 17, 9, 7, 2, 39, 2], [20, 4, 19, 13, 6, 42, 0], [42, 26, 6, 5, 1.5, 42, 1], [92, 28, 6, 5, 1.5, 44, 2]];
 const ESCARGOT = { a: ['..ccc...k', '.cCCcc.k.', 'cCcCcc.bb', 'cCCccc.bb', '.ccccbbb.', 'bbbbbbb..'], b: ['..ccc..k.', '.cCCcc..k', 'cCcCcc.bb', 'cCCccc.bb', '.ccccbbbb', '.bbbbbbb.'] };
@@ -2401,8 +2405,8 @@ const PXANIM = {
       }
     }
   } },
-  foraine: { w: 96, h: 48, fill: true, draw(g, f, n) { // les nacelles s'allument une à une pendant le travail, toutes (et qui clignotent) après une session complète
-    const party = Date.now() < partyUntil, lit = party ? 8 : studying() ? Math.ceil((1 - sandOf(T.left, T.total, T.elapsed, T.running)) * 8) : 0;
+  foraine: { w: 96, h: 48, fill: true, draw(g, f, n) { // les nacelles s'allument une à une au fil de la phase (sans minuteur : en 30 s), toutes (et qui clignotent) après une session complète
+    const party = Date.now() < partyUntil, lit = party ? 8 : Math.ceil((T.started ? 1 - sandOf(T.left, T.total, T.elapsed, T.running) : f % 240 / 240) * 8);
     if (n) for (let j = 0; j < 16; j++) { const a = j * Math.PI / 8; g.p(30 + Math.cos(a) * 15.6, 22 + Math.sin(a) * 15.6, (j + (f >> 1)) % 2 ? '#FFD99A' : '#FF4FD8'); }
     for (let i = 0; i < 8; i++) {
       const a = f * .02 + i * Math.PI / 4, x = Math.round(30 + Math.cos(a) * 16), y = Math.round(22 + Math.sin(a) * 16), on = i < lit && (!party || (f + i) % 4 < 3);
@@ -2571,10 +2575,10 @@ const PXANIM = {
     for (let y = 9; y < 40; y++) { const [L, R] = cascadeBord(y); for (let x = L + 1; x < R; x++) if (((y - f * 2 + hash2(x, 9) % 9) % 6 + 6) % 6 === 0) g.p(x, y, n ? '#4FE3FF' : '#FFF7FE'); }
     for (let k = 0; k < 12; k++) g.p(36 + hash2(k, f >> 1) % 26, 38 + hash2(k, (f >> 1) + 1) % 3, n ? '#8FF0FF' : '#FFF7FE');
   } },
-  volcan: { w: 96, h: 48, fill: true, draw(g, f, n) { // la fumée monte du cratère ; une éruption d'étincelles à chaque fin de phase
+  volcan: { w: 96, h: 48, fill: true, draw(g, f, n) { // la fumée monte du cratère ; une éruption d'étincelles à chaque fin de phase et toutes les 30 s
     const ph = T.phase + T.count;
     if (this.ph !== ph) { if (this.ph != null) this.t0 = f; this.ph = ph; }
-    const boom = this.t0 != null && f >= this.t0 && f - this.t0 < 48;
+    const boom = f % 240 < 48 || this.t0 != null && f >= this.t0 && f - this.t0 < 48;
     if (n) g.halo(48, 13, 4, 'rgba(255, 79, 216, .35)');
     for (let k = 0; k < 5; k++) { const t = (f + k * 11) % 55; g.ell(48 + Math.sin((f + k * 7) * .08) * 2 + t * .2, 12 - t * .22, 1 + t / 22, n ? '#4B1A72' : '#E7CFF5'); }
     for (let k = 0; k < (boom ? 14 : 3); k++) { const t = (f + k * 5) % 20, vx = (hash2(k, 7) % 9 - 4) * .3; g.p(48 + vx * t, 13 - t * 1.4 + t * t * .07, k % 2 ? '#FFC46B' : '#FF4FD8'); }
@@ -2724,7 +2728,7 @@ const PXANIM = {
   place: { w: 96, h: 48, fill: true, draw(g, f, n) { // la fontaine coule ; des pigeons picorent, s'envolent à chaque fin de phase et sont plus nombreux pendant les pauses ; le réverbère s'allume la nuit
     for (const s of [-1, 1]) for (let k = 0; k < 11; k++) { const u = (k * 2 + f) % 22; g.p(40 + s * u * .45, 16 - u * .5 + u * u * .045, n ? '#8FF0FF' : '#FFF7FE'); }
     if (n) { g.halo(20, 12, 4, 'rgba(255, 196, 107, .35)'); return; } // la nuit, les pigeons dorment
-    const fly = Date.now() - phaseAt < 4000 ? (Date.now() - phaseAt) / 60 : 0;
+    const dt = vueDepuis(), fly = dt < 4000 ? dt / 60 : 0;
     [10, 26, 32, 52, 6, 58].slice(0, onBreak() ? 6 : 4).forEach((x0, k) => {
       const x = Math.round(x0 + fly * (k % 2 ? 1 : -1) * .6), y = Math.round(38 - fly), bas = !fly && (f + k * 5) % 12 < 4;
       g.rect(x, y, 3, 2, '#C9A6E4'); g.p(x + 1, y, '#8E5BB5'); g.p(x + 3, y - 1 + (bas ? 2 : 0), '#8E5BB5'); g.p(x + 3, y + (bas ? 2 : 0), LINE);
@@ -2758,8 +2762,8 @@ const PXANIM = {
     g.line(a[0], a[1], b[0], b[1], '#4FE3B0'); g.line(a[0] + 1, a[1] + (tip ? 0 : 1), b[0], b[1] + (tip ? 1 : 0), '#22A783');
     if (tip) { g.p(2, 8, '#8FF0FF'); g.p(3, 7, '#BFF6FF'); }
   } },
-  marais: { w: 96, h: 48, fill: true, draw(g, f, n) { // la grenouille saute au nénuphar suivant à chaque fin de phase ; libellules le jour (plus pendant les pauses), elle coasse la nuit
-    const i = (T.count * 2 + (T.phase === 'work' ? 0 : 1)) % MARE.length, dt = Date.now() - phaseAt, [bx, by] = MARE[i];
+  marais: { w: 96, h: 48, fill: true, draw(g, f, n) { // la grenouille saute au nénuphar suivant toutes les 30 s ; libellules le jour (plus pendant les pauses), elle coasse la nuit
+    const i = Math.floor(Date.now() / 30000) % MARE.length, dt = Date.now() % 30000, [bx, by] = MARE[i];
     let x = bx - 2, y = by - 3;
     if (dt < 1200) { const [ax, ay] = MARE[(i + MARE.length - 1) % MARE.length], t = dt / 1200; x = Math.round(ax - 2 + (bx - ax) * t); y = Math.round(ay - 3 + (by - ay) * t - Math.sin(t * Math.PI) * 10); }
     else if ((f + 3) % 30 < 2) { const r = (f + 3) % 30 + 3; g.p(bx - r - 2, by + 1, n ? '#4FE3FF' : '#FFF7FE'); g.p(bx + r + 2, by + 1, n ? '#4FE3FF' : '#FFF7FE'); } // un rond dans l'eau
@@ -2783,7 +2787,7 @@ const PXANIM = {
     for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const c = SPR.toupie[j][i]; if (c !== '.') g.p(1 + (8 - j), 2 + i, c === 'k' ? LINE : c === 'P' ? '#FF4FD8' : '#FF8FE6'); } // couchée sur le côté
   } },
   verger: { w: 96, h: 48, fill: true, draw(g, f, n) { // une pomme tombe à chaque fin de phase ; le panier se remplit d'une pomme par pomodoro du jour ; oiseaux le jour, chouette la nuit
-    const dt = Date.now() - phaseAt;
+    const dt = vueDepuis();
     if (dt < 1500) g.rect(36, Math.round(16 + dt / 1500 * 18), 2, 2, '#FF4FD8'); // la pomme qui tombe dans le panier
     const nb = Math.min(8, dayStats().pomos); for (let i = 0; i < nb; i++) g.rect(33 + (i % 4) * 2, 34 - (i >> 2) * 2, 2, 2, i % 2 ? '#FF4FD8' : '#FF8FE6');
     if (n) { const [cx, cy] = VERGER[1], cl = f % 40 < 3; g.rect(cx + 3, cy + 1, 4, 5, '#8E5BB5'); g.p(cx + 4, cy + 2, cl ? '#8E5BB5' : '#FFC46B'); g.p(cx + 6, cy + 2, cl ? '#8E5BB5' : '#FFC46B'); g.p(cx + 5, cy + 3, '#FFC46B'); return; } // la chouette
@@ -2837,7 +2841,7 @@ const PXANIM = {
   aeroport: { w: 96, h: 48, fill: true, draw(g, f, n) { // un avion décolle vers la gauche à chaque fin de phase ; balise de la tour, feux de piste la nuit
     g.p(10, 11, (f >> 2) % 2 ? '#FF4FD8' : '#4FE3FF'); if (n) g.halo(10, 11, 3, 'rgba(79, 227, 255, .3)');
     if (n) for (let x = 2; x < 94; x += 6) { g.p(x, 35, (x / 6 + (f >> 1)) % 8 === 0 ? '#FFF7FE' : '#FFC46B'); g.p(x, 41, '#FFC46B'); }
-    const t = (Date.now() - phaseAt) / 4000, body = n ? '#E7CFF5' : '#FFF7FE', aile = n ? '#7A2380' : '#FF4FD8';
+    const t = vueDepuis() / 4000, body = n ? '#E7CFF5' : '#FFF7FE', aile = n ? '#7A2380' : '#FF4FD8';
     let x = 38, y = 36; if (t < 1) { x = Math.round(48 - t * 60); y = Math.round(36 - Math.max(0, t - .35) ** 1.6 * 40); }
     if (x > -12) { g.rect(x, y, 9, 2, body); g.p(x - 1, y + 1, body); g.rect(x + 7, y - 2, 2, 2, aile); g.rect(x + 3, y + 1, 3, 1, aile); // le fuselage, la dérive, l'aile
       for (let i = 1; i < 7; i += 2) g.p(x + i, y, n ? '#FFC46B' : '#8FF0FF'); if (n && f % 6 < 3) g.p(x + 8, y - 2, '#FF4FD8'); }
@@ -3175,7 +3179,7 @@ const PXANIM = {
       if (!cligne) { g.halo(C + 1, 7, 2, 'rgba(255, 196, 107, .35)'); g.halo(C + 3, 7, 2, 'rgba(255, 196, 107, .35)'); }
       dessin(CHOUETTE, C, 5, { o: '#7A2380', b: '#4B1A72', E: eye }); // la chouette sur la grande colonne
     } else {
-      const te = (Date.now() - phaseAt) / 5000; // le lézard file à chaque fin de phase, puis revient
+      const te = vueDepuis() / 5000; // le lézard file à chaque fin de phase, puis revient
       if (te < 1) { const x = Math.round(7 - Math.sin(te * Math.PI) * 30); dessin(LEZARD[f % 2 ? 'court' : 'pose'], x, 33, { h: '#4FE3B0', e: LINE, b: '#22A783', t: '#22A783' }, Math.cos(te * Math.PI) > 0 ? 1 : -1); }
       else { dessin(LEZARD.pose, 7, 33, { h: '#4FE3B0', e: LINE, b: '#22A783', t: '#22A783' }); // il se dore : la tête se lève, la queue bat
         if ((f >> 3) % 8 === 0) g.p(8, 32, '#4FE3B0');
@@ -3601,8 +3605,8 @@ const PXANIM = {
       if (n) g.p(bike + 8, 42, '#FFD99A');
     }
   } },
-  montagne: { w: 96, h: 48, fill: true, draw(g, f, n) { // la cabine monte vers le sommet au fil de la phase en cours
-    const p = T.started ? 1 - sandOf(T.left, T.total, T.elapsed, T.running) : 0, cx = Math.round(9 + p * 50), cy = Math.round(40 - (cx - 6) * .5);
+  montagne: { w: 96, h: 48, fill: true, draw(g, f, n) { // la cabine monte vers le sommet au fil de la phase en cours ; sans minuteur, elle va et vient
+    const p = T.started ? 1 - sandOf(T.left, T.total, T.elapsed, T.running) : 1 - Math.abs(f % 960 / 480 - 1), cx = Math.round(9 + p * 50), cy = Math.round(40 - (cx - 6) * .5);
     g.line(cx, cy, cx, cy + 2, '#2D1A62');
     g.rect(cx - 2, cy + 3, 5, 3, '#FF4FD8'); g.p(cx - 1, cy + 4, n ? '#FFC46B' : '#BFF6FF'); g.p(cx + 1, cy + 4, n ? '#FFC46B' : '#BFF6FF');
   } },
@@ -4292,10 +4296,22 @@ const pxa = (id, k = 3) => { const a = PXANIM[id]; return `<canvas class="pxa${a
 const spa = (id, style, k = 3, cls = '') => `<span class="sd ${cls}" style="${style}">${pxa(id, k)}</span>`;
 const PXA = { // une seule boucle pour tous les objets animés
   timer: null, f: 0, still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  scene(cv, mode) {
+    const g = pxCtx(cv); g.clear(); vueMode = mode;
+    try { PXANIM[cv.dataset.anim].draw(g, this.still ? 0 : this.f, S.night); } finally { vueMode = ''; }
+  },
   draw() {
     const list = document.querySelectorAll('canvas.pxa');
     list.forEach(cv => { if (!this.still && (document.hidden || cv.checkVisibility?.() === false)) return; // onglet ou panneau caché : rien à redessiner
-      const g = pxCtx(cv); g.clear(); PXANIM[cv.dataset.anim].draw(g, this.still ? 0 : this.f, S.night); });
+      const id = cv.dataset.anim;
+      if (!(id in VIEWS)) return this.scene(cv, '');
+      const w = vueCycle(Date.now()), m = vueTirage(w), avant = vueTirage(w - 1), k = (Date.now() + 13000) % 30000 / 1200;
+      if (this.still || m === avant || k >= 1) return this.scene(cv, m);
+      const c = cv.getContext('2d'), [A, B] = this.tampons ??= [0, 1].map(() => document.createElement('canvas')); // une vue change de scène : fondu de l'ancienne vers la nouvelle
+      [[A, avant], [B, m]].forEach(([t, s]) => { this.scene(cv, s); t.width = cv.width; t.height = cv.height; t.getContext('2d').drawImage(cv, 0, 0); });
+      c.clearRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = 1 - k; c.drawImage(A, 0, 0); c.globalAlpha = k; c.drawImage(B, 0, 0);
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; });
     return list.length;
   },
   sync() {
@@ -8561,102 +8577,102 @@ const VIEWS = {
   lavande: { name: 'Champ de lavande', icon: '💜', price: 250, desc: 'Des rangs de lavande, papillons le jour et lucioles la nuit' },
   couchant: { name: 'Coucher de soleil', icon: '🌅', price: 300, desc: 'Un soleil rayé sur la mer, néon la nuit, et un voilier' },
   cerisier: { name: 'Cerisier en fleurs', icon: '🌸', price: 300, desc: 'Un cerisier rose qui perd ses pétales', html: () => `<div class="sky v-cerisier">${pxa('petales')}</div>` },
-  foraine: { name: 'Fête foraine', icon: '🎡', price: 400, desc: "Une grande roue dont les nacelles s'allument une à une pendant le travail" },
-  gare: { name: 'Quai de gare', icon: '🚆', price: 350, desc: 'Un train passe à chaque fin de phase, fenêtres ambrées la nuit' },
+  foraine: { name: 'Fête foraine', icon: '🎡', price: 400, desc: "Une grande roue dont les nacelles s'allument une à une, au fil de ta séance si le minuteur tourne" },
+  gare: { name: 'Quai de gare', icon: '🚆', price: 350, desc: 'Un train passe toutes les 50 s et à chaque fin de phase, fenêtres ambrées la nuit' },
   train: { name: 'Train de nuit', icon: '🚂', price: 400, desc: 'Le paysage défile : montagnes, villages éclairés, poteaux et passages à niveau' },
   abysses: { name: 'Abysses', icon: '🪼', price: 400, desc: 'Le grand fond, avec des méduses qui brillent la nuit' },
-  toits: { name: 'Toits de Paris', icon: '🐈', price: 350, desc: 'Toits de zinc et un chat qui se promène pendant les pauses' },
+  toits: { name: 'Toits de Paris', icon: '🐈', price: 350, desc: 'Toits de zinc et un chat qui se promène par moments' },
   desert: { name: 'Désert', icon: '🏜️', price: 300, desc: 'Des dunes et des cactus, des étoiles filantes la nuit' },
-  cafeFace: { name: "Café d'en face", icon: '☕', price: 350, desc: 'Une vitrine animée, et plus de passants pendant les pauses' },
-  montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance' },
+  cafeFace: { name: "Café d'en face", icon: '☕', price: 350, desc: 'Une vitrine animée, et parfois plus de passants' },
+  montagne: { name: 'Téléphérique', icon: '🚡', price: 400, desc: 'La cabine monte vers le sommet au fil de ta séance, et va et vient sans minuteur' },
   montgolfieres: { name: 'Montgolfières', icon: '🎈', price: 350, desc: 'Des ballons qui montent au-dessus des collines, brûleurs allumés la nuit' },
   lac: { name: 'Lac tranquille', icon: '🦆', price: 300, desc: 'Un ponton sur un lac entre les sapins, un canard le jour et des lucioles la nuit' },
   banquise: { name: 'Banquise', icon: '🐧', price: 350, desc: 'Des icebergs, un pingouin qui glisse le jour, et la nuit des pingouins qui se baladent sous la neige' },
   fusee: { name: 'Base de lancement', icon: '🚀', price: 400, desc: 'Une fusée décolle toutes les 30 secondes et à chaque fin de phase' },
   cascade: { name: 'Cascade', icon: '💧', price: 350, desc: "Une chute d'eau entre deux falaises, néon cyan la nuit" },
-  volcan: { name: 'Volcan', icon: '🌋', price: 400, desc: 'Une île volcanique qui fume, et une éruption à chaque fin de phase' },
-  moulins: { name: 'Moulins à vent', icon: '🌷', price: 350, desc: 'Des champs de tulipes et des moulins qui tournent plus vite pendant le travail' },
-  lanternes: { name: 'Fête des lanternes', icon: '🏮', price: 400, desc: 'Des lanternes qui montent au-dessus du lac, plus nombreuses pendant les pauses' },
+  volcan: { name: 'Volcan', icon: '🌋', price: 400, desc: 'Une île volcanique qui fume, et une éruption toutes les 30 s et à chaque fin de phase' },
+  moulins: { name: 'Moulins à vent', icon: '🌷', price: 350, desc: 'Des champs de tulipes et des moulins qui tournent parfois plus vite' },
+  lanternes: { name: 'Fête des lanternes', icon: '🏮', price: 400, desc: 'Des lanternes qui montent au-dessus du lac, parfois plus nombreuses' },
   phare: { name: 'Phare', icon: '🌊', price: 400, desc: 'Un phare sur son rocher, dont le faisceau balaie la mer la nuit' },
-  koi: { name: 'Jardin japonais', icon: '🎏', price: 400, desc: 'Un bassin où tournent des carpes koï, plus vite pendant les pauses' },
-  cerfsVolants: { name: 'Cerfs-volants', icon: '🪁', price: 350, desc: 'Des cerfs-volants dans le vent, plus nombreux pendant les pauses' },
-  savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit pendant les pauses' },
-  ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et pendant les pauses' },
+  koi: { name: 'Jardin japonais', icon: '🎏', price: 400, desc: 'Un bassin où tournent des carpes koï, parfois plus vite' },
+  cerfsVolants: { name: 'Cerfs-volants', icon: '🪁', price: 350, desc: 'Des cerfs-volants dans le vent, parfois plus nombreux' },
+  savane: { name: 'Savane', icon: '🦒', price: 400, desc: 'Une girafe traverse la savane dorée, et une autre la suit par moments' },
+  ferme: { name: 'Ferme aux moutons', icon: '🐑', price: 350, desc: 'Les moutons broutent le jour, et sautent la barrière la nuit et, par moments, le jour' },
   potager: { name: 'Potager', icon: '🥕', price: 400, desc: 'Les légumes poussent avec tes minutes du jour, tout est mûr à 2 h' },
   baleine: { name: 'Baleine', icon: '🐋', price: 400, desc: 'La baleine fait surface et souffle toutes les 30 s et à chaque fin de phase ; plancton lumineux la nuit' },
   flamants: { name: 'Lagune aux flamants', icon: '🦩', price: 400, desc: 'Des flamants sur une patte plongent la tête ; l’un s’envole toutes les 30 s et à chaque fin de phase, ils dorment la nuit' },
   geysers: { name: 'Geysers', icon: '♨️', price: 450, desc: 'Des bassins turquoise qui fument ; le geyser jaillit toutes les 30 s et à chaque fin de phase, les bassins luisent la nuit' },
-  plage: { name: 'Plage tropicale', icon: '🌴', price: 400, desc: "Les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (deux pendant les pauses) et une noix de coco tombe toutes les 30 s et à chaque fin de phase ; vagues lumineuses la nuit" },
-  radiotelescopes: { name: 'Radiotélescopes', icon: '📡', price: 450, desc: 'Les antennes pivotent lentement et émettent pendant le travail ; un signal arrive toutes les 30 s et à chaque fin de phase, feux magenta sous la Voie lactée la nuit' },
-  futur: { name: 'Ville du futur', icon: '🚝', price: 450, desc: 'Des voitures volantes filent sur leurs couloirs (plus nombreuses pendant les pauses) et un monorail traverse toutes les 30 s et à chaque fin de phase ; fenêtres et couloirs néon la nuit' },
-  canopee: { name: 'Canopée tropicale', icon: '🦜', price: 400, desc: 'Un toucan sautille de branche en branche, un singe se balance pendant les pauses et un perroquet traverse toutes les 30 s le jour et à chaque fin de phase ; lucioles et grenouille aux yeux brillants la nuit' },
-  mars: { name: 'Base martienne', icon: '🛰️', price: 450, desc: 'Un rover avance et recule en laissant des traces, un tourbillon de poussière passe pendant les pauses et une navette décolle puis revient se poser près du dôme toutes les 30 s et à chaque fin de phase ; dôme ambré et feux néon la nuit' },
-  souk: { name: 'Marché aux épices', icon: '🌶️', price: 400, desc: 'Des passants flânent entre les étals (plus nombreux pendant les pauses), les lanternes se balancent et un chat traverse toutes les 30 s et à chaque fin de phase ; lanternes allumées la nuit' },
-  moulinEau: { name: 'Moulin à eau', icon: '🏞️', price: 450, desc: 'La grande roue à aubes tourne (plus vite pendant le travail), l\'eau tombe des aubes et éclabousse, un canard nage le jour ; une barque ou une feuille descend la rivière toutes les 30 s et à chaque fin de phase ; fenêtre allumée, reflets de lune et lucioles la nuit' },
-  ecole: { name: 'Cour d\'école', icon: '🏫', price: 400, desc: 'Pendant les pauses, des enfants sautent à la corde et jouent à la marelle ; pendant le travail, un seul lit sur le banc ; la cloche sonne toutes les 30 s et à chaque fin de phase ; la nuit, cour vide, une fenêtre allumée et le lampadaire' },
-  vignoble: { name: 'Vignoble', icon: '🍇', price: 400, desc: 'Des coteaux de vignes en rangs et un mas provençal ; pendant les pauses, les vendangeurs cueillent le raisin et portent leur hotte ; un petit tracteur et sa remorque de raisin passent toutes les 30 s et à chaque fin de phase ; oiseaux le jour ; la nuit, mas éclairé, lune et lucioles' },
-  ruines: { name: 'Ruines antiques', icon: '🏛️', price: 450, desc: 'Colonnes brisées, un arc, un fronton tombé et du lierre face à la Méditerranée ; un lézard se dore sur une pierre et file à chaque fin de phase ; papillons pendant les pauses ; des cailloux roulent d\'une colonne toutes les 30 s ; la nuit, une chouette aux yeux brillants veille' },
-  oasis: { name: 'Oasis', icon: '🐪', price: 400, desc: 'Un bassin bordé de palmiers dattiers et une tente nomade rayée au milieu des dunes ; les palmes ondulent et l\'eau scintille ; une caravane de dromadaires traverse toutes les 30 s et à chaque fin de phase ; un oiseau vient boire pendant les pauses ; la nuit, lanterne dans la tente, étoiles et lune dans le bassin' },
-  rucher: { name: 'Rucher', icon: '🐝', price: 400, desc: 'Des ruches en bois peintes dans un pré fleuri et des rangs de lavande ; les abeilles butinent en boucles, nombreuses pendant le travail, et rentrent pendant les pauses où passe un papillon ; un essaim tourbillonne toutes les 30 s et à chaque fin de phase ; la nuit, ruches endormies, lucioles, chouette et hérisson' },
+  plage: { name: 'Plage tropicale', icon: '🌴', price: 400, desc: "Les vagues roulent jusqu'au sable, le palmier ondule, un crabe court (parfois deux) et une noix de coco tombe toutes les 30 s et à chaque fin de phase ; vagues lumineuses la nuit" },
+  radiotelescopes: { name: 'Radiotélescopes', icon: '📡', price: 450, desc: 'Les antennes pivotent lentement et émettent par moments ; un signal arrive toutes les 30 s et à chaque fin de phase, feux magenta sous la Voie lactée la nuit' },
+  futur: { name: 'Ville du futur', icon: '🚝', price: 450, desc: 'Des voitures volantes filent sur leurs couloirs (parfois plus nombreuses) et un monorail traverse toutes les 30 s et à chaque fin de phase ; fenêtres et couloirs néon la nuit' },
+  canopee: { name: 'Canopée tropicale', icon: '🦜', price: 400, desc: 'Un toucan sautille de branche en branche, un singe se balance par moments et un perroquet traverse toutes les 30 s le jour et à chaque fin de phase ; lucioles et grenouille aux yeux brillants la nuit' },
+  mars: { name: 'Base martienne', icon: '🛰️', price: 450, desc: 'Un rover avance et recule en laissant des traces, un tourbillon de poussière passe par moments et une navette décolle puis revient se poser près du dôme toutes les 30 s et à chaque fin de phase ; dôme ambré et feux néon la nuit' },
+  souk: { name: 'Marché aux épices', icon: '🌶️', price: 400, desc: 'Des passants flânent entre les étals (parfois plus nombreux), les lanternes se balancent et un chat traverse toutes les 30 s et à chaque fin de phase ; lanternes allumées la nuit' },
+  moulinEau: { name: 'Moulin à eau', icon: '🏞️', price: 450, desc: 'La grande roue à aubes tourne (parfois plus vite), l\'eau tombe des aubes et éclabousse, un canard nage le jour ; une barque ou une feuille descend la rivière toutes les 30 s et à chaque fin de phase ; fenêtre allumée, reflets de lune et lucioles la nuit' },
+  ecole: { name: 'Cour d\'école', icon: '🏫', price: 400, desc: 'Par moments, des enfants sautent à la corde et jouent à la marelle ; à d’autres moments, un seul enfant lit sur le banc ; la cloche sonne toutes les 30 s et à chaque fin de phase ; la nuit, cour vide, une fenêtre allumée et le lampadaire' },
+  vignoble: { name: 'Vignoble', icon: '🍇', price: 400, desc: 'Des coteaux de vignes en rangs et un mas provençal ; par moments, les vendangeurs cueillent le raisin et portent leur hotte ; un petit tracteur et sa remorque de raisin passent toutes les 30 s et à chaque fin de phase ; oiseaux le jour ; la nuit, mas éclairé, lune et lucioles' },
+  ruines: { name: 'Ruines antiques', icon: '🏛️', price: 450, desc: 'Colonnes brisées, un arc, un fronton tombé et du lierre face à la Méditerranée ; un lézard se dore sur une pierre et file toutes les 30 s ; papillons par moments ; des cailloux roulent d\'une colonne toutes les 30 s ; la nuit, une chouette aux yeux brillants veille' },
+  oasis: { name: 'Oasis', icon: '🐪', price: 400, desc: 'Un bassin bordé de palmiers dattiers et une tente nomade rayée au milieu des dunes ; les palmes ondulent et l\'eau scintille ; une caravane de dromadaires traverse toutes les 30 s et à chaque fin de phase ; un oiseau vient boire par moments ; la nuit, lanterne dans la tente, étoiles et lune dans le bassin' },
+  rucher: { name: 'Rucher', icon: '🐝', price: 400, desc: 'Des ruches en bois peintes dans un pré fleuri et des rangs de lavande ; les abeilles butinent en boucles, parfois nombreuses, et rentrent par moments quand passe un papillon ; un essaim tourbillonne toutes les 30 s et à chaque fin de phase ; la nuit, ruches endormies, lucioles, chouette et hérisson' },
   pont: { name: 'Pont suspendu', icon: '🌉', price: 400, desc: 'Des voitures traversent le pont ; câbles illuminés la nuit' },
-  aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
+  aeroport: { name: 'Aéroport', icon: '✈️', price: 400, desc: 'Un avion décolle toutes les 30 s et à chaque fin de phase ; balise de la tour et feux de piste la nuit' },
   dirigeables: { name: 'Dirigeables', icon: '🎈', price: 400, desc: 'Des dirigeables rayés dérivent au-dessus des nuages ; hublots allumés la nuit' },
-  patinoire: { name: 'Patinoire', icon: '⛸️', price: 350, desc: 'Des patineurs tournent sur la glace, plus nombreux pendant les pauses ; une guirlande la nuit' },
-  verger: { name: 'Verger', icon: '🍎', price: 350, desc: 'Une pomme tombe dans le panier à chaque fin de phase ; une chouette veille la nuit' },
+  patinoire: { name: 'Patinoire', icon: '⛸️', price: 350, desc: 'Des patineurs tournent sur la glace, parfois plus nombreux ; une guirlande la nuit' },
+  verger: { name: 'Verger', icon: '🍎', price: 350, desc: 'Une pomme tombe dans le panier toutes les 30 s et à chaque fin de phase ; une chouette veille la nuit' },
   camping: { name: 'Camping', icon: '🏕️', price: 350, desc: 'Une tente et un feu de camp qui crépite, la lanterne s’allume la nuit' },
-  marais: { name: 'Mare aux grenouilles', icon: '🐸', price: 350, desc: 'Une grenouille saute de nénuphar en nénuphar à chaque fin de phase, des libellules le jour' },
-  chantier: { name: 'Chantier', icon: '🏗️', price: 400, desc: 'La tour gagne un étage par quart d’heure révisé aujourd’hui, la grue monte des blocs pendant le travail' },
+  marais: { name: 'Mare aux grenouilles', icon: '🐸', price: 350, desc: 'Une grenouille saute de nénuphar en nénuphar toutes les 30 s, des libellules le jour' },
+  chantier: { name: 'Chantier', icon: '🏗️', price: 400, desc: 'La tour gagne un étage par quart d’heure révisé aujourd’hui, la grue monte des blocs par moments' },
   grotte: { name: 'Grotte de cristaux', icon: '💎', price: 450, desc: 'Des cristaux qui scintillent, des gouttes qui tombent dans le bassin' },
-  place: { name: 'Place du village', icon: '⛲', price: 350, desc: 'Une fontaine et des pigeons qui s’envolent à chaque fin de phase' },
+  place: { name: 'Place du village', icon: '⛲', price: 350, desc: 'Une fontaine et des pigeons qui s’envolent toutes les 30 s et à chaque fin de phase' },
   canal: { name: 'Canal', icon: '🛶', price: 400, desc: 'Des façades colorées qui se reflètent dans l’eau, et une gondole qui passe' },
   rizieres: { name: 'Rizières en terrasses', icon: '🌾', price: 400, desc: 'Des terrasses inondées où une aigrette pêche, la lune s’y reflète la nuit' },
   iles: { name: 'Îles flottantes', icon: '🏝️', price: 450, desc: 'Des îles qui flottent au-dessus des nuages, avec leur cascade' },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit' },
-  dinosaures: { name: 'Vallée des dinosaures', icon: '🦕', price: 450, desc: 'Un diplodocus au long cou broute la cime d\'une fougère géante devant un volcan qui fume ; pendant les pauses, il baisse la tête vers son petit qui trottine ; un ptérosaure traverse toutes les 30 s et à chaque fin de phase ; la nuit, ils dorment blottis, les plantes luisent et le volcan crache des étincelles' },
-  cinePleinAir: { name: 'Ciné en plein air', icon: '🎬', price: 450, desc: 'Un grand écran devant une colline, des autos rétro et deux amis sur un plaid ; le film passe pendant le travail, et pendant les pauses, c\'est l\'entracte avec le vendeur de pop-corn ; toutes les 30 s et à chaque fin de phase, des ballons s\'envolent le jour, une étoile filante passe la nuit' },
-  fjord: { name: 'Village du fjord', icon: '🛥️', price: 450, desc: 'Des maisons de bois colorées sur pilotis et leur reflet, au pied de falaises enneigées ; les cheminées fument, toutes pendant le travail ; un pêcheur s\'installe au bout du ponton pendant les pauses ; un ferry traverse toutes les 30 s et à chaque fin de phase ; la nuit, fenêtres ambrées sur l\'eau' },
-  pirates: { name: 'Crique aux pirates', icon: '🏴‍☠️', price: 450, desc: 'Un galion aux voiles rayées tangue devant un rocher en forme de crâne ; une vigie guette pendant le travail ; pendant les pauses, un pirate creuse et le coffre s\'ouvre ; une pieuvre fait coucou toutes les 30 s et à chaque fin de phase ; la nuit, lanternes et reflets sur la mer sombre' },
-  champignons: { name: 'Champignons géants', icon: '🍄', price: 450, desc: 'Une maison dans un champignon et des spores qui flottent ; la cheminée fume pendant le travail, un lutin danse pendant les pauses et un escargot traverse toutes les 30 s et à chaque fin de phase' },
-  dragon: { name: 'Château au dragon', icon: '🐉', price: 450, desc: 'Un dragon ronfle au pied du château et ouvre un œil pendant les pauses ; il fait un tour en crachant du feu toutes les 30 s et à chaque fin de phase' },
-  orbite: { name: 'En orbite', icon: '👨‍🚀', price: 450, desc: 'La Terre défile sous une station spatiale ; un astronaute sort pendant les pauses et une navette passe toutes les 30 s et à chaque fin de phase ; villes allumées la nuit' },
-  noel: { name: 'Village de Noël', icon: '🎄', price: 450, desc: 'Un grand sapin qui clignote sous la neige ; les cheminées fument pendant le travail, des enfants jouent pendant les pauses et le traîneau passe toutes les 30 s et à chaque fin de phase' },
-  cirque: { name: 'Cirque', icon: '🎪', price: 450, desc: 'Un grand chapiteau rayé ; la musique s\'en échappe pendant le travail, un jongleur et un éléphant font leur numéro pendant les pauses, et l\'homme-canon s\'envole toutes les 30 s et à chaque fin de phase' },
-  fabrique: { name: 'Fabrique de nuages', icon: '☁️', price: 450, desc: 'Des cheminées en trompette soufflent des nuages, plus vite pendant le travail ; un mouton gambade pendant les pauses et un arc-en-ciel sort toutes les 30 s et à chaque fin de phase' },
-  marcheFlottant: { name: 'Marché flottant', icon: '🥭', price: 450, desc: 'Des barques pleines de fruits glissent devant les maisons sur pilotis, plus nombreuses pendant les pauses ; une barque-dragon passe toutes les 30 s et à chaque fin de phase ; reflets et lampions la nuit' },
-  biblioMagique: { name: 'Bibliothèque magique', icon: '📚', price: 450, desc: 'Des livres volent entre les rayons, plus nombreux pendant le travail ; le chat lit, puis dort pendant les pauses ; un hibou apporte une lettre toutes les 30 s et à chaque fin de phase' },
-  sirenes: { name: 'Palais des sirènes', icon: '🧜', price: 450, desc: 'Un palais de coquillages au fond de l\'eau ; des perles brillent pendant le travail, une sirène danse pendant les pauses et des hippocampes passent toutes les 30 s et à chaque fin de phase' },
-  gateaux: { name: 'Pays des gâteaux', icon: '🍰', price: 450, desc: 'Un gâteau à étages au bord d\'une rivière de chocolat ; ses bougies s\'allument pendant le travail, des oursons dansent pendant les pauses et un train en pain d\'épice passe toutes les 30 s et à chaque fin de phase' },
-  jouets: { name: 'Royaume des jouets', icon: '🧸', price: 450, desc: 'Un petit train tourne au pied des châteaux de cubes ; une toupie danse pendant le travail, un clown sort de sa boîte pendant les pauses et un avion mécanique passe toutes les 30 s et à chaque fin de phase' },
-  manoir: { name: 'Manoir hanté', icon: '🎃', price: 450, desc: 'Les fenêtres s\'allument une à une pendant le travail, des fantômes flottent pendant les pauses et une sorcière passe devant la lune toutes les 30 s et à chaque fin de phase' },
-  tournesols: { name: 'Champ de tournesols', icon: '🌻', price: 450, desc: 'Des abeilles butinent pendant le travail, des corbeaux tiennent compagnie à l\'épouvantail pendant les pauses et un tracteur passe toutes les 30 s et à chaque fin de phase' },
-  regate: { name: 'Régate', icon: '⛵', price: 450, desc: 'Les voiliers accélèrent pendant le travail, des dauphins sautent pendant les pauses et une grande voile arc-en-ciel passe toutes les 30 s et à chaque fin de phase' },
-  templeJungle: { name: 'Temple de la jungle', icon: '🐒', price: 450, desc: 'Les torches s\'allument pendant le travail, des singes dansent pendant les pauses et un toucan traverse toutes les 30 s et à chaque fin de phase' },
-  stationSki: { name: 'Station de ski', icon: '⛷️', price: 450, desc: 'Des skieurs descendent la piste pendant le travail, le bonhomme de neige te salue pendant les pauses et la dameuse passe toutes les 30 s et à chaque fin de phase' },
-  karts: { name: 'Course de karts', icon: '🏎️', price: 450, desc: 'Tous les karts entrent en piste pendant le travail, des confettis tombent pendant les pauses et un kart arc-en-ciel passe en trombe toutes les 30 s et à chaque fin de phase' },
-  minuscule: { name: 'Monde minuscule', icon: '🐜', price: 450, desc: 'Le jardin vu par une fourmi : elles portent des miettes pendant le travail, la coccinelle et l\'escargot sortent pendant les pauses et un papillon géant passe toutes les 30 s et à chaque fin de phase' },
-  aquaparc: { name: 'Parc aquatique', icon: '🛟', price: 450, desc: 'Des baigneurs descendent les toboggans pendant le travail, flottent sur leur bouée pendant les pauses et un grand seau se renverse toutes les 30 s et à chaque fin de phase' },
-  quaiMetro: { name: 'Quai du métro', icon: '🚇', price: 450, desc: 'Les voyageurs lisent sur le quai pendant le travail, un musicien joue pendant les pauses et une rame s\'arrête toutes les 30 s et à chaque fin de phase' },
-  chateauSable: { name: 'Château de sable', icon: '🏖️', price: 450, desc: 'Des crabes bâtisseurs portent du sable pendant le travail et dansent pendant les pauses ; une mouette passe avec sa bannière toutes les 30 s et à chaque fin de phase' },
-  rafting: { name: 'Rafting', icon: '🛶', price: 450, desc: 'Les radeaux filent entre les falaises, plus vite pendant le travail ; un ours pêche pendant les pauses et un saumon géant saute toutes les 30 s et à chaque fin de phase' },
-  festival: { name: 'Festival', icon: '🎸', price: 450, desc: 'Le groupe joue sous les projecteurs, la foule lève les bras pendant les pauses et un feu d\'artifice éclate toutes les 30 s et à chaque fin de phase' },
-  bouleNeige: { name: 'Boule à neige', icon: '🔮', price: 450, desc: 'La neige tombe sur un petit village sous verre, un chat sort du cadeau pendant les pauses et la boule est secouée toutes les 30 s et à chaque fin de phase' },
-  tapisSushi: { name: 'Tapis à sushis', icon: '🍣', price: 450, desc: 'Les assiettes défilent, plus vite pendant le travail ; des chats s\'attablent pendant les pauses et un bateau de sushis passe toutes les 30 s et à chaque fin de phase' },
-  soucoupe: { name: 'Soucoupe', icon: '🛸', price: 450, desc: 'Une soucoupe patrouille au-dessus du pré et se pose pendant les pauses ; une vache fait un petit tour dans le rayon toutes les 30 s et à chaque fin de phase' },
-  echiquier: { name: 'Échiquier', icon: '♟️', price: 450, desc: 'Les pièces sautent une par une pendant le travail et dansent pendant les pauses ; la dame traverse le plateau toutes les 30 s et à chaque fin de phase' },
-  laverie: { name: 'Laverie', icon: '🧺', price: 450, desc: 'Les tambours tournent, plus vite pendant le travail ; un chat attend son linge pendant les pauses et les vêtements s\'envolent toutes les 30 s et à chaque fin de phase' },
-  musee: { name: 'Musée', icon: '🦖', price: 450, desc: 'Les visiteurs circulent, un portrait fait des clins d\'œil pendant les pauses et le squelette de dinosaure descend de son socle toutes les 30 s et à chaque fin de phase' },
-  feuArtifice: { name: 'Feu d\'artifice', icon: '🎆', price: 450, desc: 'Un bateau passe pendant le travail, des fusées partent pendant les pauses et le grand bouquet éclate au-dessus de la ville toutes les 30 s et à chaque fin de phase' },
-  bowling: { name: 'Bowling', icon: '🎳', price: 450, desc: 'Les boules roulent, plus vite pendant le travail ; les quilles dansent pendant les pauses et un strike géant fait tout voler toutes les 30 s et à chaque fin de phase' },
-  pizzeria: { name: 'Pizzeria', icon: '🍕', price: 450, desc: 'Le pizzaïolo lance sa pâte, plus vite pendant le travail ; un chat goûte pendant les pauses et une pizza géante jaillit du four toutes les 30 s et à chaque fin de phase' },
-  carnaval: { name: 'Carnaval', icon: '🎭', price: 450, desc: 'Les chars défilent, tout le monde danse pendant les pauses et un chat-ballon géant survole la rue toutes les 30 s et à chaque fin de phase' },
-  montagnesRusses: { name: 'Montagnes russes', icon: '🎢', price: 450, desc: 'Le train file sur le rail, plus vite pendant le travail ; des ballons s\'envolent pendant les pauses et un train-fusée doré passe toutes les 30 s et à chaque fin de phase' },
-  mondeFourmis: { name: 'Fourmilière', icon: '🐜', price: 450, desc: 'Les fourmis portent leurs miettes, plus vite pendant le travail ; c\'est le bal pendant les pauses et un cookie géant arrive toutes les 30 s et à chaque fin de phase' },
-  theatre: { name: 'Théâtre', icon: '🎭', price: 450, desc: 'Le ballet danse pendant le travail ; le rideau se ferme pendant les pauses (un chat s\'installe devant) et une pluie de roses salue les danseuses toutes les 30 s et à chaque fin de phase' },
-  courseEscargots: { name: 'Course d\'escargots', icon: '🐌', price: 450, desc: 'Quatre escargots font la course, un peu plus vite pendant le travail ; goûter de salade pendant les pauses et un escargot-fusée doré toutes les 30 s et à chaque fin de phase' },
-  camionGlaces: { name: 'Camion de glaces', icon: '🍦', price: 450, desc: 'La file avance, plus vite pendant le travail, et chacun repart avec son cornet ; dégustation pendant les pauses et un cornet géant descend en parachute toutes les 30 s et à chaque fin de phase' },
-  salonToilettage: { name: 'Salon de toilettage', icon: '🛁', price: 450, desc: 'Un chien au bain, un chat sous le séchoir et un mouton qui gonfle sous la brosse ; des bulles partout pendant les pauses et un canard géant toutes les 30 s et à chaque fin de phase' },
-  bateauxPapier: { name: 'Bateaux en papier', icon: '⛵', price: 450, desc: 'Des bateaux en papier descendent le ruisseau, plus vite pendant le travail ; lanternes flottantes et grenouilles pendant les pauses et un cygne en papier géant toutes les 30 s et à chaque fin de phase' },
-  cuisineSorciere: { name: 'Cuisine de sorcière', icon: '🧪', price: 450, desc: 'Le chaudron bout, plus fort pendant le travail ; le balai danse et le chat dort pendant les pauses et la potion explose en étoiles toutes les 30 s et à chaque fin de phase' },
+  dinosaures: { name: 'Vallée des dinosaures', icon: '🦕', price: 450, desc: 'Un diplodocus au long cou broute la cime d\'une fougère géante devant un volcan qui fume ; par moments, il baisse la tête vers son petit qui trottine ; un ptérosaure traverse toutes les 30 s et à chaque fin de phase ; la nuit, ils dorment blottis, les plantes luisent et le volcan crache des étincelles' },
+  cinePleinAir: { name: 'Ciné en plein air', icon: '🎬', price: 450, desc: 'Un grand écran devant une colline, des autos rétro et deux amis sur un plaid ; le film passe par moments, et à d’autres moments, c\'est l\'entracte avec le vendeur de pop-corn ; toutes les 30 s et à chaque fin de phase, des ballons s\'envolent le jour, une étoile filante passe la nuit' },
+  fjord: { name: 'Village du fjord', icon: '🛥️', price: 450, desc: 'Des maisons de bois colorées sur pilotis et leur reflet, au pied de falaises enneigées ; les cheminées fument, parfois toutes ; un pêcheur s\'installe au bout du ponton par moments ; un ferry traverse toutes les 30 s et à chaque fin de phase ; la nuit, fenêtres ambrées sur l\'eau' },
+  pirates: { name: 'Crique aux pirates', icon: '🏴‍☠️', price: 450, desc: 'Un galion aux voiles rayées tangue devant un rocher en forme de crâne ; une vigie guette par moments ; à d’autres moments, un pirate creuse et le coffre s\'ouvre ; une pieuvre fait coucou toutes les 30 s et à chaque fin de phase ; la nuit, lanternes et reflets sur la mer sombre' },
+  champignons: { name: 'Champignons géants', icon: '🍄', price: 450, desc: 'Une maison dans un champignon et des spores qui flottent ; la cheminée fume par moments, un lutin danse à d’autres moments et un escargot traverse toutes les 30 s et à chaque fin de phase' },
+  dragon: { name: 'Château au dragon', icon: '🐉', price: 450, desc: 'Un dragon ronfle au pied du château et ouvre un œil par moments ; il fait un tour en crachant du feu toutes les 30 s et à chaque fin de phase' },
+  orbite: { name: 'En orbite', icon: '👨‍🚀', price: 450, desc: 'La Terre défile sous une station spatiale ; un astronaute sort par moments et une navette passe toutes les 30 s et à chaque fin de phase ; villes allumées la nuit' },
+  noel: { name: 'Village de Noël', icon: '🎄', price: 450, desc: 'Un grand sapin qui clignote sous la neige ; les cheminées fument par moments, des enfants jouent à d’autres moments et le traîneau passe toutes les 30 s et à chaque fin de phase' },
+  cirque: { name: 'Cirque', icon: '🎪', price: 450, desc: 'Un grand chapiteau rayé ; la musique s\'en échappe par moments, un jongleur et un éléphant font leur numéro à d’autres moments, et l\'homme-canon s\'envole toutes les 30 s et à chaque fin de phase' },
+  fabrique: { name: 'Fabrique de nuages', icon: '☁️', price: 450, desc: 'Des cheminées en trompette soufflent des nuages, parfois plus vite ; un mouton gambade par moments et un arc-en-ciel sort toutes les 30 s et à chaque fin de phase' },
+  marcheFlottant: { name: 'Marché flottant', icon: '🥭', price: 450, desc: 'Des barques pleines de fruits glissent devant les maisons sur pilotis, parfois plus nombreuses ; une barque-dragon passe toutes les 30 s et à chaque fin de phase ; reflets et lampions la nuit' },
+  biblioMagique: { name: 'Bibliothèque magique', icon: '📚', price: 450, desc: 'Des livres volent entre les rayons, parfois plus nombreux ; le chat lit, puis dort par moments ; un hibou apporte une lettre toutes les 30 s et à chaque fin de phase' },
+  sirenes: { name: 'Palais des sirènes', icon: '🧜', price: 450, desc: 'Un palais de coquillages au fond de l\'eau ; des perles brillent par moments, une sirène danse à d’autres moments et des hippocampes passent toutes les 30 s et à chaque fin de phase' },
+  gateaux: { name: 'Pays des gâteaux', icon: '🍰', price: 450, desc: 'Un gâteau à étages au bord d\'une rivière de chocolat ; ses bougies s\'allument par moments, des oursons dansent à d’autres moments et un train en pain d\'épice passe toutes les 30 s et à chaque fin de phase' },
+  jouets: { name: 'Royaume des jouets', icon: '🧸', price: 450, desc: 'Un petit train tourne au pied des châteaux de cubes ; une toupie danse par moments, un clown sort de sa boîte à d’autres moments et un avion mécanique passe toutes les 30 s et à chaque fin de phase' },
+  manoir: { name: 'Manoir hanté', icon: '🎃', price: 450, desc: 'Les fenêtres s\'allument une à une par moments, des fantômes flottent à d’autres moments et une sorcière passe devant la lune toutes les 30 s et à chaque fin de phase' },
+  tournesols: { name: 'Champ de tournesols', icon: '🌻', price: 450, desc: 'Des abeilles butinent par moments, des corbeaux tiennent compagnie à l\'épouvantail à d’autres moments et un tracteur passe toutes les 30 s et à chaque fin de phase' },
+  regate: { name: 'Régate', icon: '⛵', price: 450, desc: 'Les voiliers accélèrent par moments, des dauphins sautent à d’autres moments et une grande voile arc-en-ciel passe toutes les 30 s et à chaque fin de phase' },
+  templeJungle: { name: 'Temple de la jungle', icon: '🐒', price: 450, desc: 'Les torches s\'allument par moments, des singes dansent à d’autres moments et un toucan traverse toutes les 30 s et à chaque fin de phase' },
+  stationSki: { name: 'Station de ski', icon: '⛷️', price: 450, desc: 'Des skieurs descendent la piste par moments, le bonhomme de neige te salue à d’autres moments et la dameuse passe toutes les 30 s et à chaque fin de phase' },
+  karts: { name: 'Course de karts', icon: '🏎️', price: 450, desc: 'Tous les karts entrent en piste par moments, des confettis tombent à d’autres moments et un kart arc-en-ciel passe en trombe toutes les 30 s et à chaque fin de phase' },
+  minuscule: { name: 'Monde minuscule', icon: '🐜', price: 450, desc: 'Le jardin vu par une fourmi : elles portent des miettes par moments, la coccinelle et l\'escargot sortent à d’autres moments et un papillon géant passe toutes les 30 s et à chaque fin de phase' },
+  aquaparc: { name: 'Parc aquatique', icon: '🛟', price: 450, desc: 'Des baigneurs descendent les toboggans par moments, flottent sur leur bouée à d’autres moments et un grand seau se renverse toutes les 30 s et à chaque fin de phase' },
+  quaiMetro: { name: 'Quai du métro', icon: '🚇', price: 450, desc: 'Les voyageurs lisent sur le quai par moments, un musicien joue à d’autres moments et une rame s\'arrête toutes les 30 s et à chaque fin de phase' },
+  chateauSable: { name: 'Château de sable', icon: '🏖️', price: 450, desc: 'Des crabes bâtisseurs portent du sable par moments et dansent à d’autres moments ; une mouette passe avec sa bannière toutes les 30 s et à chaque fin de phase' },
+  rafting: { name: 'Rafting', icon: '🛶', price: 450, desc: 'Les radeaux filent entre les falaises, parfois plus vite ; un ours pêche par moments et un saumon géant saute toutes les 30 s et à chaque fin de phase' },
+  festival: { name: 'Festival', icon: '🎸', price: 450, desc: 'Le groupe joue sous les projecteurs, la foule lève les bras par moments et un feu d\'artifice éclate toutes les 30 s et à chaque fin de phase' },
+  bouleNeige: { name: 'Boule à neige', icon: '🔮', price: 450, desc: 'La neige tombe sur un petit village sous verre, un chat sort du cadeau par moments et la boule est secouée toutes les 30 s et à chaque fin de phase' },
+  tapisSushi: { name: 'Tapis à sushis', icon: '🍣', price: 450, desc: 'Les assiettes défilent, parfois plus vite ; des chats s\'attablent par moments et un bateau de sushis passe toutes les 30 s et à chaque fin de phase' },
+  soucoupe: { name: 'Soucoupe', icon: '🛸', price: 450, desc: 'Une soucoupe patrouille au-dessus du pré et se pose par moments ; une vache fait un petit tour dans le rayon toutes les 30 s et à chaque fin de phase' },
+  echiquier: { name: 'Échiquier', icon: '♟️', price: 450, desc: 'Les pièces sautent tour à tour par moments et dansent à d’autres moments ; la dame traverse le plateau toutes les 30 s et à chaque fin de phase' },
+  laverie: { name: 'Laverie', icon: '🧺', price: 450, desc: 'Les tambours tournent, parfois plus vite ; un chat attend son linge par moments et les vêtements s\'envolent toutes les 30 s et à chaque fin de phase' },
+  musee: { name: 'Musée', icon: '🦖', price: 450, desc: 'Les visiteurs circulent, un portrait fait des clins d\'œil par moments et le squelette de dinosaure descend de son socle toutes les 30 s et à chaque fin de phase' },
+  feuArtifice: { name: 'Feu d\'artifice', icon: '🎆', price: 450, desc: 'Un bateau passe par moments, des fusées partent à d’autres moments et le grand bouquet éclate au-dessus de la ville toutes les 30 s et à chaque fin de phase' },
+  bowling: { name: 'Bowling', icon: '🎳', price: 450, desc: 'Les boules roulent, parfois plus vite ; les quilles dansent par moments et un strike géant fait tout voler toutes les 30 s et à chaque fin de phase' },
+  pizzeria: { name: 'Pizzeria', icon: '🍕', price: 450, desc: 'Le pizzaïolo lance sa pâte, parfois plus vite ; un chat goûte par moments et une pizza géante jaillit du four toutes les 30 s et à chaque fin de phase' },
+  carnaval: { name: 'Carnaval', icon: '🎭', price: 450, desc: 'Les chars défilent, tout le monde danse par moments et un chat-ballon géant survole la rue toutes les 30 s et à chaque fin de phase' },
+  montagnesRusses: { name: 'Montagnes russes', icon: '🎢', price: 450, desc: 'Le train file sur le rail, parfois plus vite ; des ballons s\'envolent par moments et un train-fusée doré passe toutes les 30 s et à chaque fin de phase' },
+  mondeFourmis: { name: 'Fourmilière', icon: '🐜', price: 450, desc: 'Les fourmis portent leurs miettes, parfois plus vite ; c\'est le bal par moments et un cookie géant arrive toutes les 30 s et à chaque fin de phase' },
+  theatre: { name: 'Théâtre', icon: '🎭', price: 450, desc: 'Le ballet danse par moments ; le rideau se ferme à d’autres moments (un chat s\'installe devant) et une pluie de roses salue les danseuses toutes les 30 s et à chaque fin de phase' },
+  courseEscargots: { name: 'Course d\'escargots', icon: '🐌', price: 450, desc: 'Quatre escargots font la course, parfois un peu plus vite ; goûter de salade par moments et un escargot-fusée doré toutes les 30 s et à chaque fin de phase' },
+  camionGlaces: { name: 'Camion de glaces', icon: '🍦', price: 450, desc: 'La file avance, parfois plus vite, et chacun repart avec son cornet ; dégustation par moments et un cornet géant descend en parachute toutes les 30 s et à chaque fin de phase' },
+  salonToilettage: { name: 'Salon de toilettage', icon: '🛁', price: 450, desc: 'Un chien au bain, un chat sous le séchoir et un mouton qui gonfle sous la brosse ; des bulles partout par moments et un canard géant toutes les 30 s et à chaque fin de phase' },
+  bateauxPapier: { name: 'Bateaux en papier', icon: '⛵', price: 450, desc: 'Des bateaux en papier descendent le ruisseau, parfois plus vite ; lanternes flottantes et grenouilles par moments et un cygne en papier géant toutes les 30 s et à chaque fin de phase' },
+  cuisineSorciere: { name: 'Cuisine de sorcière', icon: '🧪', price: 450, desc: 'Le chaudron bout, parfois plus fort ; le balai danse et le chat dort par moments et la potion explose en étoiles toutes les 30 s et à chaque fin de phase' },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
 const EGG_SPOTS = [[5, 90], [26, 96], [33, 74], [72, 97], [90, 93], [9, 66], [93, 64]];
@@ -10939,6 +10955,7 @@ console.assert(JSON.stringify(cleanPos({ etagere: [200, 5], inconnu: [1, 1], pla
 console.assert([SOUNDS, AMBIANCES].every(o => Object.keys(o).join() === Object.keys(DEFAULT.vol).join()), 'chaque son a un volume par défaut et une fiche en boutique');
 const viewOf = v => v === 'port' ? 'phare' : v; // l'ancienne vue « Port et phare » est remplacée par « Phare »
 S.views = [...new Set(S.views.map(viewOf))]; S.view = viewOf(S.view); S.favRooms.forEach?.(p => { if (p) p.view = viewOf(p.view); });
+console.assert([...Array(50).keys()].every(k => vueTirage(2 * k) !== vueTirage(2 * k + 1)), 'vues : les deux scènes passent dans chaque paire de tranches');
 console.assert(viewOf('port') === 'phare' && viewOf('ciel') === 'ciel' && !VIEWS.port && VIEWS.phare, 'ancienne vue port → phare');
 // chambres préférées : mêmes règles que la chambre en cours (ids connus seulement, nom coupé et échappé à l'affichage)
 S.favRooms = (Array.isArray(S.favRooms) ? S.favRooms : []).filter(p => p && typeof p === 'object' && Object.hasOwn(ROOMS, p.room)
