@@ -4152,6 +4152,36 @@ const PXANIM = {
     const t = vueEvent(9000);
     if (t < 1) { const x = Math.round(-14 + t * 124), y = Math.round(30 - Math.sin(t * Math.PI) * 8); for (let i = 1; i < 12; i++) g.p(x - i, y + 2 + (i > 6 && (f + i) % 2 ? 1 : 0), i < 4 ? '#FFFFFF' : i < 7 ? '#FFC46B' : '#FF4FD8'); vuePx(g, ['mm..........', 'mwwwwwwwww..', 'wwwwwwwwcccw', '.aaaaaaaaaa.', '..mmmm......'], x, y, { m: '#FF4FD8', w: '#FFFFFF', c: '#2D1A62', a: '#C9A6E4' }); }
   } },
+  lune: { w: 288, h: 144, fill: true, draw(g, f, n) { // la Terre tourne derrière deux amis assis, tout en petits caractères ; toutes les 30 s et à chaque fin de phase, l'un se dissout en poussière dorée puis revient
+    const { px, car, pose } = toile(n ? [13, 6, 32] : [30, 16, 66]);
+    for (let y = 0; y < 36; y++) for (let x = 0; x < 72; x++) {
+      const h = hash2(x, y), v = hash2(x + (f + h % 40) / 40 | 0, y + 99), X = (x + .5 - 36) / 16, Y = (y + .5 - 12.5) / 16, q = X * X + Y * Y; // v : chaque caractère change toutes les 5 s, pas tous ensemble
+      const sol = 29 + (Math.abs(x - 36) > 24 ? 1 : 0);
+      if (n && y > 20 && y < sol) for (let j = 0; j < 16; j++) px(x * 4 + j % 4, y * 4 + (j >> 2), [122, 35, 128], (y - 20) * .045); // lueur violette à l'horizon
+      if (y >= sol) { // le sol gris de la Lune et ses cratères
+        const cr = [[9, 32.5, 6], [60, 31.8, 5], [27, 35.4, 7], [46, 33.2, 3.5]].map(([a, b, R]) => Math.hypot(x + .5 - a, (y + .5 - b) * 2.6) / R).find(k => k < 1.15);
+        const l = y === sol ? .95 : (cr < .85 ? .2 : cr ? .85 : .62 - (y - sol) * .05 + h % 5 * .04) - Math.max(0, Math.abs(x - 36) - 18) * .009;
+        car(x * 4, y * 4, n ? [190, 160, 225] : [226, 212, 240], l, h, .5);
+      } else if (q < 1) {
+        const z = Math.sqrt(1 - q), a = Math.atan2(X, z) * 3.2 + f * .008, b = Math.asin(Y) * 3.2;
+        const terre = Math.sin(a * 1.7 + b * .6) + Math.sin(a * .8 - b * 1.7 + 1) + Math.sin(a * 3.1 + b * 2.3) * .45, nu = Math.sin(a * .9 + b * 3.4 + Math.sin(a * 1.6) * 1.3) + Math.sin(a * 2.3 - b * 1.9 + 2) * .55 + v % 9 * .03; // continents, puis nuages étirés
+        const lum = Math.max(.1, Math.min(1, .16 + X * .25 + Y * .72 + z * .45)) * (n ? .9 : 1); // éclairée par le bas, le haut se perd dans la nuit
+        const c = q > .9 ? [120, 235, 255] : nu > .85 ? [255, 247, 254] : terre > .35 ? (lum < .42 && n ? [255, 170, 90] : [236, 176, 130]) : n ? [92, 92, 214] : [96, 150, 240];
+        car(x * 4, y * 4, c, q > .9 ? .3 + lum * .6 : nu > .85 ? lum : lum * .78, v, .55);
+      } else if (q < 1.2) car(x * 4, y * 4, n ? [79, 227, 255] : [143, 200, 255], (1.2 - q) * (Y > 0 ? 1.5 : .7), v, .7); // l'atmosphère
+      else if (h % 19 === 0 && !(n && y > 20)) car(x * 4, y * 4, [[255, 255, 255], [191, 246, 255], [255, 143, 230]][h % 3], (f + h) % 50 < 6 ? .55 : .22, v, 0);
+    }
+    const t = PXA.still ? 1 : Math.min(1, vueEvent(15000)), k = t < .7 ? t / .7 : (1 - t) / .3; // k : 0 = assis, 1 = parti ; il revient plus vite
+    LUNE_AMIS.forEach(([rows, x0], a) => rows.forEach((r, j) => [...r].forEach((ch, i) => {
+      if (ch === '.') return;
+      const h = hash2(i + a * 50, j), u = a ? 0 : (k - j * .012 - h % 100 * .0012) / .55, c = LUNE_PAL[ch], X = x0 + i * 2, Y = 80 + j * 2;
+      if (u <= 0) return [0, 1, 2, 3].forEach(m => px(X + m % 2, Y + (m >> 1), c));
+      if (u >= 1 || (f + h) % 9 < u * 4) return; // un grain : il monte vers la Terre en tournoyant et s'éteint
+      const gx = Math.round(X + Math.sin(u * 5 + h % 7) * u * 9 + (h % 41 - 20) * u * .8 + u * 14), gy = Math.round(Y - u * u * (45 + h % 50)), b = LUNE_CAR[u < .5 ? 4 : 2][h % 3];
+      for (let m = 0; m < 9; m++) if (b >> m & 1) px(gx + m % 3, gy + (m / 3 | 0), u < .3 ? [255, 233, 168] : [255, 196, 107], 1 - u * .6);
+    })));
+    pose(g);
+  } },
   neons: { w: 288, h: 144, fill: true, draw(g, f, n) { // six scènes de 10 s ; chacune se défait en caractères pour laisser place à la suivante
     const ms = PXA.still ? 25000 : Date.now() % 60000, i = Math.floor(ms / 10000), t = ms % 10000 / 10000, p = (t - .85) / .15;
     const scene = (k, u) => { const A = toile(n ? [13, 6, 32] : [38, 20, 80]); NEONS[k](A, u, f, n); return A; };
@@ -9196,6 +9226,7 @@ const VIEWS = {
   boulangerie: { name: 'Boulangerie', icon: '🥐', price: 450, desc: 'Un ours enfourne ses pains, plus vite par moments ; les clients goûtent à d’autres moments et un croissant géant s\'envole toutes les 30 s et à chaque fin de phase' },
   basket: { name: 'Match de basket', icon: '🏀', price: 450, desc: 'Les joueurs se font des passes et marquent ; à d’autres moments les gradins font la vague, et un ballon géant traverse le terrain toutes les 30 s et à chaque fin de phase' },
   serrePapillons: { name: 'Serre aux papillons', icon: '🦋', price: 450, desc: 'Des papillons volent autour d\'une fontaine, puis se posent sur les fleurs à d’autres moments ; un papillon géant traverse la serre toutes les 30 s et à chaque fin de phase' },
+  lune: { name: 'Sur la Lune', icon: '🌙', price: 10000, desc: 'La Terre en petits caractères lumineux et deux amis assis sur la Lune ; l’un s’envole en poussière dorée toutes les 30 s et à chaque fin de phase, puis revient' },
   neons: { name: 'Derniers néons', icon: '🌆', price: 10000, desc: 'Un petit film en caractères lumineux : la ville, le métro, les faisceaux, la rue à l’arbre rose, la fusée devant la Lune et la chambre. Six scènes de 10 s qui se défont l’une dans l’autre' },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
@@ -11477,6 +11508,7 @@ const cleanPos = o => Object.fromEntries(Object.entries(o && typeof o === 'objec
 S.decoPos = cleanPos(S.decoPos);
 console.assert(JSON.stringify(cleanPos({ etagere: [200, 5], inconnu: [1, 1], plante: [1, 'x'] })) === '{"etagere":[90,5]}' && JSON.stringify(cleanPos([1])) === '{}', 'cleanPos');
 console.assert([SOUNDS, AMBIANCES].every(o => Object.keys(o).join() === Object.keys(DEFAULT.vol).join()), 'chaque son a un volume par défaut et une fiche en boutique');
+console.assert(LUNE_AMIS.every(([r]) => r.every(l => l.length === r[0].length && [...l].every(c => c === '.' || LUNE_PAL[c]))), 'vue Sur la Lune : dessins des deux amis');
 console.assert(NEONS.length === 6, 'vue Derniers néons : six scènes de 10 s');
 const viewOf = v => v === 'port' ? 'phare' : v; // l'ancienne vue « Port et phare » est remplacée par « Phare »
 S.views = [...new Set(S.views.map(viewOf))]; S.view = viewOf(S.view); S.favRooms.forEach?.(p => { if (p) p.view = viewOf(p.view); });
@@ -11494,6 +11526,8 @@ S.share = S.share && shareCodeOf(S.share.code) === S.share.code && typeof S.shar
     && JSON.stringify(cleanSnap(snap)) === '{"room":"douce","view":"ciel","season":"","on":["etagere"],"pos":{"plante":[1,2]},"sp":"pingouin","eq":{"tete":"bonnet","yeux":null,"cou":null},"chroma":false,"partner":{"tete":null,"yeux":null,"cou":null}}'
     && cleanSnap({ ...snap, sp: 'pingouine' }) === null && cleanSnap('x') === null && cleanSnap({ ...snap, room: 'x' }) === null, 'shareCodeOf / cleanSnap'); }
 S.eggs = S.eggs.filter(e => EGGS[e?.type]); S.sounds = S.sounds.filter(k => AMBIANCES[k]);
+for (const k in S.vol) if (!SOUNDS[k]) delete S.vol[k]; // son retiré du jeu : setVol() planterait
+delete S.lofiAvant;
 for (const k in S.vol) if (!S.sounds.includes(k)) S.vol[k] = 0; // un son pas acheté ne joue jamais (son curseur est caché ; ancien bug des extraits de la boutique)
 delete S.plots; delete S.inv; delete S.harvested; // l'ancien jardin a été retiré
 S.ach = S.ach.filter(id => ACH.some(a => a.id === id)); // succès retirés (ex. « Main verte » du jardin)
