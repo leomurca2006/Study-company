@@ -218,3 +218,135 @@ Sept décos au sol (180 🪙 chacune), dans l'esprit du Chat de Noël. Une seule
 - **Écureuil à écharpe** (automne) : des feuilles tombent, l'une se pose sur sa tête.
 - **Chat d'Halloween** : dans une citrouille éclairée par une bougie qui vacille ; une chauve-souris pend à son fil.
 - **Panda des examens** : sous ses fiches ; les post-it se soulèvent, une ampoule s'allume.
+
+## Lot 31 (8 agents en parallèle)
+
+- **6 chambres à toit pointu** : Chalet de montagne (500 🪙), Tente nomade (450), Mansarde parisienne (480), Grenier de sorcière (500), Tour de l'horloge (550), Pavillon de thé (480).
+- **4 vues** (450 🪙 chacune) : Village du fjord, Crique aux pirates, Vallée des dinosaures, Ciné en plein air ; chacune change entre travail et pause, avec un événement toutes les 30 s et à chaque fin de phase.
+- **5 chapeaux** : béret d'artiste (90 🪙), chapeau champignon (140), casque audio (160), chapeau de sorcier (180), toque de diplômé (200).
+- **3 lunettes** : monocle (110 🪙), lunettes étoiles (130), visière néon (150).
+- **4 accessoires de cou** : cravate rayée (70 🪙), collier à clochette (80), bandana (90), cape de héros (180).
+- **6 compagnons dans les œufs** : Canard (commun), Tortue (peu commun), Capybara (rare), Paresseux (épique), Griffon (légendaire), Cerf des étoiles (mythique). La collection passe à 44.
+
+## Lot 32
+
+- **Filtre par forme** dans Boutique › Chambres : carré, triangle, rond, losange, ogive.
+- **6 chambres** : Serre en rotonde (520 🪙) et Terrier douillet (480), rondes ; Cœur de cristal (550) et Salon Art déco (500), en losange ; Pyramide (520), en triangle ; Nef gothique (550), en ogive.
+- **4 vues** (450 🪙 chacune) : Champignons géants, Château au dragon, En orbite, Village de Noël.
+- **7 accessoires** : bonnet de nuit (100 🪙), toque de chef (110), tricorne de pirate (150), masque de bal (120), masque de plongée (140), foulard marin (90), collier de perles (100).
+- **4 compagnons dans les œufs** : Vache (commun), Lion (rare), Robot (épique), Tricératops (légendaire). La collection passe à 48.
+
+## Lot 33
+
+- **6 chambres** : Porte de lune (520 🪙) et Bulle au fond de la mer (550), rondes ; Cerf-volant (480), en losange ; Grange (450), en triangle ; Palais des Mille et Une Nuits (580), en ogive ; Vaisseau hexagonal (550), avec la nouvelle forme **hexagone** dans le filtre.
+- **3 vues** (450 🪙 chacune) : Cirque, Fabrique de nuages, Marché flottant.
+- **6 accessoires** : longue écharpe rayée (110 🪙), lunettes de pixel (120), chapeau de cow-boy (130), casquette à hélice (140), haut-de-forme (170), ailes de fée (190).
+- **4 compagnons dans les œufs** : Girafe (peu commun), Éléphant (rare), Fantôme (épique), Yéti (légendaire). La collection passe à 52.
+
+## Lot 34
+
+- **6 chambres** : Tête de chat (550 🪙) et Fleur géante (520), avec la nouvelle forme **fantaisie** ; Tonneau géant (480), rond ; Treillis aux roses (480), en losange ; Serre tropicale (500), en triangle ; Alvéole royale (520), hexagonale.
+- **3 vues** (450 🪙 chacune) : Bibliothèque magique, Palais des sirènes, Pays des gâteaux.
+- **6 accessoires** : cache-œil de pirate (80 🪙), antennes d'abeille (90), oreilles de lapin (120), sacoche d'écolier (130), guirlande lumineuse (140), bonnet d'aviateur (160).
+- **4 compagnons dans les œufs** : Cactus (commun), Perroquet (peu commun), Pieuvre (rare), Lapin de lune (mythique). La collection passe à 56.
+- **Ouverture plus rapide** : chaque chambre et chaque vue n'est dessinée qu'à sa première apparition.
+
+## Lot 35
+
+- **6 chambres** : Carrosse-citrouille (580 🪙) et Cocon de nuage (520), en forme fantaisie ; Palais de glace (550), en ogive ; Boîte à bijoux (550), hexagonale ; Loge d'Arlequin (500), en losange ; Planète à anneau (560), ronde.
+- **3 vues** (450 🪙 chacune) : Royaume des jouets, Manoir hanté, Champ de tournesols.
+- **6 accessoires** : lunettes 3D (80 🪙), lunettes à moustache (90), chapeau pastèque (110), pendentif de lune (130), casque de viking (170), bouée canard (180).
+- **4 compagnons dans les œufs** : Crocodile (commun), Hippopotame (rare), Narval (épique), Sphinx (légendaire). La collection passe à 60.
+
+## Lot 36
+
+- **6 chambres** : Gueule de dragon (600 🪙), en forme fantaisie ; Salon vinyle (520), rond ; Toit d'origami (480), en triangle ; Grand kaléidoscope (560), hexagonal ; Riad (540), en ogive ; Temple du soleil (530), en losange.
+- **3 vues** (450 🪙 chacune) : Régate, Temple de la jungle, Station de ski.
+- **6 accessoires** : collier de bonbons (100 🪙), masque de ski (120), nid d'oiseau (140), sombrero (150), jabot de dentelle (150), casque de pompier (160).
+- **4 compagnons dans les œufs** : Tigre et Flamant rose (peu communs), Morse (rare), Baleine céleste (mythique). La collection passe à 64.
+
+## Lot 37
+
+- **16 anciens accessoires redessinés** au pixel, au même prix : bonnet rose, gros nœud, chapeau de paille, chapeau grenouille, couronne, lunettes rondes, de soleil, cœur et arc-en-ciel, écharpe menthe, nœud papillon, collier et couronne de fleurs, auréole étoilée, écharpe de l'amitié, col étoilé.
+- **6 chambres** : Cabane de crayons (500 🪙), en triangle ; Forêt enchantée (560), en ogive ; Dans la carapace (510), hexagonale ; Grande vague (570), ronde ; Château de cartes (520), en losange ; Théière géante (560), en forme fantaisie.
+- **3 vues** (450 🪙 chacune) : Course de karts, Monde minuscule, Parc aquatique.
+- **4 compagnons dans les œufs** : Âne et Taupe (communs), Caméléon (épique), Pégase (légendaire). La collection passe à 68.
+
+## Lot 38
+
+- **9 anciens compagnons redessinés** : Hamster, Ourson, Rainette, Axolotl, Koala, Dragonnet, Abeille, Licorne, Chat cosmique.
+- **4 chambres** : Maison en pain d'épice (540 🪙), en triangle ; Nid douillet (490), rond ; Boîte d'aquarelle (510), hexagonale ; Ailes de papillon (600), en forme fantaisie.
+- **2 vues** (450 🪙 chacune) : Quai du métro, Château de sable.
+- **4 accessoires** : grosse loupe (90 🪙), tasse de thé (120), poncho (160), capuche de dino (170).
+
+## Lot 39
+
+- **9 autres anciens compagnons redessinés** : Souris, Cochon, Poussin, Panda, Hibou, Loutre, Raton laveur, Kitsune, Esprit du jardin.
+- **4 chambres** : Cabane de draps (470 🪙), en triangle ; Pull jacquard (490), en losange ; Télé rétro (530), en forme fantaisie ; Cage dorée (540), en ogive.
+- **2 vues** (450 🪙 chacune) : Rafting, Festival.
+- **3 accessoires** : lunettes papillon (110 🪙), chapeau ananas (130), appareil photo (150).
+
+## Lot 40
+
+- **3 compagnons** : Écureuil (commun), Kangourou (peu commun), Paon (rare).
+- **4 chambres** : Ballon de foot (480 🪙), hexagonale ; Donut géant (510), rond ; Sous le sapin (540), en triangle ; Plumes de paon (580), en ogive.
+- **2 vues** (450 🪙 chacune) : Boule à neige, Tapis à sushis.
+- **4 accessoires** : bonnet de lutin (120 🪙), masque de bal (130), bois de renne (140), ukulélé (160).
+
+## Lot 41
+
+- **6 anciens compagnons redessinés** : Lapin, Mouton, Luciole, Hérisson, Phoque, Hirondelle.
+- **4 chambres** : Toile d'araignée (490 🪙), en losange ; Flocon de givre (530), hexagonale ; Dans la tulipe (560), en ogive ; Horloge géante (570), ronde.
+- **2 vues** (450 🪙 chacune) : Soucoupe, Échiquier.
+- **4 accessoires** : bob à pâquerettes (90 🪙), clé dorée (110), lunettes flocon (120), chapeau fusée (150).
+
+## Lot 42
+
+- **2 compagnons** : Dodo (épique), Golem de mousse (légendaire).
+- **4 chambres** : Tipi peint (460 🪙), en triangle ; Briques de construction (520), en forme fantaisie ; Éventail japonais (540), rond ; Dôme géodésique (550), hexagonal.
+- **2 vues** (450 🪙 chacune) : Laverie, Musée.
+- **4 accessoires** : chapeau de fête (80 🪙), casque de chantier (100), collier de coquillages (110), casque virtuel (160).
+- **Boutique plus rapide** : l'onglet Chambres s'ouvre sans bloquer la page.
+
+## Lot 43
+
+- **2 compagnons** : Fennec (peu commun), Cygne céleste (mythique).
+- **4 chambres** : Rondelle de pastèque (480 🪙), ronde ; Sous les fougères (520), en ogive ; Piano géant (560), en forme fantaisie ; Géode d'améthyste (590), en losange.
+- **2 vues** (450 🪙 chacune) : Feu d'artifice, Bowling.
+- **4 accessoires** : cerises (90 🪙), lunettes citron (100), boa à plumes (140), tiare (170).
+
+## Lot 44
+
+- **Chambres à toit sur téléphone** : le décor descend maintenant jusqu'au sol (il s'arrêtait au milieu du mur).
+- **3 anciens compagnons redessinés** : Escargot, Chauve-souris, Méduse.
+- **4 chambres** : Grand voilier (510 🪙), en triangle ; Château gonflable (530), en forme fantaisie ; Boîte de chocolats (540), hexagonale ; Tunnel de glycines (580), en ogive.
+- **2 vues** (450 🪙 chacune) : Pizzeria, Carnaval.
+- **4 accessoires** : nœud de cadeau (100 🪙), poussin sur la tête (120), bonnet de bouffon (130), lunettes d'inventeur (130).
+
+## Lot 45
+
+- **2 compagnons** : Toucan (rare), Salamandre de feu (légendaire).
+- **4 chambres** : Rideau de flammes (550 🪙), en ogive ; Tapis persan (560), en losange ; Cœur du volcan (560), en triangle ; Grande roue (570), ronde.
+- **2 vues** (450 🪙 chacune) : Montagnes russes, Fourmilière.
+- **4 accessoires** : masque de héros (90 🪙), couronne de laurier (110), collerette (120), gâteau d'anniversaire (140).
+
+## Lot 46
+
+- **3 anciens compagnons redessinés** : Crabe, Faon, Phénix.
+- **4 chambres** : Tunnel de néons (540 🪙), en triangle ; Treillis japonais (550), en losange ; Bras de la pieuvre (570), en forme fantaisie ; Salle des coffres (580), hexagonale.
+- **2 vues** (450 🪙 chacune) : Théâtre, Course d'escargots.
+- **4 accessoires** : bigoudis (100 🪙), lunettes néon (110), collier de fleurs (110), papillon posé (120).
+
+## Lot 47
+
+- **2 compagnons** : Alpaga (peu commun), Hippocampe (épique).
+- **4 chambres** : Toit aux chats (530 🪙), en triangle ; Boussole géante (560), ronde ; Tête de robot (560), en forme fantaisie ; Grandes orgues (590), en ogive.
+- **2 vues** (450 🪙 chacune) : Camion de glaces, Salon de toilettage.
+- **4 accessoires** : foulard à pois (90 🪙), rameau de cerisier (110), lunettes œil de chat (110), casque de gladiateur (160).
+
+## Lot 48
+
+- **3 anciens compagnons redessinés** : Chien, Coccinelle, Castor.
+- **4 chambres** : Cube magique (540 🪙), en losange ; Cœur de l'arbre (550), ronde ; Squelette de baleine (570), en ogive ; Bibliothèque de Babel (580), hexagonale.
+- **2 vues** (450 🪙 chacune) : Bateaux en papier, Cuisine de sorcière.
+- **4 accessoires** : pansement (60 🪙), livre ouvert (100), stéthoscope (120), petit nuage (130).

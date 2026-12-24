@@ -256,24 +256,286 @@ const star = (x, y, r) => 'M' + Array.from({ length: 10 }, (_, i) => {
 const flowers = pts => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${['#FF8FE6', '#FFD99A', '#E7CFF5', '#BFF6FF'][i % 4]}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff" stroke="none"/>`).join('');
 const SLOTS = { tete: '🎩 Chapeaux', yeux: '👓 Lunettes', cou: '🎀 Accessoires' };
 const COSMETICS = {
-  bonnet: { slot: 'tete', name: 'Bonnet rose', price: 60, svg: `<path d="M56 80Q100 18 144 80Z" fill="#f9cdd9"/><rect x="52" y="72" width="96" height="14" rx="7" fill="#f2a3bb"/><circle cx="100" cy="44" r="10" fill="#fff"/>` },
-  noeud: { slot: 'tete', name: 'Gros nœud', price: 50, svg: `<path d="M128 66L108 50L110 80ZM128 66L148 50L146 80Z" fill="#f2a3bb"/><circle cx="128" cy="66" r="6" fill="#f9cdd9"/>` },
-  paille: { slot: 'tete', name: 'Chapeau de paille', price: 90, svg: `<ellipse cx="100" cy="72" rx="74" ry="12" fill="#f3d9a0"/><path d="M64 72Q100 10 136 72Z" fill="#f8e4b4"/><rect x="66" y="60" width="68" height="9" fill="#c4ead8"/>` },
-  grenouille: { slot: 'tete', name: 'Chapeau grenouille', price: 140, svg: `<path d="M54 82Q100 14 146 82Z" fill="#b5e0a8"/><circle cx="78" cy="46" r="13" fill="#b5e0a8"/><circle cx="122" cy="46" r="13" fill="#b5e0a8"/><circle cx="78" cy="46" r="7" fill="#fff"/><circle cx="122" cy="46" r="7" fill="#fff"/><circle cx="79" cy="47" r="3.5" fill="#3b3550"/><circle cx="123" cy="47" r="3.5" fill="#3b3550"/>` },
-  couronne: { slot: 'tete', name: 'Couronne', price: 300, svg: `<path d="M72 76L70 40L86 56L100 34L114 56L130 40L128 76Z" fill="#fde49a" stroke="#f3c95e" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="64" r="5" fill="#f2a3bb"/><circle cx="84" cy="66" r="4" fill="#93d0b4"/><circle cx="116" cy="66" r="4" fill="#bba9ea"/>` },
-  rondes: { slot: 'yeux', name: 'Lunettes rondes', price: 60, svg: `<g fill="#ffffff44" stroke="#5b5372" stroke-width="3"><circle cx="84" cy="104" r="12"/><circle cx="116" cy="104" r="12"/><path d="M96 104Q100 100 104 104" fill="none"/></g>` },
-  soleil: { slot: 'yeux', name: 'Lunettes de soleil', price: 90, svg: `<g fill="#3b3550"><rect x="70" y="96" width="27" height="16" rx="7"/><rect x="103" y="96" width="27" height="16" rx="7"/><rect x="96" y="100" width="8" height="3"/></g><rect x="74" y="99" width="8" height="3" rx="1.5" fill="#fff8"/>` },
-  coeurs: { slot: 'yeux', name: 'Lunettes cœur', price: 120, svg: `<g fill="#f2a3bbdd" stroke="#e57f9f" stroke-width="2"><path d="${heart(84, 104)}"/><path d="${heart(116, 104)}"/></g><path d="M96 102L104 102" stroke="#e57f9f" stroke-width="2"/>` },
-  echarpe: { slot: 'cou', name: 'Écharpe menthe', price: 70, svg: `<path d="M46 126Q100 146 154 126L152 144Q100 164 48 144Z" fill="#c4ead8"/><rect x="116" y="140" width="17" height="42" rx="7" fill="#93d0b4"/>` },
-  papillon: { slot: 'cou', name: 'Nœud papillon', price: 50, svg: `<path d="M100 138L80 127L80 149ZM100 138L120 127L120 149Z" fill="#bba9ea"/><circle cx="100" cy="138" r="5" fill="#e0d6f7"/>` },
-  fleurs: { slot: 'cou', name: 'Collier de fleurs', price: 110, svg: flowers([[56, 124], [68, 132], [83, 137], [100, 139], [117, 137], [132, 132], [144, 124]]) },
+  bonnet: { slot: 'tete', name: 'Bonnet rose', price: 60, get svg() { return cells(4, 1, [
+    '..........wwww..........', '.........wwwwww.........', '.........wwwwww.........', '........ppwwwwpp........', '......pppPppPppPpp......', '.....ppPppPppPppPppp....', '.....pPppPppPppPppPp....', '....ppPppPppPppPppPpp...', '....wwwwwwwwwwwwwwww....', '...wwWwwWwwWwwWwwWwww...', '...wwWwwWwwWwwWwwWwww...'],
+    { p: '#FF8FC4', P: '#F06FA8', w: '#FFF7FE', W: '#E7CFF5' }); } },
+  noeud: { slot: 'tete', name: 'Gros nœud', price: 50, get svg() { return cells(9, 2, [
+    'rrrr......rrrr', 'rlrrrr..rrrrlr', 'rllrrrrrrrrllr', 'rrlrrRmmRrrlrr', 'rrrrRmmmmRrrrr', 'rrrrRmmmmRrrrr', 'rrrrrRmmRrrrrr', 'rrrrrr..rrrrrr', '.rrrr....rrrr.'],
+    { r: '#FF5FA8', l: '#FFB3DC', R: '#C2327F', m: '#FF8FC8' }); } },
+  paille: { slot: 'tete', name: 'Chapeau de paille', price: 90, get svg() { return cells(2, 2, [
+    '..........yyyyyyyy..........', '........yyYyyYyyYyyy........', '.......yyyyyyyyyyyyyy.......', '.......yYyyYyyYyyYyyy.......', '.......mmmmmmmmmmmmmm.......', '.......mMmmMmmmMmmMmm.......', '..yyyyyyyyyyyyyyyyyyyyyyyy..', 'yyYyyYyyYyyYyyYyyYyyYyyYyyyy', 'yYyyYyyYyyYyyYyyYyyYyyYyyYyy', '..oooooooooooooooooooooooo..'],
+    { y: '#FFE08A', Y: '#F0BE5F', m: '#4FCBA0', M: '#A6F0CE', o: '#D99A4C' }); } },
+  grenouille: { slot: 'tete', name: 'Chapeau grenouille', price: 140, get svg() { return cells(4, 0, [
+    '....gggg........gggg....', '...gwwwwg......gwwwwg...', '...gwkkwg......gwkkwg...', '...gwkkwg......gwkkwg...', '...ggwwgggggggggggwwgg..', '....gggglgggggggggggg...', '....ggllgggggggggggGg...', '...ggllggggggggggggGGg..', '...pplggkggggggggkgppG..', '...ppggggkkkkkkkkggppG..', '...GGGGGGGGGGGGGGGGGGG..'],
+    { g: '#7FD98A', l: '#C9F5C4', G: '#3FA36B', w: '#FFFFFF', k: '#2D1A62', p: '#FF9CCB' }); } },
+  couronne: { slot: 'tete', name: 'Couronne', price: 300, get svg() { return cells(5, 1, [
+    '..........yy..........', '..yy.....yrry.....yy..', '.ycry....yrry....ycry.', '..yy.....yyyy.....yy..', '..yyy...yyyyyy...yyy..', '..yyyy.yyyyyyyy.yyyy..', '..yhyyyyyhyyyyyyyyyo..', '..yhyyyyyhyyyyyyyyyo..', '..oooooooooooooooooo..', '..ymmyyccyymmyyccyyo..', '..yyyyyyyyyyyyyyyyyo..'],
+    { y: '#FFD04F', h: '#FFF3C4', o: '#E8943A', r: '#FF4F8F', c: '#4FE3FF', m: '#B07AF0' }); } },
+  rondes: { slot: 'yeux', name: 'Lunettes rondes', price: 60, get svg() { return cells(7, 12, [
+    '..kkkk......kkkk..', '.kw...k....kw...k.', 'kw.....kkkkw.....k', 'k......k..k......k', 'k......k..k......k', 'k.....ck..k.....ck', '.k...ck....k...ck.', '..kkkk......kkkk..'],
+    { k: '#5B3A96', w: '#FFFFFF', c: '#A6E8FF' }); } },
+  soleil: { slot: 'yeux', name: 'Lunettes de soleil', price: 90, get svg() { return cells(6, 12, [
+    'kkkkkkkkkkkkkkkkkkkk', 'kkkwwbbbkkkkkwwbbbkk', '.kwwbbbbkkkkwwbbbbk.', '.kwbbbbbmkkkwbbbbbm.', '.kbbbbbmm..kbbbbbmm.', '..kbbbmmk...kbbbmmk.', '...kkkkk.....kkkkk..'],
+    { k: '#35206F', b: '#6B4AB0', w: '#D9BDEE', m: '#FF4FD8' }); } },
+  coeurs: { slot: 'yeux', name: 'Lunettes cœur', price: 120, get svg() { return cells(6, 11, [
+    '.rrr.rrr....rrr.rrr.', 'rwwprpppr..rwwprpppr', 'rwpppppprrrrwppppppr', 'rppppp..r..r..pppppr', 'rppppp..r..r..pppppr', '.rpppppr....rpppppr.', '..rpppr......rpppr..', '...rpr........rpr...', '....r..........r....'],
+    { r: '#E8327F', p: '#FF9CC8', w: '#FFFFFF' }); } },
+  echarpe: { slot: 'cou', name: 'Écharpe menthe', price: 70, get svg() { return cells(4, 19, [
+    '..mmmmmmmmmmmmmmmmmmmm..', '.mMmmMmmMmmMmmMmmMmmMmm.', '.mmmmmmmmmmmmmmmmmmmmmm.', '..ddMmmMmmMmmMmmMmmMdd..', '....dddddddddddmmmmdd...', '...............mMmm.....', '...............wwww.....', '...............mmmm.....', '...............mmMm.....', '...............wwww.....', '...............mmmm.....', '...............m.m.m....'],
+    { m: '#6FE0B8', M: '#D0FBE8', d: '#2FA37F', w: '#FFFFFF' }); } },
+  papillon: { slot: 'cou', name: 'Nœud papillon', price: 50, get svg() { return cells(8, 19, [
+    'vvv..........vvv', 'vlvvv......vvvlv', 'vlwvvvvddvvvvwlv', 'vvvvwvdllvvwvvvv', 'vvvvvvdlldvvvvvv', 'vvwvvvdddvvvwvvv', 'vvvvv......vvvvv', 'vvv..........vvv'],
+    { v: '#8F5FE8', l: '#D4B5FA', d: '#5B2E96', w: '#FFFFFF' }); } },
+  fleurs: { slot: 'cou', name: 'Collier de fleurs', price: 110, get svg() { return cells(4, 18, [
+    '.ccc.................vvv.', 'ccccc...............vvvvv', 'ccycc...............vvyvv', 'ccccc.ppp.......ppp.vvvvv', '.ccc.ppppp.www.ppppp.vvv.', '.....ppyppwwwwwppypp.....', '.....pppppwwywwppppp.....', '......ppp.wwwww.ppp......', '...........www...........'],
+    { p: '#FF6FC4', w: '#FFFFFF', c: '#4FCBE8', v: '#B07AF0', y: '#FFD04F' }); } },
+  // au pixel près : svg en accesseur, car cells() est déclaré plus bas. La rangée du bord est assombrie par softPx.
+  sorcier: { slot: 'tete', name: 'Chapeau de sorcier', price: 180, get svg() { return cells(4, 0, [
+    '...........llvvvv.......',
+    '..........llvvvvvvv.....',
+    '.........llvvvvddvvvv...',
+    '.........lvvvvvd.ddvvv..',
+    '........llvsvvvd...dvv..',
+    '........lvsssvvvd...dv..',
+    '.......llvvsvvcvd.......',
+    '.......lvvvvvcccvd......',
+    '......llvvvvvvcvvdd.....',
+    '......mmmmyyyyymmMM.....',
+    '.....mmmmmyDDDymmmMM....',
+    '...llvvvvvyyyyyvvvvvdd..',
+    '.llvvvvvvvvvvvvvvvvvvvd.',
+    '..ddddddddddddddddddddd.'], { v: '#8E3FB0', l: '#C07BE0', d: '#6A2A92', m: '#FF4FD8', M: '#C2329F', y: '#FFC46B', D: '#7A2380', s: '#FFD99A', c: '#8FF0FF' }); } },
+  beret: { slot: 'tete', name: "Béret d'artiste", price: 90, get svg() { return cells(4, 2, [
+    '....................ccc.',
+    '...................cCCcc',
+    '...................cCcc.',
+    '..........rr......ggcc..',
+    '....lllrrrrrrr...hhg....',
+    '...lllrrrrrrrrrrhhh.....',
+    '...lllrrrrrrrrrrhhrrr...',
+    '...llrrrrrrrrrrrrrrrr...',
+    '...lrrrrrrrrrrrrrrrrdd..',
+    '...rrrrrrrrrrrrrrrrddd..',
+    '....ddddrrrrrrrrddddd...',
+    '.....bbbbbbbbbbbbbb.....'], { r: '#E8438F', l: '#FF9CC8', d: '#B52C7C', b: '#7A2380', c: '#4FE3FF', C: '#D9F7FF', g: '#E7CFF5', h: '#FFC46B' }); } },
+  casqueAudio: { slot: 'tete', name: 'Casque audio', price: 160, get svg() { return cells(4, 5, [
+    '......vvvvvvvvvvvv......',
+    '....vvmmmmmmmmmmmmvv....',
+    '...vmmmmvvvvvvvvmmmmv...',
+    '..vmmmvvkkkkkkkkvvmmmv..',
+    '..vmmvv..........vvmmv..',
+    '.vvmmv............vmmvv.',
+    '.vmmv..............vmmv.',
+    '.vmmv..............vmmv.',
+    'ppppp..............ppppp',
+    'pPPPpk............kpPPPp',
+    'pPccpk............kpccPp',
+    'pPcCpk............kpCcPp',
+    'pPccpk............kpccPp',
+    'pPPPpk............kpPPPp',
+    'ppppp..............ppppp'], { v: '#5B2E96', m: '#FF4FD8', p: '#FF4FD8', P: '#FF8FE6', c: '#4FE3FF', C: '#D9F7FF', k: '#4B1A72' }); } },
+  diplome: { slot: 'tete', name: 'Toque de diplômé', price: 200, get svg() { return cells(4, 3, [
+    '.........llllll.........',
+    '......lllttttttlll......',
+    '...llltttttttttttttll...',
+    '.lltttttttyyyyttttttttl.',
+    '.bbtttttttttttyyyytttbb.',
+    '...bbbttttttttttttyyyy..',
+    '.....bbbbttttttbbbbyYy..',
+    '.....edddbbbbbbdddbyYy..',
+    '.....eddddddddddddbyYy..',
+    '.....eeddddddddddddyYyy.',
+    '.....mmmmmmmmmmmmmyYYYYy',
+    '..................yYyYYy',
+    '..................yYyYYy'], { t: '#6A4FC4', l: '#A591F0', b: '#35206F', d: '#4A3196', e: '#5D42B4', m: '#FF4FD8', y: '#FFC46B', Y: '#FFD99A' }); } },
+  champignon: { slot: 'tete', name: 'Chapeau champignon', price: 140, get svg() { return cells(4, 2, [
+    '.........pppppp.........',
+    '......lppppppppppp......',
+    '.....lllppppwwwpppp.....',
+    '...llpppppppwwwwpppppp..',
+    '..lppwwwppppwwwwppppppp.',
+    '.lppwwwwwppppwwpppwwwpp.',
+    '.lppwwwwwpppppppppwwwwd.',
+    'pppppwwwppppwwppppwwwwpd',
+    'pwwpppppppppwwwppppwwddd',
+    'pwwppppppppwwwwpppppdddd',
+    '.dddddddddddddddddddddd.',
+    '...ggGggGggGgGggGggGg...'], { p: '#FF6FB8', l: '#FFB3DC', d: '#D9489A', w: '#FFF7FE', g: '#FBE9FF', G: '#D9BDEE' }); } },
+  // en pixels ; `get` parce que cells() est déclaré plus bas. Le bord de chaque accessoire est assombri par softPx : la couleur vive va à l'intérieur
+  visiere: { slot: 'yeux', name: 'Visière néon', price: 150, get svg() { return cells(7, 13, [
+    '.nnnnnnnnnnnnnnnn.', 'nccwwcccccccccwccn', 'nCwwCCCCCCCCCwCCCn', 'mmmmmmmmmmmmmmmmmm', '.mmmmmm....mmmmmm.'],
+    { n: LINE, w: '#FFFFFF', c: '#8FF0FF', C: '#4FE3FF', m: '#FF4FD8' }); } },
+  etoiles: { slot: 'yeux', name: 'Lunettes étoiles', price: 130, get svg() { return cells(7, 12, [
+    '....e........e....', '...eae......eae...', 'eeeaaaeeeeeeaaaeee', '.eawaaae..eawaaae.', '..eaaae....eaaae..', '.eaaeaae..eaaeaae.', '.ee...ee..ee...ee.'],
+    { e: '#FF4FD8', w: '#FFF7FE', a: '#FFC46B' }); } },
+  monocle: { slot: 'yeux', name: 'Monocle', price: 110, get svg() { return cells(16, 13, [
+    '.gggg....', 'g....g...', 'g....g...', 'g....gg..', 'g....ggg.', '.gggg.g..', '......g..', '.......g.', '.......g.', '........g', '........g'],
+    { g: '#FFBE00' }); } },
+  cape: { slot: 'cou', name: 'Cape de héros', price: 180, get svg() { return cells(1, 19, [
+    '......mmm............mmm......', '....mmmmmmmm......mmmmmmmm....', '...mmhhmmmmmmmyymmmmmmmmmmm...', '...mhmmvmmmmmyYYymmmmmvmmmm...',
+    '..mmhmv......yYYy......vmmmm..', '..mhmmv.......yy.......vmmmm..', '..mhmvv................vvmmm..', '.mmhmvv................vvmmmm.', '.mhmmvv................vvmmmm.',
+    '.mhmmvvv..............vvvmmmm.', '.mhmmvvv..............vvvmmmm.', 'mmhmvvvvv............vvvvvmmmm', 'mhmmvvvvv............vvvvvmmmm', 'mhmmvvvv..............vvvvmmmm', 'mmmmmvv................vvmmmmm'],
+    { h: '#FF8FE6', m: '#FF4FD8', v: '#7A2380', y: '#FFC46B', Y: '#FFD99A' }); } },
+  clochette: { slot: 'cou', name: 'Collier à clochette', price: 80, get svg() { return cells(6, 20, [
+    'mmmmm..........mmmmm', 'mhmmmmmmmmmmmmmmmmmm', 'mmmmmmmmyyyymmmmmmmm', '...mmmmyYwYyymmmm...', '.......ywYYyy.......', '.......yyllyy.......', '........yyyy........'],
+    { h: '#FF8FE6', m: '#FF4FD8', y: '#FFC46B', Y: '#FFD99A', w: '#FFF7FE', l: LINE }); } },
+  cravate: { slot: 'cou', name: 'Cravate rayée', price: 70, get svg() { return cells(10, 20, [
+    'wwww....wwww', 'wwwwvvvvwwww', '.wwwvccvwww.', '..w.vvvv.w..', '....cccv....', '...ccvvvv...', '...cvvvcc...', '...vvvccv...', '...vvccvv...', '...vccvvv...', '....cvvv....', '.....vv.....'],
+    { w: '#FFFFFF', c: '#4FE3FF', v: '#7A2380' }); } },
+  bandana: { slot: 'cou', name: 'Bandana', price: 90, get svg() { return cells(6, 20, [
+    'cccccccccccccccccccc', 'ccccccccwcccwccccccc', '.cwccmccccccccmccwc.', '..ccccccwccwcccccc..', '...ccwccccccccwcc...', '....cmccccccccmc....', '.....cccwccwccc.....', '......cccccccc......', '.......ccwccc.......', '........cccc........', '.........cc.........'],
+    { c: '#4FE3FF', w: '#FFF7FE', m: '#FF4FD8' }); } },
+  pirate: { slot: 'tete', name: 'Tricorne de pirate', price: 150, get svg() { return cells(4, 1, [
+    '.........yyyyyy.........', '.......yykkkkkkyy.......', '......ykkkwwwwkkky......', '.....ykkkwkwwkwkkky.....', 'yy..ykkkkwwwwwwkkkky..yy', 'ykyykkkkkkwwwwkkkkkkyyky', '.kkkkkkkwkkkkkkwkkkkkkk.', '..kkkkkkkwwkkwwkkkkkkk..', '...kkkkkkkkwwkkkkkkkk...', '....yykkkkwkkwkkkkyy....', '......yyykkkkkkyyy......', '.........yyyyyy.........'],
+    { k: '#5B2E96', w: '#FFF7FE', y: '#FFC46B' }); } },
+  bonnetNuit: { slot: 'tete', name: 'Bonnet de nuit', price: 100, get svg() { return cells(4, 1, [
+    '.........llvvv..........', '.......llvvvvvvv........', '......lvvvyvvvvvvv......', '.....lvvvvvvvvvvvvvv....', '.....lvvvvvvyvvvvvvvv...', '....lvvyvvvvvvvvvddvvv..', '....lvvvvvvvvvvvvd.dvvv.', '....vvvvvvvyvvvvvd..dvv.', '...wwwwwwwwwwwwwwwwwwdvv', '..wwwwwwwwwwwwwwwwwwwwww', '..swwswwswwswwswwswwwwww', '...sssssssssssssssss.wws'],
+    { v: '#7A5FE0', l: '#A591F0', d: '#4A3196', y: '#FFD99A', w: '#FFF7FE', s: '#D9BDEE' }); } },
+  chef: { slot: 'tete', name: 'Toque de chef', price: 110, get svg() { return cells(4, 0, [
+    '......wwww..wwwww.......', '....wwwwwwwwwwwwwww.....', '...wwwwwwwwwwwwwwwwww...', '...wwwwwwwwwwwwwwwwss...', '...wwwwswwwwswwwwswss...', '....wwwswwwwswwwwsss....', '.....wwwswwwswwwsss.....', '......wwswwwswwwss......', '......wwswwwswwwss......', '......ppppppppppPP......', '......wwwwwwwwwwss......', '......wwwwwwwwwwss......'],
+    { w: '#FFFFFF', s: '#E0CCF2', p: '#FF8FE6', P: '#FF4FD8' }); } },
+  loup: { slot: 'yeux', name: 'Masque de bal', price: 120, get svg() { return cells(7, 12, [
+    'yy..............yy', 'ymmm...yyyy...mmmy', 'mmmmmmmmyymmmmmmmm', 'mmmm....mm....mmmm', '.mmm....mm....mmm.', '..mmmmmm..mmmmmm..'],
+    { m: '#8E3FB0', y: '#FFC46B' }); } },
+  plongee: { slot: 'yeux', name: 'Masque de plongée', price: 140, get svg() { return cells(7, 12, [
+    '..oooooooooooooo..', '.owwccccccccccccc.', 'oowcccccccccccccoo', 'ooccc..cccc..cccoo', 'ooccc..cccc..cccoo', '.occccccoocccccco.', '..oooooo..oooooo..'],
+    { o: '#FF4FD8', c: '#8FF0FF', w: '#FFFFFF' }) + cells(25, 5, ['ooo', 'ooo', 'yyy', 'yyy', 'yyy', 'yyy', 'yyy', 'yyy', 'yyy', 'yyy', 'yyy', 'yyy', 'yyy', 'yy.'], { o: '#FF4FD8', y: '#FFC46B' }); } },
+  perles: { slot: 'cou', name: 'Collier de perles', price: 100, get svg() { return cells(6, 20, [
+    'www..............www', 'wwPwp..........pwPww', '.pwwPwp......pwPwwp.', '...pwPwwPwwPwwPwp...', '.....pwwwwwwwwp.....', '........cccc........', '.......cCCccc.......', '........cccc........'],
+    { w: '#FFFFFF', p: '#F4B5E8', P: '#FF8FE6', c: '#4FE3FF', C: '#FFFFFF' }); } },
+  marin: { slot: 'cou', name: 'Foulard marin', price: 90, get svg() { return cells(5, 20, [
+    'bbbbbbbbbbbbbbbbbbbbbb', 'bwwwwwwwwwwwwwwwwwwwwb', 'bbbbbbbbbbrrbbbbbbbbbb', '.bwwwwbbbrRRrbbbwwwwb.', '..bbbbbb.rRRr.bbbbbb..', '...bbb..rrrrrr..bbb...', '........rr..rr........', '.......rrr..rrr.......', '.......rr....rr.......'],
+    { b: '#3F8FE0', w: '#FFFFFF', r: '#FF4FD8', R: '#FF8FE6' }); } },
+  cowboy: { slot: 'tete', name: 'Chapeau de cow-boy', price: 130, get svg() { return cells(4, 1, [
+    '.........bbbb.bbb.......', '........bllbbbbbbb......', '........blbbbbbbdb......', '.......bblbbbbbbddb.....', '.......bllbbbbbbddb.....', 'bbb....bbbbbbbbbbdd..bbb', 'bbbb...mmmmyymmmmmm.bbbb', '.bbbb..mmmmyymmmmmmbbbb.', '.lbbbbbbbbbbbbbbbbbbbbd.', '..lbbbbbbbbbbbbbbbbbbd..', '....dddddddddddddddd....'],
+    { b: '#C98A5C', l: '#F0C090', d: '#9A5A4A', m: '#FF4FD8', y: '#FFC46B' }); } },
+  hautDeForme: { slot: 'tete', name: 'Haut-de-forme', price: 170, get svg() { return cells(4, 0, [
+    '......kkkkkkkkkkkk......', '......klkkkkkkkkdk......', '......klkkkkkkkkdk......', '......klkkkkkkkkdk......', '......klkkkkkkkkdk......', '......klkkkkkkkkdk......', '......klkkkkkkkkdk......', '......mhmmmmmmmmMm......', '......mhmmmmmmmmMm......', '.kk...kkkkkkkkkkkk...kk.', '.klkkkkkkkkkkkkkkkkkkdk.', '...dddddddddddddddddd...'],
+    { k: '#4A3196', l: '#8573DE', d: '#35206F', m: '#FF4FD8', h: '#FF8FE6', M: '#C2329F' }); } },
+  helice: { slot: 'tete', name: 'Casquette à hélice', price: 140, get svg() { return cells(4, 1, [
+    '....ccccc..y..rrrrr.....', '....cccccyyyyyrrrrr.....', '...........yy...........', '.......mmmmbbbgggg......', '......mhmmmbbbggggg.....', '.....mhmmmbbbbbggggg....', '.....mhmmmbbbbbggggg....', '....mmmmmmbbbbbgggggg...', '....mmmmmmbbbbbgggggg...', '..vvvvvvvvvvvvvvvvvvvv..', '...vvvvvvvvvvvvvvvvvv...'],
+    { c: '#4FE3FF', r: '#FF4FD8', y: '#FFC46B', m: '#FF6FB8', h: '#FFD9F4', b: '#FFD06B', g: '#4FCB9C', v: '#7A4FC0' }); } },
+  pixels: { slot: 'yeux', name: 'Lunettes de pixel', price: 120, get svg() { return cells(7, 14, [
+    'kkkkkkkkkkkkkkkkkk', '.kkwkkkk..kkwkkkk.', '.kwkwkkk..kwkwkkk.', '..kkkkk....kkkkk..'],
+    { k: LINE, w: '#FFFFFF' }); } },
+  ailes: { slot: 'cou', name: 'Ailes de fée', price: 190, get svg() { const a = cells(0, 15, ['.cc....', 'cwwc...', 'cwwwc..', 'cwPwwc.', 'cwPPwwc', '.cwPwwc', '.cwwwww', '..cwwwc', '.cwwwc.', 'cwPwwc.', 'cwwwc..', '.ccc...'], { c: '#4FE3FF', w: '#D9F7FF', P: '#FF8FE6' }); return a + `<g transform="matrix(-1 0 0 1 200 0)">${a}</g>`; } },
+  longueEcharpe: { slot: 'cou', name: 'Longue écharpe rayée', price: 110, get svg() { return cells(5, 20, [
+    'mmmcccmmmcccmmmcccmmmc', 'mmmcccmmmcccmmmcccmmmc', '.mmcccmmmcccmmmcccmmm.', '.............mmmmm....', '.............ccccc....', '.............ccccc....', '.............mmmmm....', '.............mmmmm....', '.............ccccc....', '.............ccccc....', '.............m.m.m....'],
+    { m: '#FF4FD8', c: '#FFD99A' }); } },
+  antennes: { slot: 'tete', name: "Antennes d'abeille", price: 90, get svg() { return cells(4, 0, [
+    '...yyy............yyy...', '..yhyyy..........yhyyy..', '..yyyyy..........yyyyy..', '...yyy............yyy...', '....kk............kk....', '.....kk..........kk.....', '......kk........kk......', '......kk........kk......', '.....mmmmmmmmmmmmmm.....', '....mmmmmmmmmmmmmmmm....'],
+    { y: '#FFC46B', h: '#FFF0C4', k: '#5B2E96', m: '#FF4FD8' }); } },
+  oreillesLapin: { slot: 'tete', name: 'Oreilles de lapin', price: 120, get svg() { return cells(4, 0, [
+    '....wwww........wwww....', '...wwwwww......wwwwww...', '...wwppww......wwppww...', '...wwppww......wwppww...', '...wwppww......wwppww...', '...wwppww......wwppww...', '...wwppwww....wwwppww...', '....wwppww....wwppww....', '....wwwwww....wwwwww....', '.....wwwwwwwwwwwwww.....', '....mmmmmmmmmmmmmmmm....'],
+    { w: '#FFF7FE', p: '#FF8FE6', m: '#D9BDEE' }); } },
+  aviateur: { slot: 'tete', name: "Bonnet d'aviateur", price: 160, get svg() { return cells(4, 3, [
+    '........bbbbbbbb........', '......bbbbbbbbbbbb......', '.....blbbbbbbbbbbbb.....', '....bggggggbbgggggggb...', '....gcccwcggggcccwcg....', '....gccccwcggcccccwg....', '....bgggggggggggggGb....', '....bbbbbbbbbbbbbbbb....', '...bbwwwwwwwwwwwwwwbb...', '...bbww..........wwbb...', '...bbww..........wwbb...', '...bbb............bbb...', '...bb..............bb...'],
+    { b: '#A8603F', l: '#D9935C', g: '#FFC46B', G: '#E8943A', c: '#4FE3FF', w: '#FFF3DC' }); } },
+  cacheOeil: { slot: 'yeux', name: 'Cache-œil de pirate', price: 80, get svg() { return cells(6, 11, [
+    'kk..................', '..kkk...............', '.....kkkk...........', '.........kkkk.......', '..........kkkkkkkk..', '..........kvkkkkkkkk', '..........kvkkkkkk.k', '...........kkkkkk...', '............kkkk....'],
+    { k: '#35206F', v: '#7A5FB0' }); } },
+  sacoche: { slot: 'cou', name: "Sacoche d'écolier", price: 130, get svg() { return cells(5, 20, [
+    'bb....................', 'bbb...................', '.bbb..................', '..bbbb................', '....bbbb..............', '......bbbbccccccccc...', '.........ccccccccccc..', '.........cClcccccccc..', '.........dddddddddDd..', '.........cccccyycccc..', '.........cccccyycccc..', '.........ccccccccccc..', '..........ddddddddd...'],
+    { b: '#A8603F', c: '#D9935C', C: '#F5C48F', l: '#F5C48F', d: '#8A4B4A', D: '#8A4B4A', y: '#FFC46B' }); } },
+  lampions: { slot: 'cou', name: 'Guirlande lumineuse', price: 140, get svg() { return cells(5, 20, [
+    'gg..................gg', '.ggg..............ggg.', '.mmgggg........ggggcc.', '.mmm..gggggggggg..ccc.', '.mm..yyy..gg..mmm..cc.', '.....yYy..cc..mMm.....', '......y..cCcc..m......', '.........cccc.........', '..........cc..........'],
+    { g: '#22A783', m: '#FF4FD8', M: '#FFD9F4', c: '#4FE3FF', C: '#FFFFFF', y: '#FFC46B', Y: '#FFF7D9' }); } },
+  viking: { slot: 'tete', name: "Casque de viking", price: 170, get svg() { return cells(4, 1, [
+    'ww....................ww', 'www..................www', 'wwww................wwww', '.wwww....gggggg....wwww.', '.wwwww.ggggmmgggg.wwwww.', '..wwwwgllggmmggggGwwww..', '...wwwgllggmmggggGwww...', '.....gglgggmmggggGG.....', '....oooooooooooooooo....', '....yoyyoyyooyyoyyoy....', '....oooooooooooooooo....'],
+    { w: '#FFF3DC', g: '#A9B4E0', l: '#E2E8FF', G: '#7F88C0', m: '#FFC46B', o: '#E8943A', y: '#FFE9A8' }); } },
+  pasteque: { slot: 'tete', name: "Chapeau pastèque", price: 110, get svg() { return cells(4, 3, [
+    '.........rrrrrr.........', '.......rrrrrrrrrr.......', '......rrkrrrrrkrrr......', '.....rrrrrrkrrrrrrr.....', '.....rrkrrrrrrrkrrr.....', '....rrrrrrrkrrrrrrrr....', '....wwwwwwwwwwwwwwww....', '..gggGGgggGGgggGGggggg..', '.ggGGgggGGgggGGgggGGggg.'],
+    { r: '#FF5F86', k: '#4B1A3E', w: '#F4FFE0', g: '#4FCB7C', G: '#22905F' }); } },
+  troisD: { slot: 'yeux', name: "Lunettes 3D", price: 80, get svg() { return cells(7, 11, [
+    'wwwwwwwwwwwwwwwwww', 'wrrrrrrwwwwcccccCw', 'wrRRrrrwwwwcCCcccw', 'wrRrrrrwwwwcCccccw', 'wrrrrrrwwwwccccccw', 'wwwwwwww..wwwwwwww'],
+    { w: '#FFFFFF', r: '#FF3F6F', R: '#FF9CB4', c: '#2FB8F0', C: '#A6EBFF' }); } },
+  moustache: { slot: 'yeux', name: "Lunettes à moustache", price: 90, get svg() { return cells(7, 12, [
+    '.kkkkkk....kkkkkk.', 'kk....kkkkkk....kk', 'k......kssk......k', 'k......kssk......k', 'kk....kssssk....kk', '.kkkkk.ssSs.kkkkk.', '....bbbbbbbbbb....', '..bbbbbbbbbbbbbb..', '.bbbbbb....bbbbbb.', '..bbb........bbb..'],
+    { k: '#35206F', s: '#F7B48A', S: '#E8906A', b: '#7A4A3E' }); } },
+  pendentifLune: { slot: 'cou', name: "Pendentif de lune", price: 130, get svg() { return cells(6, 20, [
+    'g..................g', 'gg................gg', '.ggg............ggg.', '...gggg......gggg...', '......gg.yyygg......', '........yyyY........', '.......yyy..........', '.......yyy...c......', '.......yyyy..y......', '........yyyyyy......', '..........yyy.......'],
+    { g: '#E8943A', y: '#FFD06B', Y: '#FFF3CC', c: '#4FE3FF' }); } },
+  bouee: { slot: 'cou', name: "Bouée canard", price: 180, get svg() { return cells(1, 20, [
+    '....yyyy......................', '...yyyyyy.....................', '...ykyyyy.....................', '.oooyyyyy.....................', '..ooyyyyy.....................', '....yyyyyyyyyyyyyyyyyyyyy.....', '...yyhhhyyyyyyyyyyyyyyyyyyy...', '..yyyyyyyyyyyyyyyyyyyyyyyyyyy.', '..yyyyyyyyyyyyyyyyyyyyyyyyyyyy', '..YYyyyyyyyyyyyyyyyyyyyyyyyYY.', '...YYYYYYYYYYYYYYYYYYYYYYYYY..', '.....YYYYYYYYYYYYYYYYYYYYY....'],
+    { y: '#FFD04F', Y: '#F0A83E', h: '#FFF3CC', o: '#FF7F3F', k: '#2D1A62' }); } },
+  sombrero: { slot: 'tete', name: "Sombrero", price: 150, get svg() { return cells(0, 1, [
+    '............yyyyyyyy............', '...........yyyyyyyyyy...........', '...........yyyyyyyyyy...........', '..........yyyyyyyyyyyy..........', '..........mcmcmcmcmcmc..........', '..........cmcmcmcmcmcm..........', '.yyy.....yyyyyyyyyyyyyy.....yyy.', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'ymmymmymmymmymmymmymmymmymmymmyy', '.oooooooooooooooooooooooooooooo.', '....oooooooooooooooooooooooo....'],
+    { y: '#FFD06B', m: '#FF4FD8', c: '#4FE3FF', o: '#E8943A' }); } },
+  pompier: { slot: 'tete', name: "Casque de pompier", price: 160, get svg() { return cells(4, 1, [
+    '.........yyyyyy.........', '.......rryyyyyyrr.......', '......rlryyyyyyrrr......', '.....rllrryyyyrrrrr.....', '.....rllrrrrrrrrrrR.....', '....rllrryyyyyyrrrRR....', '....rlrrryrryryrrrRR....', '....rrrrryyyyyyrrrRR....', '....rrrrrryyyyrrrrRR....', '..rrrrrrrrrrrrrrrrrrrr..', '.RRRRRRRRRRRRRRRRRRRRRR.'],
+    { r: '#FF4F6D', l: '#FFB0BE', R: '#B82F5E', y: '#FFC93C' }); } },
+  nid: { slot: 'tete', name: "Nid d'oiseau", price: 140, get svg() { return cells(4, 1, [
+    '..........bbbb..........', '.........bbbbbb.........', '.........bbkbbbo........', '.........bbbbbboo.......', '......ww.bwwwbbb.cc.....', '.....wwwwwwwwwbbcccc....', '...nnnmnnnnmnnnnnmnnnn..', '..nnmnnnnmnnnnmnnnnnmnn.', '...nnnnmnnnnnnnnmnnnnn..', '....NnnnnnNnnnnnnnNnN...', '.....NNnNNNNNnNNNNNN....'],
+    { b: '#4FCBE8', k: '#2D1A62', o: '#FF9A4C', w: '#FFF7FE', c: '#FFB3EC', n: '#C98F5C', m: '#E8B87F', N: '#8A5A4A' }); } },
+  masqueSki: { slot: 'yeux', name: "Masque de ski", price: 120, get svg() { return cells(6, 11, [
+    '..mmmmmmmmmmmmmmmm..', '.mmmmmmmmmmmmmmmmmm.', 'bmmoooooooooooooommb', 'bmowwooooooppppppomb', 'bmowooooopppppppppmb', 'bmoooooopppppppppcmb', '.mmoooopppppppppcmm.', '..mmmmmmm..mmmmmmm..'],
+    { m: '#FFF7FE', b: '#FF4FD8', o: '#FFA347', w: '#FFFFFF', p: '#FF4FD8', c: '#B07AF0' }); } },
+  bonbons: { slot: 'cou', name: "Collier de bonbons", price: 100, get svg() { return cells(5, 20, [
+    'pp..................cc', 'ppyy..............yycc', '..yyccc........pppyy..', '....cccpp....yyppp....', '......pppyyyccyy......', '.........yyycc........', '........rrrrrr........', '......r.rRwrrr.r......', '......rrrwrrRrrr......', '......r.rrrRrr.r......', '........rrrrrr........'],
+    { p: '#FF8FE6', c: '#4FE3FF', y: '#FFD06B', r: '#FF5F7F', R: '#C2405E', w: '#FFFFFF' }); } },
+  jabot: { slot: 'cou', name: "Jabot de dentelle", price: 150, get svg() { return cells(6, 20, [
+    '..mm............mm..', '...mmmm......mmmm...', '......mmmyymmm......', '.....wwwmyymwww.....', '....wwlwwmmwwlww....', '....wwwlwwwwlwww....', '.....l.llwwll.l.....', '.....wwwwllwwww.....', '.....wwlwwwwlww.....', '......l.lwwl.l......', '......wwwllwww......', '.......wlwwlw.......', '........l..l........'],
+    { w: '#F3EAFF', l: '#A98BD0', m: '#FF4FD8', y: '#FFC46B' }); } },
+  capucheDino: { slot: 'tete', name: "Capuche de dino", price: 170, get svg() { return cells(6, 3, ['........oooo........', '.......oooooo.......', '....gggooooooggg....', '..ggggggooooggggGg..', '.gglgggggggggggggGg.', '.glwkggggggggggwkgG.', 'gglkkggggggggggkkggG', 'ggggggggggggggggggGG', 'ggwwwwwwwwwwwwwwwwGG', 'ggw.w..w....w..w.wGG', 'ggg..............gGG', 'ggg..............gGG', '.ggg............gGG.'], { g: '#5FD9A8', l: '#C4F9DF', G: '#2F9A7F', o: '#FF8FE6', w: '#FFFFFF', k: '#2D1A62' }); } },
+  tasseThe: { slot: 'tete', name: "Tasse de thé", price: 120, get svg() { return cells(6, 0, ['......v....v........', '.....v....v.........', '......v....v........', '...wwwwwwwwwwww.....', '...wttttttttttwwww..', '...wwwwwwwwwwwww.ww.', '...wlwwpwwwpwwWw.ww.', '...wlwpypwpypwWwww..', '....wwwpwwwpwwW.....', '.....wwwwwwwWW......', '.cccccccccccccccccc.', '...CCCCCCCCCCCCCC...'], { v: '#D9BDEE', w: '#FFFFFF', l: '#D9F7FF', W: '#C9B2EA', t: '#C97F4E', p: '#FF6FB8', y: '#FFC93C', c: '#8FD6EA', C: '#4F9FC9' }); } },
+  loupe: { slot: 'yeux', name: "Grosse loupe", price: 90, get svg() { return cells(15, 10, ['..oooooo.....', '.ooccccoo....', 'oocwwccccoo..', 'ocwwkkkkcco..', 'occkwwkkcco..', 'occkwwkkcco..', 'occkkkkkcco..', 'oocckkkccoo..', '.oocccccoo...', '..ooooooob...', '.......obbb..', '........bbbb.', '.........bbb.'], { o: '#FFC46B', c: '#D9F7FF', w: '#FFFFFF', k: '#2D1A62', b: '#A8329F' }); } },
+  poncho: { slot: 'cou', name: "Poncho", price: 160, get svg() { return cells(4, 19, ['.....mmmmmmmmmmmmmm.....', '...rrrrrrrrrrrrrrrrrr...', '..ryyryyryyryyryyryyrr..', '.rrrrrrrrrrrrrrrrrrrrrr.', '.cccccccccccccccccccccc.', '.cwccwccwccwccwccwccwcc.', 'cccccccccccccccccccccccc', 'yyyyyyyyyyyyyyyyyyyyyyyy', '.rrrryrrrryyrrrryrrrrrr.', '..rryyyrryyyyrryyyrrrr..', '....rrrrryyyyrrrrrrr....', '.......mmmmmmmmmm.......', '........m.mm.mm.........'], { m: '#A8329F', r: '#FF5F8F', y: '#FFD04F', c: '#4FCBC9', w: '#FFFFFF' }); } },
+  ananas: { slot: 'tete', name: "Chapeau ananas", price: 130, get svg() { return cells(6, 0, ['....g....gg....g....', '....gg..gggg..gg....', '.....gggGggGggg.....', '....gggGggggGggg....', '......yyyyyyyy......', '....yyoyyoyyoyyy....', '...yoyyoyyoyyoyyo...', '...yyoyyoyyoyyoyy...', '..yoyyoyyoyyoyyoyy..', '..yyoyyoyyoyyoyyoo..', '..yoyyoyyoyyoyyoyo..', '..oooooooooooooooo..'], { g: '#4FCB7C', G: '#22905F', y: '#FFD04F', o: '#E8943A' }); } },
+  lunettesPapillon: { slot: 'yeux', name: "Lunettes papillon", price: 110, get svg() { return cells(4, 10, ['kkk..................kkk', 'kvvkk....k....k....kkvvk', 'kvcvvkkkk.k..k.kkkkvvcvk', '.kvccvvvvkkkkkkvvvvccvk.', '.kvvc......kk......cvvk.', '..kvc......kk......cvk..', '..kkvpp...kkkk...ppvkk..', '.kppywpppkk..kkpppwyppk.', '.kpywwppkk....kkppwwypk.', '..kppppkk......kkppppk..', '...kkkkk........kkkkk...'], { k: '#4B2A7A', v: '#B07AF0', c: '#8FF0FF', p: '#FF6FC4', y: '#FFD04F', w: '#FFFFFF' }); } },
+  appareilPhoto: { slot: 'cou', name: "Appareil photo", price: 150, get svg() { return cells(6, 20, ['bb................bb', '.bb..............bb.', '..bbb..........bbb..', '....bb..rr....bb....', '...kkkkkkkkkkwwkk...', '...lllllllllllllk...', '...kkkkgggggkkkkk...', '...kkkgcccccgkkkk...', '...kkkgcwwccgkykk...', '...kkkgcwcccgkkkk...', '...kkkgcccccgkkkk...', '...kkkkgggggkkkkk...'], { b: '#A8603F', k: '#4B3A8E', l: '#8E7FD0', r: '#FF4F6D', w: '#FFFFFF', g: '#D9D3EA', c: '#2D8FC0', y: '#FFC46B' }); } },
+  boisRenne: { slot: 'tete', name: "Bois de renne", price: 140, get svg() { return cells(4, 0, ['.nnn.nnn........nnn.nnn.', '.nNn.nNn........nNn.nNn.', '.nNnnnNn........nNnnnNn.', '.nnNNNnn........nnNNNnn.', '..nnnNNnn......nnNNnnn..', '....nnNNn......nNNnn....', '......rrrrrrrrrrrr......', '.....rrgrrrrgrrrgrr.....', '.....rrrrrrrrrrrrrr.....', '....wwwwwwwwwwwwwwww....'], { n: '#A8603F', N: '#D9956B', r: '#F0506F', g: '#FFD04F', w: '#FFFFFF' }); } },
+  bonnetLutin: { slot: 'tete', name: "Bonnet de lutin", price: 120, get svg() { return cells(4, 0, ['..................yy....', '..........gggggg.yyyy...', '.........gggggggggyy....', '........gggGGgggggg.....', '.......gggggGGggggg.....', '......rrrrrrrrrrrrr.....', '......gggggggggGGggg....', '.....ggggggggggGGggg....', '....rwrwrwrwrwrwrwrw....', '....wwwwwwwwwwwwwwww....', '....wwwwwwwwwwwwwwww....'], { g: '#3FC98A', G: '#22956B', r: '#F0506F', w: '#FFFFFF', y: '#FFD04F' }); } },
+  masqueBal: { slot: 'yeux', name: "Masque de bal", price: 130, get svg() { return cells(7, 9, ['..............ff..', '.............fFFf.', '.yy.....rr...fFf..', 'vvvyy..yrry..yyvvv', 'vvvvvyyyyyyyyvvvvv', 'vvv....vvvv....vvv', 'vvv....vvvv....vvv', 'vvv....vvvv....vvv', 'vvvv..vvvvvv..vvvv', '.vvvvvv.yy.vvvvvv.', '..vvvv......vvvv..'], { v: '#8F4FD9', y: '#FFD04F', r: '#FF4FD8', f: '#4FCBF0', F: '#BFF6FF' }); } },
+  ukulele: { slot: 'cou', name: "Ukulélé", price: 160, get svg() { return cells(5, 20, ['...oooo.oooo..........', '..oOOOOoOOOOo......yyy', '.oOOOOOOOOOOOnnnnnnkkk', '.oOOOOkkOOOOOwnwnwnkkk', '.oOOOOkkOOOOOnnnnnnkkk', '..oOOOOoOOOOo......yyy', '...oooo.oooo..........'], { o: '#C9743F', O: '#FFB56B', n: '#8A4B4A', w: '#FFE9C4', k: '#4B2A5E', y: '#FFD04F' }); } },
+  bob: { slot: 'tete', name: "Bob à pâquerettes", price: 90, get svg() { return cells(4, 2, ['........bbbbbbbb........', '......bbbbbbbbbbbb......', '.....bbfbbbbbbfbbbb.....', '.....bfyfbbbbfyfbbb.....', '.....bbfbbbbbbfbbbb.....', '.....ssssssssssssss.....', '...bbbbbbbbbbbbbbbbbb...', '..bbdbbdbbdbbdbbdbbdbb..', '..dddddddddddddddddddd..'], { b: '#5FC9E8', d: '#2D8FC0', s: '#FFFFFF', f: '#FFFFFF', y: '#FFD04F' }); } },
+  chapeauFusee: { slot: 'tete', name: "Chapeau fusée", price: 150, get svg() { return cells(8, 0, ['.......rr.......', '......rrrr......', '.....rrrrrr.....', '.....wwwwww.....', '....wwccccww....', '....wccwcccw....', '....wwccccww....', '...rwwwwwwwwr...', '..rrwwwwwwwwrr..', '..rr.oyyyyo.rr..', '.ssssssssssssss.', 'ssssssssssssssss'], { r: '#FF4F7F', w: '#F1EBFA', c: '#4FCBF0', o: '#FF8F3F', y: '#FFD04F', s: '#C9BDEB' }); } },
+  lunettesFlocon: { slot: 'yeux', name: "Lunettes flocon", price: 120, get svg() { return cells(7, 11, ['....ff......ff....', '.ff.ff.f..f.ff.ff.', '..ffffff..ffffff..', 'fff....ffff....fff', 'fff....ffff....fff', 'fff....ffff....fff', '..ffffff..ffffff..', '.ff.ff.f..f.ff.ff.', '....ff......ff....'], { f: '#4FB5F0' }); } },
+  clefDoree: { slot: 'cou', name: "Clé dorée", price: 110, get svg() { return cells(9, 20, ['cc..........cc', '.cc........cc.', '..cccyyyyccc..', '...yyyyyyyy...', '...yyy..yyy...', '...yyyyyyyy...', '.....yyyy.....', '.....yyyy.....', '.....yyyyyyy..', '.....yyyyyyy..', '.....yyyy.....', '.....yyyyyyy..', '.....yyyyyyy..'], { c: '#B07AF0', y: '#FFD04F' }); } },
+  chapeauFete: { slot: 'tete', name: "Chapeau de fête", price: 80, get svg() { return cells(8, 0, ['......ypyp......', '.....pyyyyp.....', '......yyyy......', '......mmmm......', '.....mmmcmm.....', '.....mcmmmm.....', '....mmmmmmym....', '....mymmcmmm....', '...mmmmmmmmcm...', '...mcmmymmmmm...', '..mmmmmmmmmmmm..', '..ywywywywywyw..'], { m: '#FF6FC4', p: '#4FCBF0', y: '#FFD04F', c: '#BFF6FF', w: '#FFFFFF' }); } },
+  casqueChantier: { slot: 'tete', name: "Casque de chantier", price: 100, get svg() { return cells(4, 2, ['.........yyyyyy.........', '.......yyylllyyyy.......', '......yyyyylyyyyyy......', '.....yylyyylyyyyyyy.....', '.....ylyyyylyyyyyyy.....', '.....yyyyyylyyyyyyy.....', '.....oooooooooooooo.....', '...yyyyyyyyyyyyyyyyyy...', '...oooooooooooooooooo...'], { y: '#FFC93C', l: '#FFF0B8', o: '#E8943A' }); } },
+  casqueVR: { slot: 'yeux', name: "Casque virtuel", price: 160, get svg() { return cells(6, 10, ['....wwwwwwwwwwww....', '..wwwwwwwwwwwwwwww..', 'bbwkkkkkkkkkkkkkkwbb', 'bbwkccckkkkkkkkkkwbb', 'bbwkcckkkkkkmmkkkwbb', 'bbwkkkkkkkkmmmkkkwbb', 'bbwkkkkkwwkkkkkkkwbb', '..wwwwwww..wwwwwww..', '...wwwww....wwwww...'], { w: '#F1EBFA', k: '#35206F', c: '#4FE3FF', m: '#FF4FD8', b: '#8F6FE0' }); } },
+  collierCoquillages: { slot: 'cou', name: "Collier de coquillages", price: 110, get svg() { return cells(6, 19, ['cc................cc', '.ccc............ccc.', '..ppp..........ppp..', '..plpccwwwwwwccplp..', '...ppcwllwwllwcpp...', '......wlwwwwlw......', '......wwwyywww......', '.......wwyyww.......', '........wwww........'], { c: '#C9A06F', p: '#FF9CC4', l: '#FFE3F0', w: '#FFC9A0', y: '#FF8F6F' }); } },
+  tiare: { slot: 'tete', name: "Tiare", price: 170, get svg() { return cells(4, 3, ['...........cc...........', '......y...yccy...y......', '.....ypy.yyppyy.ypy.....', '....yyyyyyppppyyyyyy....', '....ycyyycyyyycyyycy....', '....yyyyyyyyyyyyyyyy....', '....oooooooooooooooo....'], { y: '#FFD04F', o: '#E09A2F', c: '#8FF0FF', p: '#FF6FC4' }); } },
+  cerises: { slot: 'tete', name: "Cerises", price: 90, get svg() { return cells(10, 0, ['......gg....', '....ggGGg...', '....b.b.....', '...bb..b....', '..bb...bb...', '.rrr...rrr..', 'rwrrr.rwrrr.', 'rrrrR.rrrrR.', 'rrrRR.rrrRR.', '.rRR...rRR..'], { g: '#5FCB7C', G: '#2F9A62', b: '#8A4B4A', r: '#FF4F73', R: '#C22F5B', w: '#FFC4D4' }); } },
+  lunettesCitron: { slot: 'yeux', name: "Lunettes citron", price: 100, get svg() { return cells(7, 11, ['..yyyy......yyyy..', '.ywwwwy....ywwwwy.', 'ywlwwlwy..ywlwwlwy', 'ylllwllyyyylllwlly', 'ylllwllyyyylllwlly', 'ywlwwlwy..ywlwwlwy', '.ywwwwy....ywwwwy.', '..yyyy......yyyy..'], { y: '#F5B82F', w: '#FFF9D6', l: '#FFE05F' }); } },
+  boa: { slot: 'cou', name: "Boa à plumes", price: 140, get svg() { return cells(4, 18, ['.pPp................pPp.', 'pPppPp............pPppPp', '.pppPppp........pppPppp.', '..PpppPpppPpppPpppPppp..', '...pPpppPpppPpppPpppP...', '.....pppp.pppp.pppp.....', '....pPp.................', '....ppPp................', '...pPppp................', '....ppp.................'], { p: '#FF6FC4', P: '#FFB5E3' }); } },
+  bouffon: { slot: 'tete', name: "Bonnet de bouffon", price: 130, get svg() { return cells(4, 1, ['....y..............y....', '...yyy............yyy...', '....ppp..........ccc....', '...ppppp.pppccc.ccccc...', '..ppppppppppcccccccccc..', '..pp.pppppppccccccc.cc..', '.....pppppppccccccc.....', '....yyyyyyyyyyyyyyyy....', '....oooooooooooooooo....'], { p: '#FF5FB5', c: '#5B8FF0', y: '#FFD04F', o: '#E09A2F' }); } },
+  poussinTete: { slot: 'tete', name: "Poussin sur la tête", price: 120, get svg() { return cells(10, 0, ['...yyyyyy...', '..yyyyyyyy..', '..ykyyyyky..', '..yyyooyyy..', '.yyyyooyyyy.', 'yyyyyyyyyyyy', 'yyllllllllyy', '.yyllllllyy.', 'nnnNnnNnnNnn', '.nnnnnnnnnn.'], { y: '#FFD04F', l: '#FFF0B8', k: '#2D1A62', o: '#FF8F3F', n: '#A8694F', N: '#D9A06B' }); } },
+  lunettesHublot: { slot: 'yeux', name: "Lunettes d'inventeur", price: 130, get svg() { return cells(7, 12, ['...bbbb....bbbb...', '.bbyyyybbbbyyyybb.', 'byy....bbbb....yyb', 'byy....bbbb....yyb', 'byy....bbbb....yyb', '.bbyyyybbbbyyyybb.', '...bbbb....bbbb...'], { b: '#9A5B3F', y: '#FFC93C' }); } },
+  noeudCadeau: { slot: 'cou', name: "Nœud de cadeau", price: 100, get svg() { return cells(5, 19, ['..rrrr..........rrrr..', '.rRRRrrr......rrrRRRr.', '.rRRRRrrrrwwrrrrRRRRr.', '.rRRRRrrrrwwrrrrRRRRr.', '.rRRRrrr.rrrr.rrrRRRr.', '..rrrr..rrrrrr..rrrr..', '.......rrr..rrr.......', '......rrrr..rrrr......', '......rr......rr......'], { r: '#F0406F', R: '#FF8FB0', w: '#FFD04F' }); } },
+  laurier: { slot: 'tete', name: "Couronne de laurier", price: 110, get svg() { return cells(4, 5, ['...gg..............gg...', '..gGg.gg........gg.gGg..', '..ggggGg.gg..gg.gGgggg..', '...gGggggGgyygGggggGg...', '....gggg.ggoogg.gggg....'], { g: '#5FCB7C', G: '#C4F5B5', y: '#FFD04F', o: '#E8943A' }); } },
+  gateauTete: { slot: 'tete', name: "Gâteau d'anniversaire", price: 140, get svg() { return cells(8, 0, ['...f...f...f....', '...y...y...y....', '...w...b...w....', '...w...b...w....', '..pppppppppppp..', '..pwppwpppwppp..', '..cccccccccccc..', '.pppppppppppppp.', '.ppwppppwpppwpp.', '.cccccccccccccc.', 'wwwwwwwwwwwwwwww'], { f: '#FF7F3F', y: '#FFD04F', w: '#FFFFFF', b: '#4FCBF0', p: '#FF8FC4', c: '#FFE3B5' }); } },
+  masqueHeros: { slot: 'yeux', name: "Masque de héros", price: 90, get svg() { return cells(7, 12, ['vv..............vv', 'vvvvvv..vv..vvvvvv', 'vvv....vvvv....vvv', 'vvv....vvvv....vvv', 'vvv....vvvv....vvv', '.vvvvvvvvvvvvvvvv.', '..vvvvv....vvvvv..'], { v: '#FF4F73' }); } },
+  collerette: { slot: 'cou', name: "Collerette", price: 120, get svg() { return cells(4, 18, ['..wwww............wwww..', '.wlwwlww........wwlwwlw.', 'wwlwwlwwlwwwwwwlwwlwwlww', '.wwlwwlwwlwwlwwlwwlwwlw.', '..w.ww.ww.ww.ww.ww.ww...'], { w: '#FFFFFF', l: '#C9BDEB' }); } },
+  bigoudis: { slot: 'tete', name: "Bigoudis", price: 100, get svg() { return cells(6, 3, ['...pppp..cccc..pppp.', '...pwwp..cwwc..pwwp.', '.ppppppppccccppppppp', '.pwwpcccccwwcccccwwp', '.pppccwwcppppcwwccpp', '.pwwpcwwcpwwpcwwcwwp', '.ppp.cccc.pppp.ccc..'], { p: '#FF8FC4', c: '#6FD3F2', w: '#FFFFFF' }); } },
+  papillonTete: { slot: 'tete', name: "Papillon posé", price: 120, get svg() { return cells(8, 1, ['vv.....kk.....vv', 'vccv..k..k..vccv', 'vcwcv..kk..vcwcv', 'vccccv.kk.vccccv', '.vccccvkkvccccv.', '..vvvvvkkvvvvv..', '..vpppvkkvpppv..', '..vpwppvvppwpv..', '...vppv..vppv...'], { v: '#5B3FC0', c: '#4FCBF0', w: '#FFFFFF', p: '#FF7FD0', k: '#3A2470' }); } },
+  lunettesNeon: { slot: 'yeux', name: "Lunettes néon", price: 110, get svg() { return cells(7, 12, ['mmmmmmmmmmmmmmmmmm', 'mMMMMMMmmmmMMMMMMm', 'm......mmmm......m', 'm......m..m......m', 'c......c..c......c', 'cCCCCCCc..cCCCCCCc', '.cccccc....cccccc.'], { m: '#FF4FD8', M: '#FFB5EE', c: '#4FCBF0', C: '#C9F4FF' }); } },
+  collierFleurs: { slot: 'cou', name: "Collier de fleurs", price: 110, get svg() { return cells(4, 17, ['.pp..................vv.', 'pppp................vvvv', 'pyyp.bb..........oo.vyyv', 'ppppbbbb.ppp.vvvoooovvvv', '.ppbbyybpppppvvvvoyyovv.', '....bbbbppyypvyyvoooo...', '.....bb.pppppvvvv.oo....', '.........ppp.vvv........'], { p: '#FF6FB0', y: '#FFF0A6', o: '#FF9F4F', b: '#5FD0F5', v: '#B98CFF' }); } },
+  rameauCerisier: { slot: 'tete', name: "Rameau de cerisier", price: 110, get svg() { return cells(5, 2, ['.................pp...', '................pyyp..', '..pp.......pp...pyyp..', '.pyyp.....pyyp.b.pp...', '.pyyp.bb..pyyp.bb.....', '..pp.bbb...pp.bb..gg..', '.gg.bbbbbbbbbbbbbggG..', '.gGgbbbbbbbbbbbbbbg...'], { p: '#FF9FCF', y: '#FFF3B8', b: '#8A5038', g: '#5FCB7C', G: '#A6E89A' }); } },
+  casqueGladiateur: { slot: 'tete', name: "Casque de gladiateur", price: 160, get svg() { return cells(7, 0, ['.....rrrrrrrr.....', '...rrRrRrRrRrrr...', '..rRrRrRrRrRrRrr..', '.rrRr.oooooo.rRrr.', '.rRr.oyyyyyyo.rRr.', '....oywwyyyyyo....', '...oywyyyyyyyyo...', '..oyyyyyyyyyyyyo..', '..oyyyyyyyyyyyyo..', '.oooooooooooooooo.'], { r: '#E8405F', R: '#FF8A9A', o: '#D98F35', y: '#FFC93C', w: '#FFF6D0' }); } },
+  lunettesChat: { slot: 'yeux', name: "Lunettes œil de chat", price: 110, get svg() { return cells(6, 11, ['ppp..............ppp', 'pwppp..........pppwp', '.pppppppp..pppppppp.', '..pp....pppp....pp..', '..pp....p..p....pp..', '..pp....p..p....pp..', '...pppppp..pppppp...'], { p: '#FF5FA8', w: '#FFFFFF' }); } },
+  foulardPois: { slot: 'cou', name: "Foulard à pois", price: 90, get svg() { return cells(6, 18, ['rrrrrrrrrrrrrrrrrrrr', '.rrwwrrrrwwrrrrwwrr.', '..rwwrrrrwwrrrrwwr..', '...rrrrrrrrrrrrrr...', '.....rrwwrrwwrr.....', '.......rrrrrr.......', '.........rr.........'], { r: '#4F9FE8', w: '#FFFFFF' }); } },
+  nuagePluie: { slot: 'tete', name: "Petit nuage", price: 130, get svg() { return cells(6, 0, ['......wwwww.........', '...wwwwwwwwww.www...', '..wwwwwwwwwwwwwwww..', '.wwwwwwwwwwwwwwwwww.', '.wwwwwwwwwwwwwwwwww.', '..lllllllllllllllll.', '...b....b....b...b..', '...b....b....b...b..'], { w: '#FFFFFF', l: '#C9D3F5', b: '#4FBFF0' }); } },
+  livreOuvert: { slot: 'tete', name: "Livre ouvert", price: 100, get svg() { return cells(6, 3, ['..wwwwwww..wwwwwww..', '.wwwwwwwwwwwwwwwwww.', '.wggggggwwwwggggggw.', '.wwwwwwwwggwwwwwwww.', 'rwggggwwwggwwggggwwr', 'rwwwwwwwwggwwwwwwwwr', 'rrrrrrrrrrrrrrrrrrrr'], { w: '#FFFDF2', g: '#B9AEE0', r: '#E8508F' }); } },
+  pansement: { slot: 'yeux', name: "Pansement", price: 60, get svg() { return cells(16, 6, ['.pp.....pp.', 'pppp...pppp', '.pppp.pppp.', '..ppwwwpp..', '...wwrww...', '..ppwwwpp..', '.pppp.pppp.', 'pppp...pppp', '.pp.....pp.'], { p: '#FF9FC4', w: '#FFFFFF', r: '#FF4F7F' }); } },
+  stethoscope: { slot: 'cou', name: "Stéthoscope", price: 120, get svg() { return cells(5, 17, ['bbb................bbb', '.bbbb............bbbb.', '...bbbbb......bbbbb...', '......bbbbbbbbbb......', '.........bbbb.........', '...........bbb........', '............bbb.......', '...........sssss......', '..........sswwwss.....', '..........swwpwws.....', '..........sswwwss.....', '...........sssss......'], { b: '#4F7FF0', s: '#A9B5DE', w: '#FFFFFF', p: '#FF8FC4' }); } },
   // exclusifs : pas en vente, débloqués par l'amitié ou les succès (lock = comment les obtenir)
-  fleursTete: { slot: 'tete', name: 'Couronne de fleurs', lock: 'Amitié niveau 6', svg: flowers([[64, 80], [72, 67], [85, 59], [100, 56], [115, 59], [128, 67], [136, 80]]) },
-  aureole: { slot: 'tete', name: 'Auréole étoilée', lock: 'Amitié niveau 9', svg: `<ellipse cx="100" cy="36" rx="34" ry="9" fill="none" stroke="#f3c95e" stroke-width="6"/><path d="${star(60, 48, 9)}" fill="#fde49a"/><path d="${star(142, 44, 7)}" fill="#fde49a"/>` },
-  amitie: { slot: 'cou', name: "Écharpe de l'amitié", lock: 'Amitié niveau 3', svg: `<path d="M46 126Q100 146 154 126L152 144Q100 164 48 144Z" fill="#f9cdd9"/><path d="M100 152V160" stroke-width="2"/><path d="${heart(100, 168)}" fill="#f2a3bb"/>` },
-  colEtoile: { slot: 'cou', name: 'Col étoilé', lock: 'Succès « Un mois de constance »', svg: `<path d="M50 124Q100 150 150 124L146 140Q100 166 54 140Z" fill="#7d89c9"/><path d="${star(76, 141, 6)}" fill="#fde49a"/><path d="${star(100, 148, 7)}" fill="#fde49a"/><path d="${star(124, 141, 6)}" fill="#fde49a"/>` },
+  fleursTete: { slot: 'tete', name: 'Couronne de fleurs', lock: 'Amitié niveau 6', get svg() { return cells(7, 5, [
+    '.........www.........', '.....pppwwwwwppp.....', '....ppppwwywppppp....', '....ppypwwwwppypp....', '.cccpppppwwwpppppvvv.', 'cccccppp.....pppvvvvv', 'ccycc...........vvyvv', 'ccccc...........vvvvv', '.ccc.............vvv.'],
+    { p: '#FF6FC4', w: '#FFFFFF', c: '#4FCBE8', v: '#B07AF0', y: '#FFD04F' }); } },
+  aureole: { slot: 'tete', name: 'Auréole étoilée', lock: 'Amitié niveau 9', get svg() { return cells(5, 0, [
+    '.....yyyyyyyyyyyy.....', '..yyyyhhhhhhhhyyyyyy..', '.yyy..............yyy.', '.yyy..............yyy.', 's.oyyyyyyyyyyyyyyyo..s', 'sss.oooooooooooooo.sss', '.s..................s.'],
+    { y: '#FFD04F', h: '#FFF7D0', o: '#E8943A', s: '#4FE3FF' }); } },
+  amitie: { slot: 'cou', name: "Écharpe de l'amitié", lock: 'Amitié niveau 3', get svg() { return cells(4, 19, [
+    '..pppppppppppppppppppp..', '.pPppPppPppPppPppPppPpp.', '.pppppppppppppppppppppp.', '..ddPppPppPppPppPppPdd..', '....dddddrrddrrdddddd...', '........rwrrrrrr........', '........rwrrrrrr........', '........rrrrrrRr........', '.........rrrrRr.........', '..........rrRr..........', '...........rr...........'],
+    { p: '#FF9CCB', P: '#FFE0F0', d: '#D95F9F', r: '#FF3F7F', R: '#B8245F', w: '#FFFFFF' }); } },
+  colEtoile: { slot: 'cou', name: 'Col étoilé', lock: 'Succès « Un mois de constance »', get svg() { return cells(4, 19, [
+    'yyyyyyyyyyyyyyyyyyyyyyyy', 'bbbbbbbbbbbbbbbbbbbbbbbb', '.bbybbbbbbbbbbbbbbbbybb.', '.byyybbbbbbybbbbbbbyyyb.', '..bybbbybbyyybbybbbbyb..', '...bbbyyybbybbyyybbbb...', '.....bbybbbbbbbybbb.....', '.......bbbbybbbbb.......', '.........byyyb..........', '..........yyy...........'],
+    { b: '#4F5FC9', y: '#FFD04F' }); } },
   medaille: { slot: 'cou', name: 'Médaille de quête', lock: 'Succès « Quêteur »', svg: `<path d="M76 124L90 124L106 158L96 163Z" fill="#FF4FD8"/><path d="M124 124L110 124L94 158L104 163Z" fill="#4FE3FF"/><circle cx="100" cy="170" r="15" fill="#FFC46B"/><path d="${star(100, 170, 9)}" fill="#FFD99A"/>` },
-  arcEnCiel: { slot: 'yeux', name: 'Lunettes arc-en-ciel', lock: 'Succès « Collection complète »', svg: `<g fill="#ffffff33" stroke-width="4"><circle cx="84" cy="104" r="12" stroke="#f2a3bb"/><circle cx="116" cy="104" r="12" stroke="#93d0b4"/></g><path d="M96 104Q100 99 104 104" stroke="#bba9ea" stroke-width="3" fill="none"/>` },
+  arcEnCiel: { slot: 'yeux', name: 'Lunettes arc-en-ciel', lock: 'Succès « Collection complète »', get svg() { return cells(6, 11, [
+    'kkkkkkkkk..kkkkkkkkk', 'krrrrrrrkkkkrrrrrrrk', 'koooooookkkkoooooook', 'kywwyyyyk..kywwyyyyk', 'kgwgggggk..kgwgggggk', 'kccccccck..kccccccck', '.kvvvvvk....kvvvvvk.', '..kkkkk......kkkkk..'],
+    { k: '#5B2E96', r: '#FF4F6D', o: '#FF9A4C', y: '#FFE27A', g: '#4FCB7C', c: '#4FCBE8', v: '#B07AF0', w: '#FFFFFF' }); } },
 };
 
 // ---------- Animaux (style doodle : contour dessiné) ----------
@@ -301,7 +563,7 @@ const SPECIES = {
     story: ['Praline a grandi dans un potager rempli de carottes et de dictionnaires.', "Elle collectionne les mots compliqués comme d'autres collectionnent les trèfles.", 'Son mot préféré du moment : « persévérance ». Elle trouve qu\'il te va bien.'], body: '#e4d6ee', feet: '#e4d6ee',
     back: '<circle cx="160" cy="186" r="13" fill="#fff"/>',
     ears: '<ellipse cx="78" cy="42" rx="14" ry="38" transform="rotate(-12 78 42)" fill="#e4d6ee"/><ellipse cx="122" cy="42" rx="14" ry="38" transform="rotate(12 122 42)" fill="#e4d6ee"/><ellipse cx="78" cy="44" rx="6" ry="26" transform="rotate(-12 78 44)" fill="#f9cdd9" stroke-width="2"/><ellipse cx="122" cy="44" rx="6" ry="26" transform="rotate(12 122 44)" fill="#f9cdd9" stroke-width="2"/>',
-    belly: tummy('#fdf8fc'),
+    belly: tummy('#fdf8fc') + cells(11, 20, ['.......g.g', '......gggg', '.....oogg.', '....ooOg..', '...oOooo..', '..ooooO...', '.oOooo....', '.oooO.....', 'ooOo......', 'oo........'], { g: '#4FCB7C', o: '#FFA347', O: '#E07A2F' }),
     face: '<ellipse cx="100" cy="114" rx="5" ry="3.5" fill="#f2a3bb" stroke="#2D1A62" stroke-width="2"/><path d="M100 117Q96 123 91 120M100 117Q104 123 109 120" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   renard: { name: 'Renard', dflt: 'Caramel', price: 200, rarity: 'commun',
     story: ['Caramel connaît tous les raccourcis de la forêt, mais aucun pour les devoirs.', 'Petit, il voulait tout réussir sans effort… et ça n\'a jamais marché.', "Aujourd'hui, il préfère réviser avec toi, un petit pas à la fois."], body: '#f7c19c', feet: '#8a6a7e',
@@ -312,144 +574,153 @@ const SPECIES = {
   hamster: { name: 'Hamster', dflt: 'Noisette', rarity: 'rare', body: '#f3c58f', feet: '#f9c9a0',
     story: ['Noisette range ses graines par ordre alphabétique dans ses joues.', "Elle a déjà couru l'équivalent de trois tours du monde dans sa roue.", 'Son secret, dit-elle : un petit tour de roue chaque jour.'],
     ears: '<circle cx="62" cy="70" r="16" fill="#f3c58f"/><circle cx="138" cy="70" r="16" fill="#f3c58f"/><circle cx="62" cy="70" r="8" fill="#f9cdd9" stroke-width="2"/><circle cx="138" cy="70" r="8" fill="#f9cdd9" stroke-width="2"/>',
-    belly: tummy('#fff4e4'),
+    belly: tummy('#fff4e4') + cells(13, 23, ['..kk..', '.kwkk.', '.kwkk.', 'kwkkwk', 'kwkkwk', '.kkkk.'], { k: '#5B3A56', w: '#F1E4FB' }) + cells(11, 26, ['pp......pp', 'pp......pp'], { p: '#F9A9A0' }),
+    hair: cells(12, 8, ['..bbbb..', '.bbllbb.', '.bbllbb.', '..bbbb..'], { b: '#D9935C', l: '#FFF4E4' }),
     face: '<ellipse cx="68" cy="124" rx="13" ry="10" fill="#fff4e4"/><ellipse cx="132" cy="124" rx="13" ry="10" fill="#fff4e4"/><ellipse cx="100" cy="114" rx="5" ry="3.5" fill="#f2a3bb" stroke="#2D1A62" stroke-width="2"/><path d="M100 117Q96 123 91 120M100 117Q104 123 109 120" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   ours: { name: 'Ourson', dflt: 'Cannelle', rarity: 'rare', body: '#c9a07a', feet: '#b88a64',
     story: ['Cannelle hiberne tout l\'hiver, mais garde toujours un livre près de son oreiller.', 'Il prépare le meilleur chocolat chaud de la forêt, idéal pour les soirs de révision.', "Pour lui, une bonne pause vaut autant qu'une heure de travail."],
     ears: '<circle cx="64" cy="66" r="17" fill="#c9a07a"/><circle cx="136" cy="66" r="17" fill="#c9a07a"/><circle cx="64" cy="66" r="8" fill="#ecd3b8" stroke-width="2"/><circle cx="136" cy="66" r="8" fill="#ecd3b8" stroke-width="2"/>',
-    belly: tummy('#ecd3b8'),
+    belly: tummy('#ecd3b8') + cells(11, 22, ['..mmmmmm..', '.mmhhmmmm.', 'oooooooooo', '.ohooooOo.', 'ohowwwwoOo', 'ohowmmwoOo', 'ohowwwwoOo', '.ohooooOo.', '..OOOOOO..'], { m: '#FFC93C', h: '#FFE9A8', o: '#E8873F', O: '#B85F2E', w: '#FFF7E6' }),
+    hair: cells(14, 7, ['.b..', 'bb.b', '.bbb'], { b: '#A8734F' }),
     face: '<ellipse cx="100" cy="121" rx="17" ry="12" fill="#ecd3b8" stroke="#2D1A62" stroke-width="2.5"/><ellipse cx="100" cy="115" rx="6" ry="4" fill="#2D1A62"/><path d="M100 119V124M94 126Q100 130 106 126" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   rainette: { name: 'Rainette', dflt: 'Pistache', rarity: 'rare', body: '#a8d89a', feet: '#a8d89a',
     story: ['Pistache vit sur un nénuphar et compte les gouttes de pluie pour s\'entraîner au calcul.', 'Elle chante une petite chanson chaque fois qu\'elle apprend quelque chose.', "Son rêve : sauter d'un nénuphar à l'autre jusqu'à la lune."],
-    ears: '<circle cx="72" cy="64" r="18" fill="#a8d89a"/><circle cx="128" cy="64" r="18" fill="#a8d89a"/>',
-    belly: tummy('#eaf6d8') + '<circle cx="62" cy="88" r="4" fill="#8cc27c" stroke="none"/><circle cx="140" cy="94" r="5" fill="#8cc27c" stroke="none"/>',
+    ears: [72, 128].map(x => `<circle cx="${x}" cy="64" r="20" fill="#a8d89a"/><circle cx="${x}" cy="62" r="10" fill="#E3F7C9" stroke="none"/>`).join(''),
+    belly: '<ellipse cx="100" cy="170" rx="38" ry="36" fill="#F6FBD9"/>' + cells(8, 17, ['.d............d.', 'ddd..........d..', '.d............d.', '................', 'd..............d', 'dd............dd', '................', '.d............d.'], { d: '#6FB56F' }),
+    hair: cells(12, 2, ['...pp...', '.p.pp.p.', '.ppwwpp.', 'pppwwppp', '.pppppp.', 'gggggggg', '.gggggg.'], { p: '#FF8FC8', w: '#FFE27A', g: '#4FA86F' }),
     face: '<path d="M80 118Q100 134 120 118" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
   panda: { name: 'Panda', dflt: 'Bambou', rarity: 'rare', body: '#fbfaf7', feet: '#8E5BB5', // pieds plus clairs que le contour, sinon on ne les voit pas
     story: ['Bambou mâche lentement : il dit que ça l\'aide à réfléchir.', "Il a appris la calligraphie avec une tige de bambou trempée dans l'encre.", 'Il trouve que tu avances à ton rythme, et que c\'est le meilleur.'],
     ears: '<circle cx="62" cy="68" r="16" fill="#2D1A62"/><circle cx="138" cy="68" r="16" fill="#2D1A62"/>',
-    belly: '<ellipse cx="84" cy="105" rx="11" ry="13" transform="rotate(20 84 105)" fill="#2D1A62" stroke="none"/><ellipse cx="116" cy="105" rx="11" ry="13" transform="rotate(-20 116 105)" fill="#2D1A62" stroke="none"/>',
+    belly: '<ellipse cx="84" cy="105" rx="11" ry="13" transform="rotate(20 84 105)" fill="#2D1A62" stroke="none"/><ellipse cx="116" cy="105" rx="11" ry="13" transform="rotate(-20 116 105)" fill="#2D1A62" stroke="none"/><path d="M46 138Q100 128 154 138L156 160Q100 146 44 160Z" fill="#35206F" stroke="none"/>' + cells(14, 21, ['..GG...', '.GGgg.g', '...ggG.', '..GggGG', '.GGgg..', '..Gggl.', '...gg..', '...ll..', '...gg..', '...gg..', '...ll..', '...gg..'], { g: '#6FD98A', G: '#2F9F6A', l: '#C4F5B5' }),
     face: '<circle cx="85.5" cy="102.5" r="1.8" fill="#fff"/><circle cx="117.5" cy="102.5" r="1.8" fill="#fff"/><ellipse cx="100" cy="117" rx="5" ry="3.5" fill="#2D1A62"/><path d="M100 120Q96 126 91 123M100 120Q104 126 109 123" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   axolotl: { name: 'Axolotl', dflt: 'Corail', rarity: 'epique', body: '#f7bfd6', feet: '#f7bfd6',
     story: ["Corail vient d'un lac caché où l'eau brille comme du verre.", 'Elle peut faire repousser ses nageoires, mais elle préfère faire pousser des idées.', 'Elle sourit tout le temps, même quand les exercices sont difficiles.'],
-    back: '<path d="M140 192Q186 202 192 168Q172 178 150 174Z" fill="#f7bfd6"/>',
+    back: '<path d="M136 194Q180 212 198 172Q200 150 188 146Q184 168 148 172Z" fill="#F48FB9"/>' + cells(1, 9, ['....mm..', '...mmmm.', 'mm..mmmm', 'mmmm.mmm', '.mmmmmmm', '....mmmm', 'mm....mm', 'mmmmmmmm', '.mmmmmmm', '........', '..mmmmmm', '.mmmmmmm', 'mmmm.mmm', 'mm..mmm.'], { m: '#F0609F' }) + cells(23, 9, ['..mm....', '.mmmm...', 'mmmm..mm', 'mmm.mmmm', 'mmmmmmm.', 'mmmm....', 'mm....mm', 'mmmmmmmm', 'mmmmmmm.', '........', 'mmmmmm..', 'mmmmmmm.', 'mmm.mmmm', '.mmm..mm'], { m: '#F0609F' }),
     // trois branches fines de chaque côté, bien séparées
-    ears: '<path d="M60 80L28 52M52 102L14 98M60 124L28 150M140 80L172 52M148 102L186 98M140 124L172 150" fill="none" stroke="#f08fb4" stroke-width="8" stroke-linecap="square"/>',
-    belly: tummy('#fde3ee'),
+    ears: '',
+    belly: tummy('#fde3ee') + cells(9, 10, ['...d......d...', '.d..........d.', '..............', '..............', '..............', '..............', '..............', '..............', '..............', 'd............d', '.d..........d.'], { d: '#F07FB0' }),
     face: smile() },
   koala: { name: 'Koala', dflt: 'Eucalyptus', rarity: 'epique', body: '#b9bfcc', feet: '#a3a9b8',
     story: ['Eucalyptus dort vingt heures par jour, mais les quatre autres sont très productives.', "Il a lu tous les livres de la bibliothèque de son arbre, deux fois.", 'Il dit que se reposer fait partie du travail, et il a bien raison.'],
-    ears: '<circle cx="54" cy="76" r="24" fill="#b9bfcc"/><circle cx="146" cy="76" r="24" fill="#b9bfcc"/><circle cx="54" cy="78" r="13" fill="#f3e6ef" stroke-width="2"/><circle cx="146" cy="78" r="13" fill="#f3e6ef" stroke-width="2"/>',
-    belly: tummy('#eceef3'),
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><circle cx="50" cy="74" r="28" fill="#b9bfcc"/><path d="M26 66L18 56L34 56L34 44L46 52L54 42L60 54Z" fill="#F4F0FF" stroke="none"/><circle cx="52" cy="80" r="14" fill="#F7BFD6" stroke="none"/></g>`).join(''),
+    belly: tummy('#eceef3') + cells(9, 22, ['.......gg.....', '..gg..gggg....', '.gGgg.gGg.....', '.ggGg.bgg.gg..', '...gb.b..gGgg.', '.....bb.bggGg.', '......bb..gg..', '......b.......', '.....bb.......'], { g: '#5FCB9C', G: '#2F9A7F', b: '#8A5A4A' }),
     face: '<ellipse cx="100" cy="118" rx="9" ry="12" fill="#5b5372" stroke="#2D1A62" stroke-width="2"/><path d="M92 135Q100 139 108 135" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   hibou: { name: 'Hibou', dflt: 'Sage', rarity: 'epique', egg: false, body: '#b99a7e', feet: '#f3c95e',
     story: ["Sage n'apparaît qu'aux élèves qui reviennent jour après jour.", 'Il a veillé sur des générations d\'élèves pendant leurs soirées de révision.', 'Son conseil le plus précieux : « Dors bien la veille de l\'examen. »'],
     ears: '<path d="M58 90L54 44L86 66ZM142 90L146 44L114 66Z" fill="#b99a7e"/>',
-    belly: tummy('#f3e4cf') + '<circle cx="84" cy="104" r="15" fill="#fffaf0" stroke-width="2.5"/><circle cx="116" cy="104" r="15" fill="#fffaf0" stroke-width="2.5"/><path d="M86 158l6 6 6-6M102 158l6 6 6-6M94 174l6 6 6-6" fill="none" stroke="#c9ab8c" stroke-width="2.5"/>',
+    belly: tummy('#f3e4cf') + '<circle cx="82" cy="102" r="18" fill="#FFFAF0" stroke="none"/><circle cx="118" cy="102" r="18" fill="#FFFAF0" stroke="none"/>' + cells(11, 22, ['..b....b..', '.bbb..bbb.', '..........', 'b...bb...b', 'bb.bbbb.bb', '..........', '..b....b..', '.bbb..bbb.', '..........', '....bb....', '...bbbb...'], { b: '#C08F66' }),
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M56 112Q16 124 10 176Q22 174 24 186Q34 178 38 190Q52 178 60 160Z" fill="#8E6A56"/><path d="M52 122Q28 134 24 162Q38 160 54 142Z" fill="#D9B896" stroke="none"/></g>`).join(''),
+    hair: cells(9, 7, ['ww..........ww', '.www......www.', '..wwww..wwww..', '....wwwwww....', '......ww......'], { w: '#F3E4CF' }),
     face: '<path d="M94 116L106 116L100 128Z" fill="#f3c95e" stroke="#2D1A62" stroke-width="2.5" stroke-linejoin="round"/>' },
   dragonnet: { name: 'Dragonnet', dflt: 'Braise', rarity: 'legendaire', body: '#a8dcc0', feet: '#8cc9a8',
     story: ["Braise est née d'un œuf tombé d'une étoile filante.", 'Ses flammes sont tièdes et sentent la cannelle, parfaites pour réchauffer le thé.', 'On raconte qu\'elle ne choisit que les élèves au cœur patient.'],
-    back: '<path d="M52 110Q8 80 14 130Q30 120 44 138Z" fill="#d9ccf5"/><path d="M148 110Q192 80 186 130Q170 120 156 138Z" fill="#d9ccf5"/><path d="M140 196Q192 204 192 168L180 176L176 164L166 178Q160 190 140 186Z" fill="#a8dcc0"/>',
-    ears: '<path d="M76 66L70 34L90 60ZM124 66L130 34L110 60Z" fill="#fdeaa9"/>',
-    belly: '<ellipse cx="100" cy="174" rx="36" ry="32" fill="#fdeaa9"/><path d="M72 158H128M66 172H134M72 186H128" stroke="#f3d47e" stroke-width="2.5"/>', // plus bas : les canines se voient sur le vert
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M56 132Q34 128 24 146L16 126L4 128Q2 84 22 58Q44 74 58 104Z" fill="#B99AF5"/><path d="M52 118Q36 112 28 122L20 108Q18 88 26 74Q42 88 54 108Z" fill="#E7D9FF" stroke="none"/></g>`).join('') + '<path d="M138 198Q182 210 188 176L198 170L186 152L170 164L178 172Q172 186 140 184Z" fill="#a8dcc0"/>',
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M78 66Q54 58 56 28Q74 36 92 60Z" fill="#FFC93C"/></g>`).join(''),
+    belly: '<ellipse cx="100" cy="174" rx="36" ry="32" fill="#fdeaa9"/>' + cells(11, 24, ['dddddddddd', '..........', 'dddddddddd', '..........', 'dddddddddd', '..........', '.dddddddd.'], { d: '#F0BE5F' }) + cells(8, 11, ['.....d....d.....', '................', '................', '................', '................', '................', '................', '................', 'dd............dd', '.d............d.', '................', 'd..............d'], { d: '#5FBF96' }),
+    hair: cells(13, 5, ['..oo..', '.oooo.', '.oooo.', 'oooooo', '..oo..', '..oo..'], { o: '#FF9A6B' }),
     face: cells(13, 17, ['.n..n.', 'x....x', '.xxxx.', '.w..w.'], { n: '#6FAE8C', x: LINE, w: '#FFF7FE' }) }, // narines, sourire, deux canines
   souris: { name: 'Souris', dflt: 'Gruyère', rarity: 'commun', body: '#d6cfe0', feet: '#f9c9a0',
     story: ['Gruyère habite derrière les étagères de la bibliothèque municipale.', 'La nuit, elle lit les livres que personne n\'emprunte, pour qu\'ils ne se sentent pas seuls.', 'Elle dit que les petits efforts, comme les petites souris, vont très loin.'],
     back: '<path d="M150 192Q198 198 186 158" fill="none" stroke-width="4"/>',
     ears: '<circle cx="56" cy="64" r="25" fill="#d6cfe0"/><circle cx="144" cy="64" r="25" fill="#d6cfe0"/><circle cx="56" cy="64" r="13" fill="#F4B5E8" stroke-width="2"/><circle cx="144" cy="64" r="13" fill="#F4B5E8" stroke-width="2"/>',
-    belly: tummy('#f6f1fa'),
+    belly: tummy('#f6f1fa') + cells(11, 22, ['.......yy.', '.....yyyy.', '...yyyoyy.', '.yyyyyyyy.', 'OOOOOOOOO.', 'yyoyyyyyy.', 'yooyyoyyy.', 'yyoyyyyoy.', 'yyyyyyyyy.'], { y: '#FFD04F', o: '#E8A53A', O: '#FFEDA8' }) + cells(9, 25, ['pp.........pp', 'pp.........pp'], { p: '#F4B5E8' }),
     face: cells(14, 17, ['.pp.'], { p: '#FF4FD8' }) + smile(18) },
   mouton: { name: 'Mouton', dflt: 'Nuage', rarity: 'peuCommun', body: '#fbf7ff', feet: '#5b5372',
     story: ['Nuage compte les étudiants pour s\'endormir, au lieu de l\'inverse.', 'Sa laine est si douce qu\'on en fait des coussins pour les longues soirées de révision.', 'Il croit que tout s\'apprend en douceur, une boucle après l\'autre.'],
     ears: '<ellipse cx="42" cy="98" rx="20" ry="9" transform="rotate(-20 42 98)" fill="#5b5372"/><ellipse cx="158" cy="98" rx="20" ry="9" transform="rotate(20 158 98)" fill="#5b5372"/>',
-    hair: '<g fill="#fbf7ff"><circle cx="84" cy="62" r="11"/><circle cx="100" cy="55" r="12"/><circle cx="116" cy="62" r="11"/></g>',
-    belly: '<ellipse cx="100" cy="112" rx="32" ry="26" fill="#E7CFF5"/>' + tummy('#fffdfd'),
+    hair: '<g fill="#fbf7ff"><circle cx="66" cy="70" r="14"/><circle cx="134" cy="70" r="14"/><circle cx="82" cy="58" r="15"/><circle cx="118" cy="58" r="15"/><circle cx="100" cy="50" r="16"/></g>' + cells(19, 6, ['.p.p.', 'ppypp', '.ppp.', '..p..'], { p: '#FF8FC9', y: '#FFD04F' }),
+    belly: '<ellipse cx="100" cy="112" rx="32" ry="26" fill="#E7CFF5"/>' + tummy('#fffdfd') + cells(9, 22, ['.cc....cc...', 'c..c..c..c..', 'c.....c.....', '....cc....cc', '...c..c..c..', '...c.....c..', '.cc....cc...', 'c..c..c..c..'], { c: '#D9C6EE' }),
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><g fill="#fbf7ff"><circle cx="50" cy="88" r="15"/><circle cx="38" cy="114" r="17"/><circle cx="34" cy="144" r="17"/><circle cx="42" cy="174" r="17"/><circle cx="58" cy="194" r="14"/></g></g>`).join(''),
     face: '<path d="M94 116Q100 122 106 116" stroke="#2D1A62" stroke-width="2.5" fill="none" stroke-linecap="round"/>' },
   cochon: { name: 'Cochon', dflt: 'Rosette', rarity: 'peuCommun', body: '#FFCCE0', feet: '#FF9EC4',
     story: ['Rosette adore se rouler dans… les fiches de révision bien rangées.', 'Elle a une tirelire en forme d\'humain, pour changer.', 'Son astuce : récompenser chaque chapitre fini par une petite fraise.'],
-    back: '<path d="M158 182q18 -2 14 -14q-4 -9 -11 -3q-5 6 6 9" fill="none" stroke-width="3"/>',
+    back: '<path d="M146 186Q172 196 180 180Q184 164 170 164Q160 168 168 178Q178 186 190 172" fill="none" stroke="#FF9EC4" stroke-width="8" stroke-linecap="round"/>',
     ears: '<path d="M56 86L56 44L92 66ZM144 86L144 44L108 66Z" fill="#FFCCE0"/><path d="M62 76L62 54L82 66ZM138 76L138 54L118 66Z" fill="#FF9EC4" stroke-width="2"/>',
-    belly: tummy('#FFE6F0'),
+    belly: tummy('#FFE6F0') + cells(8, 21, ['dd............', 'ddd...........', '.dd..........d', '............dd', '............dd', '..............', 'd.............', 'dd............'], { d: '#F28BB8' }),
     // groin : un rectangle arrondi plus foncé, deux narines verticales
+    hair: cells(17, 6, ['.w.w..', 'wwwww.', '.wyyw.', 'wwyyww', '.wwww.', '..ww..'], { w: '#FFFFFF', y: '#FFD04F' }),
     face: cells(13, 17, ['.gggg.', 'gnggng', 'gnggng', '.gggg.'], { g: '#FF9EC4', n: '#B84A86' }) },
   poussin: { name: 'Poussin', dflt: 'Citron', rarity: 'peuCommun', body: '#FFD99A', feet: '#FFC46B',
     story: ['Citron est sorti de sa coquille un lundi matin, déjà prêt à apprendre.', 'Il pépie l\'alphabet à l\'envers pour impressionner ses amis.', 'Il trouve que chaque jour est une petite éclosion.'],
-    hair: '<path d="M100 58Q92 40 99 34Q103 46 108 38Q112 52 100 58Z" fill="#FFD99A"/>',
+    hair: cells(9, 3, ['......www.....', '...wwwwwwww...', '..wlwwwwwwww..', '.wlwwcwwwwwww.', '.wlwwwwwcwwwW.', 'wwwwwwwwwwwwWW', 'wwwwwwwwwwwwWW', 'w.ww.www.ww.WW', '...w..w...w..W'], { w: '#FFF7E6', l: '#FFFFFF', W: '#E7CFE0', c: '#FFC9A0' }),
     belly: tummy('#fff3d6'),
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M54 128Q24 134 16 158Q30 158 32 166Q48 164 58 150Z" fill="#FFC46B"/></g>`).join(''),
     face: cells(14, 17, ['bbbb', '.dd.'], { b: '#FFA347', d: '#F07F2E' }) },
   chien: { name: 'Chien', dflt: 'Biscuit', rarity: 'peuCommun', body: '#e8c39e', feet: '#e8c39e',
     story: ['Biscuit rapporte les stylos que tu fais tomber sous le bureau.', 'Il a suivi un cours d\'obéissance et a fini premier de sa promo.', 'Pour lui, réviser c\'est comme une balade : on y va tous les jours.'],
-    back: '<path d="M150 186Q184 178 180 148" fill="none" stroke-width="5"/>',
-    belly: '<ellipse cx="100" cy="172" rx="34" ry="32" fill="#fbeedd"/>', // plus bas que les autres : l'os doit se détacher sur le pelage
+    back: cells(23, 17, ['....bbb.', '...bbbbb', '...bbbbb', '...bbbbb', '..bbbbb.', '.bbbbb..', 'bbbbbb..', 'bbbbb...'], { b: '#a87a5a' }),
+    belly: '<ellipse cx="100" cy="176" rx="34" ry="30" fill="#fbeedd"/>' + cells(17, 10, ['..bbb.', '.bbbbb', 'bbbbbb', 'bbbbbb', 'bbbbbb', 'bbbbbb', '.bbbb.'], { b: '#C99570' }) + cells(8, 23, ['rrrrrrrrrrrrrrrr', '.rrrrrrrrrrrrrr.', '......yyyy......', '......ywyy......', '.......yy.......'], { r: '#F2557F', y: '#FFC93C', w: '#FFF6D0' }),
     // oreilles tombantes devant la tête (dessinées après le corps), un os dans la gueule
     face: '<path d="M80 62Q50 50 30 72Q14 96 22 128Q36 132 44 114Q54 86 80 62Z" fill="#a87a5a"/><path d="M120 62Q150 50 170 72Q186 96 178 128Q164 132 156 114Q146 86 120 62Z" fill="#a87a5a"/>'
       + cells(12, 17, ['...xx...', '........', 'oo....oo', '.oooooo.', 'oo....oo'], { x: LINE, o: '#FFF7FE' }) },
   abeille: { name: 'Abeille', dflt: 'Miel', rarity: 'peuCommun', body: '#FFD99A', feet: '#4B1A72',
     story: ['Miel butine les fleurs du jardin et les idées de tes cahiers.', 'Elle connaît une danse pour dire où trouver les meilleures formules.', 'Sa devise : travailler ensemble, c\'est plus sucré.'],
-    back: '<ellipse cx="50" cy="104" rx="17" ry="11" transform="rotate(-30 50 104)" fill="#D9F7FF"/><ellipse cx="150" cy="104" rx="17" ry="11" transform="rotate(30 150 104)" fill="#D9F7FF"/>',
-    ears: '<path d="M86 60Q78 36 66 34M114 60Q122 36 134 34" fill="none" stroke-width="3"/><circle cx="66" cy="34" r="6" fill="#2D1A62"/><circle cx="134" cy="34" r="6" fill="#2D1A62"/>',
-    belly: '<path d="M48 151H152V162H48ZM54 176H146V187H54Z" fill="#2D1A62" stroke="none"/>', // rayures droites, à l'intérieur du corps
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 120Q18 110 6 80Q8 56 30 60Q54 74 64 108Z" fill="#BFF0FF"/><path d="M58 124Q28 128 14 150Q18 170 36 164Q54 152 62 136Z" fill="#D9F7FF"/><path d="M50 106Q28 92 20 74Q36 76 52 100Z" fill="#FFFFFF" stroke="none"/></g>`).join(''),
+    ears: '<path d="M86 60Q78 36 66 30M114 60Q122 36 134 30" fill="none" stroke-width="6"/><circle cx="64" cy="28" r="9" fill="#FFC46B"/><circle cx="136" cy="28" r="9" fill="#FFC46B"/>',
+    belly: '<path d="M46 142H154V154H46ZM48 168H152V180H48ZM58 193H142V202H58Z" fill="#4B2A6E" stroke="none"/>' + cells(9, 20, ['w.ww.ww.ww.ww.', 'wwwwwwwwwwwwww', '.ww.ww.ww.ww.w'], { w: '#FFF7E0' }),
     face: smile() },
   loutre: { name: 'Loutre', dflt: 'Galet', rarity: 'epique', body: '#b08a6e', feet: '#8e6a52',
     story: ['Galet garde toujours son caillou préféré dans sa poche de fourrure.', 'Il fait la planche sur la rivière en relisant ses notes.', 'Il te tient la main quand les révisions font des vagues.'],
     back: '<path d="M146 190Q192 196 190 168Q170 184 148 178Z" fill="#b08a6e"/>',
     ears: '<circle cx="64" cy="70" r="10" fill="#b08a6e"/><circle cx="136" cy="70" r="10" fill="#b08a6e"/>',
-    belly: tummy('#f2e1cc'),
+    belly: tummy('#f2e1cc') + cells(11, 23, ['...llll...', '..lpppppp.', '.lppPppPpp', '.ppPppPppp', '.pPppPpppo', '..ppPppoo.', '...pppoo..'], { l: '#FFE3F0', p: '#FF9CC4', P: '#FFD0E4', o: '#D95F9F' }) + cells(9, 25, ['bb..........bb', 'bb..........bb', 'bb..........bb'], { b: '#8E6A52' }),
+    hair: cells(14, 8, ['.b..', 'bb.b', '.bbb'], { b: '#8E6A52' }),
     face: '<ellipse cx="100" cy="121" rx="18" ry="12" fill="#f2e1cc" stroke="#2D1A62" stroke-width="2.5"/><ellipse cx="100" cy="116" rx="6" ry="4" fill="#2D1A62"/><path d="M66 118L80 120M66 126L80 124M134 118L120 120M134 126L120 124" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   raton: { name: 'Raton laveur', dflt: 'Filou', rarity: 'epique', body: '#a9a3b8', feet: '#5b5372',
     story: ['Filou lave soigneusement chaque idée avant de la ranger dans sa tête.', 'Son masque n\'est pas pour se cacher : c\'est pour réviser incognito.', 'Il ne vole qu\'une chose : les minutes perdues, pour te les rendre.'],
-    back: '<path d="M142 192Q194 200 190 156L176 162Q178 184 146 180Z" fill="#a9a3b8"/><path d="M178 166L190 164M176 180L190 182" stroke-width="5"/>',
+    back: '<path d="M136 200Q196 214 198 158Q198 122 178 122Q160 128 168 150Q172 176 138 180Z" fill="#a9a3b8"/>' + cells(24, 20, ['..kkkkkk', '..kkkkkk', '........', '........', '..kkkkkk', '..kkkkkk', '........', '........', '.kkkkkkk', 'kkkkkkk.', '........', 'kkk.....'], { k: '#4B3A6E' }),
     ears: '<path d="M54 92L58 46L92 66ZM146 92L142 46L108 66Z" fill="#a9a3b8"/><path d="M62 80L64 58L80 68ZM138 80L136 58L120 68Z" fill="#5b5372" stroke-width="2"/>',
     belly: tummy('#ecebf1') + '<path d="M62 102Q84 86 100 100Q116 86 138 102Q130 116 116 113Q100 106 84 113Q70 116 62 102Z" fill="#4B1A72" stroke="none"/>',
+    hair: cells(12, 8, ['ww....ww', '.ww..ww.', '..wwww..', '...ww...'], { w: '#ECEBF1' }),
     face: '<circle cx="85.5" cy="102.5" r="1.8" fill="#fff"/><circle cx="117.5" cy="102.5" r="1.8" fill="#fff"/><ellipse cx="100" cy="120" rx="5" ry="3.5" fill="#2D1A62"/><path d="M100 123Q96 129 91 126M100 123Q104 129 109 126" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   licorne: { name: 'Licorne', dflt: 'Opaline', rarity: 'legendaire', body: '#FFFAFF', feet: '#BFF6FF',
     story: ['Opaline est née au bout d\'un arc-en-ciel, entre deux nuages de craie.', 'Sa corne s\'allume doucement quand quelqu\'un comprend enfin un exercice.', 'Elle n\'apparaît qu\'à ceux qui croient en leurs rêves… et en leurs fiches.'],
     ears: '<circle cx="64" cy="66" r="15" fill="#FFFAFF"/><circle cx="136" cy="66" r="15" fill="#FFFAFF"/><circle cx="64" cy="66" r="7" fill="#F4B5E8" stroke-width="2"/><circle cx="136" cy="66" r="7" fill="#F4B5E8" stroke-width="2"/>',
     // corne cyan rayée et mèche arc-en-ciel sur le front
-    hair: cells(14, 2, ['.bb.', '.lb.', 'blbb', 'bbbl', 'blbb', 'bbbl'], { b: '#4FE3FF', l: '#D9F7FF' })
-      + cells(13, 8, ['....rroo.', '..rrooyyg', '.rrooyyggb', '....yyggbb', '......bbvv'], { r: '#FF6FA8', o: '#FFA94D', y: '#FFE27A', g: '#8EE08A', b: '#4FE3FF', v: '#B98CFF' }),
+    hair: cells(13, 0, ['...bb.', '...lb.', '..lbb.', '..bbl.', '..blb.', '.lbbb.', '.bbbl.', '.bblbb', '.lbbbb'], { b: '#4FCBF0', l: '#E3FBFF' }) + cells(6, 7, ['.......rrrroo', '....rrrooooyy', '..rrrooyyyygg', '.rrooyygggbb.', '.rrooyggbbb..', 'rrooyygbb....', 'rrooygb......', 'rrooygb......', '.rrooyg......', '..rrooyg.....', '..rrooyg.....', '...rrooy.....', '....rroo.....'], { r: '#FF6FA8', o: '#FFA94D', y: '#FFE27A', g: '#8EE08A', b: '#4FE3FF', v: '#B98CFF' }),
     belly: tummy('#ffffff'),
+    back: '<path d="M136 200Q190 214 190 166Q188 150 174 148Q180 180 140 184Z" fill="#FF8FC8"/>' + cells(24, 26, ['...bb', '..bbv', '.yygv', 'ooyg.', 'ooy..'], { o: '#FFA94D', y: '#FFE27A', g: '#8EE08A', b: '#4FE3FF', v: '#B98CFF' }),
     face: smile() },
   phenix: { name: 'Phénix', dflt: 'Étincelle', rarity: 'legendaire', body: '#FF9A3C', feet: '#FFC46B',
     story: ['Étincelle renaît de ses cendres, et toi de tes mauvaises notes.', 'Ses plumes réchauffent la chambre les soirs d\'hiver.', 'Il sait qu\'un échec n\'est qu\'un nouveau départ, plus fort.'],
     // ailes levées en V et flammes à ses pieds
-    back: '<path d="M56 128Q22 112 6 20Q26 42 42 46Q36 66 52 76Q46 94 62 100Z" fill="#F2553A"/><path d="M144 128Q178 112 194 20Q174 42 158 46Q164 66 148 76Q154 94 138 100Z" fill="#F2553A"/>'
-      + '<path d="M54 120Q30 104 20 50Q34 70 46 92Z" fill="#FFC46B" stroke="none"/><path d="M146 120Q170 104 180 50Q166 70 154 92Z" fill="#FFC46B" stroke="none"/>'
-      + '<path d="M50 214Q14 206 20 166Q30 182 38 178Q32 156 44 144Q50 172 60 186Z" fill="#F2553A"/><path d="M150 214Q186 206 180 166Q170 182 162 178Q168 156 156 144Q150 172 140 186Z" fill="#F2553A"/>'
-      + '<path d="M46 210Q26 202 30 182Q40 194 50 190Z" fill="#FFC46B" stroke="none"/><path d="M154 210Q174 202 170 182Q160 194 150 190Z" fill="#FFC46B" stroke="none"/>',
-    hair: '<path d="M88 60Q80 40 88 28Q94 44 100 18Q106 44 112 28Q120 40 112 60Z" fill="#F2553A"/><path d="M94 58Q92 46 100 36Q108 46 106 58Z" fill="#FFC46B" stroke="none"/>',
+    back: cells(0, 3, ['r.........', 'rr........', 'ror..r....', 'rorr.rr...', 'royr.ror..', 'royorroyr.', 'rooyorroyr', '.royyooyyr', '.rooyyyyyo', '..rroyyyoo', '...rrooyoo', '....rroooo', '......rroo'], { r: '#F2453F', o: '#FF8A3C', y: '#FFD04F' }) + cells(22, 3, ['.........r', '........rr', '....r..ror', '...rr.rror', '..ror.ryor', '.ryorroyor', 'ryorroyoor', 'ryyooyyor.', 'oyyyyyoor.', 'ooyyyorr..', 'ooyoorr...', 'oooorr....', 'oorr......'], { r: '#F2453F', o: '#FF8A3C', y: '#FFD04F' }) + cells(22, 22, ['.......rr.', '......royr', '.....roybr', '...rrooyyr', '..rroooyr.', '.rrooyorr.', 'rroooorr..', 'rrrrrr....'], { r: '#F2453F', o: '#FF8A3C', y: '#FFD04F', b: '#4FCBF0' }),
+    hair: cells(12, 1, ['...r....', '..rr.r..', 'r.rorrr.', 'rrroyrr.', '.royyor.', '.royyor.', '..oyyo..'], { r: '#F2453F', o: '#FF8A3C', y: '#FFE27A' }),
     belly: tummy('#FFD99A'),
     face: cells(14, 17, ['bbbb', '.dd.'], { b: '#FFE9A0', d: '#FFC46B' }) },
   kitsune: { name: 'Kitsune', dflt: 'Lumen', rarity: 'mythique', body: '#FBE9FF', feet: '#BFF6FF',
     story: ['Lumen est un esprit-renard qui veille sur les lanternes des bibliothèques.', 'Chaque queue représente cent ans de sagesse… et elle en a déjà quatre.', 'Elle te prête un peu de sa lumière quand tes yeux fatiguent.'],
     back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><g fill="#FBE9FF"><path d="M140 196Q200 196 194 140Q184 120 168 144Q166 180 140 186Z"/><path d="M140 196Q206 176 182 120Q168 104 160 132Q170 170 140 186Z" transform="rotate(-24 150 190)"/></g><path d="M194 140Q184 120 172 136Q182 142 194 140Z" fill="#4FE3FF" stroke-width="2.5"/></g>`).join(''), // deux queues de chaque côté
     ears: '<path d="M52 96L52 32L96 64ZM148 96L148 32L104 64Z" fill="#FBE9FF"/><path d="M58 80L58 46L80 62ZM142 80L142 46L120 62Z" fill="#8FF0FF" stroke-width="2"/>',
-    belly: tummy('#ffffff'),
+    belly: tummy('#ffffff') + cells(9, 17, ['m............m', 'mm..........mm', '..............', '..............', '.c..........c.', '.cc........cc.', '..cc..mm..cc..', '...ccmmmmcc...', '....cmwwmc....', '.....mmmm.....', '......mm......'], { m: '#FF4FD8', c: '#4FCBF0', w: '#FFFFFF' }),
+    hair: cells(14, 5, ['..c...', '.cc...', '.ccc..', 'cclcc.', 'clwlc.', 'clwwc.', '.cllc.'], { c: '#4FCBF0', l: '#A6F0FF', w: '#FFFFFF' }),
     face: '<path d="M74 92L66 86M126 92L134 86" stroke="#FF4FD8" stroke-width="3" stroke-linecap="round"/>'
       + cells(13, 17, ['..pp..', 'x.xx.x', '.x..x.'], { p: '#FF4FD8', x: LINE }) }, // museau de chat en « w »
-  nebuleuse: { name: 'Chat cosmique', dflt: 'Nébuleuse', rarity: 'mythique', body: '#4B1A72', feet: '#7A2380',
+  nebuleuse: { name: 'Chat cosmique', dflt: 'Nébuleuse', rarity: 'mythique', body: '#5B2E96', feet: '#7A2380',
     story: ['Nébuleuse est tombée d\'une étoile filante, un soir de grande révision.', 'Elle ronronne à la fréquence exacte de la concentration.', 'Dans sa fourrure, on peut voir toutes les constellations que tu as apprises.'],
-    back: '<path d="M140 190Q190 194 184 146Q182 130 170 134Q174 172 138 176Z" fill="#4B1A72"/>',
+    back: '<path d="M140 194Q198 200 194 146Q190 118 166 128Q180 164 138 176Z" fill="#5B2E96"/>' + cells(0, 6, ['...y........................c...', '..yyy......................ccc..', '...y........................c...', '................................', '................................', '................................', '.p..............................', '................................', '................................', '................................', '.c..............................', 'ccc.............................', '.c............................y.', '................................', '................................', '................................', '................................', '................................', '..y.............................'], { y: '#FFE27A', c: '#4FE3FF', p: '#FF8FE6' }),
     ears: '<path d="M52 96L56 40L96 64ZM148 96L144 40L104 64Z" fill="#4B1A72"/><path d="M62 84L63 56L84 68ZM138 84L137 56L116 68Z" fill="#FF4FD8"/>',
-    belly: tummy('#7A2380') + `<path d="${star(82, 158, 6)}" fill="#FFD99A" stroke="none"/><path d="${star(116, 176, 5)}" fill="#FFD99A" stroke="none"/><circle cx="104" cy="148" r="2" fill="#BFF6FF" stroke="none"/><circle cx="88" cy="186" r="2" fill="#BFF6FF" stroke="none"/>`,
+    belly: cells(9, 10, ['...p......w...', '.pp...........', 'p...........c.', '..............', '..............', '..............', '..............', '..............', 'w............c', '...mmmmmm...cc', '..mmppppmmm..c', '.mppwwppppmm..', '.mpwyywpppcmm.', 'mmpwyywwppccm.', 'mmpppwwwppcccm', '.mmppppppccvcm', '.mccppppccvvm.', 'c.mccccccvvmm.', 'cc.mmcccvvmm.w', '.c...mmmmmm...'], { m: '#A8329F', p: '#FF6FD8', w: '#FFFFFF', y: '#FFE27A', c: '#4FCBF0', v: '#8F6FF0' }),
     face: '<circle cx="84" cy="104" r="7" fill="#4FE3FF"/><circle cx="116" cy="104" r="7" fill="#4FE3FF"/><path d="M96 113H104L100 118Z" fill="#FF8FE6"/><path d="M100 118Q96 124 91 121M100 118Q104 124 109 121M56 111L74 114M56 121L74 118M144 111L126 114M144 121L126 118" stroke="#D9BDEE" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   sylve: { name: 'Esprit du jardin', dflt: 'Sylve', rarity: 'mythique', body: '#BFF6FF', feet: '#8FF0FF',
     story: ['Sylve est née dans un pot de fleurs oublié sur le rebord de ta fenêtre.', 'Chaque minute de révision fait grandir le petit champignon sur sa tête.', 'Le jour où tu réussiras ton examen, elle fleurira en entier.'],
-    back: '<circle cx="30" cy="84" r="7" fill="#FFD99A"/><circle cx="172" cy="66" r="5" fill="#FFD99A"/><circle cx="182" cy="110" r="4" fill="#FFD99A"/>',
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 122Q26 78 4 78Q0 110 22 128Q4 132 8 154Q30 166 60 146Z" fill="#8FE8A8"/><path d="M54 122Q34 96 16 90Q18 108 34 120Q48 128 54 130Z" fill="#E3FFD9" stroke="none"/></g>`).join('') + cells(0, 5, ['...y............................', '................................', '................................', '................................', 'y...............................', '...............................y', '................................', '................................', '................................', '................................', '................................', '................................', '................................', '................................', '................................', '................................', '................................', '.p............................y.', 'ppp.............................', '.p..............................'], { y: '#FFD04F', p: '#FF8FE6' }),
     hair: cells(12, 3, ['..mmmm..', '.mmwmmmm', 'mmmmmmwm', 'mwmmmmmm', '...ss...', '...ss...'], { m: '#FF4FD8', w: '#FFF7FE', s: '#FFF7FE' }), // petit champignon
-    belly: tummy('#eafcff') + flowers([[100, 166]]),
+    belly: tummy('#eafcff') + cells(8, 20, ['g..............g', 'gg.p........y.gg', '.ggppg..gggyygg.', '..ggpgggg..gyg..', '....gg..gg......', '.......pp.......', '......pwwp......', '......pwwp......', '.......pp.......'], { g: '#4FCB8A', p: '#FF6FC4', y: '#FFD04F', w: '#FFF7FE' }),
     face: '<path d="M90 118Q100 126 110 118" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
   // compagnons d'événement (month : adoptables seulement pendant l'événement de ce mois) et de série (escargot, 60 jours)
   luciole: { name: 'Luciole', dflt: 'Lueur', rarity: 'peuCommun', egg: false, month: 7, price: 300, body: '#C9A6E4', feet: '#8E5BB5',
     story: ["Lueur s'est perdue un soir d'été en suivant la lumière d'une lampe de bureau.", 'Sa lanterne brille plus fort quand quelqu\'un apprend quelque chose de nouveau.', 'Elle dit que chaque heure de révision allume une étoile de plus dans le ciel.'],
-    back: '<ellipse cx="50" cy="118" rx="32" ry="18" transform="rotate(-30 50 118)" fill="#D9F7FF"/><ellipse cx="150" cy="118" rx="32" ry="18" transform="rotate(30 150 118)" fill="#D9F7FF"/><circle cx="160" cy="188" r="18" fill="#FFD99A"/><circle cx="160" cy="188" r="9" fill="#FFF7FE"/>',
+    back: '<ellipse cx="36" cy="100" rx="40" ry="20" transform="rotate(32 36 100)" fill="#BFF6FF"/><ellipse cx="164" cy="100" rx="40" ry="20" transform="rotate(-32 164 100)" fill="#BFF6FF"/><ellipse cx="36" cy="146" rx="28" ry="14" transform="rotate(-22 36 146)" fill="#E3FBFF"/><ellipse cx="164" cy="146" rx="28" ry="14" transform="rotate(22 164 146)" fill="#E3FBFF"/>' + cells(1, 2, ['..y..........................', '.yyy.........................', '..y..........................', '.............................', '.............................', '..........................y..', 'y............................'], { y: '#FFD04F' }),
     ears: '<path d="M86 64Q78 38 64 30M114 64Q122 38 136 30" stroke="#2D1A62" stroke-width="5" fill="none"/><circle cx="64" cy="30" r="8" fill="#FFC46B"/><circle cx="136" cy="30" r="8" fill="#FFC46B"/>',
-    belly: tummy('#F2E8FF'),
+    belly: tummy('#FFF0A8') + cells(10, 20, ['..yyyyyyyy..', '............', '............', 'yyyyyyyyyyyy', '............', '............', '.yyyyyyyyyy.', '............', '............', '...yyyyyy...'], { y: '#FFC93C' }),
     face: '<path d="M93 117Q100 124 107 117" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
   chauveSouris: { name: 'Chauve-souris', dflt: 'Minuit', rarity: 'rare', egg: false, month: 10, price: 400, body: '#8E5BB5', feet: '#74449B',
     story: ['Minuit dort la tête en bas dans le clocher, juste au-dessus de la salle d\'étude.', 'Elle révise la nuit et connaît tous les cours par cœur… à l\'envers.', 'Elle t\'a choisi parce que tu travailles même quand il fait nuit dehors.'],
-    back: '<path d="M56 112Q4 76 10 142Q22 128 30 142Q38 128 50 144Z" fill="#74449B"/><path d="M144 112Q196 76 190 142Q178 128 170 142Q162 128 150 144Z" fill="#74449B"/>',
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 104Q32 58 2 50Q10 78 2 100Q14 98 18 114Q28 110 34 128Q46 126 58 154Z" fill="#6B3FB5"/><path d="M52 112Q34 78 16 68Q20 82 16 92Q26 94 28 106Q38 106 42 120Q48 122 52 130Z" fill="#B58FF0" stroke="none"/></g>`).join(''),
     ears: '<path d="M56 92L48 28L92 62ZM144 92L152 28L108 62Z" fill="#8E5BB5"/><path d="M60 78L56 44L80 62ZM140 78L144 44L120 62Z" fill="#F4B5E8" stroke-width="2"/>',
-    belly: tummy('#C9A6E4'),
+    belly: tummy('#D3B5F5') + cells(12, 21, ['...yyy..', '..yy....', '.yy...w.', '.yy.....', '.yy.....', '..yy..y.', '...yyy..'], { y: '#FFD04F', w: '#FFFFFF' }),
     face: '<ellipse cx="100" cy="113" rx="5" ry="3.5" fill="#FF8FE6" stroke="#2D1A62" stroke-width="2"/><path d="M90 120L95 131L100 120ZM100 120L105 131L110 120Z" fill="#FFF7FE" stroke="#2D1A62" stroke-width="2"/>' },
   renardNeige: { name: 'Renard des neiges', dflt: 'Flocon', rarity: 'rare', egg: false, month: 12, price: 400, body: '#EEF3FF',
     story: ['Flocon est né pendant la plus grande tempête de neige de l\'hiver.', 'Il laisse des traces de pattes partout, même sur tes fiches de révision.', 'Il ne vient qu\'en décembre, quand les premiers flocons tombent.'],
@@ -459,26 +730,28 @@ const SPECIES = {
     face: cells(13, 17, ['.wxxw.', 'wwwwww', '.wwww.'], { w: '#FFFFFF', x: LINE }) },
   escargot: { name: 'Escargot', dflt: 'Patience', rarity: 'legendaire', egg: false, body: '#B8F5E0', feet: '#4FE3B0',
     story: ["Patience n'a jamais été le plus rapide, mais il n'a jamais abandonné.", 'Sur sa coquille, chaque tour de spirale est une semaine de révision.', 'Il ne rejoint que les élèves qui reviennent 60 jours de suite : lentement, mais sûrement.'],
-    back: '<circle cx="158" cy="134" r="46" fill="#FFB8EE"/><path d="M158 134m-6 0a6 6 0 1 1 12 0a14 14 0 1 1-26 0a22 22 0 1 1 42 2a30 30 0 1 1-58-2" fill="none" stroke="#FF4FD8" stroke-width="5"/>',
+    back: '<path d="M120 196Q176 214 196 194L150 184Z" fill="#8FE8CF"/><circle cx="150" cy="138" r="48" fill="#FF9CD6"/><path d="M150 138Q158 130 160 142Q158 156 142 152Q128 142 138 124Q154 108 172 122Q186 144 172 166Q160 178 144 176" fill="none" stroke="#D94FA8" stroke-width="7" stroke-linecap="round"/>' + cells(26, 14, ['.w..', 'www.', '.w..', '....', '...w'], { w: '#FFFFFF' }),
     ears: '<path d="M84 66L72 28M116 66L128 28" stroke="#B8F5E0" stroke-width="10" stroke-linecap="round"/><circle cx="72" cy="26" r="9" fill="#B8F5E0"/><circle cx="128" cy="26" r="9" fill="#B8F5E0"/>',
     belly: tummy('#E6FFF6'),
     face: '<path d="M93 117Q100 124 107 117" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
   herisson: { name: 'Hérisson', dflt: 'Noisette', rarity: 'peuCommun', egg: false, month: 11, price: 300, body: '#FFE3D3', feet: '#E8943A',
     story: ['Noisette ramasse les feuilles mortes pour en faire des marque-pages.', "Quand un examen approche, ses piquants se dressent… mais il reste calme pour toi.", "Il ne sort qu'en novembre, quand il fait assez frais pour réviser bien au chaud."],
-    back: '<path d="M36 150L24 128L40 118L28 96L48 88L42 64L66 64L70 40L90 52L100 28L110 52L130 40L134 64L158 64L152 88L172 96L160 118L176 128L164 150Z" fill="#8E5BB5"/>',
+    back: '<path d="M36 150L24 128L40 118L28 96L48 88L42 64L66 64L70 40L90 52L100 28L110 52L130 40L134 64L158 64L152 88L172 96L160 118L176 128L164 150Z" fill="#8E5BB5"/>' + cells(3, 12, ['.oo......................gg.', 'oooo....................gggg', '.ooo....................ggG.', '..o......................G..', '............................', '............................', '............................', '.gg.........................', 'ggG......................oo.', '.G......................oooo', '.........................oo.'], { o: '#FFA347', g: '#7FD98A', G: '#3FAF72' }),
     ears: '<circle cx="64" cy="72" r="11" fill="#FFE3D3"/><circle cx="136" cy="72" r="11" fill="#FFE3D3"/>',
     belly: tummy('#FFF7FE'),
+    hair: cells(13, 2, ['...b.gg.', '...bgg..', '.rrbrrr.', 'rrrrrrrr', 'rwrrrrrr', 'rwrrrrrR', 'rrrrrrRR', '.rrrrRR.'], { b: '#7A3F4A', g: '#5FCB7C', r: '#FF5F7F', R: '#C93A62', w: '#FFC4D4' }),
     face: '<ellipse cx="100" cy="114" rx="6" ry="4.5" fill="#2D1A62"/>' },
   meduse: { name: 'Méduse', dflt: 'Opale', rarity: 'epique', egg: false, month: 8, price: 500, body: '#FFB8EE', feet: '#FF8FE6',
     story: ["Opale vient des abysses, là où la seule lumière est celle qu'on fabrique soi-même.", 'Elle brille un peu plus à chaque pomodoro terminé.', "Elle ne remonte à la surface qu'en août, pour voir le soleil et réviser avec toi."],
     back: '<path d="M56 140Q18 160 32 202M70 168Q48 192 62 216M130 168Q152 192 138 216M144 140Q182 160 168 202" stroke="#FF4FD8" stroke-width="10" fill="none" stroke-linecap="round"/>',
     ears: '<path d="M40 100Q100 -10 160 100Z" fill="#FF8FE6"/><circle cx="78" cy="56" r="7" fill="#FFF7FE"/><circle cx="118" cy="48" r="5" fill="#FFF7FE"/><circle cx="132" cy="70" r="6" fill="#FFF7FE"/>',
-    belly: tummy('#FBE9FF'),
+    belly: tummy('#FFE3F6') + cells(7, 20, ['pp..pp..pp..pp..pp', 'pppppppppppppppppp', '.pp..pp..pp..pp.p.', '..................', '...c.....w....c...', '..................', '......w.....c.....', '..................', '....c....c....w...'], { p: '#E07FE0', c: '#4FD0F5', w: '#FFFFFF' }),
     face: '<path d="M93 117Q100 124 107 117" stroke="#2D1A62" stroke-width="3" fill="none" stroke-linecap="round"/>' },
   phoque: { name: 'Phoque', dflt: 'Givre', rarity: 'peuCommun', egg: false, month: 1, price: 300, body: '#DCE3F2', feet: '#B9B4D0',
     story: ["Givre a grandi sur la banquise, là où les nuits d'hiver durent presque toute la journée.", "Il glisse sur le ventre jusqu'à son coin de lecture préféré, un igloo rempli de livres.", "Il ne nage jusqu'à toi qu'en janvier, pour commencer l'année en révisant ensemble."],
     back: '<path d="M146 192Q178 214 194 190Q180 188 174 174Q166 190 146 184Z" fill="#B9B4D0"/>',
-    belly: tummy('#FBFCFF'),
+    belly: tummy('#FBFCFF') + cells(8, 20, ['ss............s.', 'ss.............s', '...............s', 's...............', 'ss..............', '..............ss', '.s............ss'], { s: '#B0B4D6' }),
+    hair: cells(12, 0, ['..ppyy..', '.pppyyy.', 'pppwyyyy', 'ppwwwyyy', 'cccwwbbb', 'ccccwbbb', '.cccbbb.', '..ccbb..'], { p: '#FF6FA8', y: '#FFD04F', c: '#4FCBF0', b: '#8F6FE0', w: '#FFFFFF' }),
     face: cells(13, 17, ['..xx..', '.wwww.', 'wpwwpw', '.wwww.'], { x: LINE, w: '#FBFCFF', p: '#9C95BE' }) }, // truffe et museau à points de moustaches
   inseparable: { name: 'Inséparable', dflt: 'Bisou', rarity: 'rare', egg: false, month: 2, price: 400, body: '#9FE6BC', feet: '#F4B5E8',
     story: ["Bisou ne supporte pas d'être seule : elle révise toujours à deux, et c'est toi qu'elle a choisi.", 'Elle glisse des petits cœurs dans les marges de tes cahiers quand tu as bien travaillé.', "Elle ne vient qu'en février, quand on fête ceux qu'on aime… et les fiches bien faites."],
@@ -489,32 +762,314 @@ const SPECIES = {
   hirondelle: { name: 'Hirondelle', dflt: 'Brise', rarity: 'peuCommun', egg: false, month: 3, price: 300, body: '#6F62C4', feet: '#C9A6E4',
     story: ["Brise a passé l'hiver au soleil, de l'autre côté de la mer.", 'Elle revient chaque année au même nid, comme toi à ton bureau chaque matin.', "Elle n'arrive qu'en mars : une hirondelle ne fait pas le printemps, mais chaque jour de révision le rapproche."],
     back: '<path d="M52 118L6 176L30 170L16 194L58 150Z" fill="#4B3D96"/><path d="M148 118L194 176L170 170L184 194L142 150Z" fill="#4B3D96"/>', // ailes pointues
-    belly: '<ellipse cx="100" cy="168" rx="44" ry="38" fill="#FFF7FE"/>' + cells(15, 12, ['xx'], { x: '#FF6F91' }),
+    belly: '<ellipse cx="100" cy="168" rx="44" ry="38" fill="#FFF7FE"/>' + cells(15, 12, ['xx'], { x: '#FF6F91' }) + cells(11, 22, ['wwwwwwwwww', 'wlwwwwwwlw', 'wwlwwwwlww', 'wwwlrrlwww', 'wwwwrrwwww', 'wwwwwwwwww', 'bbbbbbbbbb'], { w: '#FFE9B8', l: '#D9A35F', r: '#FF4F8F', b: '#D9A35F' }),
     face: cells(13, 17, ['..xx..', '.rrrr.', '..rr..'], { x: LINE, r: '#FF6F91' }) }, // petit bec, gorge rousse
   faon: { name: 'Faon', dflt: 'Mousse', rarity: 'rare', egg: false, month: 4, price: 400, body: '#E3A77E', feet: '#8a6a7e',
     story: ['Mousse est né au fond des bois, un matin couvert de rosée.', "Ses taches blanches s'effacent un peu chaque fois qu'il apprend quelque chose : il grandit avec toi.", "Il ne sort de la forêt qu'en avril, quand les premières fleurs annoncent le printemps."],
     ears: '<ellipse cx="40" cy="80" rx="28" ry="12" transform="rotate(25 40 80)" fill="#E3A77E"/><ellipse cx="160" cy="80" rx="28" ry="12" transform="rotate(-25 160 80)" fill="#E3A77E"/><ellipse cx="40" cy="80" rx="16" ry="5" transform="rotate(25 40 80)" fill="#F4B5E8" stroke-width="2"/><ellipse cx="160" cy="80" rx="16" ry="5" transform="rotate(-25 160 80)" fill="#F4B5E8" stroke-width="2"/>',
-    belly: tummy('#FBEEDD') + cells(8, 21, ['w..............w', '................', '.w............w.', '................', 'w..............w'], { w: '#FFF7FE' }), // taches sur les flancs
+    belly: tummy('#FBEEDD') + cells(7, 12, ['...ww........ww...', '...ww........ww...', '..................', '..................', '..................', '..................', '..................', '.ww............ww.', '.ww............ww.', '..................', 'ww..............ww', 'ww..............ww', '..................', '.ww............ww.', '.ww............ww.'], { w: '#FFF7FE' }),
+    back: '<path d="M144 196Q172 200 176 174Q160 166 142 178Z" fill="#E3A77E"/><path d="M160 192Q172 190 172 178Q162 176 156 184Z" fill="#FFF7FE" stroke="none"/>',
+    hair: cells(8, 3, ['..t..........t..', '..tt........tt..', '...t........t...', '...tt.pp.p..t...', '.bb.gpyyp.g.vv..', 'byybgpyypgyvyyv.', 'byyb.gpp.g.vyyv.', '.bb..g..g...vv..'], { t: '#A8694F', p: '#FF8FC9', y: '#FFE27A', b: '#8FD9FF', v: '#C9A6FF', g: '#5FCB7C' }),
     face: '<ellipse cx="100" cy="120" rx="15" ry="11" fill="#FBEEDD"/><ellipse cx="100" cy="115" rx="6" ry="4" fill="#2D1A62"/><path d="M100 119V124M94 126Q100 130 106 126" stroke="#2D1A62" stroke-width="2" fill="none" stroke-linecap="round"/>' },
   coccinelle: { name: 'Coccinelle', dflt: 'Grenadine', rarity: 'peuCommun', egg: false, month: 5, price: 300, body: '#35206F', feet: '#7A2380',
     story: ["Grenadine s'est posée un jour sur ta trousse, et elle n'en est jamais repartie.", 'Elle compte les points sur son dos pour réviser ses tables de multiplication.', "On dit qu'elle porte bonheur : elle ne vient qu'en mai, juste avant les examens."],
     ears: '<path d="M86 62Q80 40 68 34M114 62Q120 40 132 34" fill="none" stroke-width="4"/><circle cx="68" cy="32" r="7" fill="#FF5A7A"/><circle cx="132" cy="32" r="7" fill="#FF5A7A"/>',
     // tête sombre (les yeux deviennent clairs, comme le panda), élytres rouges à points
-    belly: '<ellipse cx="100" cy="166" rx="54" ry="40" fill="#FF5A7A"/><path d="M100 128V206" stroke="#2D1A62" stroke-width="5"/><g fill="#2D1A62"><circle cx="74" cy="152" r="9"/><circle cx="126" cy="152" r="9"/><circle cx="72" cy="180" r="8"/><circle cx="128" cy="180" r="8"/><circle cx="88" cy="198" r="6"/><circle cx="112" cy="198" r="6"/></g>',
+    belly: '<ellipse cx="100" cy="166" rx="56" ry="42" fill="#FF5A7A"/>' + cells(9, 20, ['.......kk.....', '..lll..kk.....', '.ll.kk.kk.kk..', '.l..kk.kk.kk..', '.......kk.....', '.......kk.....', '.kk....kk...kk', '.kk....kk...kk', '....kk.kk.kk..', '....kk.kk.kk..', '.......kk.....'], { k: '#2D1A62', l: '#FFB5C4' }),
+    back: cells(0, 17, ['..ww.......', '.wllww.....', 'wllllww....', 'wlllllww...', 'wllwlllww..', '.wllwlllww.', '.wwllwllllw', '..wwllllllw', '....wwwwwww'], { w: '#FFFFFF', l: '#C9EDFF' }) + cells(21, 17, ['.......ww..', '.....wwllw.', '....wwllllw', '...wwlllllw', '..wwlllwllw', '.wwlllwllw.', 'wllllwllww.', 'wllllllww..', 'wwwwwww....'], { w: '#FFFFFF', l: '#C9EDFF' }),
     face: smile(18).replace(/#2D1A62/g, '#FF8FE6') },
   crabe: { name: 'Crabe', dflt: 'Sable', rarity: 'rare', egg: false, month: 6, price: 400, body: '#FF8F70', feet: '#E86A55',
     story: ["Sable vit dans une flaque au pied d'un phare, entre deux coquillages.", "Il avance de côté, mais il avance toujours : c'est ce qui compte.", "Il ne quitte la plage qu'en juin, pour t'aider à tenir jusqu'aux vacances."],
-    back: '<path d="M46 170L14 178M48 186L18 200M154 170L186 178M152 186L182 200" stroke="#E86A55" stroke-width="8" fill="none" stroke-linecap="square"/>' // pattes
-      + [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 118L30 84L40 76L64 106Z" fill="#FF8F70"/><path d="M34 88Q6 82 8 54Q10 30 32 30L26 50L44 46Q52 76 34 88Z" fill="#FF8F70"/></g>`).join(''), // pinces levées
-    belly: tummy('#FFD9C4'),
+    back: '<path d="M46 170L14 178M48 186L18 200M154 170L186 178M152 186L182 200" stroke="#E86A55" stroke-width="8" fill="none" stroke-linecap="square"/>' + cells(0, 5, ['.rrr...rr.', 'rlrr...rrr', 'rlrr..rrrr', 'rrrr..rrrr', 'rrrrrrrrrr', 'rrrrrrrrr.', '.rrrrrrr..', '...rrrr...', '....rrr...', '.....rrr..', '......rrr.'], { r: '#FF7F62', l: '#FFD9C4' }) + cells(22, 5, ['.rr...rrr.', 'rrr...rrlr', 'rrrr..rrlr', 'rrrr..rrrr', 'rrrrrrrrrr', '.rrrrrrrrr', '..rrrrrrr.', '...rrrr...', '...rrr....', '..rrr.....', '.rrr......'], { r: '#FF7F62', l: '#FFD9C4' }),
+    belly: tummy('#FFE3CF') + cells(9, 10, ['d...........d.', '.............d', '..............', '..............', '..............', '..............', '..............', 'd............d', '.d..........d.'], { d: '#FFC2A3' }),
+    hair: cells(12, 3, ['...yy...', '...yy...', 'yyyyyyyy', '.yyooyy.', '..yyyy..', '.yyyyyy.', '.yy..yy.'], { y: '#FFD04F', o: '#FF9A3C' }),
     face: smile() },
   castor: { name: 'Castor', dflt: 'Brindille', rarity: 'epique', egg: false, month: 9, price: 500, body: '#A86F52', feet: '#6E4A5E',
     story: ['Brindille construit son barrage brindille par brindille, comme toi tes révisions.', "Il garde toujours un crayon sur l'oreille, au cas où une idée passerait.", "Il ne vient qu'en septembre, à la rentrée, quand tout est encore à construire."],
     back: '<path d="M138 196Q146 166 180 156Q206 160 198 188Q180 214 138 196Z" fill="#6E4A5E"/><path d="M156 196L188 164M170 200L196 176M160 172L194 196" stroke="#8E6A7E" stroke-width="5"/>', // queue plate quadrillée
     ears: '<circle cx="64" cy="70" r="11" fill="#A86F52"/><circle cx="136" cy="70" r="11" fill="#A86F52"/>',
     hair: cells(17, 6, ['....ee', '...yye', '..yyy.', '.yyy..', 'wyy...', 'xw....'], { e: '#FF8FE6', y: '#FFC46B', w: '#FFD99A', x: LINE }), // crayon sur l'oreille
-    belly: tummy('#E8C9A8'),
-    face: cells(14, 18, ['.xx.', 'xwwx', '.ww.'], { x: LINE, w: '#FFF7FE' }) }, // truffe et grandes dents
+    belly: tummy('#E8C9A8') + cells(6, 24, ['.oooooooooooooooooo.', 'oeobbbbbbbbbbbbbboeo', 'oooebbbkbbbbbkbbbeoo', 'oeobbbbbbbkbbbbbboeo', '.oooooooooooooooooo.'], { o: '#C98F5F', b: '#D9A878', k: '#A8694F', e: '#FFE3B5' }),
+    face: cells(13, 17, ['..xx..', 'x....x', '.xxxx.', '..ww..', '..ww..'], { x: LINE, w: '#FFFDF8' }) },
+  canard: { name: 'Canard', dflt: 'Plouf', rarity: 'commun', body: '#D8C8E6', feet: '#FF9A3C',
+    story: ["Plouf a quitté sa mare le jour où il a découvert qu'on pouvait aussi plonger dans un livre.", "En surface, il a l'air tranquille ; sous l'eau, ses petites pattes révisent à toute vitesse.", 'Les mauvaises notes glissent sur ses plumes : il se secoue un peu, et il recommence.'],
+    back: '<path d="M138 192Q172 204 188 176Q194 156 176 152Q180 168 166 170Q152 172 142 170Z" fill="#8F78B8"/>', // queue en croc
+    // tête verte de colvert et collier blanc
+    belly: '<path d="M100 59C132 59 152 92 157 126Q100 138 43 126C48 92 68 59 100 59Z" fill="#4DB79A"/><path d="M43 124Q100 136 157 124L159 137Q100 154 41 137Z" fill="#FFF7FE"/><ellipse cx="100" cy="178" rx="36" ry="27" fill="#F6EEFB"/>',
+    hair: cells(12, 3, ['....vv..', '..wvvv..', '.wwvvvv.', '.wuuvuuv', '..uuuuu.', '..uuuu..'], { v: '#4DB79B', u: '#4CB699', w: '#9BE0CC' }), // houppette
+    face: cells(12, 17, ['.hooooo.', 'hooooooo', 'oooooooo', '.dddddd.'], { h: '#FFD08A', o: '#FF9A3C', d: '#D9692E' })
+      + [['#FFAC58', '#FF9A3D'], ['#FFA950', '#FF973A']].map(([h, o], m) => cells(m ? 17 : 8, 31, ['.hhhhh.', 'hhhhhhh', 'odoodoo', 'o.ooo.o'], { h, o, d: '#D9692E' })).join('') }, // pattes palmées (moins de 16 pixels par teinte : softPx ne les ombre pas)
+  tortue: { name: 'Tortue', dflt: 'Olive', rarity: 'peuCommun', body: '#D3E08C', feet: '#B4C86A',
+    story: ["Olive transporte toute sa bibliothèque dans sa carapace, et il reste de la place pour toi.", "Elle est arrivée dernière à une course célèbre… parce qu'elle s'était arrêtée pour lire.", "Elle le sait mieux que personne : une page par jour, et on finit par faire le tour du monde."],
+    // carapace en dôme derrière lui, une écaille par lettre (moins de 16 pixels par teinte : softPx ne les ombre pas)
+    back: '<ellipse cx="100" cy="116" rx="90" ry="86" fill="#2F8F8A"/>' + [['#A6F0DA', '#9DEBD3', '#93E4CB', '#88DCC2'], ['#86DAC1', '#7CD2B8', '#72C9AF', '#68C0A6']].map(([a, b, c, d], m) =>
+      `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}>${cells(3, 6, ['..........aaa', '.........aaaa', '.....bb......', '....bbbb.....', '...bbbb......', '....bb.......', '.............', '.ccc.........', 'cccc.........', 'cccc.........', 'ccc..........', '.............', 'dd...........', 'dd...........', 'dd...........', 'dd...........', '.............', '.aa..........', '.aa..........'], { a, b, c, d })}</g>`).join(''),
+    belly: '<ellipse cx="100" cy="172" rx="42" ry="34" fill="#FFF0C4"/><path d="M100 140V206M60 162H140M60 184H140" stroke="#E3C078" stroke-width="5"/>', // plastron
+    face: cells(13, 10, ['.gg...', 'ggg.gg', '.g..gg'], { g: '#A9C060' }) + smile(18) },
+  capybara: { name: 'Capybara', dflt: 'Yuzu', rarity: 'rare', body: '#C48A5C', feet: '#7A4E4A',
+    story: ["Yuzu a passé son enfance dans une source chaude, à regarder tomber la neige.", "Tout le monde vient s'asseoir à côté de lui : même les fiches les plus difficiles s'y sentent bien.", "La mandarine sur sa tête n'est jamais tombée. Son secret : respirer, et faire une chose à la fois."],
+    ears: '<circle cx="55" cy="72" r="11" fill="#C48A5C"/><circle cx="145" cy="72" r="11" fill="#C48A5C"/>',
+    hair: cells(11, 1, ['......lll.', '....kllll.', '..ohookoo.', '.ohhooooo.', 'ohhppppppp', 'pppppppqqs', 'qqqqqqqsss', '.qqqqssss.'], { k: '#7A4E4A', l: '#6CCB8E', o: '#FFAA4E', p: '#FFA347', q: '#FB9A3E', s: '#E8803A', h: '#FFE0A8' }), // mandarine
+    belly: '<ellipse cx="100" cy="184" rx="38" ry="22" fill="#E0B488"/>',
+    // gros museau carré, paupières lourdes
+    face: cells(10, 14, ['.ddd....ddd.'], { d: '#8A5A4C' })
+      + cells(10, 17, ['..mmmmmmmm..', '.mmmmmmmmmm.', 'mmmmxmmxmmmm', 'mmmmmmmmmmmm', 'mmmxmmmmxmmm', 'mmmmxxxxmmmm', '.mmmmmmmmmm.', '..mmmmmmmm..'], { m: '#9A6650', x: LINE }) },
+  paresseux: { name: 'Paresseux', dflt: 'Tilleul', rarity: 'epique', body: '#B8977C', feet: '#8A6A58',
+    story: ['Tilleul a mis trois jours à descendre de son arbre pour venir te voir.', "Il lit une page par heure, mais il n'en a jamais oublié une seule.", 'Sa devise : « Doucement, c\'est déjà avancer. »'],
+    // longs bras qui pendent jusqu'aux pieds, trois griffes au bout
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M60 104Q18 116 12 192Q22 204 38 196Q40 160 62 150Z" fill="#B8977C"/>${cells(1, 30, ['kkkkkk', 'kwkwkw', 'kwkwkw', '.w.w.w'], { k: '#8A6A58', w: '#FFF3DC' })}</g>`).join(''),
+    hair: '<path d="M70 72Q74 46 92 52Q96 36 106 48Q124 42 128 70Q114 62 108 70Q100 60 92 70Q82 62 70 72Z" fill="#8A6A58"/>' + cells(16, 4, ['..vvv', '.vlvv', '.vvvv', 'vvv..', 'v....'], { v: '#5FC79A', l: '#B8F5E0' }), // frange en bataille, une feuille oubliée dedans
+    belly: tummy('#CDB296'),
+    // masque clair, bandes sombres qui descendent des yeux vers les joues, grosse truffe et large sourire
+    face: cells(8, 11, ['....cccccccc....', '..cccccccccccc..', '.cccccccccccccc.', '.cccbbbccbbbccc.', '.ccbbbbccbbbbcc.', '.cbbbbbccbbbbbc.', 'bbbbbccnnccbbbbb', 'bbbcccnnnncccbbb', '.cccccccccccccc.', '..cccxccccxccc..', '...cccxxxxccc...', '...cccccccccc...'],
+      { c: '#F6E6CF', b: '#8F6650', n: '#4B2A4A', x: LINE }) },
+  griffon: { name: 'Griffon', dflt: 'Aurèle', rarity: 'legendaire', body: '#E0A05E', feet: '#FFC46B',
+    story: ['Aurèle gardait un trésor dans la montagne : une bibliothèque entière.', 'Il a la patience du lion et le regard de l\'aigle : aucune faute ne lui échappe.', "Il a quitté son nid d'or pour toi, car le plus beau trésor, c'est ce que tu apprends."],
+    // queue de lion à toupet, puis ailes déployées
+    back: '<path d="M144 196Q190 204 186 180" fill="none" stroke-width="20"/><path d="M144 196Q190 204 186 180" fill="none" stroke="#E0A05E" stroke-width="9"/><path d="M184 188Q160 174 182 146Q206 168 184 188Z" fill="#FF4FD8"/>'
+      + [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}>${cells(0, 9, ['.a', 'aaa', 'aaaa', 'maaaa', 'mmaaaaa', 'mlaaaaaa', 'mlmaaaaaa', 'mlmaaaaaa', 'mlmmaaaaa', 'mlmlmaaaa', '.mmlmmaaa', '.mmlmlmaa', '...lmlmma', '...mmlmma', '.....lmmm', '.....mmmm'], { a: '#FFC46B', m: '#FF4FD8', l: '#FF8FE6' })}</g>`).join(''),
+    ears: '<path d="M54 92L46 44L84 64ZM146 92L154 44L116 64Z" fill="#FFF3DC"/><path d="M60 78L56 58L74 68ZM140 78L144 58L126 68Z" fill="#FF8FE6" stroke="none"/>',
+    hair: '<path d="M84 64Q74 44 84 30Q92 38 94 44Q92 24 102 14Q110 28 107 44Q112 36 122 32Q126 50 116 64Z" fill="#FF4FD8"/><path d="M94 62Q92 44 101 32Q108 46 106 62Z" fill="#FFC46B" stroke="none"/>',
+    // tête d'aigle ivoire, dont les plumes tombent en pointes sur le poitrail fauve
+    belly: tummy('#FFD99A') + cells(7, 10, ['.....wwwwwwww.....', '...wwwwwwwwwwww...', '..wwwwwwwwwwwwww..', '..wwwwwwwwwwwwww..', '.wwwwwwwwwwwwwwww.', '.wwwwwwwwwwwwwwww.', '.wwwwwwwwwwwwwwww.', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', '.wwwwwwwwwwwwwwww.', '.www.wwwwwwww.www.', '..w...wwwwww...w..', '.......w..w.......'], { w: '#FFF6E8' }),
+    face: cells(13, 17, ['.aaaa.', 'ahhaaa', 'aaaaaa', '.dddd.', '..dd..', '..dd..'], { a: '#FFB03A', h: '#FFE9A0', d: '#D97A2E' }) }, // bec crochu
+  cerfEtoile: { name: 'Cerf des étoiles', dflt: 'Orion', rarity: 'mythique', body: '#3B2788', feet: '#8FF0FF',
+    story: ['Orion traverse le ciel chaque nuit, sans jamais éteindre une seule étoile.', 'Une étoile naît au bout de ses bois à chaque leçon que tu comprends.', "S'il s'est arrêté chez toi, c'est qu'il a vu ta lampe allumée de très loin."],
+    // grands bois lumineux : cœur clair, halo cyan, une étoile à chaque pointe
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}>${cells(0, 0, [
+      '...t', '..tst......t', '.tswst....trt', '..tsco...trwrt', '...toco...trt', '..t..oco..oco', '.tptooccooco', 'tpwpddoododo', '.tptoo..oddo', '..t......oeo', '..........oeo', '...........oeo', '............o'],
+      { c: '#F2FDFF', d: '#C4F7FF', e: '#8FF0FF', o: '#4FE3FF', t: '#4FE3FF', s: '#FFDD8A', r: '#FFE9A0', p: '#FF8FE6', w: '#FFFFFF' })}<ellipse cx="38" cy="86" rx="24" ry="11" transform="rotate(20 38 86)" fill="#3B2788"/><ellipse cx="38" cy="86" rx="13" ry="4" transform="rotate(20 38 86)" fill="#FF8FE6" stroke="none"/></g>`).join(''),
+    belly: tummy('#5C4BC4') + cells(7, 10, ['........s.........', '.......sws........', '........s.........', '..................', '..................', '..................', '..................', '..................', '..................', '..................', '.................c', 'c.................', '...s.........c....', '..................', '.......c....s.....', 's...............s.', '....s.....c.......', '..................', '..c......s....c...', '.......c..........'],
+      { s: '#FFD99A', w: '#FFFFFF', c: '#8FF0FF' }),
+    face: cells(8, 13, ['...lll....lll...', '..llllllllllll..', '..llllllllllll..', '..llllllllllll..', '..llllmmmmllll..', '...lmmnnnnmml...', '....mmmnnmmm....', '....mmxmmxmm....', '.....mmxxmm.....', '......mmmm......'],
+      { l: '#8573DE', m: '#F1E2FA', n: '#FF4FD8', x: LINE }) },
+  vache: { name: 'Vache', dflt: 'Pâquerette', rarity: 'commun', body: '#FFF3FA', feet: '#8E5BB5',
+    story: ["Pâquerette regardait passer les trains ; elle connaît tous les horaires par cœur.", "Elle rumine chaque leçon deux fois : c'est comme ça qu'on n'oublie rien.", "Elle t'a gardé la meilleure place du pré, à l'ombre, juste à côté d'elle."],
+    back: '<path d="M150 180Q188 176 182 138" fill="none" stroke-width="13"/><path d="M150 180Q188 176 182 138" fill="none" stroke="#FFF3FA" stroke-width="6"/><circle cx="182" cy="134" r="10" fill="#8E5BB5"/>',
+    ears: '<path d="M66 72Q46 60 52 38Q64 46 80 60ZM134 72Q154 60 148 38Q136 46 120 60Z" fill="#FFD99A"/><ellipse cx="42" cy="88" rx="20" ry="11" transform="rotate(16 42 88)" fill="#8E5BB5"/><ellipse cx="158" cy="88" rx="20" ry="11" transform="rotate(-16 158 88)" fill="#FFF3FA"/>',
+    belly: '<path d="M52 82Q66 60 92 60Q98 92 82 112Q58 116 44 104Z" fill="#8E5BB5"/><path d="M161 132Q136 138 138 162Q144 180 156 176Q163 160 161 132Z" fill="#8E5BB5"/><ellipse cx="62" cy="178" rx="17" ry="14" fill="#8E5BB5"/>',
+    hair: cells(17, 6, ['.ww.ww.', 'wwwwwww', '.wyyyw.', 'wwyyyww', '.wwwww.', '.ww.ww.'], { w: '#FF8FE6', y: '#FFC46B' }), // une pâquerette
+    face: cells(10, 18, ['..pppppppp..', '.pppppppppp.', 'ppxppppppxpp', 'pppppppppppp', 'pppxppppxppp', '.pppxxxxppp.', '..pppppppp..'], { p: '#FFB3C7', x: LINE }) },
+  lion: { name: 'Lion', dflt: 'Soleil', rarity: 'rare', body: '#FFCB7A', feet: '#E8A25C',
+    story: ["Soleil avait le trac avant chaque rugissement ; il s'entraînait en cachette, le soir.", "Un jour, il a compris que le courage, c'est de commencer même quand on tremble.", "Avant tes contrôles, il rugit tout doucement pour te porter chance."],
+    back: '<path d="M144 194Q186 196 184 164" fill="none" stroke-width="16"/><path d="M144 194Q186 196 184 164" fill="none" stroke="#FFCB7A" stroke-width="8"/><circle cx="184" cy="158" r="12" fill="#B5583F"/>'
+      + `<g fill="#D9713F">${Array.from({ length: 14 }, (_, i) => { const a = i * Math.PI / 7; return `<circle cx="${(100 + 62 * Math.sin(a)).toFixed(1)}" cy="${(100 - 60 * Math.cos(a)).toFixed(1)}" r="20"/>`; }).join('')}</g><g fill="#D9713F" stroke="none"><circle cx="100" cy="100" r="66"/></g>`,
+    ears: '<circle cx="56" cy="58" r="13" fill="#FFCB7A"/><circle cx="144" cy="58" r="13" fill="#FFCB7A"/>',
+    belly: tummy('#FFF0D2'),
+    hair: '<path d="M62 78Q66 50 100 44Q134 50 138 78Q126 70 118 80Q110 68 100 80Q90 68 82 80Q74 70 62 78Z" fill="#B5583F"/>',
+    face: cells(11, 18, ['.wwwwwwww.', 'wwwnnnnwww', 'wwwwnnwwww', 'wxwwxxwwxw', 'wwxxwwxxww', '.wwwwwwww.'], { w: '#FFF6E8', n: '#A8487F', x: LINE }) },
+  robot: { name: 'Robot', dflt: 'Boulon', rarity: 'epique', body: '#B9C6F2', feet: '#7F8CC9',
+    story: ["Boulon a été construit pour calculer, mais il préfère de loin les histoires.", "Son bouton rose ne sert à rien : il aime juste qu'on appuie dessus après une bonne séance.", "Il a rangé ton prénom dans sa mémoire, juste à côté du mot « ami »."],
+    back: '<rect x="14" y="96" width="24" height="26" fill="#7F8CC9"/><rect x="162" y="96" width="24" height="26" fill="#7F8CC9"/><rect x="4" y="102" width="14" height="14" fill="#FF4FD8"/><rect x="182" y="102" width="14" height="14" fill="#FF4FD8"/>',
+    hair: cells(13, 2, ['..mm..', '.mhmm.', '.mmmm.', '..mm..', '..gg..', '..gg..', '.gggg.'], { m: '#FF4FD8', h: '#FFD9F4', g: '#7F8CC9' }), // l'antenne
+    belly: cells(8, 12, ['.cccccccccccccc.', ...Array(8).fill('cddddddddddddddc'), '.cccccccccccccc.'], { c: '#4FE3FF', d: '#241050' }) // l'écran où s'allume son visage
+      + cells(10, 24, ['gggggggggggg', 'gmmgwwwwwwwg', 'gmmgwcccccwg', 'ggggwwwwwwwg', 'gyygcwcwcwcg', 'gggggggggggg'], { g: '#8E9ADB', m: '#FF4FD8', w: '#EEF2FF', c: '#4FE3FF', y: '#FFC46B' }),
+    face: cells(13, 18, ['c....c', '.cccc.'], { c: '#4FE3FF' }) },
+  triceratops: { name: 'Tricératops', dflt: 'Trio', rarity: 'legendaire', body: '#7FDCC0', feet: '#4FB89A',
+    story: ["Trio s'est endormi sur son livre un soir du Crétacé ; à son réveil, le monde avait bien changé.", "Avec trois cornes, il peut porter trois marque-pages à la fois.", "Soixante-six millions d'années d'attente, et il dit que ça valait le coup de te rencontrer."],
+    back: '<path d="M140 198Q192 210 194 172Q196 150 180 156Q176 176 146 166Z" fill="#7FDCC0"/>'
+      + `<g fill="#FF8FE6">${Array.from({ length: 9 }, (_, i) => { const a = (i - 4) * .4; return `<circle cx="${(100 + 80 * Math.sin(a)).toFixed(1)}" cy="${(98 - 68 * Math.cos(a)).toFixed(1)}" r="13"/>`; }).join('')}</g><ellipse cx="100" cy="94" rx="80" ry="62" fill="#4FB89A"/>`
+      + '<g stroke="none" fill="#FFD99A"><circle cx="38" cy="82" r="7"/><circle cx="58" cy="56" r="7"/><circle cx="142" cy="56" r="7"/><circle cx="162" cy="82" r="7"/></g>', // la collerette
+    belly: tummy('#E9FFD9'),
+    hair: '<path d="M54 84Q46 56 54 28Q78 44 84 74ZM146 84Q154 56 146 28Q122 44 116 74Z" fill="#FFF3DC"/>',
+    face: cells(13, 16, ['..ww..', '..ww..', '.wwww.', 'pppppp', 'xppppx', '.xxxx.'], { w: '#FFF3DC', p: '#A6F0DA', x: LINE }) },
+  girafe: { name: 'Girafe', dflt: 'Céleste', rarity: 'peuCommun', body: '#FFD98A', feet: '#A8603F',
+    story: ["Céleste voit arriver les vacances trois semaines avant tout le monde.", "Dans la savane, elle lisait les livres posés tout en haut des étagères, ceux que personne n'attrape.", "Quand tu bloques sur un exercice, elle te souffle : « Prends de la hauteur. »"],
+    back: '<path d="M146 184Q182 186 182 150" fill="none" stroke-width="13"/><path d="M146 184Q182 186 182 150" fill="none" stroke="#FFD98A" stroke-width="6"/><circle cx="182" cy="144" r="9" fill="#A8603F"/>',
+    ears: '<path d="M78 66L74 30M122 66L126 30" stroke-width="16" fill="none"/><path d="M78 66L74 30M122 66L126 30" stroke="#FFD98A" stroke-width="9" fill="none"/><circle cx="73" cy="24" r="10" fill="#A8603F"/><circle cx="127" cy="24" r="10" fill="#A8603F"/><ellipse cx="44" cy="80" rx="18" ry="10" transform="rotate(24 44 80)" fill="#FFD98A"/><ellipse cx="156" cy="80" rx="18" ry="10" transform="rotate(-24 156 80)" fill="#FFD98A"/>',
+    belly: tummy('#FFF3D6') + cells(7, 10, ['.....tttt.........', '.....tttt...ttt...', '............ttt...', '..................', '..................', 't.................', 'tt..............tt', 'tt..............tt', '................t.', '..................', '..................', '..................', '.tt............tt.', 'ttt...........tttt', 'ttt...........tttt', '..............ttt.', '..................', 'tt................', 'ttt............ttt', '.tt............ttt'], { t: '#D9935C' }),
+    face: cells(10, 18, ['..mmmmmmmm..', '.mmxmmmmxmm.', '.mmmmmmmmmm.', '.mmxmmmmxmm.', '..mmxxxxmm..'], { m: '#FFF0D0', x: LINE }) },
+  elephant: { name: 'Éléphant', dflt: 'Mémo', rarity: 'rare', body: '#B4BEE8', feet: '#8C97CC',
+    story: ["Mémo n'oublie jamais rien : ni les dates d'histoire, ni les anniversaires.", "Sa grand-mère lui a appris à tout répéter trois fois, le soir, en regardant les étoiles.", "Il se souvient de ta toute première session. Il en parle encore avec fierté."],
+    back: '<path d="M58 72Q10 44 4 96Q4 146 48 140Q62 110 58 72ZM142 72Q190 44 196 96Q196 146 152 140Q138 110 142 72Z" fill="#B4BEE8"/><path d="M52 84Q20 66 18 98Q20 128 46 126Q54 106 52 84ZM148 84Q180 66 182 98Q180 128 154 126Q146 106 148 84Z" fill="#FFB8EE" stroke="none"/>', // grandes oreilles
+    belly: tummy('#DCE2FA'),
+    hair: '<path d="M88 60Q84 42 96 36Q98 46 102 48Q104 38 114 38Q112 50 114 60Z" fill="#8C97CC"/>',
+    face: cells(11, 18, ['...tttt...', '...dddd...', 'ww.tttt.ww', '.w.dddd.w.', '...tttt...', '...tttt.t.', '....tttttt', '.....tttt.'], { t: '#8F9BD2', d: '#7480BE', w: '#FFFDF5' }) },
+  fantome: { name: 'Fantôme', dflt: 'Bouh', rarity: 'epique', body: '#EDE4FF', feet: '#EDE4FF',
+    story: ["Bouh hante une vieille bibliothèque, mais il a peur du noir : il laisse toujours une lampe allumée.", "Il essaie de faire peur aux gens ; tout le monde lui répond « oh, qu'il est mignon ! ».", "La nuit, il range tes fiches dans l'ordre. C'est pour ça que tu les retrouves toujours."],
+    back: '<path d="M40 150Q20 190 30 212Q44 200 54 214Q64 200 76 214Q88 202 100 214Q112 202 124 214Q136 200 146 214Q156 200 170 212Q180 190 160 150Z" fill="#EDE4FF"/>',
+    ears: '',
+    belly: '<ellipse cx="100" cy="186" rx="44" ry="18" fill="#D2C2F5"/>' + cells(9, 25, ['c............c', '..............', '....c...c.....', '.c.........c..'], { c: '#8FF0FF' }),
+    hair: cells(17, 6, ['mm...mm', 'mhm.mhm', 'mmmPmmm', 'mmm.mmm', 'mm...mm'], { m: '#FF4FD8', h: '#FFD9F4', P: '#C2329F' }), // un gros nœud
+    face: cells(14, 18, ['.xx.', 'xmmx', 'xmmx', '.xx.'], { x: LINE, m: '#FF8FE6' }) },
+  yeti: { name: 'Yéti', dflt: 'Himalaya', rarity: 'legendaire', body: '#DDF3FF', feet: '#7FB8E8',
+    story: ["On cherche Himalaya depuis cent ans ; il se cachait simplement pour finir son livre.", "Il tricote des écharpes pour tous les explorateurs qui se perdent dans sa montagne.", "Il est descendu de son sommet pour toi. En échange, il aimerait juste un chocolat chaud."],
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 104Q14 112 10 160L4 172L16 172L14 188L28 182L38 194Q46 160 62 150Z" fill="#DDF3FF"/><circle cx="26" cy="190" r="13" fill="#7FB8E8"/></g>`).join(''),
+    ears: '<path d="M56 78Q30 66 36 34Q46 52 72 60ZM144 78Q170 66 164 34Q154 52 128 60Z" fill="#FFD99A"/>', // cornes
+    hair: '<path d="M60 82L58 60L72 64L76 46L90 56L100 36L110 56L124 46L128 64L142 60L140 82L126 74L114 82L100 72L86 82L74 74Z" fill="#DDF3FF"/>',
+    belly: cells(8, 23, ['...w....w....w..', '................', '.w....w....w....', '................', '...w....w.....w.', '................', '.....w.....w....'], { w: '#A8D4F5' }),
+    face: cells(9, 13, ['..bbbb..bbbb..', '.bbbbbbbbbbbb.', 'bbbbbbbbbbbbbb', 'bbbbbbbbbbbbbb', 'bbbbbbbbbbbbbb', 'bbbbbnnnnbbbbb', '.bbbbbnnbbbbb.', '.bbbxxxxxxbbb.', '..bbbwbbwbbb..', '...bbbbbbbb...'], { b: '#8FC6F2', n: '#3F6FB5', x: LINE, w: '#FFFFFF' }) },
+  cactus: { name: 'Cactus', dflt: 'Piquette', rarity: 'commun', body: '#6FCB94', feet: '#D9935C',
+    story: ["Piquette a passé trois ans sur un rebord de fenêtre, à écouter quelqu'un réviser tout haut.", "Il a l'air piquant, mais il a surtout peur qu'on oublie de l'arroser.", "Il n'a fleuri qu'une fois : le jour où tu l'as choisi."],
+    back: '<path d="M48 142Q12 144 12 108Q12 92 24 92Q36 92 35 110Q36 120 50 118ZM152 128Q190 130 190 92Q190 76 178 76Q166 76 167 94Q166 104 150 102Z" fill="#6FCB94"/>',
+    belly: cells(7, 10, ['....d.......d.....', '....d.......d.....', '....d.......d.....', 'w...d.......d...w.', '..................', '..................', '..................', '..................', '..................', '..................', '...d..........d...', '.w.d...w......d.w.', '...d...d...d..d...', '...d...d.w.d..d...', 'w..d...d...d..d..w', '...d.w.d...d.wd...', '...d...d...d..d...', '.w.d...d.w.d..d.w.', '...d...d...d..d...', '...d...d...d..d...'], { d: '#4FAF7C', w: '#F4FFE9' }),
+    hair: cells(12, 3, ['..pp.pp.', '.pppppp.', 'ppPyyPpp', '.pPyyPp.', 'pppppppp', '.pp..pp.'], { p: '#FF8FE6', P: '#FF4FD8', y: '#FFC46B' }),
+    face: smile(18) },
+  perroquet: { name: 'Perroquet', dflt: 'Coco', rarity: 'peuCommun', body: '#FF6F8F', feet: '#8E97C9',
+    story: ["Coco répète tout ce qu'il entend : c'est le meilleur partenaire pour réciter une leçon.", "Il parle sept langues, mais il mélange un peu les verbes irréguliers.", "Le premier mot qu'il a appris chez toi, c'est « bravo »."],
+    back: '<path d="M120 190L160 218L182 206L150 172Z" fill="#4FCBE8"/>' + [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M50 106Q14 124 16 184Q30 190 46 172Q56 150 60 130Z" fill="#4FCBE8"/><path d="M49 106Q24 118 21 146Q38 152 58 130Z" fill="#FFC46B" stroke="none"/></g>`).join(''),
+    hair: '<path d="M86 64Q70 46 74 26Q88 32 94 46Q92 24 104 12Q114 28 108 46Q118 34 130 34Q130 52 114 64Z" fill="#FFC46B"/>',
+    belly: '<ellipse cx="72" cy="104" rx="26" ry="25" fill="#FFF7FE"/><ellipse cx="128" cy="104" rx="26" ry="25" fill="#FFF7FE"/><ellipse cx="100" cy="176" rx="36" ry="28" fill="#FFA9B8"/>',
+    face: cells(13, 16, ['.kkkk.', 'klkkkk', 'kkkkkk', '.kkkk.', '..kkk.', '..kk..'], { k: '#4B3A6E', l: '#A98BD0' }) },
+  pieuvre: { name: 'Pieuvre', dflt: 'Encre', rarity: 'rare', body: '#C78AF0', feet: '#C78AF0',
+    story: ["Encre prend ses notes avec huit stylos à la fois, un par couleur.", "Quand elle est gênée, elle change de teinte ; quand elle est fière aussi, d'ailleurs.", "Elle a trois cœurs, et elle dit que l'un des trois est pour toi."],
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M54 150Q14 152 12 124Q14 110 26 116Q28 134 56 132ZM50 176Q8 188 6 164Q10 154 20 160Q28 168 52 158ZM60 194Q30 216 18 202Q18 192 30 192Q42 190 52 178Z" fill="#C78AF0"/><g stroke="none" fill="#FFD9F4"><circle cx="18" cy="126" r="4"/><circle cx="32" cy="142" r="4"/><circle cx="16" cy="172" r="4"/><circle cx="34" cy="172" r="4"/></g></g>`).join(''),
+    belly: cells(8, 24, ['.p..p..p..p..p..', '................', '..p..p..p..p..p.', '................', '.p..p..p..p..p..', '................'], { p: '#FFD9F4' }) + '<ellipse cx="74" cy="76" rx="9" ry="6" fill="#DDB4F8"/><ellipse cx="126" cy="70" rx="7" ry="5" fill="#A768D6"/><ellipse cx="138" cy="82" rx="4" ry="4" fill="#A768D6"/>',
+    hair: cells(16, 5, ['....oo', '...oyo', '.ooyyo', 'oyyyo.', '.ooo..'], { o: '#FFA347', y: '#FFD99A' }), // un coquillage
+    face: smile(18) },
+  lapinLune: { name: 'Lapin de lune', dflt: 'Séléné', rarity: 'mythique', body: '#E9E4FF', feet: '#C4B8F5',
+    story: ["Séléné habite sur la lune ; c'est elle qui l'éteint le matin et la rallume le soir.", "Elle broie de la poussière d'étoiles dans un petit mortier : c'est l'ingrédient secret des bonnes idées.", "La nuit où tu as le plus travaillé, elle est descendue voir qui avait encore sa lampe allumée."],
+    // la pleine lune et ses cratères derrière elle
+    back: '<circle cx="100" cy="104" r="90" fill="#FFE9A8"/><g stroke="none" fill="#F5C878"><circle cx="28" cy="86" r="8"/><circle cx="22" cy="122" r="5"/><circle cx="172" cy="74" r="7"/><circle cx="178" cy="118" r="9"/><circle cx="156" cy="52" r="4"/></g>',
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M66 74Q42 40 54 4Q80 8 88 62Z" fill="#E9E4FF"/><path d="M68 62Q54 38 60 18Q74 26 80 58Z" fill="#8FB4FF" stroke="none"/></g>`).join(''),
+    belly: tummy('#FFFFFF') + cells(7, 24, ['.s..............c.', '..................', 'c...............s.', '..................', '.s............c...'], { s: '#FFC46B', c: '#4FE3FF' }),
+    hair: cells(14, 9, ['yy....', 'yYy...', '.yYy..', '.yYYyy', '..yyy.'], { y: '#FFC46B', Y: '#FFF0C4' }),
+    face: cells(13, 18, ['..pp..', 'x....x', '.xxxx.'], { p: '#FF8FE6', x: LINE }) },
+  crocodile: { name: 'Crocodile', dflt: 'Quenotte', rarity: 'commun', body: '#8FCF6A', feet: '#6FB04F',
+    story: ["Quenotte compte sur ses dents : il en a soixante-douze, c'est pratique pour les multiplications.", "Tout le monde le croit féroce, alors qu'il pleure dès que l'histoire finit bien.", "Il a gardé une dent de lait dans une boîte, pour te la donner un jour."],
+    back: '<path d="M134 184Q178 200 192 158Q198 206 160 216Q136 218 124 206Z" fill="#8FCF6A"/>' + cells(25, 28, ['...o..', '..oo..', '......']  , { o: '#FFC46B' }),
+    ears: [68, 132].map(x => `<circle cx="${x}" cy="72" r="15" fill="#8FCF6A"/>`).join(''),
+    hair: cells(13, 7, ['..o..o..', '.oo..oo.', 'ooo..ooo'].map(r => r.slice(0, 3) + 'oo' + r.slice(5)), { o: '#FFC46B' }),
+    belly: tummy('#F4F7C4') + cells(12, 25, ['dddddddd', '........', 'dddddddd', '........', 'dddddddd'], { d: '#DDE59A' }) + '<ellipse cx="100" cy="128" rx="42" ry="20" fill="#B2E38C"/>',
+    face: cells(10, 18, ['....x..x....', '............', 'x..........x', '.xxxxxxxxxx.', '..w.w..w.w..'], { x: LINE, w: '#FFFFFF' }) },
+  hippopotame: { name: 'Hippopotame', dflt: 'Barbotine', rarity: 'rare', body: '#B7A6E6', feet: '#9A86CF',
+    story: ["Barbotine relit ses fiches dans le bain ; elles sont toutes un peu gondolées.", "Elle bâille très grand, mais c'est sa façon de dire qu'elle est bien avec toi.", "Elle flotte mieux quand on lui raconte quelque chose de nouveau."],
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><circle cx="62" cy="66" r="14" fill="#B7A6E6"/><circle cx="62" cy="66" r="7" fill="#FFB3DC" stroke="none"/></g>`).join(''),
+    belly: tummy('#E4DAFA') + '<ellipse cx="100" cy="132" rx="46" ry="24" fill="#F0C4E8"/>',
+    hair: cells(13, 7, ['..c..c..', '.cwc.cc.', '..c..c..'], { c: '#4FCBE8', w: '#FFFFFF' }), // des bulles de bain
+    face: cells(10, 18, ['....x..x....', '............', 'x..........x', '.xxxxxxxxxx.', '...ww..ww...', '...ww..ww...'], { x: '#5B3A93', w: '#FFFFFF' }) },
+  narval: { name: 'Narval', dflt: 'Boréal', rarity: 'epique', body: '#8FB8F5', feet: '#6F96DC',
+    story: ["Boréal s'est fait une spécialité : percer les mystères, un par un, bien au milieu.", "Il dit que sa corne capte les bonnes idées, comme une antenne sous la glace.", "Un hiver, il a brisé la banquise pour ouvrir un passage ; depuis, il recommence avec tes révisions."],
+    back: '<path d="M132 186Q160 196 168 172Q152 158 156 142Q172 142 178 158Q186 144 200 148Q200 166 184 176Q178 212 134 210Z" fill="#6F96DC"/>' + [0, 1].map(m => `<path${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''} d="M54 122Q22 134 20 170Q40 172 58 156Z" fill="#6F96DC"/>`).join(''),
+    belly: '<ellipse cx="100" cy="170" rx="44" ry="42" fill="#F4F9FF"/>' + cells(9, 11, ['.....d......d.', '..............', 'd.............', '..............', '..............', '..............', '..............', '.............d', 'd.............'], { d: '#5F86CC' }),
+    hair: cells(13, 0, ['...ww...', '...wy...', '...yo...', '..wyyo..', '..yooy..', '..oyyo..', '.wyyoo..', '.yyooyy.', '.oowyyo.', '.wyyyoo.', '.yyyooy.'], { w: '#FFF7D9', y: '#FFD06B', o: '#E8943A' }),
+    face: smile(18) },
+  sphinx: { name: 'Sphinx', dflt: 'Énigme', rarity: 'legendaire', body: '#F5CE8A', feet: '#E0A85E',
+    story: ["Énigme pose toujours une question avant de dire bonjour. La réponse est souvent « toi ».", "Il garde la porte d'une bibliothèque ensevelie, dont tu as visiblement la clé.", "En quatre mille ans, personne n'était resté aussi longtemps pour chercher avec lui."],
+    // la coiffe rayée des pharaons, qui descend de chaque côté du visage
+    back: '<path d="M140 190Q176 192 178 160Q188 158 188 170Q184 206 140 206Z" fill="#F5CE8A"/>' + cells(4, 9, ['.....ooooooooooooo......', '....bbbbbbbbbbbbbbbb....', '...oooooooooooooooooo...', '...bbbbbbbbbbbbbbbbbb...', '..oooooooooooooooooooo..', '..bbbbbbbbbbbbbbbbbbbb..', '..oooooooooooooooooooo..', '.bbbbbbbbbbbbbbbbbbbbbb.', '.oooooooooooooooooooooo.', '.bbbbbbbbbbbbbbbbbbbbbb.', 'oooooooooooooooooooooooo', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'oooooooooooooooooooooooo', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'oooooooooooooooooooooooo', '.bbbbbbbbbbbbbbbbbbbbbb.'], { o: '#FFC46B', b: '#3F6FD0' }),
+    hair: cells(8, 7, ['.......yy.......', '......ycyy......', '......yyyy......', '...bbbbyybbbb...', '..oooooyyooooo..', '.bbbbbbyybbbbbb.', 'oooooooooooooooo'], { o: '#FFC46B', b: '#3F6FD0', y: '#FFE27A', c: '#FF4FD8' }),
+    belly: tummy('#FFF0CF') + cells(9, 21, ['ocobocobocobco', '.bocobocoboco.', '...ocobocob...'], { o: '#FFC46B', b: '#3F6FD0', c: '#4FE3FF' }),
+    face: cells(13, 17, ['..pp..', 'x.xx.x', '.x..x.'], { p: '#C2604E', x: LINE }) },
+  tigre: { name: 'Tigre', dflt: 'Zébulon', rarity: 'peuCommun', body: '#FFB061', feet: '#E8943A',
+    story: ["Zébulon surligne tout au feutre noir ; c'est comme ça qu'il a eu ses rayures.", "Il rugit très fort, mais seulement quand un exercice est terminé.", "Chaque rayure de sa queue raconte une matinée où il s'est levé avant le réveil."],
+    back: '<path d="M138 186Q168 192 168 158Q168 136 184 138Q196 142 192 166Q188 208 142 206Z" fill="#FFB061"/>' + cells(26, 23, ['.kkkk', '.....', 'kkkk.', '.....', '.kkk.'], { k: '#5B2E5E' }),
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><circle cx="64" cy="62" r="17" fill="#FFB061"/><circle cx="64" cy="62" r="9" fill="#FFF3E0" stroke="none"/></g>`).join(''),
+    belly: tummy('#FFF3E0') + '<ellipse cx="100" cy="118" rx="24" ry="15" fill="#FFF3E0"/>' + cells(8, 11, ['.......kk.......', '.....k.kk.k.....', '.....kk..kk.....', '................', '................', '................', '................', 'kk............kk', '.kk..........kk.', '................', 'kkk..........kkk', '................', '................', 'kkk..........kkk', '.kk..........kk.', '................', 'kkk..........kkk'], { k: '#5B2E5E' }),
+    face: cells(13, 17, ['..pp..', 'x.xx.x', '.x..x.'], { p: '#FF6F9C', x: LINE }) },
+  flamant: { name: 'Flamant rose', dflt: 'Pilou', rarity: 'peuCommun', body: '#FF9CCB', feet: '#F0609A',
+    story: ["Pilou révise toujours sur une patte ; il dit que l'autre se repose pour la suite.", "Il est devenu rose à force d'être complimenté.", "Quand tu perds l'équilibre, il te montre comment on tient : en regardant loin devant."],
+    back: '<path d="M126 192Q156 214 190 204Q178 196 184 184Q170 186 168 172Q150 184 130 170Z" fill="#F0709F"/>' + [0, 1].map(m => `<path${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''} d="M52 118Q14 130 14 184Q30 178 34 190Q46 180 60 164Z" fill="#F0709F"/>`).join(''),
+    hair: cells(14, 5, ['..pp...', '.pp.pp.', '.pppp..', '..pppp.'], { p: '#F0609A' }),
+    belly: '<ellipse cx="100" cy="172" rx="38" ry="32" fill="#FFD0E6"/>',
+    face: cells(13, 16, ['.wwww.', 'wwwwww', 'wwwwww', '.kkkk.', '..kkk.', '..kk..'], { w: '#FFF3E6', k: '#4B3A6E' }) },
+  morse: { name: 'Morse', dflt: 'Bernache', rarity: 'rare', body: '#C99A86', feet: '#A87668',
+    story: ["Bernache communique en code, évidemment : trois points, trois traits, et un gros câlin.", "Il trie ses moustaches chaque matin, puis tes fiches, puis de nouveau ses moustaches.", "Il a traversé une mer gelée avec un seul livre, qu'il connaît désormais par cœur."],
+    back: [0, 1].map(m => `<path${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''} d="M54 130Q16 146 10 188Q34 194 60 166Z" fill="#A87668"/>`).join(''),
+    belly: tummy('#E8C9B5') + '<ellipse cx="82" cy="120" rx="22" ry="17" fill="#F5E0CF"/><ellipse cx="118" cy="120" rx="22" ry="17" fill="#F5E0CF"/>',
+    hair: cells(12, 6, ['...cccc.', '.ccccccc', 'cccccccc', 'wwwwwwww'], { c: '#4F8FE0', w: '#FFFFFF' }), // un petit bonnet de marin
+    face: cells(11, 17, ['...kkkk...', '....kk....', '.x.x..x.x.', 'x.x....x.x', '..ww..ww..', '..ww..ww..', '..ww..ww..', '..ww..ww..', '..w....w..'], { k: LINE, x: '#A87668', w: '#FFFFFF' }) },
+  baleineCeleste: { name: 'Baleine céleste', dflt: 'Orion', rarity: 'mythique', body: '#7F8CF0', feet: '#5B63C9',
+    story: ["Orion nage entre les étoiles ; quand il plonge, on appelle ça le crépuscule.", "Son chant met cent ans à traverser le ciel. Le premier couplet parle déjà de toi.", "Il a déplacé une constellation, juste un peu, pour qu'elle brille au-dessus de ton bureau."],
+    // une queue et des nageoires de nuit, et un jet d'étoiles
+    back: '<path d="M132 188Q160 198 166 170Q146 160 146 136Q166 138 174 154Q180 134 198 134Q200 158 184 172Q182 214 134 212Z" fill="#5B63C9"/>' + [0, 1].map(m => `<path${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''} d="M54 126Q18 138 12 178Q36 182 60 162Z" fill="#5B63C9"/>`).join(''),
+    belly: '<ellipse cx="100" cy="172" rx="44" ry="40" fill="#E3E8FF"/>' + cells(10, 23, ['d..d..d..d..', 'd..d..d..d..', 'd..d..d..d..', 'd..d..d..d..', 'd..d..d..d..', 'd..d..d..d..'], { d: '#B5BDF8' }) + cells(8, 10, ['.......y........', '....w.....w.....', '..............y.', '................', '................', '................', '................', '................', '.w............w.', '................', 'y..............y'], { y: '#FFE27A', w: '#FFFFFF' }),
+    hair: cells(10, 0, ['.yy.......c.', 'yyyy..w..ccc', '.yy......wc.', 'cc...yy...cc', 'ccc..yy..ccc', '.ccc.cc.ccc.', '..cccccccc..', '....cccc....', '.....cc.....'], { y: '#FFE27A', c: '#8FF0FF', w: '#FFFFFF' }),
+    face: smile(18) },
+  ane: { name: 'Âne', dflt: 'Chardon', rarity: 'commun', body: '#A9A3C4', feet: '#6B5F8E',
+    story: ["Chardon n'est pas têtu : il est persévérant, et il a préparé un exposé pour le prouver.", "Il porte tes livres sans se plaindre, à condition qu'on lui gratte l'oreille gauche.", "Le bonnet d'âne ? Il l'a échangé contre une carotte et n'a jamais regretté."],
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M70 72Q38 44 48 8Q78 14 90 62Z" fill="#A9A3C4"/><path d="M70 60Q50 42 56 22Q72 30 80 56Z" fill="#FFC4DC" stroke="none"/></g>`).join(''),
+    back: '<path d="M140 190Q174 196 180 160" fill="none"/>' + cells(27, 22, ['kkk', 'kkk', 'kk.'], { k: '#4B3A6E' }),
+    hair: cells(14, 7, ['.kk.', 'kkkk', 'kkkk', '.kkk', '.kk.'], { k: '#4B3A6E' }),
+    belly: tummy('#D9D3EA') + '<ellipse cx="100" cy="124" rx="34" ry="20" fill="#F1EBFA"/>',
+    face: cells(12, 18, ['.xx..xx.', '........', 'x......x', '.xxxxxx.'], { x: '#4B3A6E' }) },
+  taupe: { name: 'Taupe', dflt: 'Galerie', rarity: 'commun', body: '#6E5F96', feet: '#F7A8B8',
+    story: ["Galerie n'y voit pas grand-chose, alors elle apprend tout par cœur.", "Elle a creusé un tunnel secret entre le canapé et ton bureau.", "Elle sort toujours la tête au bon moment : juste quand tu allais abandonner."],
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M52 140Q28 136 14 150L8 158L18 160L12 170L24 170L24 180L34 174Q50 172 58 160Z" fill="#F7A8B8"/></g>`).join(''),
+    hair: cells(9, 4, ['...yyyyyyyy...', '..yyyylyyyyy..', '.yyyylwlyyyyy.', '.yyyyylyyyyyy.', 'oooooooooooooo'], { y: '#FFC93C', l: '#FFF3C4', w: '#FFFFFF', o: '#E8943A' }), // un casque de mineur
+    belly: tummy('#9A8BC4'),
+    face: cells(12, 16, ['..pppp..', '.pPpppp.', '..pppp..', '........', '.x.xx.x.', '..x..x..'], { p: '#FF8FA8', P: '#FFD9E3', x: LINE }) },
+  cameleon: { name: 'Caméléon', dflt: 'Arlette', rarity: 'epique', body: '#7FD9A0', feet: '#4FAF8A',
+    story: ["Arlette change de couleur selon la matière : bleu pour les maths, rose pour la poésie.", "Un œil sur la leçon, l'autre sur le goûter : elle ne rate jamais rien.", "Elle peut se fondre dans n'importe quel décor, mais près de toi elle choisit d'être vue."],
+    back: '<path d="M134 194Q178 206 188 172Q192 146 170 146Q154 148 156 164Q160 176 170 168" fill="none" stroke="#4FAF8A" stroke-width="12" stroke-linecap="round"/>',
+    ears: [62, 138].map(x => `<circle cx="${x}" cy="76" r="18" fill="#A6F0B5"/>`).join(''),
+    hair: cells(12, 2, ['...oo...', '..oooo..', '.ooppoo.', '.oppppo.', 'ooppppoo', 'oppppppo'], { o: '#4FAF8A', p: '#FF8FC8' }),
+    belly: '<ellipse cx="100" cy="172" rx="34" ry="34" fill="#E3FFD9"/>' + cells(8, 11, ['................', '................', '................', '................', '................', '................', 'pp............cc', '.pp..........cc.', '................', 'yy............vv', '.yy..........vv.', '................', 'cc............pp', '.cc..........pp.', '................', 'vv............yy'], { p: '#FF8FC8', c: '#4FCBE8', y: '#FFD04F', v: '#B07AF0' }),
+    face: cells(11, 18, ['x........x', '.xx....xx.', '...xxxx...', '.....rr...', '.....rr...'], { x: LINE, r: '#FF4F8F' }) },
+  pegase: { name: 'Pégase', dflt: 'Zéphyr', rarity: 'legendaire', body: '#F4F0FF', feet: '#FFC46B',
+    story: ["Zéphyr pourrait partir à l'autre bout du ciel ; il préfère faire les cent pas dans ta chambre.", "Là où ses sabots se posent, il pousse des idées.", "Il a promis de t'emmener au-dessus des nuages le jour où tu auras fini ton grand projet."],
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 118Q30 70 2 66Q2 92 12 104Q2 108 6 124Q12 134 20 134Q18 146 28 154Q44 160 60 150Z" fill="#BFE3FF"/><path d="M56 122Q34 92 16 86Q20 104 30 110Q26 120 36 126Q40 138 56 142Z" fill="#FFFFFF" stroke="none"/></g>`).join('') + '<path d="M136 194Q170 214 186 190Q176 190 176 178Q164 184 150 172Z" fill="#8FB4FF"/>',
+    ears: [0, 1].map(m => `<path${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''} d="M64 74L62 38L90 60Z" fill="#F4F0FF"/>`).join(''),
+    hair: cells(12, 4, ['...bbb..', '..bbbcb.', '.bbccbbb', '.bcbbbcb', 'bbcbbccb', 'bb..bbbb', '.....bbb', '......b.'], { b: '#5F8FF0', c: '#A6D9FF' }),
+    belly: tummy('#FFFFFF') + '<ellipse cx="100" cy="124" rx="28" ry="16" fill="#FFE3F0"/>',
+    face: cells(13, 18, ['x....x', '......', '.x..x.', '..xx..'], { x: LINE }) },
+  ecureuil: { name: 'Écureuil', dflt: 'Noisette', rarity: 'commun', body: '#EFA06B', feet: '#B5623F',
+    story: ["Noisette a caché ses réserves dans douze endroits. Elle se souvient de trois.", "Elle révise en grignotant : une page, une noisette, une page, une noisette.", "À l'automne, elle a retrouvé une vieille cachette : il y avait tes fiches dedans, bien au chaud."],
+    back: '<path d="M138 200Q204 204 198 128Q194 74 164 74Q140 80 150 104Q166 106 162 132Q156 162 136 174Z" fill="#EFA06B"/><path d="M150 188Q188 186 184 130Q182 94 166 90Q180 126 174 146Q168 172 146 182Z" fill="#FFDDB8" stroke="none"/>',
+    ears: '<path d="M56 86L50 36L90 64ZM144 86L150 36L110 64Z" fill="#EFA06B"/><path d="M62 76L58 52L80 66ZM138 76L142 52L120 66Z" fill="#FFDDB8" stroke-width="2"/>',
+    belly: tummy('#FFF3E0') + cells(11, 20, ['...bbbb...', '..bbbbbb..', '.bBbBbBbb.', '.bbbbbbbb.', 'ppoOOooopp', 'ppoOooodpp', 'ppooooddpp', '...oodd...', '....dd....'], { b: '#8A4B4A', B: '#B5707A', o: '#D98A4F', O: '#FFC48F', d: '#B5623F', p: '#EFA06B' }),
+    face: cells(14, 17, ['.nn.', 'xwwx', '.ww.'], { n: '#8A3F4A', x: LINE, w: '#FFFFFF' }) },
+  kangourou: { name: 'Kangourou', dflt: 'Rebond', rarity: 'peuCommun', body: '#D9A27A', feet: '#A8705F',
+    story: ["Rebond ne monte pas les escaliers : elle les survole.", "Dans sa poche, il y a son petit, deux stylos et un goûter pour la pause.", "Son petit a dit son premier mot hier. C'était « pomodoro »."],
+    back: '<path d="M138 188Q176 196 192 168Q198 176 192 188Q172 212 134 202Z" fill="#D9A27A"/>',
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M66 74Q42 40 58 8Q86 20 90 62Z" fill="#D9A27A"/><path d="M70 60Q56 40 62 22Q78 34 81 56Z" fill="#FFC4DC" stroke="none"/></g>`).join(''),
+    belly: tummy('#F7E3CB') + cells(11, 21, ['.ee....ee.', '.ep....pe.', '..bbbbbb..', '..bkbbkb..', '..bbnnbb..', '..bbbbbb..', 'pppppppppp', 'PPPPPPPPPP', '.PPPPPPPP.'], { e: '#8F5A4F', p: '#FFC4DC', b: '#B5785F', k: '#2D1A62', n: '#8A3F4A', P: '#D9A27A' }),
+    face: '<ellipse cx="100" cy="118" rx="17" ry="12" fill="#F7E3CB" stroke="none"/>' + cells(14, 17, ['nnnn', '.nn.', '.xx.'], { n: '#4B2A5E', x: '#4B2A5E' }) },
+  paon: { name: 'Paon', dflt: 'Saphir', rarity: 'rare', body: '#4F8FE8', feet: '#FFC46B',
+    story: ["Saphir ouvre sa roue à chaque bonne réponse. Même les tiennes.", "Il a compté ses plumes : une par chapitre terminé.", "La nuit, il replie tout très doucement pour ne pas réveiller les autres."],
+    back: [-84, -63, -42, -21, 0, 21, 42, 63, 84].map(a => `<g transform="rotate(${a} 100 138)"><path d="M100 138L82 44Q100 14 118 44Z" fill="#3FBF9A"/><circle cx="100" cy="46" r="13" fill="#FFD04F" stroke="none"/><circle cx="100" cy="47" r="9" fill="#4FE3FF" stroke="none"/><circle cx="100" cy="49" r="5" fill="#4B2FA8" stroke="none"/></g>`).join(''),
+    hair: cells(13, 4, ['c.cc.c', 'c.cc.c', '.b..b.', '..bb..'], { c: '#4FE3FF', b: '#2F5FC0' }),
+    belly: tummy('#8FD9FF') + cells(11, 22, ['cc..cc..cc', '.cccccccc.', '..........', '..cc..cc..', '...cccc...', '..........', '....cc....'], { c: '#3F8FD9' }),
+    face: cells(14, 17, ['bbbb', '.dd.'], { b: '#FFC46B', d: '#E8943A' }) },
+  dodo: { name: 'Dodo', dflt: 'Sieste', rarity: 'epique', body: '#8FA6D3', feet: '#FFC46B',
+    story: ["Tout le monde le croyait disparu. Il faisait juste une très, très longue sieste.", "Il ne sait pas voler, mais il a un excellent coussin et il le prête volontiers.", "Avec lui, les pauses durent exactement le temps qu'il faut."],
+    back: '<path d="M144 170Q186 176 194 146Q180 150 178 136Q166 146 162 134Q158 154 142 156Z" fill="#F1F5FF"/>' + [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M50 126Q22 134 20 162Q34 158 40 168Q52 160 58 146Z" fill="#6F86B8"/></g>`).join(''),
+    hair: cells(13, 5, ['.f..f.', 'ff.ff.', '.ffff.', '..ff..'], { f: '#F1F5FF' }),
+    belly: tummy('#E3EBFA') + cells(12, 23, ['f..ff..f', '.ff..ff.', '........', 'f..ff..f', '.ff..ff.'], { f: '#B5C4E8' }),
+    face: cells(11, 16, ['..yyyyyy..', '.yyyyyyyy.', 'yyynyynyyy', 'yyyyyyyyyy', '.oooooooo.', '...oooo...', '....oo....'], { y: '#FFD98A', o: '#F0A04F', n: '#A8604F' }) },
+  golem: { name: 'Golem de mousse', dflt: 'Galet-Doux', rarity: 'legendaire', body: '#A39CC4', feet: '#6E6590',
+    story: ["Il garde la bibliothèque depuis mille ans. Il n'a jamais mis d'amende à personne.", "Des fleurs poussent sur sa tête quand tu apprends quelque chose de nouveau.", "La rune sur son cœur s'allume à chaque séance terminée. Elle dit : « encore une »."],
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M56 112L22 116L8 140L14 176L30 190L48 182L56 160Z" fill="#8B83AE"/><path d="M12 142L24 118L52 116L46 128L30 130L24 146Z" fill="#6FCB8A"/></g>`).join(''),
+    hair: cells(8, 5, ['....p...........', '...pyp.....w....', '....p.....wyw...', '...ggg.gg..w....', '..gGgggggGggg...', '.gggggGggggggg..', 'ggGg.gggg.gGggg.', '.gg...gg...gg.g.'], { g: '#6FCB8A', G: '#3FA872', p: '#FF8FC9', w: '#FFFFFF', y: '#FFD04F' }),
+    belly: cells(8, 13, ['...............k', '..............kk', '................', '................', '................', '................', '................', '.....cccccc.....', 'k...c......c....', 'kk..c..cc..c....', '.k..c.c..c.c....', '....c..cc..c...k', '.....c....c...kk', '......cccc....k.', '................', '.gg..........g..', 'gggg........ggg.'], { k: '#7A719F', c: '#4FE3FF', g: '#6FCB8A' }),
+    face: smile(18) },
+  fennec: { name: 'Fennec', dflt: 'Dune', rarity: 'peuCommun', body: '#F7D9A8', feet: '#D9A06B',
+    story: ["Dune entend tout : le vent, les étoiles et le papier du gâteau que tu ouvres.", "Elle vient d'un désert où l'on révise la nuit, parce qu'il y fait plus frais.", "Ses oreilles bougent quand elle réfléchit. En ce moment, elles bougent beaucoup."],
+    back: '<path d="M140 196Q200 198 190 144Q180 118 162 142Q162 178 140 186Z" fill="#F7D9A8"/><path d="M190 144Q180 118 166 134Q176 146 190 144Z" fill="#8A5A4A" stroke-width="2.5"/>',
+    ears: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M88 66Q58 8 14 6Q12 66 54 102Z" fill="#F7D9A8"/><path d="M76 66Q54 28 26 20Q28 60 56 86Z" fill="#FFB8CF" stroke="none"/></g>`).join(''),
+    belly: tummy('#FFF6E3') + '<ellipse cx="100" cy="118" rx="30" ry="15" fill="#FFF6E3" stroke="none"/>',
+    face: cells(14, 17, ['.nn.', 'x..x', '.xx.'], { n: '#4B2A5E', x: '#4B2A5E' }) },
+  cygne: { name: 'Cygne céleste', dflt: 'Lyre', rarity: 'mythique', body: '#F4F0FF', feet: '#8F7FE0',
+    story: ["Lyre glisse sur la Voie lactée comme d'autres sur un étang.", "Chacune de ses plumes connaît le nom d'une étoile. Elle te les apprend, une par une.", "Quand tu doutes, elle replie son aile autour de toi. On y voit tout le ciel."],
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M58 118Q36 60 4 34Q-2 92 12 124Q2 128 6 150Q14 156 16 172Q38 182 60 168Z" fill="#E3DAFF"/><path d="M40 92Q26 58 8 44Q4 84 16 112Q28 112 40 92Z" fill="#6F5FE0" stroke="none"/></g>`).join('') + cells(1, 6, ['..w.........................w.', '..............................', '.....w..................w.....', '.w..........................c.', '....c....................w....', '..w........................w..'], { w: '#FFFFFF', c: '#8FF0FF' }),
+    hair: cells(11, 3, ['....yy....', 'y..yyyy..y', 'yy.yccy.yy', 'yyyyyyyyyy', '.yoyyyyoy.'], { y: '#FFD04F', c: '#4FE3FF', o: '#FF6FC4' }),
+    belly: tummy('#FFFFFF') + cells(11, 21, ['....b.....', '...bbb..c.', '....b.....', '.c......b.', '.......bbb', '..b.....b.', '.bbb..c...', '..b.......'], { b: '#A89BF0', c: '#5FD9F5' }),
+    face: cells(12, 17, ['..kook..', '.oooooo.', '..dddd..'], { k: '#2D1A62', o: '#FFA347', O: '#FFA347', d: '#E0782F' }) },
+  toucan: { name: 'Toucan', dflt: 'Mango', rarity: 'rare', body: '#4B4591', feet: '#5FC9E8',
+    story: ["Mango a goûté tous les fruits de la jungle. Il a rédigé un classement, avec des notes.", "Son bec est si coloré qu'on le retrouve même dans le brouillard.", "Il répète tes leçons à voix haute. Très haute. Les voisins ont eu leur examen."],
+    back: [0, 1].map(m => `<g${m ? ' transform="matrix(-1 0 0 1 200 0)"' : ''}><path d="M54 118Q20 126 12 168Q28 166 32 180Q50 172 60 152Z" fill="#332D70"/></g>`).join('') + '<path d="M138 192Q170 214 190 200L182 186L158 178Z" fill="#332D70"/>',
+    hair: cells(13, 5, ['..v..v', '.vv.vv', 'vvvvv.', '.vvv..'], { v: '#332D70' }),
+    belly: '<ellipse cx="100" cy="150" rx="42" ry="34" fill="#FFF3C4"/><ellipse cx="100" cy="184" rx="30" ry="16" fill="#FF6F7F" stroke="none"/>',
+    face: cells(11, 16, ['..yyyyyy..', '.yyyyoooo.', 'yyyyooooor', 'yyyooooorr', '.yyoooorr.', '...ooorr..', '.....rr...'], { y: '#FFD04F', o: '#FF9A3C', r: '#E8405F' }) },
+  salamandre: { name: 'Salamandre de feu', dflt: 'Tison', rarity: 'legendaire', body: '#FF8F66', feet: '#C9406F',
+    story: ["Tison garde ton thé à la bonne température. C'est tout un art.", "Elle dort dans la cheminée et se réveille avec des idées lumineuses.", "Sa flamme grandit avec ta motivation. Ce soir, on voit clair dans toute la chambre."],
+    back: '<path d="M138 200Q196 212 188 158Q184 136 170 132Q176 152 168 164Q156 180 136 180Z" fill="#FF8F66"/>' + cells(26, 11, ['...o..', '..oo..', '..oyo.', '.oyyo.', '.oyyoo', 'oyywyo', 'oywwyo', 'oywwyo', '.oyyo.', '..oo..'], { o: '#FF6F3F', y: '#FFC93C', w: '#FFF7D6' }),
+    hair: cells(11, 1, ['......o...', '..o..oo...', '..oo.oyo..', '.oyo.oyyo.', '.oyyooyyoo', 'ooyyyoywyo', 'oyywyyywyo', '.oywwyywo.'], { o: '#FF6F3F', y: '#FFC93C', w: '#FFF7D6' }),
+    belly: tummy('#FFE3B5') + cells(8, 14, ['yy............yy', 'yy............yy', '................', '................', '................', '................', '................', '.y............y.', 'yy............yy', '................', '................', 'yy..............', 'yy............yy'], { y: '#FFD04F' }),
+    face: smile(17) },
+  alpaga: { name: 'Alpaga', dflt: 'Nougat', rarity: 'peuCommun', body: '#F7E6D0', feet: '#A8786A',
+    story: ["Nougat prête sa laine à tous ceux qui ont froid pendant les révisions.", "Il fredonne en mâchant, et ça aide à se concentrer. Personne ne sait pourquoi.", "Sa coiffure change chaque lundi. Il appelle ça « repartir du bon pied »."],
+    back: cells(3, 15, ['...www..............www...', '..wwww..............wwww..', '.wwwww..............wwwww.', 'wwwwww..............wwwwww', 'wwwwww..............wwwwww', '.wwwww..............wwwww.', 'wwwwww..............wwwwww', 'wwwwww..............wwwwww', '.wwwww..............wwwww.', '..wwww..............wwww..'], { w: '#FFF6E8' }),
+    ears: cells(6, 4, ['.ww..............ww.', 'wwww............wwww', 'wppw............wppw', 'wppw............wppw', 'wppww..........wwppw', '.wpww..........wwpw.', '.wwwww........wwwww.', '..wwwww......wwwww..'], { w: '#F7E6D0', p: '#FFB5CF' }),
+    hair: cells(10, 3, ['...www.www..', '..wwwwwwwww.', '.wwWwwwWwwww', 'wwwwwWwwwwww', '.wWwwwwwwWw.', '.wwwwWwwwww.', '..wwwwwwwww.', '..wwWwwwWww.', '...wwwwwww..'], { w: '#FFF6E8', W: '#EBCFB0' }),
+    belly: tummy('#FFF6E8') + cells(9, 23, ['.dd...dd...dd.', 'd..d.d..d.d..d', '..............', '...dd...dd....', '..d..d.d..d...', '..............', '.....dd.......', '....d..d......'], { d: '#EBCFB0' }),
+    face: cells(12, 16, ['.mmmmmm.', 'mmmkkmmm', 'mkmmmmkm', 'mmkkkkmm', '.mmmmmm.'], { m: '#FFFDF8', k: '#2D1A62' }) },
+  hippocampe: { name: 'Hippocampe', dflt: 'Corail', rarity: 'epique', body: '#FFB84F', feet: '#F2785C',
+    story: ["Corail nage tout droit, tout doucement, et arrive toujours à l'heure.", "Il s'accroche aux algues avec sa queue pour ne pas dériver de son programme.", "On dit que les hippocampes tiennent la promesse des chevaux de mer : ne jamais abandonner."],
+    back: cells(22, 8, ['..ff.....', '.fFFf....', 'fFFFFf...', 'fFfFFFf..', '.fFFfFFf.', 'fFFFFfFf.', 'fFfFFFf..', '.fFFFf...', '..fff....', '.........', '.........', '.....bbb.', '....bbbbb', '...bb..bb', '.......bb', 'bb...bbb.', 'bbbbbbb..', '.bbbb....'], { f: '#F2785C', F: '#FFB5A0', b: '#FFB84F' }),
+    hair: cells(11, 5, ['....f.....', '.f.fFf.f..', '.fffFfff..', 'fFFfFfFFf.', '.fFFFFFf..', '..fFFFf...'], { f: '#F2785C', F: '#FFB5A0' }),
+    belly: tummy('#FFF0C4') + cells(11, 24, ['dddddddddd', '..........', 'dddddddddd', '..........', 'dddddddddd', '..........', '.dddddddd.'], { d: '#F2C06B' }),
+    face: cells(12, 16, ['..oooo..', '.oooooo.', '.oOOOOo.', '.oOkkOo.', '..oooo..'], { o: '#FFA23F', O: '#FFD98A', k: '#2D1A62' }) },
   // la petite amie du pingouin (pas adoptable, se débloque à part)
   pingouine: { name: 'Pingouine', dflt: 'Perle', body: '#cbbde6', feet: '#f9c9a0', belly: pengBelly,
     face: beak + '<path d="M78 100L74 96M81 98L79 93M122 100L126 96M119 98L121 93" stroke="#3b3550" stroke-width="2.2" stroke-linecap="round"/>',
@@ -895,6 +1450,7 @@ const SPR = {
   painEpice: ['......k......', '.....kwk.....', '....kwPwk....', '...kwOOOwk...', '..kwOOcOOwk..', '.kwOOOOOOOwk.', 'kwwwwwwwwwwwk', '.kOOOOOOOOOk.', '.kOyykOkyyOk.', '.kOyykPkyyOk.', '.kOOOkOkOOOk.', '.kwPwkOkwPwk.', 'kkkkkkkkkkkkk'],
   etoileNoel: ['.....k.....', '....kyk....', '....kyk....', 'kkkkyyykkkk', '.kyyywyyyk.', '..kyyyyyk..', '...kyoyk...', '..kyokoyk..', '.kyok.koyk.', '.kok...kok.', '.kk.....kk.'],
   boussole: ['....kkk....', '....kyk....', '..kkkokkk..', '.koyyyyyok.', 'koyllPllyok', 'kOllPPPllOk', 'kOkllkllkOk', 'kOlluuullOk', 'koyllullyok', '.kOOyyyOOk.', '..kkOOOkk..', '....kkk....'],
+  lanterneNomade: ['....k....', '....k....', '...kyk...', '..kyoyk..', '.kkkkkkk.', 'koPokoPok', 'kyoykyoyk', 'koyokoyok', 'kPoPkPoPk', '.kkkkkkk.', '..kOoOk..', '...kkk...', '....o....', '...oPo...', '....P....'], // laiton ajouré et pompon
 };
 SPR.cadre[1] = SPR.cadre[10] = 'k' + 'o'.repeat(12) + 'k';
 SPR.cadeau2 = SPR.cadeau.map(r => r.replace(/c/g, 'y').replace(/P/g, 'g'));
@@ -1404,6 +1960,232 @@ const TRAIN_OVAL = (() => { // petit train : un point par pixel parcouru sur l'o
 })();
 const TRAIN_STOP = TRAIN_OVAL.findIndex(([x, y]) => y < 13 && x < 10.5); // la locomotive sous l'auvent de la gare
 console.assert(TRAIN_OVAL.length > 40 && TRAIN_STOP > 0, 'petit train : circuit et gare');
+// Chambres à pignon (chalet, tente, mansarde) : un seul dessin de 136 × h pixels en haut du mur, aussi large que lui ; la nuit, un second calque de lumières scintille.
+// Caché pendant une saison, qui change le mur, mais visible sur la pastille de la Boutique.
+const pignon = (sel, h, t, lumieres) => {
+  const mur = `${sel}:is([data-saison=""], .room-swatch) .wall`, fond = f => `content: ""; position: absolute; left: 0; right: 0; top: 0; height: ${h * PX_EM}em; background: ${pxURL(136, h, (x, y) => f(x < 68 ? x : 135 - x, y, x))} 0 0 / 100% 100%;`; // f(m, y, x) : m = distance au bord le plus proche
+  return `${mur}::before { ${fond(t)} }` + (lumieres ? ` ${mur}::after { ${fond(lumieres)} filter: drop-shadow(0 0 .3em #FFC46B); animation: twinkle 3.2s ease-in-out infinite; }` : '');
+};
+const CHALET_COEUR = ['.k.k.', 'kkkkk', '.kkk.', '..k..'];
+const chaletBas = m => Math.floor((67.5 - m) * .62) - 4; // dessous du chevron ; les deux pentes se rejoignent juste au-dessus du cadre, pour que le minuteur reste lisible
+const chaletGuirlande = m => Math.floor(1.5 + chaletBas(m) + 2.6 * Math.sin((m + 3) * Math.PI / 16) ** 2); // branche de sapin en festons sous le chevron
+const chaletAmpoule = (m, y) => m > 3 && m < 54 && (m - 4) % 8 < 2 && [2, 3].includes(y - chaletGuirlande(m - (m - 4) % 8));
+const tenteBord = m => 4 + 36 * ((67.5 - m) / 67.5) ** .85; // la toile du toit : raide au mât, plus molle vers les bords
+const tenteFeston = m => Math.round(tenteBord(m)) + Math.round(4 + 4.5 * Math.sqrt(1 - (((m + 2) % 11 - 5) / 5.6) ** 2)); // bas des festons
+const TENTE_ETOILES = [[8, 9], [22, 14], [34, 5], [15, 25], [4, 32], [45, 8]]; // brodées sur la toile
+const mansardeBord = m => m > 40 ? (67.5 - m) * .44 - 3 : 9 + (40 - m) * 1.2; // le brisis (raide) puis le terrasson (doux)
+const MANSARDE_ETOILES = [[20, 9], [31, 9], [16, 12], [24, 14], [12, 18], [21, 19], [28, 11], [17, 14], [9, 21]];
+// Chambres à pignon (sorciere, clocher, pagode) : un seul dessin de toit, de 160 pixels de large et centré, donc les pentes se rejoignent toujours au milieu de la pièce.
+// Visible sans saison et, réduit (--k), dans la pastille de la Boutique. t(u, y) = couleur ; u = 0 au milieu du mur
+const pignonSel = sel => `${sel}:is([data-saison=""], .room-swatch) .wall`;
+const pignonCSS = (sel, h, t) => `${sel}.room-swatch { --k: .62; } ${pignonSel(sel)}::after { content: ""; position: absolute; inset: 0 auto auto 50%; transform: translateX(-50%); width: calc(${160 * PX_EM}em * var(--k, 1)); height: max(calc(${h * PX_EM}em * var(--k, 1)), ${(h / 73 * 100).toFixed(2)}%); /* sur téléphone le mur est plus haut que large : le dessin s'étire jusqu'au sol, comme la fenêtre */
+      background: ${pxURL(160, h, (x, y) => t(x - 80, y))} 0 0 / 100% 100%; image-rendering: pixelated; }`;
+const pignonAt = (u, y) => `left:calc(50% + ${u * .1875}em);top:max(${y * .1875}em, ${(y / 73 * 74).toFixed(2)}%)`; // un objet accroché au toit (pixels du dessin)
+const SORCIERE_TOIT = (p => Array.from({ length: 160 }, (_, i) => { const u = i - 80, k = p.findIndex(q => q[0] >= u), [a, b] = p[k - 1], [c, d] = p[k]; return Math.round(b + (d - b) * (u - a) / (c - a)); }))(
+  [[-81, 48], [-58, 36], [-49, 26], [-24, 13], [-16, 3], [5, -7], [13, 3], [28, 11], [40, 27], [57, 34], [80, 53]]); // bas des planches : deux pentes cassées, le faîte de travers
+const SORCIERE_HERBES = [ // bouquets la tête en bas : [u, longueur de la ficelle, dessin] ; t ficelle, r ruban, a/b feuilles, f fleurs
+  [-41, 2, ['...t...', '..rrr..', '..aba..', '..aba..', '.aabaa.', '.abaab.', 'fabfbaf', 'faffaff', '.ff.ff.', '..f..f.']],
+  [-24, 1, ['...t...', '..rrr..', '..aba..', '.aabaa.', 'aabaaba', 'ab.b.ab', 'a.ab..a', '...a...']],
+  [23, 1, ['...t...', '..rrr..', '..aba..', '.aabaa.', '.abbab.', 'fafbafa', 'ff.f.ff', '.f...f.']],
+];
+const SORCIERE_PAPIER = [[3, 3, ['...mm.', '..mm..', '.mm...', '.mm...', '.mmm..', '..mmmm']], [21, 4, ['....hh.', '...hh..', '...hh..', '..hhhh.', '..rrrr.', 'hhhhhhhh']],
+  [5, 22, ['..kk..', '..mm..', '..mm..', '.m..m.', 'mrrrrm', 'mrrrrm', '.mmmm.']], [23, 23, ['.hhhh.', 'hhphph', 'hhhhhh', '..mm..', '..mm..', '..mm..']]]; // lune, chapeau, fiole et champignon
+const sorFiole = (rows, liq, cl) => ({ w: 9, h: 14, draw(g, f, n) { // une fiole au bout de sa ficelle : le liquide frémit, des bulles montent
+  const L = n ? liq[1] : liq[0], X = n ? '#E7CFF5' : '#74449B', top = 14 - rows.length;
+  g.rect(4, 0, 1, top, '#8E5BB5');
+  rows.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && g.p(i, top + j, ch === 'k' ? X : ch === 'b' ? '#E8943A' : ch === 'l' ? L : ch === 's' ? ((i + (f >> 2)) % 3 ? L : cl) : ch === 'w' ? '#FFF7FE' : (n ? '#35206F' : '#FFF7FE'))));
+  const t = f % 24; if (t < 10) g.p(3 + (f / 24 | 0) % 3, 12 - (t >> 1), cl);
+} });
+const clocherToit = u => Math.round(-4 + Math.abs(u) * .7);
+const pagodeToit = d => Math.round(12 + 20 * (1 - (1 - Math.min(d, 56) / 56) ** 1.6) - Math.max(0, d - 56) ** 2 * .075); // le faîte, la pente qui s'adoucit, puis le bord qui se relève (d = distance au milieu)
+// Chambres rondes, en losange, en ogive et la pyramide : même dessin centré que pignonCSS, u = 0 au milieu, a = distance au milieu
+const losange = (a, y, l = 68, h = 56) => a / l + Math.abs(y - 41) / h; // < 1 dans le losange, qui entoure la fenêtre
+const cristalPx = (u, y, [x0, y0, ang, len, w]) => { // un cristal pointu planté en (x0, y0) : -1 dehors, sinon 0 reflet, 1 face claire, 2 face sombre
+  const c = Math.cos(ang), s = Math.sin(ang), l = (u - x0) * c + (y - y0) * s, t = -(u - x0) * s + (y - y0) * c, k = l < len * .7 ? w : w * (len - l) / (len * .3);
+  return l < 0 || l > len || Math.abs(t) > k ? -1 : Math.abs(t + k * .35) < .6 ? 0 : t < k * .2 ? 1 : 2;
+};
+const GEODE = [ // [x, y, angle, longueur, demi-largeur, couleur] : ceux du bas poussent, ceux du haut pendent
+  [66, 74, -2.1, 26, 3.6, 1], [70, 74, -1.65, 34, 4, 0], [57, 75, -1.75, 15, 3, 2], [63, 75, -1.45, 12, 2.4, 0],
+  [62, -2, 1.75, 17, 3.2, 2], [68, -2, 1.5, 25, 3.6, 1], [54, -2, 1.95, 10, 2.6, 0]];
+const PYRA_GLYPHES = [['.kkk.', 'k.o.k', '.kkk.', '..k..', '.kk..'], ['.kk.', 'k..k', '.kk.', 'kkkk', '.kk.', '.kk.'], ['..kk.', '.kok.', '..kkk', '.kkk.', 'kkk..', '.k.k.'], ['k.k.k', 'okoko', '.kkk.', '..k..', '..k..'], ['.....', 'k.k..', '.k.k.', 'k.k.k', '.....'], ['..o..', '.ooo.', '..o..', 'kkkkk', '.kkk.']]; // œil, croix de vie, ibis, papyrus, eau, soleil
+const pyraDemi = y => 22 + Math.floor(y / 9) * 10; // demi-largeur de la galerie à chaque assise
+const ogive = (a, y, d = 0) => Math.hypot(a + 17, y - 72) - 73 + d; // < 0 sous l'arc brisé
+console.assert(losange(36, 24) < 1 && pyraDemi(24) > 37 && ogive(36, 25) < 0 && Math.hypot(36, 24 - 68) < 62, 'chambres rondes, losange, ogive et pyramide : la fenêtre tient dans la forme');
+const hexa = (a, y) => 66 - a - Math.abs(y - 41) * .6; // > 0 dans l'hexagone, qui entoure la fenêtre
+const PALAIS_ARC = [[-1, 10], [4, 19], [9, 28], [15, 39], [22, 48], [31, 55], [41, 57], [52, 54], [62, 48], [74, 45]]; // l'arc en bulbe : [y, demi-largeur]
+const palaisDemi = y => { const i = Math.max(1, PALAIS_ARC.findIndex(q => q[0] >= y)), [a, b] = PALAIS_ARC[i - 1], [c, d] = PALAIS_ARC[i]; return b + (d - b) * (y - a) / (c - a); };
+const palaisVu = {}, palaisLoin = (a, y) => palaisVu[a + ',' + y] ??= (() => { let m = 99; for (let v = -1; v <= 74; v++) m = Math.min(m, Math.hypot(a - palaisDemi(v), y - v)); return a < palaisDemi(y) ? -m : m; })(); // distance à l'arc, négative dedans ; gardée, car lente à calculer (4 fois le même point : gauche, droite, jour, nuit)
+const POISSON_BULLE = ['.ccc.c', 'cwcccc', '.ccc.c'];
+console.assert(hexa(37, 24) > 0 && palaisDemi(24) > 37 && Math.hypot(36, 24 - 41) < 41, 'chambres hexagone, palais et porte de lune : la fenêtre tient dans la forme');
+const fleurLoin = (u, y, n = 5, o = 0) => Math.hypot(u / 66, (y - 41) / 56) / (.86 + .17 * Math.abs(Math.cos(Math.atan2((y - 41) / 56, u / 66) * n + o))); // < 1 dans la fleur aux pétales ronds
+const chatLoin = (a, y) => { // < 0 dans la tête de chat, qui entoure la fenêtre
+  const tete = (Math.hypot(a / 62, (y - 47) / 47) - 1) * 50, k = (y + 12) / 34, oreille = k > 0 && k < 1.4 ? Math.max(a - (49 + k * 10), 49 - k * 24 - a) * .8 : 99;
+  return Math.min(tete, oreille); };
+const PATTE = ['.k.k.', 'k.k.k', '.....', '.kkk.', 'kkkkk', '.k.k.'], ABEILLE = ['..ww..', '.wwww.', 'ykykyk', 'ykykyk', '.kyky.'], RAISIN = ['..v..', '.vv..', 'ggggg', 'gGggg', '.ggg.', '.gGg.', '..g..'], ROSE = ['.rrr.', 'rRRrr', 'rRdRr', 'rrRrr', '.rrr.'];
+console.assert(fleurLoin(36, 24) < .85 && chatLoin(36, 24) < 0 && chatLoin(36, 58) < 0, 'chambres Fleur et Chat : la fenêtre tient dans la forme');
+const COCON = [[0, 16, 33], [31, 24, 27], [49, 45, 20], [44, 64, 19], [0, 52, 44]]; // chambre Cocon : les boules du nuage [a, y, rayon]
+const coconLoin = (a, y) => Math.min(...COCON.map(([x, v, r]) => Math.hypot(a - x, y - v) - r)); // < 0 dans le nuage
+const potiron = (a, y) => Math.hypot(a / 67, (y - 40) / 52); // chambre Carrosse : < 1 dans la citrouille
+const GEMME = ['..w..', '.wcc.', 'wcccd', '.ccd.', '..d..'];
+console.assert([[36, 24], [36, 58]].every(([a, y]) => coconLoin(a, y) < -2 && potiron(a, y) < .74), 'chambres Cocon et Carrosse : la fenêtre tient dans la forme');
+const GRUE_PAPIER = ['......a..........', '......aa.........', '......aab........', '.......aab.......', '.......aaab......', 'cc.....aaabb...cb', 'cbb....aaabb..cb.', '..bb...aaabb.cbb.', '...bbb.aabbbcbb..', '....bbbabbbcbb...', '.....bbbbbccb....', '......bbbcc......', '.......bcc.......']; // chambre Origami
+const gueule = (a, y) => (a / 57) ** 2.6 + (Math.abs(y - 38) / 39) ** 2.6; // chambre Gueule de dragon : < 1 dans la bouche
+const ferACheval = (a, y) => y < 42 ? Math.hypot(a / 58, (y - 42) / 46) : a / (58 - Math.max(0, y - 42) * .32); // chambre Riad : < 1 sous l'arc
+console.assert([[36, 24], [36, 58]].every(([a, y]) => gueule(a, y) < .9 && ferACheval(a, y) < .9), 'chambres Dragon et Riad : la fenêtre tient dans la forme');
+const CARTES = { coeur: ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], pique: ['...k...', '..kkk..', '.kkkkk.', 'kkkkkkk', '.kk.kk.', '...k...'], trefle: ['..kkk..', '..kkk..', 'kkkkkkk', 'kkk.kkk', '...k...', '..kkk..'], carreau: ['...r...', '..rrr..', '.rrrrr.', '..rrr..', '...r...', '.......'] }; // chambre Château de cartes
+const panse = (x, y) => Math.hypot(x / 60, (y - 42) / 47); // chambre Théière : < 1 dans la panse
+console.assert(Object.values(CARTES).every(s => s.every(r => r.length === 7)) && [[36, 24], [36, 58]].every(([x, y]) => panse(x, y) < .8), 'chambres Cartes et Théière');
+const OISEAU_CAGE = ['...bbb...', '..bbbkb..', '..bbbbboo', 'bbllbbbb.', '.dbllbbb.', '..ddbbb..', '...o.o...']; // chambre Cage dorée
+const ARAIGNEE = ['v.vvv.v', '.vvvvv.', 'vwkvwkv', '.vvvvv.', 'v.vpv.v', '..v.v..']; // chambre Toile d'araignée
+const CADRAN = [[['xxxxx', '.x.x.', '.x.x.', '.x.x.', '.x.x.', '.x.x.', 'xxxxx'], 46, 17], [['xxxxxxx', '.x.x.x.', '.x.x.x.', '.x.x.x.', '.x.x.x.', '.x.x.x.', 'xxxxxxx'], 53, 41], [['xxxxxxxxx', '.x.x.x.x.', '.x.x.x.x.', '.x.x.x.x.', '.x.x.x.x.', '.x.x.x.x.', 'xxxxxxxxx'], 46, 65], [['x...x', 'x...x', '.x.x.', '..x..', '.x.x.', 'x...x', 'x...x'], -46, 17], [['x.x...x', 'x.x...x', 'x..x.x.', 'x...x..', 'x..x.x.', 'x.x...x', 'x.x...x'], -53, 41], [['x...x.x.x.x', 'x...x.x.x.x', 'x...x.x.x.x', '.x.x..x.x.x', '.x.x..x.x.x', '..x...x.x.x', '..x...x.x.x'], -46, 65]]; // chambre Horloge : le chiffre, son centre
+// des pierres craquelées : [distance à la fissure, numéro de la pierre] ; W, H : pour un motif qui se répète
+const fissures = (x, y, g, W, H) => { let a = 99, b = 99, k = 0; const X = Math.floor(x / g), Y = Math.floor(y / g), m = (v, t) => t ? ((v % t) + t) % t : v + 9; for (let j = Y - 1; j < Y + 2; j++) for (let i = X - 1; i < X + 2; i++) { const h = hash2(m(i, W && W / g), m(j, H && H / g)), d = Math.hypot(x - (i + .2 + h % 7 / 10) * g, y - (j + .2 + (h >> 3) % 7 / 10) * g); if (d < a) { b = a; a = d; k = h; } else if (d < b) b = d; } return [b - a, k]; }; // chambre Volcan
+// les tentacules de la chambre Pieuvre : des ronds qui se touchent [a, y, rayon], puis les ventouses [a, y, 0, rayon]
+const TENTACULES = (() => { const P = [], V = []; const bras = (x0, y1, amp, w0, r0, s) => { let i = 0; const X = y => x0 + amp * Math.sin((y - y1) * .11), W = [w0, w0 * .62]; for (let y = 78; y > y1; y -= .8, i++) { const w = W[1] + (W[0] - W[1]) * (y - y1) / (78 - y1); P.push([X(y), y, w]); if (i % 6 === 3) V.push([X(y) - s * w * .45, y, .01, Math.max(1.2, w * .3)]); } for (let t = 0; t < 1; t += .012, i++) { const r = r0 * (1 - t * .78), A = t * 8.2, w = W[1] * (1 - t * .6); P.push([x0 - s * r0 + s * Math.cos(A) * r, y1 - Math.sin(A) * r, w]); if (i % 10 === 3 && t < .7) V.push([x0 - s * r0 + s * Math.cos(A) * (r - w * .4), y1 - Math.sin(A) * (r - w * .4), .01, Math.max(1, w * .3)]); } }; bras(64, 17, 3, 8, 10, 1); bras(43, 66, 0, 4.4, 4.5, -1); return [...V, ...P]; })();
+// le chat assis sur le toit (chambre Toits aux chats)
+const CHAT_TOIT = ['.b..b.......', '.bbbb.......', '.bybyb......', '.bbbbb......', '..bbb.....b.', '..bbbb....b.', '..bbbbb...b.', '..bbbbbb.bb.', '..bbbbbbbb..', '..bbbbbbb...', '..bb.bbbb...', '..bb.bbbb...', '..bb.bbbb...', '..bb.bbb....'];
+const vuePx = (g, rows, x, y, pal) => rows.forEach((r, j) => [...r].forEach((c, i) => pal[c] && g.p(x + i, y + j, pal[c]))); // un petit dessin posé sur la vue
+const vueEvent = ms => { const t = (Date.now() - phaseAt) / ms; return t < 1 ? t : Date.now() % 30000 / ms; }; // événement d'une vue : à chaque fin de phase, sinon toutes les 30 s ; joué tant que < 1
+const CHAMPIS = [ // vue Champignons géants : [centre, haut du chapeau, demi-largeur, hauteur du chapeau, demi-pied, sol, couleur]
+  [79, 7, 15, 10, 3, 41, 1], [59, 17, 9, 7, 2, 39, 2], [20, 4, 19, 13, 6, 42, 0], [42, 26, 6, 5, 1.5, 42, 1], [92, 28, 6, 5, 1.5, 44, 2]];
+const ESCARGOT = { a: ['..ccc...k', '.cCCcc.k.', 'cCcCcc.bb', 'cCCccc.bb', '.ccccbbb.', 'bbbbbbb..'], b: ['..ccc..k.', '.cCCcc..k', 'cCcCcc.bb', 'cCCccc.bb', '.ccccbbbb', '.bbbbbbb.'] };
+const LUTIN = ['..m..', '.mmm.', '.mmm.', '.sss.', 'cwwwc', '.ccc.', '.k.k.'];
+const TOURS = [[8, 13, 7, 1], [22, 6, 8, 0], [36, 16, 7, 2]]; // vue Château au dragon : [gauche, haut du mur, largeur, couleur du toit]
+const DRAGON = { // tourné vers la gauche, comme le sens du vol
+  haut: ['..........aa.........', '.........aaaa........', '.k......aaAaaa.......', 'kvvk....aAaAaa.......', 'vwvvv..aaAaaA........', 'vvvvvv.vvvvvvv.......', '...vvvvvvvvvvvvv...k.', '....lllllllvvvvvvvkk.', '.......v..v...vvvvk..'],
+  bas: ['.....................', '.....................', '.k...................', 'kvvk.................', 'vwvvv................', 'vvvvvv.vvvvvvv.......', '...vvvaAaavvvvvv...k.', '....llaaAaavvvvvvvkk.', '......aaAaaA..vvvvk..', '.......aaaa..........', '........aa...........'],
+};
+const DRAGON_DORT = ['........k...k.........', '.......vvvvvvv........', '.....vvvvvvvvvvv...k..', '.k.kvvvvvvvvvvvvv.kk..', 'vvvvvvvvvvvvvvvvvvvvk.', 'vxxvvlllllllllvvvvvv..', 'vvvvvvvvvvvvvvvvvv....'];
+const ASTRO = ['.www.', 'wCCcw', 'wCccw', '.www.', 'wwmww', 'w.w.w', '.w.w.'];
+const JONGLEUR = ['.m.', 'sss', 'ccc', 'cwc', 'ccc', 'k.k'], ELEPHANT = ['...ggggg...', 'gGggggggg..', 'gGGgggggggg', 'ggGggggggg.', 'g.ggggggg..', 'g.gg..ggg..', '..kk..kk...']; // vue Cirque
+const NUAGETTE = ['...www...', '.wwwwwww.', 'wwwwwwwww', '.sswwwss.'];
+const BARQUE_FRUITS = ['......ooooo......', '.....opopopo.....', '........k........', '........k........', '..h.....k........', '..s.AABBCCDDA....', '.ccc.ABBCCDD....b', 'bbbbbbbbbbbbbbbb.', '.bbbbbbbbbbbbbb..'];
+const BARQUE_DRAGON = ['.y.y.........................', 'yrrr.........................', 'rwrr.s..s..s..s..s..s........', 'yrrr.c..m..c..m..c..m......r.', '..rrrrrrrrrrrrrrrrrrrrrrrrrr.', '...yryryryryryryryryryryryr..', '....rrrrrrrrrrrrrrrrrrrrrr...'];
+console.assert([JONGLEUR, ELEPHANT, NUAGETTE, BARQUE_FRUITS, BARQUE_DRAGON].every(s => s.every(r => r.length === s[0].length)), 'vues Cirque, Fabrique et Marché flottant : dessins rectangulaires');
+const LIVRE_VOLE = { a: ['cc.....cc', 'cwcc.ccwc', '.wwwcwww.', '..wwcww..', '....c....'], b: ['.........', '..cc.cc..', 'ccwwcwwcc', 'cwwwcwwwc', '....c....'] }; // vue Bibliothèque magique
+const CHAT_LIT = ['k.k......', 'kkk......', 'xkx.kkk..', 'kkkkkkkk.', '.kkkkkkkk', '.kkkkkkkk'], HIBOU_VOLE = { a: ['b.......b', 'bb.bbb.bb', '.bbwbwbb.', '..bbybb..', '...bbb...'], b: ['.........', '...bbb...', '.bbwbwbb.', 'bbbbybbbb', 'b..bbb..b'] };
+const SIRENE = { a: ['..rrr........', '.rrsss.......', '.rrsks.......', 'rrrsss.......', 'rr.pspcc.....', '.s.ssscccc..t', '....s.ccccctt', '.........cctt', '...........t.'], b: ['..rrr........', '.rrsss.......', '.rrsks.......', 'rrrsss.......', 'rr.pspcc.....', '.s.sssccccc..', '....s.cccccct', '........ccctt', '..........ttt'] }; // vue Palais des sirènes
+const HIPPOCAMPE = ['.yy..', 'yyky.', 'y.yyy', '..yy.', '.yyyy', '.yyy.', '..yy.', 'y..y.', '.yy..'];
+const TRAIN_EPICE = ['....p...................', '...ww...................', '...bb..bbbb..mmmmm.ccccc', '..bbbb.bwwb..mwmwm.cwcwc', 'bbbbbbbbbbbbbmmmmmbccccc', 'bybbybbbybbb.mmmmm.ccccc', '.ww..ww..ww...w.w...w.w.']; // vue Pays des gâteaux
+const OURSON = ['b.b', 'bbb', 'bkb', 'bbb', 'bpb', 'b.b'];
+console.assert([...Object.values(LIVRE_VOLE), CHAT_LIT, ...Object.values(HIBOU_VOLE), ...Object.values(SIRENE), HIPPOCAMPE, TRAIN_EPICE, OURSON].every(s => s.every(r => r.length === s[0].length)), 'vues Bibliothèque, Sirènes et Gâteaux : dessins rectangulaires');
+const AVION_JOUET = { a: ['..........y..', 'mm......cccy.', 'mmmccccccwcyy', '.cccccccccccy', '...yyyycccc..', '......k..k...'], b: ['.............', 'mm......ccc..', 'mmmccccccwcyy', '.ccccccccccyy', '...yyyycccc..', '......k..k...'] }; // vue Royaume des jouets
+const TRAIN_JOUET = ['..k.............', '..k..mm.........', '.cccmwwm.yyy.bbb', 'ccccmmmm.yyy.bbb', 'cycccccmkyyykbbb', '.w.w..w...w...w.'], CLOWN = ['...y...', '..mmm..', '.mmmmm.', '.wkwkw.', 'rwwrwwr', '.wkkkw.', '..www..', '.cycyc.'];
+const SORCIERE = ['......kk.......', '.....kkkk......', '....mmmmmm.....', '..kkkkkkkkk....', '....orgr.......', '...okgggg......', '..kkkkg........', 'yykkkkkkg......', 'yyybbbbbbbbbbbb', 'yy..k..........']; // vue Manoir hanté
+const SPECTRE = { a: ['..www..', '.wwwww.', '.wkwkw.', '.wwwww.', 'wwwkwww', '.wwwww.', '.wwwww.', '.w.w.w.'], b: ['..www..', '.wwwww.', '.wkwkw.', 'wwwwwww', '.wwkww.', '.wwwww.', '.wwwww.', 'w.w.w..'] }, CHIROPTERE = { a: ['k.....k', 'kk.k.kk', '.kkkkk.', '...k...'], b: ['.......', '..k.k..', 'kkkkkkk', 'k..k..k'] };
+const TOURNESOL = ['...yyy...', '.yyYyYyy.', '.yYbbbYy.', 'yYbkbkbYy', 'yybbkbbyy', 'yYbkbkbYy', '.yYbbbYy.', '.yyYyYyy.', '...yyy...']; // vue Champ de tournesols
+const TRACTEUR_ROUGE = ['......rrrrr...', '.k....rcccr...', '.k....rcccr...', '.rrrrrrcccr...', 'yrrrrrrrrrrr..', 'rrrrrrrrkkkkk.', '.kkk.rrkkwwwkk', 'kkwkk.rkwwywwk', 'kwywk..kkwwwkk', '.kkk....kkkkk.'], CORBEAU = ['.kk...', 'ykwk..', '.kkkk.', '..kkkk', '..k...'], EPOUVANTAIL = ['...bbb...', '..bbbbb..', '.yyyyyyy.', '...skk...', '...sss...', 'yrrrrrrry', '...rcr...', '...rrr...', '...ccc...', '....b....', '....b....', '....b....'];
+console.assert([...Object.values(AVION_JOUET), TRAIN_JOUET, CLOWN, SORCIERE, ...Object.values(SPECTRE), ...Object.values(CHIROPTERE), TOURNESOL, TRACTEUR_ROUGE, CORBEAU, EPOUVANTAIL].every(s => s.every(r => r.length === s[0].length)), 'vues Jouets, Manoir et Tournesols : dessins rectangulaires');
+const VOILIER = ['......p......', '.....wa......', '....wwaa.....', '...wwwaaa....', '..wwwwaaaa...', '.wwwwwaaaaa..', 'wwwwwwaaaaaa.', '......b......', 'cccccccccccc.', '.cwcwcwcwccc.', '..ccccccccc..']; // vue Régate
+const DAUPHIN = ['....ddd.....', '...dddddd...', '.dddddddkdd.', 'dddddwwwwwdd', 'dd..ww......', 'd...........'], MOUETTE_REG = { a: ['w...w', '.w.w.', '..w..'], b: ['.....', 'ww.ww', '..w..'] };
+const SINGE_JUNGLE = { a: ['..bbb...', '.bssbb..', '.bkskb..', '.bsssb.b', '..bbb..b', '.bbbbbbb', 'b.bbb...', '..b.b...'], b: ['..bbb..b', '.bssbb.b', '.bkskb.b', '.bsssbb.', 'b.bbb...', '.bbbb...', '..bbb...', '..b.b...'] }, TOUCAN_2 = { a: ['kk....kk....', '.kkkkkk.....', '..kkkwkooo..', '...kkwwooooy', '....kk......'], b: ['............', '..kkkkk.....', '.kkkkwkooo..', 'kk.kkwwooooy', '....kk......'] }; // vue Temple de la jungle
+const SKIEUR = ['..mm...', '.mmmm..', '..sk...', '.ccccb.', 'bcccc.b', '..ppp..', '..p.pp.', 'yyyyyyy'], BONHOMME = ['...kkkk...', '...kkkk...', '..mmmmmm..', '...wwww...', '..wkwwkw..', '..wwoooo..', '...wwww...', '..mmmmmm..', '.wwwwmmww.', 'wwwwwkmwww', 'wwwwwwwwww', '.wwwwkwww.', '..wwwwww..']; // vue Station de ski
+const DAMEUSE = ['....rrrr.....', '....rccr.....', '.rrrrccrrr...', 'yrrrrrrrrrr.b', '.kkkkkkkkk.bb', 'kwkwkwkwkwkbb', '.kkkkkkkkk.b.'];
+console.assert([VOILIER, DAUPHIN, ...Object.values(MOUETTE_REG), ...Object.values(SINGE_JUNGLE), ...Object.values(TOUCAN_2), SKIEUR, BONHOMME, DAMEUSE].every(s => s.every(r => r.length === s[0].length)), 'vues Régate, Jungle et Ski : dessins rectangulaires');
+const KART = ['....hhh......', '....hkkh.....', '....hhhh.....', 'c..ccccc.....', 'cccccccccccc.', '.cwccccccwccc', '.kkk.cccc.kkk', 'kkwkk....kkwk', 'kwwkk....kwwk', '.kkk......kkk']; // vue Course de karts
+const COCCINELLE = ['...kk..kk..', '....rrrr...', '..rrkrrkrk.', '.rrrrkrrrkk', '.rkrrkrrkkk', '.rrrkkkrrk.', '..k.k.k.k..'], ESCARGOT_VUE = ['....ooo....t.t', '...oyyyo...t.t', '..oyoooyo..ttt', '..oyoyoyo.tktt', '..oyyooyo.tttt', '.ttoyyyottttt.', 'tttttttttttt..'], FOURMI = ['........k.k', '.kk.kk.kkk.', 'kkkkkkkkwk.', '.kk.kk.kkk.', '.k.k.k.k...'], PAPILLON_GEANT = { a: ['mm......mm', 'mcmm..mmcm', 'mccmkkmccm', '.mmmkkmmm.', '..mmkkmm..', '.myykkyym.', '.mym..mym.', '..m....m..'], b: ['..........', '...mm.mm..', '...mmkmm..', '...mckcm..', '...mmkmm..', '...mykym..', '....m.m...', '..........'] }; // vue Monde minuscule
+const NAGEUR_BOUEE = ['...hhh....', '...sks....', '...sss....', 'bbwwssbbww', 'wwbbbbwwbb', '.bwwbbwwb.'];
+console.assert([KART, COCCINELLE, ESCARGOT_VUE, FOURMI, ...Object.values(PAPILLON_GEANT), NAGEUR_BOUEE].every(s => s.every(r => r.length === s[0].length)), 'vues Karts, Minuscule et Aquaparc : dessins rectangulaires');
+const VOYAGEUR = ['.hh.', '.ss.', 'cccc', 'cccc', 'cccc', '.pp.', '.pp.', '.kk.'], CHAT_METRO = ['o..o....', 'oooo...o', 'okok...o', 'oooooooo', '.ooooooo', '.o.o.o.o']; // vue Station de métro
+const CRABE_SABLE = { a: ['r.......r', 'rr.w.w.rr', '.r.rrr.r.', '..rrrrr..', '.rrrrrrr.', 'r.r...r.r'], b: ['.r.....r.', 'rr.w.w.rr', '.r.rrr.r.', '..rrrrr..', 'rrrrrrrrr', '.r.r.r.r.'] }; // vue Château de sable
+console.assert([VOYAGEUR, CHAT_METRO, ...Object.values(CRABE_SABLE)].every(s => s.every(r => r.length === s[0].length)), 'vues Métro et Château de sable : dessins rectangulaires');
+const RADEAU = ['...h.....g....', '..sss...sss...', '.ccccc.vvvvv..', '.ccccc.vvvvv..', 'yyyyyyyyyyyyyy', 'oyyyyyyyyyyyyo', '.oooooooooooo.'], OURS_PECHE = ['.bb...bb...', '.bbbbbbb...', '.bkbbbkb...', '.bbwwwbb...', '..bwkwb....', '.bbbbbbbb..', 'bbbbbbbbbb.', 'bbbbbbbbbbb', 'bbb.bbb.bbb'], SAUMON = ['.....pp..', 'p..pppppp', 'ppppppkpp', 'p..wwwww.']; // vue Rafting
+const GUITARISTE = { a: ['.hh...', '.ss..n', 'cccann', 'cccaa.', '.pp...', '.p.p..'], b: ['.hh..n', '.ss.nn', 'cccan.', 'cccaa.', '.pp...', 'p..p..'] }; // vue Festival
+console.assert([RADEAU, OURS_PECHE, SAUMON, ...Object.values(GUITARISTE), OISEAU_CAGE].every(s => s.every(r => r.length === s[0].length)), 'vues Rafting et Festival, chambre Cage : dessins rectangulaires');
+const CHAT_BOULE = ['.b...b.....', '.bbbbb.....', '.bkbkb...bb', '.bbpbb....b', '..bbbbb...b', '..bbbbbb.bb', '..bwbbbbbb.', '..bwbbbbb..', '..bbwbbbb..'], CADEAU_BOULE = ['..rr.rr...', '...rrr....', 'cccrrcccc.', 'dddrrdddd.', 'cccrrcccc.', 'cccrrcccc.', 'cccrrcccc.', 'cccrrcccc.']; // vue Boule à neige
+const CHEF_SUSHI = ['...wwwwww...', '..wwwwwwww..', '..rrrrrrrr..', '..hssssssh..', '..ssksskss..', '..ssssssss..', '...ssmmss...', '.wwwwwwwwww.', 'wwwwbbbbwwww', 'wwwwwbbwwwww', 'wwwwwwwwwwww', 'ss.wwwwww.ss'], SUSHIS = [['..oooo..', '.ooLooL.', '.wwwwww.'], ['..kkkk..', '.kwggwk.', '.kwwwwk.'], ['.yyyyyy.', '.yykkyy.', '.wwkkww.'], ['..pppp..', '.pLpLpp.', '.wwwwww.']], NAVIRE_SUSHI = ['.........b..........', '.........brrrr......', '.........brwrr......', '.........brrrr......', '.........b..........', 'b..oo.kk.b.oo.kk..bb', 'bb.oo.kw.b.oo.kw.bbb', 'bbbbbbbbbbbbbbbbbbbb', '.llllllllllllllllll.', '..bbbbbbbbbbbbbbbb..'], CHAT_GOURMAND = ['b..........b', 'bb........bb', 'bbbbbbbbbbbb', 'bbbbdbbdbbbb', 'bbbbdbbdbbbb', 'bbbbbbbbbbbb', 'bbbbbbbbbbbb', '.bbbbbbbbbb.', 'bbbbbbbbbbbb']; // vue Tapis à sushis
+console.assert([CHAT_BOULE, CADEAU_BOULE, CHEF_SUSHI, ...SUSHIS, NAVIRE_SUSHI, CHAT_GOURMAND].every(s => s.every(r => r.length === s[0].length)), 'vues Boule à neige et Tapis à sushis : dessins rectangulaires');
+const SOUCOUPE = ['.......cccccccc.......', '......ccwwcccccc......', '......cccggggccc......', '......ccgkggkgcc......', '....mmmmmmmmmmmmmm....', '..mmmmmmmmmmmmmmmmmm..', 'dddydddydddydddydddydd', '..dddddddddddddddddd..', '......dddddddddd......'], VACHE_PRE = ['k.......w.w..', 'k.wwwwwwwwww.', 'kwwkkwwwwkww.', '.wkkkwwwwppp.', '.wwkkwwkww...', '.wwwwwwkww...', '.w.w...w.w...'], EXTRATERRESTRE = ['g.....g', '.g...g.', '.ggggg.', 'gkkgkkg', 'ggggggg', '.ggggg.', '..vvv..', '..g.g..']; // vue Soucoupe
+const PIECES_ECHECS = { t: ['w.ww.ww.w', 'wwwwwwwww', '.wwwwwww.', '..wwwww..', '..wkwkw..', '..wwwww..', '..wwwww..', '.wwwwwww.', 'wwwwwwwww', 'ddddddddd'], c: ['...w.w...', '..wwwww..', '.wwkwwww.', 'wwwwwwww.', 'www.wwww.', '...wwww..', '..wwwww..', '.wwwwwww.', 'wwwwwwwww', 'ddddddddd'], d: ['y.y.y.y.y', '.yyyyyyy.', '..wwwww..', '..wkwkw..', '..wwwww..', '...www...', '..wwwww..', '..wwwww..', '.wwwwwww.', 'wwwwwwwww', 'ddddddddd'], r: ['....y....', '...yyy...', '....y....', '.yyyyyyy.', '..wwwww..', '..wkwkw..', '..wwwww..', '...www...', '..wwwww..', '.wwwwwww.', 'wwwwwwwww', 'ddddddddd'], p: ['..www..', '.wwwww.', '.wkwkw.', '.wwwww.', '..www..', '.wwwww.', 'wwwwwww', 'ddddddd'] }; // vue Échiquier
+console.assert([SOUCOUPE, VACHE_PRE, EXTRATERRESTRE, ...Object.values(PIECES_ECHECS), ARAIGNEE, ...CADRAN.map(c => c[0])].every(s => s.every(r => r.length === s[0].length)), 'vues Soucoupe et Échiquier, chambres Toile et Horloge : dessins rectangulaires');
+const ENSEIGNE = ['x...x..x.x.xxx.x.xx.', 'x..x.x.x.x.x.x.x.x.x', 'x..xxx.x.x.x.x.x.xx.', 'x..x.x.x.x.x.x.x.x.x', 'xx.x.x..x..xxx.x.x.x']; // « LAVOIR », vue Laverie
+const SQUELETTE = ['.................oooooo...', '................oowooooo..', '................oooooooo..', '................ooooo.o...', '...............oo.oooo....', '..............oo..........', '............ooooo.........', 'o.........oo.o.o.oo.......', 'oo......ooo.o.o.o..oo.....', '.oo...ooo..o.o.o..........', '..ooooo...oooo............', '..........oo.oo...........', '.........oo...oo..........', '..........oo...oo.........', '..........o.....o.........', '.........ooo...ooo........'], LINGE = [['.cccccc.', 'cccccccc', 'cc.cc.cc', '..cccc..', '..cccc..', '..cccc..'], ['ccc.....', 'wcc.....', 'ccc.....', 'cccccc..', 'wccccccw', '.cccccw.'], ['cccccc..', 'cccccc..', 'ccccccc.', 'cc...cc.', 'cc...cc.', 'cc...cc.']]; // vues Musée et Laverie
+console.assert([SQUELETTE, ENSEIGNE, ...LINGE].every(s => s.every(r => r.length === s[0].length)), 'vues Musée et Laverie : dessins rectangulaires');
+const QUILLE = ['.ww.', '.ww.', '.rr.', 'wwww', 'kwkw', 'wwww', '.ww.']; // vue Bowling
+const CANARD_CHAR = ['....yyyyy.....', '...yyyyyyy....', '...yykyyyooo..', '...yyyyyyoo...', '....yyyyy.....', 'y..yyyyyyyy...', 'yyyyyyyyyyyy..', 'yyywwwwyyyyy..', '.yyyyyyyyyyy..', '..yyyyyyyyy...'], COURONNE_CHAR = ['..p...p...p...', '..y..yyy..y...', '..yy.yyy.yy...', '..yyyyyyyyy...', '..ycyypyycy...', '..yyyyyyyyy...', '..ooooooooo...'], CHAT_BALLON = ['...m....m.................', '...mm..mm.............mm..', '..mmmmmmmm...........mm...', '..mkmmmmkm..mmmmmm...mm...', '..mmmppmmmmmmmmmmmmmmm....', '..mmmmmmmmlmmlmmlmmmm.....', '...mmmmmmmlmmlmmlmmm......', '....mmmmmmmmmmmmmmm.......', '....mm.mm....mm.mm........']; // vue Carnaval
+console.assert([CANARD_CHAR, COURONNE_CHAR, CHAT_BALLON].every(s => s.every(r => r.length === s[0].length)), 'vue Carnaval : dessins rectangulaires');
+const RAIL = x => 21 + 9 * Math.sin(x * .125 + .6) + 4 * Math.sin(x * .055 + 2); // vue Montagnes russes : hauteur du rail
+const GALERIES = [[[34, 9], [34, 17], [16, 21], [12, 34], [30, 39]], [[34, 17], [52, 21], [56, 32], [30, 39]], [[74, 9], [72, 17], [52, 21]], [[72, 17], [86, 24], [78, 37], [56, 32]]], SALLES = [[16, 21, 8, 4], [30, 39, 10, 5], [52, 21, 9, 4], [86, 23, 7, 5], [77, 38, 11, 6]]; // vue Fourmilière
+const DANSEUSE = [['.s.....s.', '..s.h.s..', '..shhhs..', '...sks...', '...sss...', '....s....', '...ppp...', '..ppppp..', '.wwwwwww.', 'wwwwwwwww', '....s....', '....s....', '....s....', '....p....'], ['.........', '....h....', '...hhh...', '...sks...', '...sss...', 'ss..s..ss', '..spppss.', '...ppp...', '.wwwwwww.', 'wwwwwwwww', '...s.ss..', '...s...s.', '...s....p', '...p.....']], ESCARGOT_COURSE = ['..ccc..b.b', '.cCCCc.bbb', '.cCcCc.bkb', '.cCCCcbbb.', 'bbbbbbbbb.']; // vues Théâtre et Course d'escargots
+const BATEAU_PAPIER = ['.....w......', '....www.....', '...wwwww....', '..wwwwwll...', 'cccwwwllccc.', '.cccccccccc.', '..cccccccc..'], CHAUDRON_VUE = ['..kkkkkkkkkkkk..', '.kllllllllllllk.', 'kkkkkkkkkkkkkkkk', '.kkklkkkkkkkkkk.', '.kklkkkkkkkkkkk.', '.kkkkkkkkkkkkkk.', '..kkkkkkkkkkkk..', '...kkkkkkkkkk...', '...kk......kk...']; // vues Bateaux en papier et Cuisine de sorcière
+const terreCol = (x, y) => { const v = Math.sin(x * .13) * 2 + Math.sin(x * .31 + y * .5) * 1.4 + Math.sin(y * .7 + x * .05) * 1.6; return v > 1.3 ? 1 : 0; }; // vue En orbite : continents
+const terreHaut = x => 33 + ((x - 47.5) / 47.5) ** 2 * 6; // l'horizon arrondi
+const TRAINEAU = ['................................mm.', 'b.b...b.b...b.b................mwmm', '.b.....b.....b.................mss.', 'rbb...bbb...bbb....l.........o.mmm.', '.bbbbb.bbbbb.bbbbb..lllll.r.ooommmr', '..bbbb..bbbb..bbbb......lrrrrrrrrrr', '..b..b..b..b..b..b.......rrrrrrrrr.', '.b..b..b..b..b..b.......y.y....y..y', '........................yyyyyyyyyy.'];
+const NOEL_MAISONS = [[2, 25, 14, '#FF8FE6'], [66, 22, 15, '#FFC46B'], [82, 26, 12, '#4FE3FF']]; // [gauche, bas du toit, largeur, couleur]
+const sapinDemi = y => { const k = (y - 9) % 9; return y < 9 || y > 38 ? -1 : 1.5 + ((y - 9) / 9 | 0) * 2.4 + k * .95; }; // le grand sapin, trois étages, centré en 32
+console.assert([...Object.values(ESCARGOT), ...Object.values(DRAGON), LUTIN, DRAGON_DORT, ASTRO, TRAINEAU].every(s => s.every(r => r.length === s[0].length)), 'vues Champignons, Dragon, Orbite et Noël : dessins rectangulaires');
+const dinoTrait = (pts, k = 8) => pts.slice(1).flatMap(([x, y, r], i) => { const [a, b, q] = pts[i]; return Array.from({ length: k }, (_, j) => { const t = (j + 1) / k; return [a + (x - a) * t, b + (y - b) * t, q + (r - q) * t]; }); }); // vue Vallée des dinosaures : un tube de boules entre des points [x, y, rayon]
+const dinoModele = boules => { // boules [x, y, rayon, recul] → bandes [x, y, largeur, ton] ; ton 0 reflet, 1 clair, 2 base, 3 ombre, 4 membres du fond, 5 taches du dos
+  const px = {};
+  for (const [cx, cy, r, z0 = 0] of boules) for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+    const dx = x + .5 - cx, dy = y + .5 - cy, d = r * r - dx * dx - dy * dy, k = x + ',' + y; if (d < 0) continue;
+    const z = Math.sqrt(d) + z0, l = z0 === 3 ? -dx / r * .7 - .1 : -(dx * .5 + dy * .85) / r; if (px[k] && px[k][2] >= z) continue;
+    px[k] = [x, y, z, z0 < 0 ? 4 : l > .62 ? 0 : l > .12 ? 1 : l > -.5 ? 2 : 3];
+  }
+  const out = [];
+  for (const [x, y, , t] of Object.values(px).sort((a, b) => a[1] - b[1] || a[0] - b[0])) { const q = out.at(-1); if (q && q[1] === y && q[3] === t && q[0] + q[2] === x) q[2]++; else out.push([x, y, 1, t]); }
+  return out;
+};
+const DINO_CORPS = [[33, 27, 6.6], [37, 27, 7], [40, 28, 6.4], ...dinoTrait([[42, 28, 5.5], [49, 30, 3], [56, 30, 1.8], [62, 26.5, 1.1], [65, 22.5, .7]])];
+const DINO_PATTES = [[31, 1], [42, 1], [27.5, 0], [37.5, 0]].flatMap(([x, loin]) => Array.from({ length: 11 }, (_, j) => [x + (j > 8 ? -.4 : 0), 29 + j, 2.1 - (j > 2 && j < 8 ? .3 : 0), loin ? -20 : 3])); // au fond, puis devant
+const DINO_POSES = Array.from({ length: 9 }, (_, i) => { // le long cou : 0 tout en haut dans le feuillage, 8 penché vers le petit
+  const t = i / 8, m = (a, b) => a + (b - a) * t, hx = m(13, 13), hy = m(10.5, 27);
+  return { hx, hy, px: dinoModele([...DINO_CORPS, ...DINO_PATTES, ...dinoTrait([[31, 26, 5.6], [m(24, 24), m(21, 24.5), 3.3], [m(20, 19), m(14, 22.5), 2.3], [hx + 2.6, hy - .4, 2]]), [hx + 1, hy, 2.6, 2], [hx - 1.2, hy + .7, 2.1, 2]]) };
+});
+const DINO_DORT = [0, .5].map(b => dinoModele([[34, 33.5 - b, 6 + b], [38, 33 - b, 6.4 + b], [42, 34, 5.4], ...dinoTrait([[44, 35, 4.6], [51, 37, 2.8], [57, 39.6, 1.8], [53, 41.4, 1.3, 8], [46, 41.4, .8]]), ...dinoTrait([[32, 32, 5], [27, 26 - b, 3.2], [23, 20 - b, 2.5], [18, 18.5 - b, 2.3], [14.5, 22.5 - b, 2.2]]), [13, 25.5 - b, 2.8, 3], [10.8, 27.4 - b, 2.2, 3], [43, 39, 2.5, 6.1], [40.6, 39.8, 1.9, 6.1]])); // couché, le cou replié et la tête qui pend, il respire
+const dinoPetit = (p, q) => dinoModele([[7, 6, 2.7], [9, 6.2, 2.7], ...dinoTrait([[10, 6, 2], [13, 5.4 - p * .7, 1]], 4), ...dinoTrait([[6, 5.5, 2], [3.8, 3, 1.5]], 4), [3, 2.6, 2.3, 2], [1.9, 3.2, 1.7, 2], ...[[6 + q, 0], [10 - q, 0], [7.4 - q, -20], [8.6 + q, -20]].flatMap(([x, z]) => [[x, 8.5, 1.2, z], [x, 9.6, 1.2, z]])]); // regard à gauche, pieds en bas (y 11)
+const DINO_BEBE = { pose: dinoPetit(0, 0), trotA: dinoPetit(1, 1), trotB: dinoPetit(0, -.6), dort: dinoModele([[9, 8.6, 2.6], [11, 8.8, 2.4], ...dinoTrait([[13, 9.4, 1.5], [15.5, 9, .9], [16.5, 7.5, .6]], 4), [4, 7.4, 3, 3.1], [2, 8.8, 2.1, 3.1]]) };
+const PTERO = { // tourné vers la gauche ; a ailes, A leur ombre, c corps, k crête, b bec
+  haut: ['.........aa......', '........aaa......', 'kk.....aaaA......', '.kkcc.aaaaA......', 'bbbeccaaaAA......', '...bcccccccc.....', '......cAcccccc...', '.......A......c..'],
+  plat: ['.................', '.................', 'kk...............', '.kkcc....aaaaaaa.', 'bbbeccaaaaaaaAA..', '...bcccccccAA....', '......cAcccccc...', '.....AAA......c..'],
+  bas: ['.................', '.................', 'kk...............', '.kkcc............', 'bbbecc...........', '...bcccccccc.....', '......aaacccccc..', '......aaaA....c..', '.......aaaA......', '........aaA......'],
+};
+const DINO_LUMIERES = [[1, 37, '#FF4FD8'], [11, 44, '#4FE3FF'], [55, 33, '#4FE3B0'], [62, 41, '#FF4FD8'], [69, 36, '#4FE3B0'], [83, 38, '#FF4FD8'], [95, 37, '#4FE3FF']]; // les plantes qui luisent
+const dinoVolcan = y => 3 + (y - 11) * .75 + ((y - 11) / 9) ** 2 * 1.6; // demi-largeur du volcan (sommet en 58, 11)
+console.assert(DINO_POSES.every(p => p.px.length < 400 && p.hx - 4 > 0) && Object.values(PTERO).every(s => s.every(r => r.length === s[0].length)) && DINO_DORT.flat().every(([, y]) => y < 43), 'vue Vallée des dinosaures : modelés légers, dans le cadre');
+const CINE_ECRAN = [7, 7, 38, 19]; // vue Ciné en plein air : la toile (x, y, largeur, hauteur)
+const CINE_AUTOS = [[0, 31, '#FF4FD8', '#FF8FE6', '#7A2380'], [42, 31, '#4FE3FF', '#BFF6FF', '#2D7FB5'], [80, 31, '#FFC46B', '#FFE3B0', '#B5703A']]; // autos rétro vues de dos : x, y, caisse, reflet, ombre
+const AUTO_DOS = ['....llllllll....', '...cvvvvvvvvc...', '..cvvvvvvvvvvc..', '..cvvvvvvvvvvc..', 'l.cccccccccccc.l', 'llccccccccccccll', 'cRllllllllllllRc', 'cRcccccPPcccccRc', 'kkkkkkkkkkkkkkkk', '.ssssssssssssss.', '.ww..........ww.']; // v lunette arrière, R feux sur les ailerons, k pare-chocs chromé
+const CINE_GUIRLANDE = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [Math.round(48 + t * 46), Math.round(8 + t * 3 + Math.sin(t * Math.PI * 2) ** 2 * 5)]; });
+const CINE_TOILE = { sol: ['#110927', '#CDB9EF'], ciel: ['#241050', '#BFF6FF'], ros: ['#FF4FD8', '#FFB3EC'], ros2: ['#7A2380', '#F4B5E8'], cyan: ['#4FE3FF', '#8FF0FF'], bleu: ['#2D7FB5', '#A5E6F7'], amb: ['#FFC46B', '#FFDDA3'], blanc: ['#FFF7FE', '#FFFFFF'], viol: ['#4B1A72', '#D9BDEE'], mauve: ['#8E5BB5', '#8E5BB5'], enc: ['#2D1A62', '#8E5BB5'], vert: ['#22A783', '#8FE8CC'] }; // les couleurs du film : [nuit, jour délavé]
+const POPCORN_VENDEUR = { // de profil vers la gauche ; t toque rayée, h peau, r / w veste rayée, p pantalon, b cornets, m maïs
+  a: ['.....tww.', '.....twt.', '.....hhh.', '.....ehh.', '.m.m.hhh.', 'mmmmmrwr.', 'bwbwhhwrr', 'bwbw.rwr.', 'kkkkkrwr.', '.....ppp.', '.....p.p.', '....kk.kk'],
+  b: ['.....tww.', '.....twt.', '.....hhh.', '.....ehh.', 'm.m..hhh.', 'mmmmmrwr.', 'bwbwhhwrr', 'bwbw.rwr.', 'kkkkkrwr.', '.....ppp.', '.....pp..', '.....kkk.'],
+};
+const CINE_PUBLIC = { // assis sur le plaid, vus de dos
+  chat: ['p....p..', 'pp..pp..', 'pppppp..', 'pppppp..', '.pppp...', 'pppppp..', 'ppPPpp.p', 'pppppppp'],
+  lapin: ['.p..p..', '.p..p..', '.p..p..', '.pppp..', 'pppppp.', 'pppppp.', '.pppp..', 'pppppp.', 'pppwwp.', 'pppwwp.'],
+};
+console.assert([AUTO_DOS, ...Object.values(POPCORN_VENDEUR), ...Object.values(CINE_PUBLIC)].every(s => s.every(r => r.length === s[0].length)) && CINE_ECRAN[0] + CINE_ECRAN[2] < 48, 'vue Ciné en plein air : dessins réguliers, écran à gauche de la bulle');
+const FJORD_MAISONS = [[1, 9, 19, '#FF8FE6'], [12, 8, 21, '#FFC46B'], [22, 9, 18, '#4FE3FF'], [33, 8, 21, '#FF4FD8']]; // vue Fjord : bord gauche, largeur, haut du mur, couleur de jour (plancher du quai en y 29)
+const FJORD_CRETE = (pts => [...Array(96).keys()].map(x => { const i = pts.findIndex(p => p[0] > x), [a, b] = pts[i - 1], [c, d] = pts[i]; return Math.round(b + (d - b) * (x - a) / (c - a) + Math.sin((x >> 1) * 2.4) * .9); }))([[0, 9], [7, 5], [13, 1], [18, 5], [23, 4], [30, 10], [35, 12], [40, 20], [45, 28], [51, 28], [55, 17], [60, 11], [66, 7], [73, 1], [80, 5], [87, 3], [96, 10]]); // les falaises : le haut de chaque colonne, le chenal entre x 45 et 51
+const FJORD_FERRY = ['.......cc...........', '.......kk...........', '....wwwwwwwwww......', '....wvwvwvwvww......', '.wwwwwwwwwwwwwwww...', '.wvvwvvwvvwvvwvvww..', 'bbbbbbbbbbbbbbbbbbbb', '.bbbbbbbbbbbbbbbbbb.', '..kkkkkkkkkkkkkkkk..']; // tourné vers la droite ; c, k cheminée, w ponts, v hublots, b coque
+const FJORD_PECHEUR = ['.bb..', 'bbbb.', '.sss.', '.mm..', '.mmms', '.mm..', '.mm..', '.jj..', '.j.j.', '.j.j.']; // debout au bout du ponton ; b bonnet, s peau, m manteau, j jambes
+console.assert(FJORD_CRETE.length === 96 && FJORD_CRETE.every(y => y >= 0 && y <= 29) && FJORD_MAISONS.every(([x, w, y], i, l) => y < 29 && x + w < (l[i + 1] || [44])[0]) && [FJORD_FERRY, FJORD_PECHEUR].every(s => s.every(r => r.length === s[0].length)), 'vue Fjord : les falaises dans l\'image, les maisons côte à côte et à gauche du croisillon');
+const GALION_X = 21, GALION_Y = 8; // vue Pirates : coin du galion (34 de large), sa flottaison en y 35
+const GALION = (() => { // le galion, tourné vers la droite, en segments horizontaux [x, y, longueur, matière], précalculés
+  const G = Array.from({ length: 28 }, () => Array(35).fill('')), p = (x, y, c) => { if (G[y] && x >= 0 && x < 35) G[y][x] = c; };
+  for (const [x, y] of [[7, 5], [16, 0], [25, 4]]) for (let j = y; j < 22; j++) p(x, j, 'm'); // les mâts
+  for (let i = 0; i < 6; i++) p(29 + i, 20 - (i >> 1), 'm'); // le beaupré
+  for (let i = 0; i < 9; i++) p(26 + i, 9 + i, 'c'); // l'étai
+  const voile = (cx, y0, h, w) => { for (let j = 0; j < h; j++) { const o = Math.round(Math.sin(j / (h - 1) * Math.PI) * 1.4), l = w + (j > h / 2 ? 1 : 0); for (let i = 0; i < l; i++) p(cx - (w >> 1) + i + o, y0 + j, j === h - 1 || i === 0 ? 'o' : i % 4 < 2 ? 'r' : 'v'); } for (let i = -(w >> 1) - 1; i <= w >> 1; i++) p(cx + i, y0 - 1, 'm'); }; // voile rayée et gonflée, sous sa vergue
+  voile(7, 7, 8, 7); voile(16, 3, 5, 7); voile(16, 10, 8, 10); voile(25, 6, 4, 5); voile(25, 12, 6, 7);
+  for (let y = 17; y < 28; y++) for (let x = 0; x < 31; x++) { // la coque, le château arrière et la proue relevée
+    const d = 21 - (x < 10 ? 4 : x > 25 ? 2 : 0), g = y > 25 ? 2 : y > 23 ? 1 : 0, r = 30 - Math.max(0, y - 20) * .8;
+    if (y < d || x < g || x > r) continue;
+    p(x, y, y === d || y === 24 ? 'd' : y > 25 ? 'n' : (y - 17) % 3 === 0 ? 'j' : 'b');
+  }
+  for (const x of [2, 5]) for (const y of [19, 20]) { p(x, y, 'w'); p(x + 1, y, 'w'); } // les fenêtres du capitaine
+  for (const x of [11, 15, 19, 23]) p(x, 23, 'k'), p(x + 1, 23, 'k'); // les sabords
+  return G.flatMap((r, y) => r.flatMap((c, x) => { if (!c || x && r[x - 1] === c) return []; let l = 1; while (r[x + l] === c) l++; return [[x, y, l, c]]; }));
+})();
+const GALION_J = { m: '#4B1A72', c: '#B58AD6', r: '#FF4FD8', v: '#FFF7FE', o: '#F4B5E8', b: '#A8487F', j: '#8A3478', d: '#FFC46B', n: '#4B1A72', w: '#BFF6FF', k: '#2D1A62' };
+const GALION_N = { m: '#150B31', c: '#35206F', r: '#7A2380', v: '#A98BD0', o: '#4B1A72', b: '#6A2A8E', j: '#4B1A72', d: '#FF4FD8', n: '#2D1A62', w: '#FFC46B', k: '#110927' };
+const PIRATE_CREUSE = { a: ['.bbb...', 'bbbbb..', '.sks..p', '.rrr.p.', '.vvssp.', '.rrrp..', '.j.j...'], b: ['.bbb...', 'bbbbb..', '.sks...', '.rrr...', '.vvsp..', '.rrssp.', '.j.j.p.'] }; // b bandana, s peau, k bandeau, r/v marinière, p pelle, j jambes
+const PIRATE_PAVILLON = ['.........', '..wwwww..', '..w.w.w..', '..wwwww..', '...w.w...', '.........']; // w crâne
+const PIRATE_PERROQUET = { pose: ['.rr.', 'crer', '.rrb', '..rb', '...j'], vol: ['.r..b.', 'crerbb', '..rrrj'], vol2: ['.r....', 'crerrr', '..rbbj', '....b.'] }; // c bec, e œil, r plumes, b aile, j queue
+const PIRATE_COFFRE = { ferme: ['.bbbbb.', 'bbbbbbb', 'dddkddd', 'bbbbbbb', 'bbbbbbb'], ouvert: ['.bbbbb.', 'bkkkkkb', 'kdddddk', 'dddkddd', 'bbbbbbb', 'bbbbbbb'] }; // b bois, d or, k ombre et serrure
+console.assert(GALION.length > 60 && GALION.every(([x, y, l, c]) => x + l <= 35 && y < 28 && GALION_J[c] && GALION_N[c]) && [...Object.values(PIRATE_CREUSE), ...Object.values(PIRATE_PERROQUET), ...Object.values(PIRATE_COFFRE)].every(s => s.every(r => r.length === s[0].length)), 'vue Pirates : le galion et ses lutins');
 const PXANIM = {
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
     g.spr('cheminee', 0, 0); g.rect(6, 6, 8, 8, '#150B31');
@@ -2966,6 +3748,545 @@ const PXANIM = {
     for (let i = 0; i < 9; i++) { const y = (f * .5 + i * 11) % 50 - 2, x = (i * 23 + 7) % 96 + Math.round(Math.sin(f * .2 + i) * 3);
       g.p(x, y, n ? '#FF8FE6' : '#FF4FD8'); if ((f + i) % 3) g.p(x + 1, y, n ? '#F4B5E8' : '#FFB8EE'); }
   } },
+  fioleRonde: sorFiole(['...bbb...', '...k.k...', '...k.k...', '..k...k..', '.k.....k.', '.ksssssk.', '.klllllk.', '.kwllllk.', '..kkkkk..'], ['#FF8FE6', '#FF4FD8'], '#FFF7FE'),
+  fioleLongue: sorFiole(['...bbb...', '...k.k...', '...k.k...', '..k...k..', '..k...k..', '..ksssk..', '..klllk..', '..kwllk..', '..klllk..', '..kkkkk..'], ['#4FE3FF', '#4FE3FF'], '#FFF7FE'),
+  clocheTour: { w: 30, h: 19, draw(g, f, n) { // la cloche sonne 4 s à la fin d'une phase ; sinon elle bouge à peine
+    const dt = Date.now() - phaseAt, a = dt < 4000 ? 6 * (1 - dt / 4000) * Math.sin(dt / 160) : 0;
+    const C = n ? ['#74449B', '#C9A6E4', '#FFC46B'] : ['#FFC46B', '#FFD99A', '#E8943A'], w = [2, 3, 4, 4, 5, 5, 5, 6, 6, 7, 8, 9], sh = y => Math.round(a * y / 18);
+    g.rect(14, 0, 2, 3, n ? '#8E5BB5' : '#FFD99A'); // clair le jour : le minuteur s'écrit par-dessus
+    g.ell(15 - Math.round(a * 1.3), 16, 2, C[2]);
+    w.forEach((r, j) => { const x = 15 - r + sh(j); g.rect(x, 3 + j, r * 2, 1, j > 9 ? C[2] : j === 6 ? (n ? '#8E5BB5' : C[2]) : C[0]); if (j < 10 && j !== 6) g.rect(x + 1, 3 + j, 2, 1, C[1]); });
+  } },
+  lanterneRonde: { w: 13, h: 22, draw(g, f, n) { // grosse lanterne de papier : elle se balance, la flamme vacille
+    const s = Math.round(Math.sin(f * .12) * .9), glow = [1, 0, 1, 1, 0][(f >> 1) % 5];
+    g.rect(6, 0, 1, 4, '#8E5BB5');
+    for (let y = 0; y < 11; y++) { const r = [3, 4, 5, 6, 6, 6, 6, 6, 5, 4, 3][y];
+      for (let x = 6 - r; x <= 6 + r; x++) { const e = Math.abs(x - 6) === r, rib = y % 2 === 0, mid = Math.abs(x - 6) < 3 + glow && y > 2 && y < 9;
+        g.p(x + s * (y > 3), 5 + y, e ? (n ? '#FF4FD8' : '#C23FB0') : mid ? (n ? '#FFD99A' : rib ? '#FFB8EE' : '#FFD0F2') : rib ? '#FF4FD8' : '#FF8FE6'); } }
+    g.rect(3, 4, 7, 1, '#FFC46B'); g.rect(3 + s, 16, 7, 1, '#FFC46B');
+    g.rect(6 + s, 17, 1, 5, n ? '#FFD99A' : '#E8943A'); g.rect(5 + s, 20, 1, 2, '#FF4FD8'); g.rect(7 + s, 20, 1, 2, '#FF4FD8');
+  } },
+  dinosaures: { w: 96, h: 48, fill: true, draw(g, f, n) { // le diplodocus broute en haut de la fougère et baisse la tête vers son petit pendant les pauses, où celui-ci trottine ; un ptérosaure traverse toutes les 30 s et à chaque fin de phase ; la nuit, ils dorment, les plantes luisent et une vague de lumière les parcourt
+    const tons = (px, x, y, c, d = 0) => { for (const [a, b, w, t] of px) g.rect(d ? x + d - a - w : x + a, y + b, w, 1, c[t]); };
+    const tp = (Date.now() - phaseAt) / 8000, t = tp < 1 ? tp : Date.now() % 30000 / 8000; // l'événement : à chaque fin de phase, sinon toutes les 30 s
+    for (let k = 0; k < 4; k++) { const a = (f * .012 + k / 4) % 1, r = 1 + Math.round(a * 2); g.halo(Math.round(58 + a * 9 + Math.sin(k * 2 + a * 5)), Math.round(9 - a * 9), r, n ? 'rgba(122, 35, 128, .55)' : 'rgba(255, 247, 254, .75)'); } // la fumée du volcan
+    if (n) {
+      for (let k = 0; k < 7; k++) if ((f + k * 7) % 22 < 10) g.p(hash2(k, 61) % 50, hash2(k, 62) % 13, '#FFF7FE'); // les étoiles scintillent
+      g.halo(58, 10, 3, `rgba(255, 79, 216, ${f % 14 < 7 ? .3 : .4})`);
+      if (t < 1) for (let k = 0; k < 8; k++) { const s = (t * 6 + k / 8) % 1; g.p(58 + (k - 3.5) * s * 2.6, 10 - Math.sin(s * Math.PI) * (4 + k % 3 * 2), s < .5 ? '#FFC46B' : '#FF4FD8'); } // il crache des étincelles
+      const souffle = Math.sin(f * .16) > 0 ? 1 : 0; tons(DINO_DORT[souffle], 0, 0, ['#F4DDFB', '#C9A6E4', '#8E5BB5', '#5A2E8C', '#35206F']);
+      g.p(11, 25, LINE); g.rect(12, 26, 2, 1, LINE); g.p(13, 28, '#FF4FD8'); for (const [x, y] of [[33, 29], [37, 28], [41, 30], [46, 33], [29, 26], [25, 21]]) g.p(x, y, '#FF4FD8');
+      tons(DINO_BEBE.dort, 17, 31, ['#FFE3B0', '#FFC46B', '#E0905F', '#A0556B', '#A0556B']); g.p(18, 38, LINE); g.rect(19, 39, 2, 1, LINE); g.p(21, 40, '#FF8FE6'); g.rect(25, 41, 2, 1, '#FFE3B0'); // le petit blotti contre lui
+      DINO_LUMIERES.forEach(([x, y, c], k) => { const vague = t < 1 && Math.abs(x - t * 110 + 8) < 12, r = vague ? 4 : (f + k * 6) % 26 < 13 ? 2 : 1; g.halo(x, y - 3, r, c + (vague ? '88' : '4D')); g.p(x, y - 3, vague ? '#FFF7FE' : c); });
+      for (let k = 0; k < 7; k++) if ((f + k * 9) % 26 < 14) g.p(6 + hash2(k, 63) % 54 + Math.sin(f * .06 + k) * 3, 17 + hash2(k, 64) % 16 + Math.cos(f * .05 + k * 2) * 2, k % 2 ? '#4FE3B0' : '#4FE3FF'); // des spores lumineuses
+      [0, 1].forEach(k => { const a = (f * .02 + k / 2) % 1; if (a < .9) { const x = Math.round(9 - a * 3 + Math.sin(a * 9)), y = Math.round(26 - a * 12); if (a < .4) g.rect(x, y, 2, 2, '#D9F7FF'); else { g.rect(x, y, 3, 1, '#D9F7FF'); g.p(x + 1, y + 1, '#D9F7FF'); g.rect(x, y + 2, 3, 1, '#D9F7FF'); } } }); // zzz
+      return;
+    }
+    if (t < 1) { // le ptérosaure
+      const x = Math.round(98 - t * 122), y = Math.round(5 + Math.sin(t * 9) * 3), s = PTERO[t * 8 % 1.6 > 1 ? 'plat' : ['haut', 'plat', 'bas', 'plat'][(f >> 1) % 4]];
+      s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && g.p(x + i, y + j, { a: '#FF8FE6', A: '#C04BB5', c: '#7A2380', k: '#FFC46B', b: '#FFC46B', e: '#FFF7FE' }[c])));
+    }
+    const vers = Math.min(1, (Date.now() - phaseAt) / 1500), bas = onBreak() ? vers : 0; // il baisse le cou au début de la pause
+    const P = DINO_POSES[Math.max(0, Math.min(8, Math.round(bas * 7 + (bas ? Math.sin(f * .07) * .7 : 1 + Math.sin(f * .06)))))], hx = Math.floor(P.hx), hy = Math.floor(P.hy);
+    tons(P.px, 0, 0, ['#F4DDFB', '#D3A9EE', '#B27BDB', '#8E5BB5', '#7A4AA3']);
+    for (const [x, y] of [[31, 22], [34, 21], [38, 21], [41, 23], [36, 23], [46, 28], [51, 29]]) g.p(x, y, '#FF4FD8'); // les taches du dos
+    const cligne = f % 34 < 2; if (cligne) g.rect(hx - 1, hy, 2, 1, LINE); else { g.rect(hx - 1, hy - 1, 2, 2, LINE); g.p(hx - 1, hy - 1, '#FFF7FE'); }
+    g.p(hx + 1, hy + 1, '#FF8FE6'); if ((f >> 2) % 3) g.rect(hx - 3, hy + 2, 2, 1, '#7A2380'); // la joue, il mâche
+    if (!bas) { g.p(hx - 4, hy + ((f >> 2) % 2), '#22A783'); g.p(hx - 5, hy, '#4FE3B0'); }
+    const bebe = ['#FFF7FE', '#FFD99A', '#FFC46B', '#E08A5A', '#C96F55'];
+    for (const x of [26, 28, 36, 38]) g.p(x, 39, '#FFF7FE'); // les griffes
+    let bx = 48, d = 0, s = 'pose', by = 31;
+    if (onBreak()) { const u = f % 128 / 64; d = u < 1 ? 0 : 15; bx = Math.round(u < 1 ? 48 - u * 45 : 3 + (u - 1) * 45); s = f % 4 < 2 ? 'trotA' : 'trotB'; by -= f % 4 < 2 ? 1 : 0; }
+    tons(DINO_BEBE[s], bx, by, bebe, d);
+    const ex = d ? bx + d - 4 : bx + 2; if ((f + 12) % 30 > 1) { g.rect(ex, by + 2, 2, 2, LINE); g.p(ex, by + 2, '#FFF7FE'); } else g.rect(ex, by + 3, 2, 1, LINE);
+    if (s === 'pose') { if (studying() && (f >> 3) % 4 < 2) { g.p(bx - 1, by + 4, '#4FE3B0'); g.p(bx - 2, by + 3 + (f >> 1) % 2, '#22A783'); } } // il mâchonne une fougère
+    else if (f % 4 < 2) g.p(bx + (d ? 1 : 13), 42, '#FFF7FE'); // un peu de poussière
+  } },
+  cinePleinAir: { w: 96, h: 48, fill: true, draw(g, f, n) { // le film passe pendant le travail (quatre petites scènes) ; pendant les pauses, entracte : friandises qui dansent et vendeur de pop-corn ; une étoile filante la nuit ou des ballons le jour, toutes les 30 s et à chaque fin de phase
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    const [X, Y, L, H] = CINE_ECRAN, C = k => CINE_TOILE[k][n ? 0 : 1], work = studying(), pause = onBreak();
+    const R = (x, y, w, h, k) => { x = Math.round(x); y = Math.round(y); const a = Math.max(0, x), b = Math.max(0, y), c = Math.min(L, x + w), e = Math.min(H, y + h); if (c > a && e > b) g.rect(X + a, Y + b, c - a, e - b, C(k)); }; // un rectangle coupé aux bords de la toile
+    const rond = (x, y, r, k) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r + r * .6 - j * j)); R(x - w, y + j, 2 * w + 1, 1, k); } };
+    const coeur = (x, y, k) => { R(x, y, 2, 2, k); R(x + 3, y, 2, 2, k); R(x, y + 1, 5, 1, k); R(x + 1, y + 2, 3, 1, k); R(x + 2, y + 3, 1, 1, k); };
+    const scene = (i, q) => { // q : images depuis le début de la scène (64 en tout)
+      if (i === 0) { // une fusée file vers la lune
+        R(0, 0, L, H, 'sol'); for (let k = 0; k < 9; k++) R((hash2(k, 71) + 640 - q * (1 + k % 2)) % L, hash2(k, 72) % H, 1, 1, 'blanc');
+        rond(31, 5, 4, 'amb'); R(29, 3, 2, 2, 'blanc'); R(32, 6, 2, 1, 'blanc');
+        const x = 1 + q * .3, y = 11 - q * .06 + Math.sin(q * .3) * .7; R(x - 3 - q % 3, y + 1, 4 + q % 3, 1, 'amb'); R(x, y, 7, 3, 'blanc'); R(x + 7, y + 1, 2, 1, 'ros'); R(x, y - 1, 2, 5, 'ros'); R(x + 4, y + 1, 1, 1, 'cyan');
+      } else if (i === 1) { // un voilier et une baleine au couchant
+        R(0, 0, L, 12, 'ros2'); R(0, 6, L, 6, 'ros'); rond(26, 10, 4, 'amb'); R(0, 12, L, 7, 'bleu');
+        const x = 30 - q * .3, b = Math.round(Math.sin(q * .25)); R(x + 4, 2 + b, 1, 9, 'enc'); R(x + 5, 3 + b, 2, 7, 'blanc'); R(x + 7, 6 + b, 2, 4, 'blanc'); R(x + 1, 5 + b, 3, 5, 'blanc'); R(x, 11 + b, 10, 1, 'enc'); R(x + 1, 12 + b, 8, 1, 'enc');
+        for (let k = 0; k < 7; k++) R((k * 7 + (q >> 1)) % (L + 4) - 2, 13 + k % 3 * 2, 3, 1, 'cyan');
+        if (q > 30 && q < 56) { const s = Math.sin((q - 30) / 26 * Math.PI) * 4; R(29, 16 - s, 6, 5, 'enc'); R(28, 17 - s, 8, 4, 'enc'); R(30, 17 - s, 1, 1, 'blanc'); if (s > 2.5) { R(31, 14 - s, 1, 2, 'blanc'); R(30 + q % 2 * 2, 13 - s, 1, 1, 'blanc'); } }
+      } else if (i === 2) { // deux chats se rejoignent sur un toit
+        R(0, 0, L, H, 'ciel'); rond(19, 7, 6, 'amb'); R(0, 14, L, 5, 'viol'); for (let k = 0; k < 10; k++) R(k * 4 + 1, 15 + k % 2 * 2, 2, 1, 'enc');
+        const a = Math.min(10, q * .34), pas = q < 30 ? (q >> 1) % 2 : 0;
+        for (const [x, d, k] of [[a, 1, 'mauve'], [L - 6 - a, -1, 'ros']]) { R(x, 9, 6, 3, k); R(d > 0 ? x + 4 : x - 1, 6, 4, 4, k); R(d > 0 ? x + 4 : x - 1, 5, 1, 1, k); R(d > 0 ? x + 7 : x + 2, 5, 1, 1, k); R(x + pas, 12, 1, 2, k); R(x + 5 - pas, 12, 1, 2, k); R(d > 0 ? x - 1 : x + 6, 6 + (q >> 2) % 2, 1, 4, k); }
+        if (q > 32) coeur(17, Math.max(-5, 3 - (q - 32) * .12), 'ros');
+      } else { // une auto rétro file entre les collines
+        R(0, 0, L, H, 'cyan'); rond(8, 5, 2, 'amb'); for (let k = 0; k < 4; k++) rond((k * 14 + 560 - (q >> 1)) % 56 - 8, 14, 6, 'vert'); R(0, 14, L, 5, 'enc'); for (let k = 0; k < 6; k++) R((k * 8 + 480 - q * 2) % 48 - 4, 16, 4, 1, 'amb');
+        const x = 13 + Math.sin(q * .1) * 4, b = q % 6 < 3 ? 0 : 1; R(x + 3, 6 + b, 6, 3, 'blanc'); R(x + 5, 6 + b, 1, 3, 'ros2'); R(x, 9 + b, 13, 3, 'ros'); R(x + 11, 10 + b, 2, 1, 'amb'); R(x + 1, 12, 3, 2, 'viol'); R(x + 9, 12, 3, 2, 'viol');
+      }
+    };
+    if (work) { const q = f % 72, i = Math.floor(f / 72) % 4; // une scène de 8 s, puis l'amorce : un rond et son aiguille
+      if (q < 64) scene(i, q); else { R(0, 0, L, H, 'viol'); rond(19, 9, 7, 'blanc'); rond(19, 9, 5, 'viol'); const a = (q - 64) / 8 * 6.28; for (let k = 0; k < 6; k++) R(19 + Math.sin(a) * k, 9 - Math.cos(a) * k, 1, 1, 'amb'); }
+    } else if (pause) { // l'entracte : un cornet de pop-corn, une boisson et une glace dansent
+      R(0, 0, L, H, 'viol'); for (let k = 0; k < 10; k++) R(k * 4 + (f >> 2) % 2 * 2, 0, 2, 1, 'amb'), R(k * 4 + (f >> 2) % 2 * 2, H - 1, 2, 1, 'amb');
+      const h = k => (f >> 1) % 6 === k * 2 ? -1 : 0, p = h(0), b = h(1), c = h(2);
+      R(4, 5 + p, 7, 3, 'blanc'); R(5, 4 + p, 2, 1, 'amb'); R(8, 4 + p, 2, 1, 'blanc'); R(6, 6 + p, 1, 1, 'amb'); R(9, 6 + p, 1, 1, 'amb'); for (let k = 0; k < 7; k++) R(4 + k, 8 + p, 1, k % 6 ? 8 : 6, k % 2 ? 'blanc' : 'ros');
+      R(17, 6 + b, 7, 1, 'blanc'); R(21, 2 + b, 1, 4, 'ros'); R(22, 2 + b, 2, 1, 'ros'); R(17, 7 + b, 7, 4, 'cyan'); R(18, 11 + b, 5, 5, 'cyan'); R(18, 10 + b, 5, 2, 'blanc');
+      rond(31, 5 + c, 3, 'ros'); R(29, 3 + c, 2, 1, 'blanc'); R(28, 8 + c, 7, 2, 'amb'); R(29, 10 + c, 5, 2, 'amb'); R(30, 12 + c, 3, 2, 'amb'); R(31, 14 + c, 1, 2, 'amb');
+      for (const [x, y] of [[5, 11 + p], [18, 8 + b], [29, 8 + c]]) { R(x, y, 1, 1, 'enc'); R(x + 4, y, 1, 1, 'enc'); }
+    } else if (n) scene(2, 40); // à l'arrêt : une image fixe
+    if (n) {
+      for (let k = 0; k < 9; k++) if ((f + k * 7) % 22 < 10) g.p(hash2(k, 73) % 96, hash2(k, 74) % 6, '#FFF7FE'); // les étoiles scintillent
+      const v = work ? .16 + (f * 7 % 5) * .012 : .13; // le faisceau, du projecteur à la toile
+      for (let x = X + L + 1; x < 66; x++) { const u = (65 - x) / (65 - X - L), a = Math.round(28 + (Y - 28) * u), b = Math.round(29 + (Y + H - 29) * u); g.rect(x, a, 1, b - a + 1, `rgba(217, 247, 255, ${v})`); if (work && (x * 5 + f) % 11 === 0) g.p(x, a + hash2(x, f >> 2) % (b - a + 1), '#D9F7FF'); }
+      g.halo(66, 28, 2, 'rgba(255, 247, 254, .6)');
+    }
+    CINE_GUIRLANDE.forEach(([x, y], k) => { const c = ['#FFC46B', '#FF4FD8', '#4FE3FF'][k % 3]; if (n && (f + k * 5) % 20 < 16) g.halo(x, y + 1, 2, c + '55'); g.p(x, y + 1, c); }); // la guirlande
+    const cat = n ? '#150B31' : '#7A2380', tour = (f >> 3) % 7; // le public : des oreilles aux lunettes arrière, deux amis sur le plaid
+    for (const [ax, k] of [[0, 0], [42, 1], [80, 2]]) for (const [dx, j] of [[4, 0], [9, 1]]) { const y = 33 + (tour === k * 2 + j ? 1 : 0); g.rect(ax + dx, y, 3, 34 - y + 1, cat); g.p(ax + dx, y - 1, cat); g.p(ax + dx + 2, y - 1, cat); }
+    const penche = tour === 3 ? 1 : 0;
+    dessin(CINE_PUBLIC.chat, 20 + penche, 32, n ? { p: '#C9743F', P: '#8A4560' } : { p: '#FFC46B', P: '#E08A5A' });
+    dessin(CINE_PUBLIC.lapin, 31 - penche, 30, n ? { p: '#C9A6E4', w: '#FFF7FE' } : { p: '#D3B4EC', w: '#FFFFFF' });
+    const tp = (Date.now() - phaseAt) / 9000, t = tp < 1 ? tp : Date.now() % 30000 / 9000; // l'événement : à chaque fin de phase, sinon toutes les 30 s
+    if (t < 1 && n) { const s = t * 9 % 4.5 / 1.6; if (s < 1) for (let k = 0; k < 12; k++) { const x = 76 - s * 86 + k * 1.6, y = s * 5 - k * .12; g.p(x, y, k < 2 ? '#FFF7FE' : k < 6 ? '#BFF6FF' : '#8E5BB5'); if (!k) { g.p(x - 1, y, '#FFF7FE'); g.p(x, y - 1, '#4FE3FF'); g.p(x, y + 1, '#4FE3FF'); } } } // l'étoile filante, deux fois
+    else if (t < 1) [[4, 0, '#FF4FD8'], [15, .14, '#FFC46B'], [27, .05, '#4FE3FF'], [39, .2, '#FF8FE6'], [52, .1, '#8E5BB5']].forEach(([x0, d, c], k) => { // les ballons
+      const x = Math.round(x0 + Math.sin(f * .1 + k * 2) * 2), y = Math.round(46 - (t - d) / .8 * 62); if (t < d) return;
+      g.rect(x + 1, y, 3, 6, c); g.rect(x, y + 1, 5, 4, c); g.p(x + 1, y + 1, '#FFF7FE'); g.p(x + 2, y + 6, c); for (let j = 0; j < 5; j++) g.p(x + 2 + ((j + (f >> 2)) % 4 === 0 ? 1 : 0), y + 7 + j, '#8E5BB5');
+    });
+    if (pause) { const x = Math.round(70 - f * .4 % 90), m = { t: '#FF4FD8', w: '#FFF7FE', h: '#FFD9C0', e: LINE, r: '#FF4FD8', p: n ? '#8E5BB5' : '#4B1A72', b: '#FF4FD8', m: '#FFD99A', k: n ? '#4FE3FF' : '#7A2380' }; // le vendeur de pop-corn
+      dessin(POPCORN_VENDEUR[(f >> 1) % 2 ? 'a' : 'b'], x, 31, m); for (let k = 0; k < 2; k++) { const s = (f + k * 5) % 10 / 10; g.p(x + 1 + k * 2, 35 - Math.sin(s * Math.PI) * 4, '#FFF7FE'); } }
+  } },
+  champignons: { w: 96, h: 48, fill: true, draw(g, f, n) { // des spores qui flottent, la cheminée fume pendant le travail, le lutin sort pendant les pauses, un escargot traverse
+    for (let k = 0; k < 14; k++) { const v = (f * (.1 + k % 3 * .05) + k * 13) % 44, x = Math.round(hash2(k, 7) % 96 + Math.sin(f * .06 + k) * 3), y = Math.round(42 - v); if (n) g.halo(x, y, 2, 'rgba(79, 227, 255, .22)'); if ((f + k * 5) % 20 < 16) g.p(x, y, n ? ['#8FF0FF', '#FF8FE6', '#FFD99A'][k % 3] : ['#FFFFFF', '#FF8FE6', '#FFC46B'][k % 3]); }
+    if (n) { g.halo(23, 23, 5, 'rgba(255, 196, 107, .35)'); for (const [c, t, w, h] of CHAMPIS) if (c !== 20) g.halo(c, t + h, w * .8, 'rgba(79, 227, 255, .10)'); }
+    if (studying()) for (let i = 0; i < 4; i++) { const a = (f * .2 + i * 3) % 12; g.rect(Math.round(31 + a * .5 + Math.sin(a) * .8), Math.round(6 - a * .8), a < 7 ? 2 : 1, a < 7 ? 2 : 1, n ? '#8E6BC0' : '#FFFFFF'); }
+    if (onBreak()) { const s = (f >> 2) % 4 === 1 ? 1 : 0; vuePx(g, LUTIN, 27, 35 - s, { m: '#FF4FD8', s: '#F2A98C', c: '#4FE3FF', w: '#FFFFFF', k: '#2D1A62' }); }
+    const t = vueEvent(16000);
+    if (t < 1) { const x = Math.round(-9 + t * 105); vuePx(g, ESCARGOT[(f >> 2) % 2 ? 'a' : 'b'], x, 38, { c: '#FFC46B', C: '#E8803A', k: n ? '#D9BDEE' : '#7A2380', b: n ? '#D9BDEE' : '#FFE3C9' }); for (let i = 1; i < 12; i += 2) if (x - i > 0) g.p(x - i, 44, n ? '#4FE3FF' : '#FFFFFF'); }
+  } },
+  dragon: { w: 96, h: 48, fill: true, draw(g, f, n) { // drapeaux au vent ; le dragon dort sur la colline pendant le travail, ouvre un œil pendant les pauses, et fait un tour en crachant du feu toutes les 30 s et à chaque fin de phase
+    TOURS.forEach(([x, y, w], i) => { const m = Math.round(x + (w - 1) / 2), t = y - w - 1; g.rect(m, t - 5, 1, 5, n ? '#D9BDEE' : '#7A2380'); for (let k = 1; k < 6; k++) { const o = Math.round(Math.sin(f * .35 - k * .8 + i) * .6); g.rect(m + k, t - 5 + o, 1, k < 5 ? 3 : 1, ['#FFC46B', '#FF4FD8', '#4FE3FF'][i]); } });
+    if (n) { for (let k = 0; k < 6; k++) if ((f + k * 6) % 24 < 11) g.p(46 + hash2(k, 21) % 48, hash2(k, 22) % 11, '#FFF7FE'); TOURS.forEach(([x, y, w]) => g.halo(x + (w - 1) / 2, y + 4, 4, 'rgba(255, 196, 107, .22)')); }
+    else for (let k = 0; k < 2; k++) { const x = Math.round((f * .12 + k * 60) % 120) - 16, y = 5 + k * 8; g.rect(x + 2, y, 7, 1, '#FFFFFF'); g.rect(x, y + 1, 13, 2, '#FFFFFF'); }
+    const P = { v: '#A45FE8', l: '#FFD99A', a: '#FF8FE6', A: '#FF4FD8', k: '#FFC46B', w: '#FFFFFF', x: '#2D1A62' }, t = vueEvent(11000);
+    if (t < 1) {
+      const x = Math.round(98 - t * 125), y = Math.round(13 + Math.sin(t * 9) * 5), feu = t > .22 && t < .5;
+      vuePx(g, DRAGON[(f >> 1) % 4 < 2 ? 'haut' : 'bas'], x, y, P); g.p(x + 1, y + 4, '#2D1A62');
+      if (feu) { if (n) g.halo(x - 5, y + 5, 7, 'rgba(255, 163, 71, .35)'); for (let i = 0; i < 13; i++) { const s = i * .33, j = Math.round(Math.sin(f * 1.3 + i * 2) * s * .5); g.rect(x - 1 - i, Math.round(y + 5 - s / 2) + j, 1, Math.max(1, Math.round(s)), i < 4 ? '#FFE08A' : i < 8 ? '#FFC46B' : (f + i) % 2 ? '#FF4FD8' : '#FFA347'); } }
+    } else {
+      const s = (f >> 3) % 2; vuePx(g, DRAGON_DORT, 62, 33, P); if (s) g.rect(70, 33, 6, 1, P.v);
+      if (onBreak()) { g.p(63, 38, '#FFFFFF'); g.p(64, 38, '#2D1A62'); }
+      else for (let i = 0; i < 2; i++) { const a = (f * .15 + i * 5) % 10; g.rect(Math.round(61 - a * .4), Math.round(35 - a), a < 5 ? 2 : 1, a < 5 ? 2 : 1, n ? '#8E6BC0' : '#FFFFFF'); } // il ronfle
+    }
+  } },
+  orbite: { w: 96, h: 48, fill: true, draw(g, f, n) { // la Terre défile, la station étend ses panneaux ; un astronaute sort pendant les pauses ; une navette passe toutes les 30 s et à chaque fin de phase
+    const o = f * .22;
+    for (let x = 0; x < 96; x++) { const h = Math.ceil(terreHaut(x)); for (let y = h; y < 48; y++) {
+      const X = Math.floor(x + o), Y = y - h, t = terreCol(X, Y), nu = Math.sin(X * .17 + Y * .9 + 3) + Math.sin(X * .07 - Y * .4) > 1.25;
+      g.p(x, y, nu ? (n ? '#5B3A93' : '#FFFFFF') : t ? (n ? (hash2(X, Y) % 7 === 0 ? '#FFC46B' : '#241050') : Y < 3 ? '#8BEBC4' : '#4FCB9C') : n ? (Y < 2 ? '#2D3F8F' : '#1B1550') : Y < 2 ? '#8FF0FF' : Y < 6 ? '#4FC8F0' : '#3FA8E0');
+    } }
+    const b = Math.round(Math.sin(f * .05)), X = 10, Y = 15 + b; // la station
+    for (const px of [X - 5, X + 21]) for (const py of [Y - 9, Y + 6]) for (let i = 0; i < 9; i++) for (let j = 0; j < 8; j++) g.p(px + i, py + j, !i || i === 8 || !j || j === 7 ? '#FFC46B' : i === 4 || j === 4 ? '#7A2380' : (i + j + (f >> 3)) % 11 === 0 ? '#FFFFFF' : n ? '#2D7FB5' : '#4FA8F0');
+    g.rect(X - 1, Y - 3, 1, 11, '#D9BDEE'); g.rect(X + 25, Y - 3, 1, 11, '#D9BDEE'); g.rect(X - 2, Y + 2, 29, 1, '#A277C8');
+    g.rect(X + 2, Y, 21, 5, '#F5E6FD'); g.rect(X + 2, Y + 4, 21, 1, '#B690D6'); g.rect(X + 2, Y, 21, 1, '#FFFFFF'); g.rect(X + 9, Y - 3, 7, 11, '#E7CFF5'); g.rect(X + 9, Y - 3, 2, 11, '#FFFFFF'); g.rect(X + 15, Y - 3, 1, 11, '#A277C8');
+    for (const wx of [4, 7, 18, 21]) g.p(X + wx, Y + 2, studying() || n ? '#FFC46B' : '#4B1A72'); g.rect(X + 11, Y + 1, 3, 2, studying() || n ? '#FFD99A' : '#4FE3FF');
+    if (f % 16 < 4) { g.p(X + 12, Y - 4, '#FF4FD8'); g.halo(X + 12, Y - 4, 2, 'rgba(255, 79, 216, .5)'); }
+    if (onBreak()) { const ax = Math.round(57 + Math.sin(f * .04) * 5), ay = Math.round(12 + Math.cos(f * .05) * 4); // l'astronaute au bout de son filin
+      for (let i = 0; i <= 24; i++) { const t = i / 24; g.p(Math.round(X + 23 + (ax - X - 23) * t), Math.round(Y + 2 + (ay + 5 - Y - 2) * t + Math.sin(t * Math.PI) * 5), '#D9BDEE'); }
+      vuePx(g, ASTRO, ax, ay, { w: '#FFFFFF', C: '#BFF6FF', c: '#4FE3FF', m: '#FF4FD8' }); }
+    const t = vueEvent(9000);
+    if (t < 1) { const x = Math.round(-14 + t * 124), y = Math.round(30 - Math.sin(t * Math.PI) * 8); for (let i = 1; i < 12; i++) g.p(x - i, y + 2 + (i > 6 && (f + i) % 2 ? 1 : 0), i < 4 ? '#FFFFFF' : i < 7 ? '#FFC46B' : '#FF4FD8'); vuePx(g, ['mm..........', 'mwwwwwwwww..', 'wwwwwwwwcccw', '.aaaaaaaaaa.', '..mmmm......'], x, y, { m: '#FF4FD8', w: '#FFFFFF', c: '#2D1A62', a: '#C9A6E4' }); }
+  } },
+  noel: { w: 96, h: 48, fill: true, draw(g, f, n) { // il neige, le sapin clignote, les cheminées fument pendant le travail, des enfants autour du sapin pendant les pauses ; le traîneau traverse le ciel
+    for (let y = 13; y < 37; y += 4) { const k = Math.floor(sapinDemi(y)) - 1; for (let i = -k; i <= k; i += 3) { const j = i + (y >> 2) % 2; if (Math.abs(j) > k) continue; const c = ['#FF4FD8', '#FFC46B', '#4FE3FF', '#FF8FE6'][(j + y + 100) & 3], on = ((f >> 2) + j + y) % 5; g.p(32 + j, y + (Math.abs(j) > k / 2 ? 0 : 1), on ? c : '#FFFFFF'); if (n && !on) g.halo(32 + j, y, 2, 'rgba(255, 196, 107, .4)'); } }
+    if (n) { g.halo(32, 7, 6, 'rgba(255, 217, 154, .35)'); NOEL_MAISONS.forEach(([x, y, w]) => [x + 3, x + w - 4].forEach(a => g.halo(a, y + 4, 4, 'rgba(255, 196, 107, .22)'))); }
+    if (studying()) NOEL_MAISONS.forEach(([x, y, w], k) => { for (let i = 0; i < 3; i++) { const a = (f * .2 + i * 4 + k * 2) % 12; g.rect(Math.round(x + w - 3 + a * .35), Math.round(y - 9 - a), a < 6 ? 2 : 1, a < 6 ? 2 : 1, n ? '#7A5FB0' : '#FFFFFF'); } });
+    if (onBreak()) [[21, '#FF4FD8', '#4FE3FF'], [40, '#FFC46B', '#7A2380'], [45, '#4FE3FF', '#FF4FD8']].forEach(([x, m, c], i) => vuePx(g, ['.w.', 'mmm', 'sss', 'ccc', 'ccc', 'k.k'], x, 38 - ((f + i * 3) % 8 < 4 ? 1 : 0), { w: '#FFFFFF', m, s: '#F2A98C', c, k: '#2D1A62' }));
+    const t = vueEvent(10000);
+    if (t < 1) { const x = Math.round(98 - t * 136), y = Math.round(4 + Math.sin(t * 7) * 3); vuePx(g, TRAINEAU, x, y, { b: n ? '#D9A07A' : '#A8603F', r: '#FF4FD8', l: '#FFC46B', m: '#FF4F6D', w: '#FFFFFF', s: '#F2A98C', o: '#4FE3B0', y: '#FFC46B' }); g.p(x, y + 3, '#FF4F6D'); if (n) g.halo(x, y + 3, 3, 'rgba(255, 79, 109, .6)');
+      for (let i = 0; i < 14; i++) if ((f + i * 3) % 7 < 4) g.p(x + 35 + i * 2, y + 6 + Math.round(Math.sin(i + f * .2) * 2), ['#FFD99A', '#FFFFFF', '#FF8FE6'][i % 3]); }
+    for (let k = 0; k < 26; k++) { const v = .22 + k % 3 * .12; g.p(Math.round(hash2(k, 31) % 96 + Math.sin(f * .05 + k) * 2), Math.round((f * v + hash2(k, 32)) % 48), n ? '#E7CFF5' : '#FFFFFF'); }
+  } },
+  cirque: { w: 96, h: 48, fill: true, draw(g, f, n) { // fanions et ampoules ; musique pendant le travail ; jongleur et éléphant pendant les pauses ; l'homme-canon s'envole
+    for (const [x, y, c] of [[27, 7, '#4FE3FF'], [77, 17, '#FFC46B']]) { g.rect(x, y - 6, 1, 6, n ? '#D9BDEE' : '#7A2380'); for (let k = 1; k < 7; k++) g.rect(x + k, y - 6 + Math.round(Math.sin(f * .35 - k * .8) * .6), 1, k < 5 ? 3 : 1, c); }
+    for (let x = 49; x < 66; x += 2) { const y = 21 + Math.round(4 * Math.sin((x - 49) / 16 * Math.PI)), on = (x / 2 + (f >> 2)) % 3; g.p(x, y, on ? ['#FF4FD8', '#FFC46B', '#4FE3FF'][(x >> 1) % 3] : '#FFFFFF'); if (n && !(x % 4)) g.halo(x, y, 2, 'rgba(255, 196, 107, .3)'); }
+    if (n) { g.halo(27, 33, 8, 'rgba(255, 196, 107, .25)'); g.halo(57, 33, 5, 'rgba(255, 196, 107, .3)'); }
+    if (studying()) for (let i = 0; i < 3; i++) { const a = (f * .22 + i * 5) % 15, x = Math.round(30 + a * .9 + Math.sin(a) * 1.5), y = Math.round(31 - a); if (y > 21) continue; g.rect(x + 1, y - 3, 1, 4, n ? '#FF8FE6' : '#7A2380'); g.p(x, y, n ? '#FF8FE6' : '#7A2380'); g.p(x + 2, y - 3, n ? '#FF8FE6' : '#7A2380'); }
+    if (onBreak()) {
+      vuePx(g, JONGLEUR, 40, 37, { m: '#4FE3FF', s: '#F2A98C', c: '#FFC46B', w: '#FF4FD8', k: '#2D1A62' });
+      for (let i = 0; i < 4; i++) { const a = f * .28 + i * Math.PI / 2; g.p(Math.round(41 + Math.cos(a) * 4), Math.round(32 + Math.sin(a) * 3.4), ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FE3B0'][i]); }
+      const b = Math.round(Math.sin(f * .18) * 2); for (let y = -4; y < 4; y++) { const l = Math.round(Math.sqrt(16 - (y + .5) ** 2)); for (let x = -l; x < l; x++) g.p(76 + b + x, 42 + y, (x + b * 2 + 20) % 4 < 2 ? '#FF4FD8' : '#FFFFFF'); }
+      vuePx(g, ELEPHANT, 71 + b, 31, { g: n ? '#A98BD0' : '#C4B4EA', G: '#FF8FE6', k: '#7A5FB0' }); g.p(73 + b, 33, '#2D1A62');
+    }
+    const t = vueEvent(6000); // l'homme-canon
+    if (t < 1) { const x = Math.round(4 + t * 98), y = Math.round(34 - Math.sin(t * Math.PI) * 31); if (t < .15) { g.halo(5, 34, 6, 'rgba(255, 255, 255, .8)'); } for (let i = 1; i < 9; i++) { const u = t - i * .012; if (u > 0 && (i + f) % 3) g.p(Math.round(4 + u * 98), Math.round(35 - Math.sin(u * Math.PI) * 31), i < 4 ? '#FFC46B' : '#FFFFFF'); } g.rect(x, y, 3, 2, '#4FE3FF'); g.rect(x + 3, y - 1, 2, 2, '#F2A98C'); g.rect(x + 3, y - 2, 2, 1, '#FF4FD8'); g.p(x - 1, y + 1, '#2D1A62'); }
+    if (t < 1.2 && t > 0) { g.rect(1, 37, 7, 3, n ? '#4B1A72' : '#5B2E96'); g.rect(5, 34, 4, 4, n ? '#4B1A72' : '#5B2E96'); g.rect(8, 33, 1, 4, '#FFC46B'); g.rect(3, 39, 3, 3, '#FFC46B'); }
+  } },
+  fabrique: { w: 96, h: 48, fill: true, draw(g, f, n) { // les cheminées soufflent des nuages (plus vite pendant le travail) ; sur le tapis, des petits nuages neufs ; pendant les pauses, un mouton-nuage gambade ; l'arc-en-ciel sort toutes les 30 s
+    const v = studying() ? .3 : .13, W = n ? '#D9BDEE' : '#FFFFFF', O = n ? '#8E6BC0' : '#D9E4FF';
+    const t = vueEvent(9000);
+    if (t < 1) { const k = Math.min(1, t * 2.2), fin = t > .75 ? Math.floor((t - .75) * 24) : -1; ['#FF4FD8', '#FFC46B', '#4FE3B0', '#4FE3FF', '#B07AF0'].forEach((c, i) => { for (let a = 0; a < k * Math.PI; a += .018) { const r = 27 - i * 1.4, x = Math.round(66 - Math.cos(a) * r), y = Math.round(38 - Math.sin(a) * r * .95); if (y < 33 && hash2(x, y) % 6 > fin) g.rect(x, y, 1, 2, c); } }); }
+    [[9, 9], [20, 4], [30, 11]].forEach(([cx, cy], k) => { for (let i = 0; i < 4; i++) { const a = (f * v + i * 7 + k * 3) % 28, x = cx + a * (1 + k * .25) + Math.sin(a * .4), y = cy - 2 - 5 * Math.sin(Math.min(1, a / 14) * Math.PI / 2) + (k ? 0 : 1), r = 1 + a * .16; if (y < -4) continue;
+      for (const [dx, dy, q] of [[0, 0, 1], [-r * .9, r * .35, .72], [r * .9, r * .3, .75]]) for (let yy = -Math.ceil(r); yy <= r; yy++) for (let xx = -Math.ceil(r); xx <= r; xx++) if (xx * xx + yy * yy <= r * r * q * q && dy + yy < r * .75) g.p(Math.round(x + dx + xx), Math.round(y + dy + yy), yy > r * .3 ? O : W); } });
+    const o = (f * v * 1.2) % 13; for (let i = -1; i < 4; i++) { const x = Math.round(36 + i * 13 + o); if (x > 35 && x < 66) { vuePx(g, NUAGETTE, x, 29, { w: W, s: O }); g.p(x + 3, 31, '#2D1A62'); g.p(x + 5, 31, '#2D1A62'); } }
+    for (let x = 36; x < 74; x += 4) g.p(x + (Math.floor(f * v * 1.2) % 4), 35, '#FFC46B');
+    { const q = (o + 3) / 13, x = Math.round(66 + q * 22), y = Math.round(29 - Math.sin(q * 2.2) * 5); vuePx(g, NUAGETTE, x, y, { w: W, s: O }); g.p(x + 3, y + 2, '#2D1A62'); g.p(x + 5, y + 2, '#2D1A62'); } // celui qui s'envole
+    if (n) g.halo(12, 30, 7, 'rgba(255, 196, 107, .25)');
+    if (onBreak()) { const x = 76 + Math.round(Math.sin(f * .05) * 9), y = 36 - Math.abs(Math.round(Math.sin(f * .35) * 3)); vuePx(g, ['..www...', '.wwwwwkk', 'wwwwwwkk', 'wwwwwww.', '.k...k..'], x, y, { w: '#FFFFFF', k: '#4B1A72' }); }
+    if (f % 24 < 12) g.p(20, 25, '#FF4FD8'); else g.p(22, 25, '#4FE3B0');
+  } },
+  marcheFlottant: { w: 96, h: 48, fill: true, draw(g, f, n) { // les barques chargées de fruits glissent, plus nombreuses pendant les pauses ; la barque-dragon passe toutes les 30 s et à chaque fin de phase
+    for (let k = 0; k < 12; k++) { const x = hash2(k, 61 + (f >> 3)) % 92, y = 28 + hash2(k, 62 + (f >> 3)) % 19; if ((f + k) % 8 < 6) g.rect(x, y, 2 + k % 3, 1, n ? '#7A2380' : '#D9FFF7'); }
+    if (n) { [[6, 14], [14, 14], [25, 16], [30, 16], [60, 13], [67, 13], [79, 15], [88, 15]].forEach(([x, y], k) => { g.halo(x, y + 4, 3, 'rgba(255, 196, 107, .25)'); for (let i = 0; i < 4; i++) if ((f + i * 3 + k * 5) % 14 < 9) g.rect(x - 1 + ((f >> 2) + i) % 2, 28 + i * 2, 3, 1, i < 2 ? '#FFC46B' : '#A8487F'); });
+      for (let x = 3; x < 95; x += 5) if (x < 36 || x > 56) { g.p(x, 24, '#FF4FD8'); if ((x + (f >> 3)) % 3 === 0) g.halo(x, 24, 1.5, 'rgba(255, 79, 216, .5)'); } }
+    const F = [['#FF4F6D', '#FFC46B', '#4FCB6F', '#FF8FE6'], ['#FFA347', '#B07AF0', '#FFE08A', '#4FE3B0'], ['#4FCB6F', '#FF4FD8', '#FFC46B', '#FF4F6D']];
+    const barque = (k, x, y, sens) => { const P = { o: ['#FF4FD8', '#FFC46B', '#B07AF0'][k], p: '#FFFFFF', k: n ? '#D9BDEE' : '#8A4B6A', h: '#FFE08A', s: '#E8A07C', c: ['#4FE3FF', '#7A2380', '#FF4FD8'][k], A: F[k][0], B: F[k][1], C: F[k][2], D: F[k][3], b: n ? '#7A3E4E' : '#A8603F' }, b = Math.round(Math.sin(f * .1 + k * 2) * .6);
+      vuePx(g, sens > 0 ? BARQUE_FRUITS : BARQUE_FRUITS.map(r => [...r].reverse().join('')), x, y + b, P); for (let i = 0; i < 6; i++) if ((f + i) % 3) g.p(x + (sens > 0 ? -i * 2 : 16 + i * 2), y + 9, n ? '#4FE3FF' : '#FFFFFF'); if (n) g.halo(x + 8, y + 4 + b, 4, 'rgba(255, 196, 107, .22)'); };
+    const va = (v, d) => Math.round((f * v + d) % 130) - 18;
+    barque(0, va(.16, 20), 25, 1); if (onBreak()) barque(2, 95 - va(.2, 70), 28, -1);
+    const t = vueEvent(11000);
+    if (t < 1) { const x = Math.round(98 - t * 130), r = (f >> 1) % 4; vuePx(g, BARQUE_DRAGON, x, 33, { y: '#FFC46B', r: n ? '#FF4FD8' : '#F0489F', w: '#2D1A62', s: '#E8A07C', c: '#4FE3FF', m: '#7A2380' }); for (let i = 0; i < 6; i++) { g.p(x + 6 + i * 3 + (r < 2 ? 1 : -1), 39, n ? '#D9BDEE' : '#8A4B6A'); g.p(x + 6 + i * 3 + (r < 2 ? 2 : -2), 40, '#FFFFFF'); } }
+    barque(1, 95 - va(.13, 95), 36, -1);
+  } },
+  biblioMagique: { w: 96, h: 48, fill: true, draw(g, f, n) { // des livres volent (plus nombreux pendant le travail), des bougies flottent, un chat lit ou dort ; un hibou apporte une lettre
+    const c = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#B07AF0'];
+    for (let k = 0; k < 5; k++) { const x = [10, 25, 39, 60, 81][k], y = 6 + k % 2 * 5 + Math.round(Math.sin(f * .07 + k * 2)); g.rect(x, y + 1, 2, 5, n ? '#E7CFF5' : '#FFF7FE'); g.p(x + (f + k & 1), y, '#FFC46B'); g.p(x, y - 1, (f + k) % 4 < 2 ? '#FFD99A' : '#FF8FE6'); g.halo(x, y, n ? 5 : 2, 'rgba(255, 196, 107, .28)'); }
+    const nb = studying() ? 4 : 2; for (let k = 0; k < nb; k++) { const x = Math.round((f * (.3 + k * .07) + k * 31) % 116) - 10, y = 14 + k * 6 + Math.round(Math.sin(f * .08 + k * 2) * 3); vuePx(g, LIVRE_VOLE[(f + k * 2 >> 2) % 2 ? 'a' : 'b'], x, y, { c: c[k], w: '#FFFFFF' }); for (let i = 1; i < 4; i++) if ((f + i) % 3) g.p(x - i * 2, y + 3 + (i + f) % 2, '#FFE9A0'); }
+    vuePx(g, CHAT_LIT, 66, 36, { k: n ? '#8E6BC0' : '#5B2E96', x: onBreak() ? (n ? '#4B2F86' : '#35206F') : '#FFC46B' });
+    if (!onBreak()) { g.rect(60, 40, 5, 2, '#FF4FD8'); g.rect(60, 39, 2, 1, '#FFFFFF'); g.rect(63, 39, 2, 1, '#FFFFFF'); } else { const a = (f * .15) % 9; g.rect(Math.round(64 - a * .3), Math.round(34 - a), 2, 1, n ? '#D9BDEE' : '#7A2380'); g.rect(Math.round(64 - a * .3), Math.round(36 - a), 2, 1, n ? '#D9BDEE' : '#7A2380'); }
+    const t = vueEvent(10000); if (t < 1) { const x = Math.round(98 - t * 112), y = Math.round(12 + Math.sin(t * 8) * 5); vuePx(g, HIBOU_VOLE[(f >> 1) % 2 ? 'a' : 'b'], x, y, { b: n ? '#D9BDEE' : '#A8603F', w: '#FFFFFF', y: '#FFC46B' }); g.rect(x + 3, y + 5, 4, 3, '#FFFFFF'); g.p(x + 4, y + 6, '#FF4FD8'); g.p(x + 5, y + 6, '#FF4FD8'); }
+  } },
+  sirenes: { w: 96, h: 48, fill: true, draw(g, f, n) { // bulles et poissons ; des perles brillent pendant le travail ; une sirène danse pendant les pauses ; un banc d'hippocampes traverse
+    for (let k = 0; k < 11; k++) { const v = (f * (.2 + k % 3 * .08) + k * 11) % 46, x = Math.round(hash2(k, 91) % 94 + Math.sin(f * .12 + k) * 1.5), y = Math.round(42 - v); if (k % 3) g.p(x, y, n ? '#4FE3FF' : '#FFFFFF'); else { g.rect(x, y - 1, 2, 1, '#FFFFFF'); g.rect(x, y + 2, 2, 1, '#FFFFFF'); g.rect(x - 1, y, 1, 2, '#FFFFFF'); g.rect(x + 2, y, 1, 2, '#FFFFFF'); } }
+    for (let k = 0; k < 4; k++) { const d = k % 2 ? 1 : -1, x = Math.round(d > 0 ? (f * .3 + k * 30) % 110 - 8 : 102 - (f * .25 + k * 30) % 110), y = 8 + k * 7 + Math.round(Math.sin(f * .1 + k) * 1.5), c = ['#FF4FD8', '#FFC46B', '#FFA347', '#B07AF0'][k]; g.rect(x, y, 4, 3, c); g.p(d > 0 ? x + 4 : x - 1, y + 1, c); g.rect(d > 0 ? x - 2 : x + 5, y - ((f >> 1) % 2 ? 0 : 1), 1, 4, c); g.p(d > 0 ? x - 1 : x + 4, y + 1, c); g.p(d > 0 ? x + 3 : x, y + 1, '#2D1A62'); }
+    for (const [x, h] of [[57, 12], [61, 9], [79, 13], [83, 10], [43, 8]]) for (let i = 0; i < h; i++) g.rect(Math.round(x + Math.sin(f * .09 + i * .5 + x) * (i / h) * 2), 41 - i, i % 3 ? 1 : 2, 1, n ? '#22A783' : i % 4 ? '#4FCB9C' : '#8BEBC4'); // les algues
+    if (n) { g.halo(24, 16, 6, 'rgba(255, 196, 107, .25)'); g.halo(24, 37, 7, 'rgba(255, 196, 107, .3)'); }
+    if (studying()) for (const [x, i] of [[52, 0], [74, 1], [87, 2]]) { g.rect(x - 2, 42, 6, 2, '#FF8FE6'); g.rect(x - 1, 41, 4, 1, '#FFD9F4'); g.p(x, 41, '#FFFFFF'); if ((f + i * 7) % 20 < 8) { g.p(x, 39, '#FFFFFF'); g.p(x - 1, 40, '#FFFFFF'); g.p(x + 1, 40, '#FFFFFF'); g.halo(x, 40, 4, 'rgba(255, 255, 255, .45)'); } }
+    if (onBreak()) { const x = Math.round(66 + Math.sin(f * .045) * 14), y = Math.round(20 + Math.sin(f * .09) * 5), d = SIRENE[(f >> 2) % 2 ? 'a' : 'b']; vuePx(g, Math.cos(f * .045) > 0 ? d.map(r => [...r].reverse().join('')) : d, x, y, { r: '#FF4FD8', s: '#F7C4A0', k: '#2D1A62', p: '#B07AF0', c: '#4FE3B0', t: '#8BEBC4' }); }
+    const t = vueEvent(12000); if (t < 1) for (let k = 0; k < 4; k++) vuePx(g, HIPPOCAMPE, Math.round(98 - t * 134 + k * 9), 14 + k % 2 * 5 + Math.round(Math.sin(f * .2 + k) * 2), { y: ['#FFC46B', '#FF8FE6', '#4FE3FF', '#FFC46B'][k], k: '#2D1A62' });
+  } },
+  gateaux: { w: 96, h: 48, fill: true, draw(g, f, n) { // pluie de vermicelles, bougies du gâteau (une de plus pendant le travail) ; des oursons dansent pendant les pauses ; le train en pain d'épice passe sur le pont
+    for (let k = 0; k < 14; k++) { const y = (f * (.18 + k % 3 * .06) + k * 9) % 38; g.p(Math.round(hash2(k, 71) % 96 + Math.sin(f * .05 + k) * 2), Math.round(y), ['#FF4FD8', '#FFC46B', '#4FE3FF', '#B07AF0'][k % 4]); }
+    (studying() ? [22, 26, 30] : [26]).forEach((x, i) => { g.rect(x, 5, 2, 4, i % 2 ? '#FFC46B' : '#FF4FD8'); g.p(x + ((f + i) >> 1) % 2, 3, '#FFC46B'); g.p(x, 4, '#FFE08A'); if (n) g.halo(x + 1, 4, 4, 'rgba(255, 196, 107, .35)'); });
+    for (let k = 0; k < 8; k++) { const x = (k * 13 + (f >> 2)) % 98; g.rect(x, 44 + k % 3, 3, 1, n ? '#C97F4E' : '#E8A86C'); }
+    if (onBreak()) [[45, '#FF4F6D'], [70, '#4FCB6F'], [76, '#FFC46B'], [82, '#B07AF0']].forEach(([x, c], i) => { const h = Math.abs(Math.round(Math.sin(f * .3 + i * 1.3) * 3)); vuePx(g, OURSON, x + ((f + i * 3 >> 3) % 2), 33 - h, { b: c, k: '#2D1A62', p: '#FFFFFF' }); });
+    const t = vueEvent(12000); if (t < 1) { const x = Math.round(98 - t * 126); vuePx(g, TRAIN_EPICE, x, 34, { b: n ? '#A8603F' : '#C97F4E', w: '#FFFFFF', y: '#FFC46B', m: '#FF8FE6', c: '#8FF0FF', p: '#FF4FD8' }); for (let i = 0; i < 4; i++) { const a = (f * .3 + i * 3) % 12; g.rect(Math.round(x + 4 + a), Math.round(32 - a * .7), a < 6 ? 2 : 3, 2, i % 2 ? '#FFB3DC' : '#FFFFFF'); } }
+  } },
+  jouets: { w: 96, h: 48, fill: true, draw(g, f, n) { // le petit train fait le tour ; une toupie tourne pendant le travail ; un clown sort de sa boîte pendant les pauses ; un avion mécanique passe
+    const x0 = Math.round(110 - (f * .7) % 150), P = { m: '#FF4FD8', c: '#4FCBE8', y: '#FFC46B', b: '#B07AF0', w: '#FFFFFF', k: '#2D1A62' };
+    vuePx(g, TRAIN_JOUET, x0, 40, P); for (let i = 0; i < 3; i++) { const a = (f * .25 + i * 3) % 9; g.rect(Math.round(x0 + 2 + a), Math.round(38 - a * .6), 2, 2, n ? '#D9BDEE' : '#FFFFFF'); }
+    if (studying()) { const y = 36, d = Math.round(Math.sin(f * .1) * 2), w = [9, 7, 5, 3, 1]; w.forEach((l, j) => { for (let i = 0; i < l; i++) g.p(41 + d - (l >> 1) + i, y + j, ['#FF4FD8', '#FFC46B', '#4FE3FF'][(i + f + j) % 9 / 3 | 0]); }); g.rect(41 + d, y - 3, 1, 3, '#FFFFFF'); }
+    if (onBreak()) { const h = Math.round(Math.sin(f * .25) * 2); for (let y = 24 + h; y < 32; y++) g.p(87 + (y & 1) * 3, y, '#FFC46B'); vuePx(g, CLOWN, 85, 16 + h, { y: '#FFC46B', m: '#B07AF0', w: '#FFF3E6', k: '#2D1A62', r: '#FF4F8F', c: '#4FE3FF' }); }
+    const t = vueEvent(10000); if (t < 1) { const x = Math.round(t * 134 - 26), y = Math.round(7 + Math.sin(t * 14) * 3); vuePx(g, AVION_JOUET[f % 2 ? 'a' : 'b'], x + 12, y, P); for (let i = 0; i < 11; i++) { const v = Math.round(Math.sin(f * .3 + i * .7)); g.rect(x + i - 1, y + v, 1, 4, i % 4 < 2 ? '#FF4FD8' : '#FFF7FE'); } }
+  } },
+  manoir: { w: 96, h: 48, fill: true, draw(g, f, n) { // des chauves-souris et de la brume ; les fenêtres s'allument une à une pendant le travail ; des fantômes flottent pendant les pauses ; une sorcière passe devant la lune
+    for (let k = 0; k < 4; k++) { const x = Math.round(54 + Math.sin(f * .03 + k * 1.7) * 34), y = Math.round(8 + k * 3 + Math.sin(f * .07 + k) * 4); vuePx(g, CHIROPTERE[(f + k >> 1) % 2 ? 'a' : 'b'], x, y, { k: n ? '#B07AF0' : '#4B1A72' }); }
+    if (n || studying()) [[22, 20], [31, 20], [22, 27], [31, 27], [15, 17], [15, 24], [38, 24], [38, 31]].forEach(([x, y], i) => { if (studying() ? (f >> 4) % 10 >= i : (f >> 5) % 8 === i) { g.rect(x, y, 3, 4, '#FFF0C4'); g.halo(x + 1, y + 2, 5, 'rgba(255, 196, 107, .4)'); } });
+    for (let k = 0; k < 6; k++) { const x = Math.round((f * .15 + k * 21) % 118) - 16; g.rect(x, 44 + k % 3, 14, 1, n ? '#7A5FB0' : '#E7CFF5'); g.rect(x + 3, 43 + k % 3, 7, 1, n ? '#5B3A93' : '#D9BDEE'); }
+    if (onBreak()) for (let k = 0; k < 3; k++) { const x = Math.round([50, 65, 6][k] + Math.sin(f * .06 + k * 2) * 5), y = Math.round([29, 25, 24][k] + Math.sin(f * .11 + k) * 3); vuePx(g, SPECTRE[(f >> 2) % 2 ? 'a' : 'b'], x, y, { w: '#FFFFFF', k: '#2D1A62' }); if (n) g.halo(x + 3, y + 4, 7, 'rgba(191, 246, 255, .3)'); }
+    const t = vueEvent(9000); if (t < 1) { const x = Math.round(t * 116 - 16), y = Math.round(9 + Math.sin(t * 12) * 3); vuePx(g, SORCIERE, x, y, { k: n ? '#4B1A72' : '#35206F', m: '#FF4FD8', o: '#FF9A4C', r: '#35206F', g: '#8BD99C', b: '#A8603F', y: '#FFC46B' }); for (let i = 1; i < 6; i++) if ((f + i) % 3) g.p(x - i * 2, y + 8 + (i + f) % 3 - 1, i % 2 ? '#FFE9A0' : '#FF8FE6'); }
+  } },
+  tournesols: { w: 96, h: 48, fill: true, draw(g, f, n) { // de grands tournesols se balancent ; des abeilles butinent pendant le travail ; des corbeaux rejoignent l'épouvantail pendant les pauses ; un tracteur passe
+    vuePx(g, EPOUVANTAIL, 60, 19, { b: '#8A4B4A', y: '#FFD04F', s: '#FFE3B0', k: '#2D1A62', r: '#B07AF0', c: '#4F8FE0' });
+    if (onBreak()) { const h = (f >> 3) % 2; vuePx(g, CORBEAU, 55, 19 - h, { k: '#2D1A62', w: '#FFFFFF', y: '#FF9A4C' }); vuePx(g, CORBEAU, 67, 20 + h - 1, { k: '#2D1A62', w: '#FFFFFF', y: '#FF9A4C' }); }
+    const t = vueEvent(13000); if (t < 1) { const x = Math.round(98 - t * 116); vuePx(g, TRACTEUR_ROUGE, x, 26, { r: '#FF4F6D', k: '#2D1A62', c: '#BFF6FF', w: '#D9BDEE', y: '#FFC46B' }); for (let i = 0; i < 3; i++) { const a = (f * .3 + i * 3) % 9; g.rect(Math.round(x + 1 + a), Math.round(24 - a * .6), 2, 2, '#E7CFF5'); } }
+    [[6, 33], [22, 36], [39, 34], [55, 37], [73, 34], [89, 36]].forEach(([x, y], k) => { const d = Math.round(Math.sin(f * .06 + k * .9) * 1.4); for (let j = y + 8; j < 48; j++) g.rect(x + (j < y + 11 ? d : 0), j, 2, 1, n ? '#22A783' : '#2F9A5F'); g.rect(x - 4, 45, 4, 2, n ? '#17705F' : '#4FCB7C'); g.rect(x + 2, 44, 4, 2, n ? '#22A783' : '#6FD98A'); vuePx(g, TOURNESOL, x - 4 + d, y, { y: n ? '#F0A84E' : '#FFC93C', Y: n ? '#FFC46B' : '#FFE27A', b: '#8A4B3A', k: '#5B2E3E' }); });
+    if (studying()) for (let k = 0; k < 4; k++) { const x = Math.round([14, 34, 66, 84][k] + Math.sin(f * .08 + k * 2) * 8), y = Math.round(29 + Math.sin(f * .17 + k) * 4); g.rect(x, y, 3, 2, '#FFC46B'); g.rect(x + 1, y, 1, 2, '#2D1A62'); g.rect(x + (f & 1), y - 1, 2, 1, '#FFFFFF'); }
+    else if (n) for (let k = 0; k < 8; k++) if ((f + k * 9) % 40 < 22) { const x = hash2(k, 5) % 92, y = 26 + hash2(k, 8) % 14; g.p(x, y, '#FFE9A0'); g.halo(x, y, 3, 'rgba(255, 233, 160, .4)'); }
+  } },
+  regate: { w: 96, h: 48, fill: true, draw(g, f, n) { // les voiliers font la course (plus vite pendant le travail) ; des dauphins sautent pendant les pauses ; un grand spi arc-en-ciel passe
+    const tang = (k) => Math.round(Math.sin(f * .1 + k * 2)), v = studying() ? .45 : .2, M = { p: '#FF4FD8', b: '#8A4B4A' };
+    for (let k = 0; k < 4; k++) { const x = Math.round((hash2(k, 3) % 60 + f * .12 * (k + 2)) % 106) - 6, y = 5 + k * 3; vuePx(g, MOUETTE_REG[(f + k * 3 >> 2) % 2 ? 'a' : 'b'], x, y, { w: n ? '#D9BDEE' : '#7A8FD0' }); }
+    for (const [x, y] of [[30, 33], [70, 41]]) { const d = Math.round(Math.sin(f * .12 + x)); g.rect(x, y + d, 3, 3, '#FF9A4C'); g.rect(x, y + 1 + d, 3, 1, '#FFFFFF'); g.p(x + 1, y - 1 + d, (f >> 2) % 3 ? '#FFC46B' : '#FF4FD8'); }
+    [['#FF8FE6', '#FF4FD8', '#A8329F', 20, 0], ['#FFE9A8', '#FFC46B', '#2D7FB5', 27, 45], ['#A6F0FF', '#4FE3FF', '#C2405E', 34, 85]].forEach(([w, a, c, y, o], k) => { const x = Math.round((f * (v + k * .07) + o) % 116) - 16, t = tang(k); vuePx(g, VOILIER, x, y + t, { ...M, w: k === 1 ? '#FFFFFF' : w, a, c }); for (let i = 1; i < 6; i++) g.p(x - i * 2, y + 10 + t + (i + f) % 2, '#FFFFFF'); });
+    if (onBreak()) for (let k = 0; k < 2; k++) { const t = ((f + k * 22) % 44) / 44; if (t < .7) { const x = 42 + k * 22 + Math.round(t * 18), y = Math.round(43 - Math.sin(t / .7 * Math.PI) * 13); vuePx(g, DAUPHIN, x, y, { d: n ? '#8E97F0' : '#5B7FD9', w: '#FFFFFF', k: '#2D1A62' }); } else g.rect(56 + k * 22, 44, 5, 1, '#FFFFFF'); }
+    const t = vueEvent(12000); if (t < 1) { const x = Math.round(98 - t * 122), y = 22 + tang(1); for (let i = 0; i < 12; i++) for (let j = 0; j < 14; j++) if (((i - 7) / 7) ** 2 + ((j - 7) / 7.5) ** 2 < 1) g.p(x + i, y + j - 6, ['#FF4F6D', '#FF9A4C', '#FFE27A', '#4FCB7C', '#4FCBE8', '#B07AF0'][Math.min(5, j / 14 * 6 | 0)]); g.rect(x + 13, y - 6, 1, 17, '#8A4B4A'); g.rect(x + 3, y + 10, 19, 2, '#FFFFFF'); g.rect(x + 5, y + 12, 15, 2, '#A8329F'); }
+  } },
+  templeJungle: { w: 96, h: 48, fill: true, draw(g, f, n) { // la cascade coule, des papillons volent ; les torches s'allument pendant le travail ; des singes dansent pendant les pauses ; un toucan traverse
+    for (let k = 0; k < 10; k++) g.rect(79 + (k * 3) % 7, 14 + Math.round((f * .9 + k * 5) % 27), 1, 3, '#FFFFFF'); for (let k = 0; k < 4; k++) g.rect(76 + (f + k * 3) % 11, 41 - (f + k) % 2, 2, 1, '#FFFFFF');
+    for (let k = 0; k < 4; k++) { const x = Math.round([14, 28, 66, 73][k] + Math.sin(f * .05 + k * 2) * 7), y = Math.round([26, 17, 15, 28][k] + Math.sin(f * .09 + k) * 5), c = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#FF8FE6'][k]; if ((f + k) % 4 < 2) { g.rect(x - 2, y - 1, 2, 2, c); g.rect(x + 1, y - 1, 2, 2, c); } else { g.rect(x - 1, y - 2, 1, 2, c); g.rect(x + 1, y - 2, 1, 2, c); } g.rect(x, y - 1, 1, 2, '#2D1A62'); }
+    if (studying() || n) for (const [x, y] of [[37, 26], [54, 26], [32, 38], [59, 38]]) { g.rect(x, y, 2, 3, '#8A4B4A'); g.rect(x, y - 2, 2, 2, '#FF9A4C'); g.p(x + (f >> 1) % 2, y - 3, '#FFE27A'); g.p(x + (f >> 1) % 2, y - 1, '#FFE27A'); g.halo(x + 1, y - 1, studying() ? 6 : 4, 'rgba(255, 170, 80, .35)'); }
+    if (onBreak()) [[24, 20], [61, 14], [50, 32]].forEach(([x, y], k) => vuePx(g, SINGE_JUNGLE[(f + k * 5 >> 3) % 2 ? 'a' : 'b'], x, y - ((f + k * 5 >> 3) % 2), { b: n ? '#A8603F' : '#8A4B3A', s: '#FFD9A8', k: '#2D1A62' }));
+    const t = vueEvent(10000); if (t < 1) { const x = Math.round(t * 112 - 14), y = Math.round(9 + Math.sin(t * 9) * 5); vuePx(g, TOUCAN_2[(f >> 1) % 2 ? 'a' : 'b'], x, y, { k: n ? '#6B4AB0' : '#35206F', w: '#FFFFFF', o: '#FF9A4C', y: '#FF4F6D' }); }
+  } },
+  stationSki: { w: 96, h: 48, fill: true, draw(g, f, n) { // il neige, le chalet fume ; des skieurs descendent pendant le travail ; le bonhomme de neige salue pendant les pauses ; la dameuse passe
+    for (let i = 0; i < 4; i++) { const a = (f * .2 + i * 3) % 12; g.rect(Math.round(72 + a * .5), Math.round(13 - a), a < 6 ? 2 : 3, 2, n ? '#8E7FD0' : '#FFFFFF'); } if (n) { g.halo(62, 30, 5, 'rgba(255, 196, 107, .4)'); g.halo(71, 30, 5, 'rgba(255, 196, 107, .4)'); }
+    const nb = studying() ? 3 : 1; for (let k = 0; k < nb; k++) { const t = ((f * .7 + k * 38) % 116), x = Math.round(t - 8), y = Math.round(20 + (t - 8) * .15 + k * 5 + Math.sin(t * .12) * 2.5); vuePx(g, SKIEUR, x, y, { m: ['#FF4FD8', '#FFC46B', '#4FE3FF'][k], s: '#FFD9B8', k: '#2D1A62', c: ['#4FCBE8', '#B07AF0', '#FF5F7F'][k], b: '#8A4B4A', p: '#35206F', y: '#FF9A4C' }); for (let i = 1; i < 5; i++) if ((f + i) % 3) g.p(x - i * 2, y + 7 - (i + f) % 2, n ? '#FFFFFF' : '#A9C8F0'); }
+    const h = onBreak() && (f >> 2) % 2; vuePx(g, BONHOMME, 25, 30, { k: '#2D1A62', m: '#FF4FD8', w: n ? '#F1EDFF' : '#FFFFFF', o: '#FF9A4C' }); g.rect(22, h ? 35 : 39, 1, 2, '#8A4B4A'); g.rect(23, h ? 37 : 39, 2, 1, '#8A4B4A'); g.rect(35, h ? 37 : 39, 2, 1, '#8A4B4A'); g.rect(37, h ? 35 : 39, 1, 2, '#8A4B4A'); if (!n) for (let j = 0; j < 6; j++) g.p(35 - (j > 3 ? j - 3 : 0), 38 + j, '#C4DDF7');
+    const t = vueEvent(14000); if (t < 1) { const x = Math.round(t * 114 - 14); vuePx(g, DAMEUSE, x, 41, { r: '#FF5F7F', c: '#BFF6FF', k: '#35206F', w: '#A98BD0', b: '#FFC46B', y: '#FFE27A' }); g.p(x + 1, 38, (f >> 1) % 2 ? '#FFC46B' : '#FF9A4C'); }
+    for (let k = 0; k < 18; k++) { const y = (f * (.25 + k % 3 * .1) + k * 7) % 48; g.p(Math.round((hash2(k, 17) % 96 + Math.sin(f * .05 + k) * 3 + 96) % 96), Math.round(y), n ? '#FFFFFF' : k % 2 ? '#FFFFFF' : '#C4DDF7'); }
+  } },
+  karts: { w: 96, h: 48, fill: true, draw(g, f, n) { // les karts tournent (tous en piste pendant le travail) ; feux d'artifice et confettis pendant les pauses ; un kart arc-en-ciel passe en trombe
+    const C = ['#FF4F6D', '#4FCBE8', '#FFC93C', '#B07AF0'], nb = studying() ? 4 : 2; for (let i = 0; i < 6; i++) if ((f + i * 5) % 12 < 6) g.rect(4 + i * 7, 12 + i % 3 * 4, 1, 2, '#FFFFFF');
+    if (onBreak()) for (let k = 0; k < 20; k++) g.p(hash2(k, 4) % 96, Math.round((f * .4 + k * 7) % 28), ['#FF4FD8', '#FFC46B', '#4FE3FF', '#4FCB7C'][k % 4]);
+    for (let k = 0; k < nb; k++) { const x = Math.round((f * (.9 + k % 3 * .22) + k * 37) % 124) - 16, y = [29, 36, 31, 37][k]; vuePx(g, KART, x, y - ((f + k >> 1) % 4 === 0 ? 1 : 0), { h: C[(k + 2) % 4], c: C[k], k: '#2D1A62', w: '#FFFFFF' }); for (let i = 1; i < 5; i++) if ((f + i) % 3) g.rect(x - i * 3, y + 7 - (i + f) % 2, 2, 1, n ? '#A98BD0' : '#FFFFFF'); if (n) g.halo(x + 14, y + 6, 4, 'rgba(255, 233, 168, .4)'); }
+    const t = vueEvent(5000); if (t < 1) { const x = Math.round(t * 150 - 20); ['#FF4F6D', '#FF9A4C', '#FFE27A', '#4FCB7C', '#4FCBE8', '#B07AF0'].forEach((c, i) => g.rect(Math.max(0, x - 40), 33 + i, Math.max(0, Math.min(x, x + 0) - Math.max(0, x - 40)), 1, c)); vuePx(g, KART, x, 32, { h: '#FFC46B', c: C[(f >> 1) % 4], k: '#2D1A62', w: '#FFFFFF' }); }
+  } },
+  minuscule: { w: 96, h: 48, fill: true, draw(g, f, n) { // des fourmis défilent (chargées pendant le travail) ; la coccinelle et l'escargot sortent pendant les pauses ; un papillon géant passe
+    for (const [x, y] of [[14, 24], [46, 16], [86, 20], [60, 30], [6, 12]]) { const d = Math.round(Math.sin(f * .05 + x) * .8); g.rect(x, y + d, 3, 3, n ? '#8FD0FF' : '#BFF6FF'); g.p(x, y + d, '#FFFFFF'); if ((f + x * 3) % 40 < 5) { g.p(x + 1, y - 1 + d, '#FFFFFF'); g.p(x - 1, y + 1 + d, '#FFFFFF'); } } // la rosée
+    const nb = studying() ? 5 : 2; for (let k = 0; k < nb; k++) { const x = Math.round((f * .3 + k * 22) % 118) - 12; vuePx(g, FOURMI, x, 42 - ((f + k * 2 >> 1) % 2), { k: n ? '#C98FE0' : '#4B1A4E', w: '#FFFFFF' }); if (studying()) { g.rect(x + 2, 38 - ((f + k * 2 >> 1) % 2), 5, 4, ['#FFE27A', '#FF6F8F', '#8FDF7F'][k % 3]); g.rect(x + 2, 38 - ((f + k * 2 >> 1) % 2), 5, 1, '#FFFFFF'); } }
+    vuePx(g, COCCINELLE, onBreak() ? 47 + Math.round(Math.sin(f * .05) * 8) : 66, onBreak() ? 36 : 24 + Math.round(Math.sin(f * .03) * 2), { r: '#FF4F6D', k: '#2D1A62' });
+    if (onBreak()) vuePx(g, ESCARGOT_VUE, 76 + Math.round(Math.sin(f * .02) * 5), 36, { o: '#A8329F', y: '#FF8FE6', t: '#FFD99A', k: '#2D1A62' });
+    if (n) for (let k = 0; k < 6; k++) { const x = Math.round(hash2(k, 31) % 88 + 4 + Math.sin(f * .04 + k) * 4), y = Math.round(10 + hash2(k, 7) % 22 + Math.cos(f * .05 + k) * 3); if ((f + k * 11) % 36 < 24) { g.p(x, y, '#FFE9A0'); g.halo(x, y, 4, 'rgba(255, 233, 160, .45)'); } }
+    const t = vueEvent(11000); if (t < 1) vuePx(g, PAPILLON_GEANT[(f >> 1) % 3 ? 'a' : 'b'], Math.round(t * 110 - 12), Math.round(10 + Math.sin(t * 16) * 6), { m: '#FF4FD8', c: '#4FE3FF', y: '#FFC46B', k: '#2D1A62' });
+  } },
+  aquaparc: { w: 96, h: 48, fill: true, draw(g, f, n) { // des baigneurs descendent les toboggans pendant le travail, flottent sur leur bouée pendant les pauses ; un grand seau se renverse
+    const P = [(q) => [46 * q + 16 * (1 - q), 6 + q * 27 + Math.sin(q * 9) * 3], (q) => [84 - q * 26 + Math.sin(q * 12) * 7, 5 + q * 28]], nb = studying() ? 4 : 1;
+    for (let k = 0; k < nb; k++) { const q = ((f * .012 + k * .27) % 1.25); if (q < 1) { const [x, y] = P[k % 2](q); g.rect(Math.round(x) - 1, Math.round(y) - 3, 3, 2, '#F7C4A0'); g.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 2, ['#4FE3FF', '#FF4FD8', '#FFFFFF', '#4FCB7C'][k]); } }
+    for (const x of [46, 57]) for (let i = 0; i < 5; i++) g.rect(x - 3 + (f * 2 + i * 3) % 8, 32 - (f + i) % 3, 1, 2, '#FFFFFF'); // les éclaboussures
+    for (let k = 0; k < 6; k++) g.rect((k * 17 + (f >> 2)) % 98, 37 + k * 7 % 10, 4, 1, n ? '#8FD0FF' : '#FFFFFF');
+    const fl = onBreak() ? [[8, 36, '#FF4F6D'], [32, 40, '#FFC46B'], [70, 38, '#B07AF0']] : [[14, 39, '#FF4F6D']]; fl.forEach(([x, y, b], k) => vuePx(g, NAGEUR_BOUEE, x + Math.round(Math.sin(f * .04 + k * 2) * 4), y + Math.round(Math.sin(f * .1 + k)), { h: ['#8A4B4A', '#FFC46B', '#35206F'][k], s: '#F7C4A0', k: '#2D1A62', b, w: '#FFFFFF' }));
+    const t = vueEvent(8000), p = t < 1 && t > .3 && t < .75; g.rect(31, 1, 1, 6, '#A8329F'); if (p) { g.rect(24, 5, 6, 7, '#FF4FD8'); g.rect(22, 5, 2, 7, '#8FF0FF'); for (let i = 0; i < 40; i++) g.rect(14 + hash2(i, 2) % 9, 9 + (hash2(i, 5) + f * 3) % 26, 1, 3, i % 3 ? '#8FF0FF' : '#FFFFFF'); g.rect(10, 33, 18, 2, '#FFFFFF'); } else { g.rect(27, 6, 9, 7, '#FF4FD8'); g.rect(27, 6, 2, 7, '#FF9CEB'); g.rect(26, 5, 11, 1, '#8FF0FF'); g.rect(27, 9, 9, 1, '#FFC46B'); }
+  } },
+  quaiMetro: { w: 96, h: 48, fill: true, draw(g, f, n) { // des voyageurs attendent et lisent (plus nombreux pendant le travail) ; un musicien joue pendant les pauses ; une rame arrive, ouvre ses portes et repart
+    const t = vueEvent(13000); if (t < 1) { // la rame : entrée, arrêt, départ
+      const e = t < .3 ? (1 - t / .3) ** 2 : t > .7 ? -(((t - .7) / .3) ** 2) : 0, x0 = Math.round(4 + e * 104); g.rect(x0, 13, 88, 26, '#FF4F9C'); g.rect(x0, 13, 88, 2, '#FFB3DC'); g.rect(x0, 31, 88, 2, '#FFFFFF'); g.rect(x0, 36, 88, 3, '#5B2E80');
+      for (let k = 0; k < 4; k++) { const a = x0 + 3 + k * 22, o = !e; g.rect(a, 18, 10, 9, n ? '#FFE9A8' : '#D9F7FF'); g.rect(a, 18, 10, 1, '#FFFFFF'); if (k % 2 === 0) { g.rect(a + 3, 21, 4, 3, '#F7C4A0'); g.rect(a + 3, 20, 4, 1, '#35206F'); g.rect(a + 2, 24, 6, 3, ['#4FCB7C', '#FFC93C'][k >> 1]); } g.rect(a + 12, 17, 8, 19, '#B8327F'); if (o) g.rect(a + 13, 18, 6, 18, n ? '#FFE9A8' : '#FFF7E0'); else { g.rect(a + 13, 19, 2, 8, '#D9F7FF'); g.rect(a + 17, 19, 2, 8, '#D9F7FF'); } } g.rect(x0 - 1, 33, 2, 2, '#FFE27A'); g.rect(x0 + 87, 33, 2, 2, '#FFE27A'); }
+    const nb = studying() ? 5 : 2; for (let k = 0; k < nb; k++) { const x = [12, 80, 30, 66, 21][k]; vuePx(g, VOYAGEUR, x, 38, { h: ['#8A4B4A', '#35206F', '#FFC46B', '#A8329F', '#5B2E96'][k], s: '#F7C4A0', c: ['#4FCBE8', '#FF8FE6', '#4FCB7C', '#FF9A4C', '#B07AF0'][k], p: '#4B2A7A', k: '#2D1A62' }); g.rect(x + 1, 41, 3, 2, (f + k * 9 >> 4) % 4 ? '#FFFFFF' : '#FFE9A8'); }
+    vuePx(g, CHAT_METRO, 45, onBreak() ? 41 : 24, { o: '#FF9A4C', k: '#2D1A62' }); if ((f >> 4) % 3 === 0) g.p(53, onBreak() ? 40 : 23, '#FF9A4C');
+    if (onBreak()) { vuePx(g, VOYAGEUR, 56, 38, { h: '#FF4FD8', s: '#F7C4A0', c: '#35206F', p: '#4F6FE0', k: '#2D1A62' }); g.rect(54, 42, 5, 3, '#E8943A'); g.rect(59, 41, 4, 1, '#8A5A4A'); g.p(55 + (f >> 1) % 3, 42, '#FFE9A8'); for (let i = 0; i < 3; i++) { const a = (f * .3 + i * 6) % 18; g.p(Math.round(60 + a * .6), Math.round(36 - a), ['#FF4FD8', '#4FE3FF', '#FFC46B'][i]); g.rect(Math.round(61 + a * .6), Math.round(33 - a), 1, 3, ['#FF4FD8', '#4FE3FF', '#FFC46B'][i]); } }
+  } },
+  chateauSable: { w: 96, h: 48, fill: true, draw(g, f, n) { // les drapeaux flottent ; des crabes bâtisseurs portent du sable pendant le travail et dansent pendant les pauses ; une mouette passe avec une bannière
+    for (const [x, y, c] of [[46, 0, '#FF4FD8'], [28, 11, '#4FCBE8'], [64, 11, '#4FCB7C'], [18, 20, '#FFC93C'], [75, 20, '#B07AF0']]) { g.rect(x, y, 1, y ? 6 : 4, '#8A5A6E'); for (let i = 0; i < 5; i++) { const v = Math.round(Math.sin(f * .25 + i * .9 + x) * .6); g.rect(x + 1 + i, y + v + (i >> 2), 1, 3 - (i >> 1), c); } }
+    for (let k = 0; k < 6; k++) g.rect(Math.round((k * 17 + f * .15) % 100) - 4, 24 + k * 5 % 7, 4, 1, n ? '#8FD0FF' : '#FFFFFF');
+    const w = studying(), d = onBreak(); for (let k = 0; k < (w || d ? 3 : 1); k++) { const x = w ? Math.round((f * .25 + k * 36) % 106) - 9 : [16, 42, 68][k] + (d ? Math.round(Math.sin(f * .15 + k) * 3) : 0), y = 41 - (d ? Math.abs(Math.round(Math.sin(f * .25 + k) * 2)) : 0); vuePx(g, CRABE_SABLE[(f + k >> 2) % 2 ? 'a' : 'b'], x, y, { r: n ? '#FF5F8F' : '#FF5F5F', w: '#FFFFFF' }); if (w) { g.rect(x + 3, y - 2, 3, 2, '#F5D08F'); g.p(x + 4, y - 3, '#FFF0C9'); } }
+    if (d) for (let k = 0; k < 3; k++) { const a = (f * .25 + k * 7) % 20; g.rect(Math.round(24 + k * 24 + Math.sin(a) * 2), Math.round(38 - a), 2, 2, ['#FF8FE6', '#FFE27A', '#8FF0FF'][k]); }
+    const t = vueEvent(11000); if (t < 1) { const x = Math.round(t * 140 - 32), y = Math.round(6 + Math.sin(t * 12) * 2), b = (f >> 1) % 2; g.rect(x + 24, y + 1, 5, 2, '#FFFFFF'); g.rect(x + 29, y + 1, 1, 1, '#FF9A4C'); g.rect(x + 25, y - (b ? 2 : -3), 2, 3, n ? '#D9BDEE' : '#8E97C9'); for (let i = 0; i < 20; i++) { const v = Math.round(Math.sin(f * .3 + i * .5)); g.rect(x + i, y + v, 1, 5, ['#FF4F6D', '#FFC93C', '#4FCB7C', '#4FCBE8', '#B07AF0'][i >> 2]); } g.rect(x + 20, y + 2, 4, 1, '#FFFFFF'); }
+  } },
+  rafting: { w: 96, h: 48, fill: true, draw(g, f, n) { // les radeaux filent (plus vite et plus nombreux pendant le travail) ; un ours pêche pendant les pauses ; un saumon géant saute
+    for (let k = 0; k < 12; k++) { const x = (f * 1.1 + k * 17) % 100 - 3, y = 32 + k * 5 % 15; g.rect(Math.round(x), y, 3, 1, '#FFFFFF'); }
+    for (const [x, y] of [[18, 39], [55, 44], [80, 36]]) { g.rect(x, y - 1, 5, 3, n ? '#7A5FB0' : '#A99AC0'); g.rect(x + 1, y - 2, 3, 1, n ? '#A98BD0' : '#D9D3EA'); g.rect(x - 2 + (f & 1), y + 1, 2, 1, '#FFFFFF'); g.rect(x + 5, y + (f & 1), 2, 1, '#FFFFFF'); }
+    const w = studying(), nb = w ? 3 : 1; for (let k = 0; k < nb; k++) { const t = (f * (w ? .8 : .4) + k * 42) % 126, x = Math.round(t - 15), y = Math.round(31 + k % 2 * 6 + Math.sin(t * .2) * 2); vuePx(g, RADEAU, x, y, { h: ['#FFC46B', '#FF4FD8', '#4FE3FF'][k], g: ['#4FE3FF', '#4FCB7C', '#FFC46B'][k], s: '#F7C4A0', c: '#FF7F3F', v: '#FF4FD8', y: ['#FFD04F', '#FF6F8F', '#6FD98A'][k], o: ['#D9883A', '#B8325F', '#2F9F6A'][k] }); const r = (f >> 2) % 2; g.rect(x + 5, y + 2, 1, 4 + r, '#8A5A4A'); g.rect(x + 13, y + 2, 1, 5 - r, '#8A5A4A'); g.rect(x - 2, y + 5, 2, 1, '#FFFFFF'); }
+    if (onBreak()) { vuePx(g, OURS_PECHE, 72, 23, { b: n ? '#B5708A' : '#A8603F', w: '#FFE3C9', k: '#2D1A62' }); const a = Math.sin(f * .15); g.rect(70, 30 + Math.round(a), 2, 2, n ? '#B5708A' : '#A8603F'); vuePx(g, SAUMON, 61, 29 + Math.round(a), { p: '#FF8F8F', w: '#FFE3E3', k: '#2D1A62' }); }
+    const t = vueEvent(5000); if (t < 1) { const x = Math.round(20 + t * 46), y = Math.round(36 - Math.sin(t * Math.PI) * 26); for (let j = 0; j < 8; j++) for (let i = 0; i < 18; i++) { const c = SAUMON[j >> 1][i >> 1]; if (c !== '.') g.p(x + i, y + j, { p: '#FF6F8F', w: '#FFD9E3', k: '#2D1A62' }[c]); } for (let i = 0; i < 8; i++) g.p(x - 2 + hash2(i, f >> 1) % 20, y + 8 + hash2(f >> 1, i) % 6, '#FFFFFF'); }
+  } },
+  festival: { w: 96, h: 48, fill: true, draw(g, f, n) { // le groupe joue et les projecteurs balaient ; des bras se lèvent pendant les pauses ; un feu d'artifice éclate
+    const w = studying(), d = onBreak(); [30, 42, 54, 66].forEach((x, k) => { const a = Math.sin(f * .06 + k) * .5, c = ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FCB7C'][k]; for (let i = 0; i < 19; i += 1) { const X = Math.round(x + a * i); if (X > 27 && X < 69 && (X + i) % 2 === 0) { g.p(X, 10 + i, c); if (i > 7) g.p(X + 2, 10 + i, c); } } g.rect(x - 1, 9, 3, 2, '#FFFFFF'); });
+    const s = (f >> (w ? 3 : 2)) % 2 ? 'a' : 'b'; vuePx(g, GUITARISTE[s], 35, 24, { h: '#FF4FD8', s: '#F7C4A0', c: '#4FE3FF', a: '#FFC46B', n: '#8A5A4A', p: '#2D1A62' }); vuePx(g, GUITARISTE[s === 'a' ? 'b' : 'a'], 55, 24, { h: '#FFC46B', s: '#F7C4A0', c: '#FF6F8F', a: '#4FCB7C', n: '#8A5A4A', p: '#2D1A62' });
+    g.rect(47, 22, 3, 2, '#5B2E96'); g.rect(47, 24, 3, 2, '#F7C4A0'); g.rect(43, 26, 5, 3, '#FF4FD8'); g.rect(49, 26, 5, 3, '#FF4FD8'); g.rect(46, 26, 5, 4, '#FFFFFF'); g.rect(42 + (f >> 1) % 2, 24, 4, 1, '#FFC46B'); g.rect(51 - (f >> 1) % 2, 24, 4, 1, '#FFC46B'); // la batterie
+    for (let k = 0; k < (d ? 16 : 5); k++) { const x = 2 + (hash2(k, 9) % 23) * 4, h = Math.round(Math.sin(f * .3 + k) * 1.5), y = 32 + k % 3 * 5; g.rect(x, y - 3 + h, 1, 3, n ? '#B98FA0' : '#F7C4A0'); if (d) g.p(x, y - 4 + h, ['#FF4FD8', '#4FE3FF', '#FFE27A'][k % 3]); }
+    for (let i = 0; i < 3; i++) { const a = (f * .25 + i * 7) % 20; g.p(Math.round(24 - a * .6), Math.round(16 - a * .6), ['#FF4FD8', '#4FE3FF', '#FFC46B'][i]); g.rect(Math.round(25 - a * .6), Math.round(13 - a * .6), 1, 3, ['#FF4FD8', '#4FE3FF', '#FFC46B'][i]); }
+    const t = vueEvent(9000); if (t < 1) [[14, 8, 0], [82, 7, .25], [30, 4, .45], [68, 4, .6]].forEach(([cx, cy, o], k) => { const q = (t - o) / .38; if (q < 0 || q > 1) return; const r = 2 + q * 11; for (let i = 0; i < 14; i++) { const A = i / 14 * Math.PI * 2; for (const v of [1, .7]) if (q < .7 || (i + f) % 2) g.p(Math.round(cx + Math.cos(A) * r * v), Math.round(cy + Math.sin(A) * r * v + q * 3), ['#FF4FD8', '#FFC46B', '#4FE3FF', '#4FCB7C'][(k + (v < 1 ? 1 : 0)) % 4]); } });
+  } },
+  bouleNeige: { w: 96, h: 48, fill: true, draw(g, f, n) { // la neige tombe dans la boule ; un chat sort du cadeau pendant les pauses ; la boule est secouée et tout tourbillonne
+    const t = vueEvent(7000), ev = t < 1, w = studying();
+    for (let k = 0; k < 14; k++) { const x = 3 + k * 7, y = Math.round(4.6 + 3 * Math.abs(Math.sin(x * .13))), on = ((f >> 3) + k) % 3; g.rect(x, y, 2, 2, on ? ['#FF4FD8', '#FFC46B', '#4FE3FF', '#6FD98A'][k % 4] : n ? '#4B3F86' : '#D9BDEE'); }
+    for (let k = 0; k < (ev ? 70 : 16); k++) { let x, y; if (ev) { const A = k * 2.4 + t * (10 + k % 5 * 3), r = 2 + (k * 37 % 140) / 10; x = Math.round(33 + Math.cos(A) * r); y = Math.round(20 + Math.sin(A) * r * (1 - t * .3) + t * 3); } else { y = 5 + (k * 11 + f * (.12 + k % 3 * .05)) % 24; x = Math.round(20 + (k * 17) % 27 + Math.sin(f * .05 + k)); y = Math.round(y); } if (Math.hypot(x + .5 - 33, y + .5 - 20.5) < 16) g.p(x, y, ev && k % 6 === 0 ? '#FFD04F' : '#FFFFFF'); }
+    if (ev) for (let k = 0; k < 6; k++) { const s = (f >> 1) % 2; g.rect(k < 3 ? 11 - s * 2 : 53 + s * 2, 12 + k % 3 * 7, 2, 1, n ? '#8FF0FF' : '#8F6FE0'); }
+    g.rect(81, 24, 1, 2, '#4B2A5E'); const b = (f >> 2) % 3; g.rect(80, 21, 3, 3, '#FFA347'); g.rect(81, 20 - (b === 1), 1, 2 + (b === 1), '#FFD04F'); g.rect(81, 22, 1, 2, '#FFF7C4');
+    for (let k = 0; k < 3; k++) { const y = 24 - (f * .12 + k * 4) % 12; g.rect(Math.round(69 + k + Math.sin(y * .6 + k) * 1.4), Math.round(y), 1, 2, n ? '#A98BD0' : '#D9CFEA'); }
+    if (onBreak()) { vuePx(g, CHAT_BOULE, 2, 33, { b: n ? '#8E7FD0' : '#A99AC9', k: '#2D1A62', p: '#FF8FC4', w: '#FFFFFF' }); if ((f >> 5) % 4 === 0) g.rect(5, 35, 3, 1, n ? '#8E7FD0' : '#A99AC9'); } else vuePx(g, CADEAU_BOULE, 3, 34, { r: '#FFD04F', c: '#4FCB9A', d: '#2F9F7A' });
+    if (w) { const p = (f * .25) % 30, x = Math.round(p < 15 ? 22 + p * 1.5 : 67 - p * 1.5); g.rect(x, 28, 2, 1, '#FF4FD8'); g.rect(x, 29, 2, 1, '#F7C4A0'); g.rect(x, 30, 2, 2, '#4F6FE0'); } // une patineuse
+  } },
+  tapisSushi: { w: 96, h: 48, fill: true, draw(g, f, n) { // le tapis tourne (plus vite pendant le travail) ; des chats s'attablent pendant les pauses ; un bateau de sushis passe
+    const w = studying(), c = (f >> 2) % 2; vuePx(g, CHEF_SUSHI, 32, 16, { w: '#FFFFFF', r: '#FF4F6D', h: '#4B2A5E', s: '#F7C4A0', k: '#2D1A62', m: '#C9406F', b: '#5B8FE0' }); g.rect(42, 23 + (w ? c * 2 : 1), 2, 4, '#D9E6F5'); g.rect(42, 21 + (w ? c * 2 : 1), 2, 2, '#8A4B4A');
+    const t = vueEvent(9000), P = { o: '#FF8F5F', L: '#FFD0B0', w: '#FFFFFF', k: '#2D3F4F', g: '#6FD98A', y: '#FFD04F', p: '#FF7FA8' }, bx = Math.round(-22 + t * 122);
+    for (let k = 0; k < 7; k++) { const x = Math.round((f * (w ? .45 : .2) + k * 16) % 112 - 12); if (t < 1 && x > bx - 9 && x < bx + 20) continue; vuePx(g, SUSHIS[k % 4], x, 31, P); g.rect(x - 1, 34, 10, 1, ['#FF6FB5', '#4FCBE8', '#FFD04F', '#B07AF0', '#6FD98A'][k % 5]); g.rect(x + 1, 35, 6, 1, n ? '#A99AD6' : '#E3DAF5'); }
+    if (t < 1) vuePx(g, NAVIRE_SUSHI, bx, 26 + (Math.sin(f * .3) > 0 ? 0 : 1), { b: '#A8603F', l: '#E0A06B', r: '#FF4F8F', w: '#FFFFFF', o: '#FF8F5F', k: '#2D3F4F' });
+    for (const x of [3, 90]) { g.rect(x, 12, 4, 6, '#FF5F6F'); g.rect(x, 11, 4, 1, '#4B2A5E'); g.rect(x, 18, 4, 1, '#4B2A5E'); g.rect(x + 1, 13, 2, 4, n ? '#FFE9A8' : '#FF9F8F'); if (n) g.halo?.(x + 2, 15, 6, 'rgba(255, 143, 111, .5)'); }
+    if (onBreak()) [[10, '#FFB56B', '#D9803F'], [38, '#8E7FC0', '#5B4F8E'], [68, '#FFF3E0', '#E8C9A0']].forEach(([x, b, d], k) => { const h = Math.sin(f * .12 + k * 2) > .4 ? 1 : 0; vuePx(g, CHAT_GOURMAND, x, 39 + h, { b, d }); });
+    else for (const x of [14, 44, 72]) { g.rect(x, 40, 5, 4, '#6FBF9A'); g.rect(x, 40, 5, 1, '#C4F5B5'); if ((f >> 4) % 2) g.p(x + 2, 38, '#FFFFFF'); else g.p(x + 3, 37, '#FFFFFF'); } // les tasses de thé vert
+  } },
+  soucoupe: { w: 96, h: 48, fill: true, draw(g, f, n) { // la soucoupe patrouille pendant le travail et se pose pendant les pauses ; une vache fait un petit tour dans le rayon
+    const w = studying(), b = onBreak(), t = vueEvent(9000), ev = t < 1, V = { w: '#FFFFFF', k: '#4B2A7A', p: '#FF9CC4' };
+    const x = ev ? 26 : b ? 5 : Math.round(26 + Math.sin(f * (w ? .035 : .015)) * 24), y = ev ? 4 : b ? 24 : Math.round(6 + Math.sin(f * .08) * 1.6);
+    vuePx(g, VACHE_PRE, 60, 35, V); vuePx(g, VACHE_PRE, 80, 39, V); if ((f >> 4) % 3 === 0) g.rect(70, 41, 2, 1, n ? '#3FA88A' : '#C4F0A6');
+    if (ev) { const h = Math.sin(t * Math.PI), k = Math.min(1, h * 1.6); for (let j = 13; j < 44; j++) { const l = 3 + (j - 13) * .3; for (let i = Math.round(37 - l); i < 37 + l; i++) if ((i + j + (f >> 1)) % 2 === 0) g.p(i, j, j % 6 === (f >> 1) % 6 ? '#FFFFFF' : '#FFF0A0'); } vuePx(g, VACHE_PRE, 31 + Math.round(Math.sin(f * .3) * k * 2), Math.round(37 - k * 22), V); } else vuePx(g, VACHE_PRE, 38, 37, V);
+    const L = ['#FF4FD8', '#FFD04F', '#4FE3FF']; vuePx(g, SOUCOUPE, x, y, { c: n ? '#8FF0FF' : '#A6E9FF', w: '#FFFFFF', g: b && !ev ? (n ? '#8FF0FF' : '#A6E9FF') : n ? '#C9A6FF' : '#A06FE8', k: b && !ev ? (n ? '#8FF0FF' : '#A6E9FF') : '#2D1A62', m: n ? '#C9BDEB' : '#D9D3EA', d: n ? '#7A6FC9' : '#9C8FD0', y: L[(f >> 2) % 3] });
+    if (b && !ev) { g.rect(x + 4, y + 9, 1, 3, '#8E7FD0'); g.rect(x + 17, y + 9, 1, 3, '#8E7FD0'); const s = (f * .06) % 2, q = s < 1 ? s : 2 - s; [[27, 33], [53, 33]].forEach(([X, Y], k) => vuePx(g, EXTRATERRESTRE, X, Y + ((f >> 3) + k) % 2, { g: n ? '#C9A6FF' : '#A06FE8', k: n ? '#2D1A62' : '#FFFFFF', v: ['#FF4FD8', '#FFD04F'][k] })); g.rect(Math.round(34 + q * 17), Math.round(36 - Math.sin(q * Math.PI) * 9), 2, 2, '#FFD04F'); } // deux extraterrestres jouent au ballon
+  } },
+  echiquier: { w: 96, h: 48, fill: true, draw(g, f, n) { // les pièces sautent une par une pendant le travail et dansent toutes pendant les pauses ; la dame traverse le plateau
+    const w = studying(), b = onBreak(), t = vueEvent(8000), W = { w: '#FFFFFF', d: '#C9BDEB', k: '#2D1A62', y: '#FFD04F' }, B = { w: n ? '#A85FE0' : '#8F4FD0', d: n ? '#6B2F9F' : '#5B2E96', k: '#FFFFFF', y: '#FF8FE6' };
+    const J = [['t', 3, 27, 0], ['c', 15, 28, 0], ['r', 27, 25, 0], ['r', 60, 25, 1], ['c', 73, 28, 1], ['t', 84, 27, 1], ['p', 8, 37, 0], ['p', 22, 39, 0], ['p', 67, 39, 1], ['p', 81, 37, 1]], qui = Math.floor(f / 26) % J.length, s = (f % 26) / 26;
+    J.forEach(([p, x, y, k], i) => { const h = b ? Math.round(Math.abs(Math.sin(f * .14 + i * .9)) * 3) : w && i === qui ? Math.round(Math.sin(Math.min(1, s * 1.6) * Math.PI) * 5) : 0; if (h > 1) g.rect(x + 1, y + PIECES_ECHECS[p].length - 1, PIECES_ECHECS[p][0].length - 2, 1, n ? '#35206F' : '#8F6FC9'); vuePx(g, PIECES_ECHECS[p], x + (b && (f >> 3) % 2 ? i % 2 : 0), y - h, k ? B : W); });
+    const ev = t < 1, m = ev ? Math.min(1, t * 1.5) : 0, q = Math.sin(m * Math.PI); vuePx(g, PIECES_ECHECS.d, Math.round(38 + q * 14), Math.round(34 - Math.abs(Math.sin(m * Math.PI * 4)) * 6), W);
+    if (ev) for (let k = 0; k < 26; k++) { const y = Math.round(-4 + t * 66 - k * 37 % 40 * .5); if (y > 0 && y < 47) g.rect((k * 23 + (f >> 2) % 2) % 96, y, 1 + k % 2, 1, ['#FF4FD8', '#FFD04F', '#4FCBF0', '#6FD98A'][k % 4]); }
+  } },
+  laverie: { w: 96, h: 48, fill: true, draw(g, f, n) { // les tambours tournent (plus vite pendant le travail) ; le chat attend sur une machine pendant les pauses ; le linge s'envole
+    const w = studying(), C = ['#FF6FA8', '#FFD04F', '#7FD98A', '#FFFFFF', '#8F6FE0', '#FF934F'], t = vueEvent(8000), ev = t < 1;
+    for (let k = 0; k < 4; k++) { const cx = 12.5 + k * 23, a = f * (w ? .22 : .07) * (k % 2 ? -1 : 1) + k; if (!(ev && k === 1)) for (let i = 0; i < 5; i++) { const A = a + i * 1.26, r = 3.4, x = Math.round(cx + Math.cos(A) * r - 1), y = Math.round(31.5 + Math.sin(A) * r - 1); g.rect(x, y, 3, 2, C[(i + k) % 6]); g.p(x + 1, y + 2, C[(i + k) % 6]); } g.rect(Math.round(cx) - 4, 27, 2, 1, '#FFFFFF'); g.p(Math.round(cx) - 5, 28, '#FFFFFF'); g.rect(Math.round(cx) + 6, 19, 2, 1, (f >> 3) % 4 === k ? '#7FFF9A' : '#FF4F8F'); }
+    for (let k = 0; k < 7; k++) { const q = (f * .16 + k * 9) % 40, x = Math.round(8 + k * 13 + Math.sin(q * .3 + k) * 2), y = Math.round(38 - q); if (y > 2) { g.rect(x, y, 2, 2, n ? '#8FF0FF' : '#FFFFFF'); g.p(x + 1, y + 1, '#B5E3FF'); } }
+    if (onBreak()) { vuePx(g, CHAT_BOULE, 76, 8, { b: '#FFB56B', k: '#2D1A62', p: '#FF8FC4', w: '#FFFFFF' }); if ((f >> 4) % 3) vuePx(g, LINGE[1], 14, 43 - ((f >> 3) % 2) * 2, { c: '#8F6FE0', w: '#FFD04F' }); } // une chaussette en liberté
+    if (ev) for (let k = 0; k < 6; k++) { const q = t * 1.6 - k * .11; if (q < 0 || q > 1) continue; const x = Math.round(32 + q * (k % 2 ? 58 : -40) + Math.sin(q * 9 + k) * 3), y = Math.round(28 - Math.sin(q * Math.PI * .8) * 25 + k % 3 * 3); vuePx(g, LINGE[k % 3], x, y, { c: C[(k * 2 + 1) % 6 === 3 ? 0 : (k * 2 + 1) % 6], w: '#FFFFFF' }); }
+  } },
+  musee: { w: 96, h: 48, fill: true, draw(g, f, n) { // les visiteurs circulent pendant le travail ; le portrait fait des clins d'œil pendant les pauses ; le squelette descend de son socle
+    const w = studying(), b = onBreak(), t = vueEvent(9000), ev = t < 1, cl = b && (f >> 3) % 5 === 0, K = '#2D1A62';
+    g.rect(10, 14, 2, cl ? 1 : 2, K); g.rect(14, 14, 2, 2, K); g.rect(12, 17, 2, 1, '#FF8FC4'); if (b && (f >> 5) % 2) g.rect(12, 18, 2, 2, '#FF4F8F'); // le portrait
+    for (const [x, y] of [[31, 13], [36, 16], [40, 17]]) if (((f >> 3) + x) % 4) g.rect(x, y, 1, 1, '#FFFFFF');
+    const h = ev ? Math.sin(t * Math.PI) : 0, m = ev ? Math.round(h * 40) : 0, saut = ev ? Math.round(Math.abs(Math.sin(t * 34)) * 2) : b ? (f >> 4) % 2 : 0; vuePx(g, SQUELETTE, 64 - m, 19 + (h > .15 ? 5 : 0) - saut, { o: n ? '#F1E6FF' : '#B08F78', w: ev ? '#FF4FD8' : K }); 
+    for (let k = 0; k < 4; k++) { const v = (f * (w ? .22 : .06) + k * 31) % 124 - 10, x = Math.round(k % 2 ? v : 86 - v), y = 36 + k % 2 * 2, p = (f >> 3) % 2; if (ev && h > .15 && Math.abs(x - 76 + m) < 14) continue; g.rect(x, y, 3, 1, ['#8A4B4A', '#FFC46B', '#4B2A5E', '#C9406F'][k]); g.rect(x, y + 1, 3, 2, '#F7C4A0'); g.rect(x - 1, y + 3, 5, 4, ['#4FCBF0', '#FF6FA8', '#7FD98A', '#FFD04F'][k]); g.rect(x + p, y + 7, 1, 2, K); g.rect(x + 2 - p, y + 7, 1, 2, K); }
+  } },
+  feuArtifice: { w: 96, h: 48, fill: true, draw(g, f, n) { // un bateau passe pendant le travail, des petites fusées pendant les pauses ; le grand bouquet
+    const C = ['#FF4FD8', '#FFD04F', '#4FE3FF', '#7FE08A', '#FF934F'], T = n ? C : ['#E0309F', '#FFFFFF', '#5B3FD9', '#FFF0A0', '#FF5F5F'];
+    const a = f * .02; g.p(28, 15, '#2D1A62'); for (let i = 1; i < 3; i++) g.p(Math.round(27.5 + Math.sin(a) * i), Math.round(14.5 - Math.cos(a) * i), '#2D1A62'); g.p(Math.round(27.5 + Math.sin(a / 12) * 1.6), Math.round(14.5 - Math.cos(a / 12) * 1.6), '#FF4F8F');
+    const gerbe = (cx, cy, q, R, c) => { if (q < 0 || q > 1) return; if (q < .25) { const y = Math.round(36 - (36 - cy) * q * 4); g.rect(cx, y, 1, 3, '#FFF0B8'); return; } const p = (q - .25) / .75, r = R * (1 - (1 - p) ** 2), N = 16; for (let i = 0; i < N; i++) { const A = i / N * Math.PI * 2; for (const [v, d] of [[1, 0], [.72, 1], [.42, 2]]) if (p < .65 || (i + d + (f >> 1)) % 3 === 0) { const y = Math.round(cy + Math.sin(A) * r * v + p * p * 5); if (y < 36) g.p(Math.round(cx + Math.cos(A) * r * v), y, d === 1 ? '#FFFFFF' : T[(c + d) % 5]); if (y > 20 && y < 34 && d === 0) g.p(Math.round(cx + Math.cos(A) * r), 74 - y, T[c]); } } };
+    if (studying()) { const x = Math.round((f * .25) % 120 - 18); g.rect(x, 41, 14, 3, '#FFFFFF'); g.rect(x + 1, 44, 12, 1, '#C9406F'); g.rect(x + 3, 39, 8, 2, n ? '#FFC46B' : '#8F6FE0'); g.rect(x + 9, 37, 2, 2, '#FF4F8F'); g.rect(x - 3, 44, 3, 1, '#FFFFFF'); }
+    if (onBreak()) for (let k = 0; k < 2; k++) { const v = f / 46 + k * .5, i = Math.floor(v); gerbe([14, 78, 48, 62, 40][(i * 2 + k) % 5], 8 + (i * 3 + k * 4) % 7, v - i, 8, (i + k) % 5); }
+    const t = vueEvent(9000); if (t < 1) [[14, 9, 0], [80, 8, .12], [52, 7, .24], [36, 12, .36], [66, 11, .44], [12, 7, .54], [48, 9, .6], [84, 10, .64]].forEach(([x, y, o], k) => gerbe(x, y, (t - o) / .36, 13, k % 5));
+  } },
+  bowling: { w: 96, h: 48, fill: true, draw(g, f, n) { // les boules roulent (plus vite pendant le travail) ; les quilles dansent pendant les pauses ; un strike géant
+    const w = studying(), b = onBreak(), t = vueEvent(6000), ev = t < 1, P = { w: '#FFFFFF', r: '#FF4F6F', k: b ? '#2D1A62' : '#FFFFFF' };
+    [26, 47.5, 69].forEach((cx, k) => { const c = ev && k === 1 ? 60 + t * 60 : b ? 90 : (f * (w ? 1 : .4) + k * 40) % 120, tombe = c >= 56 && c < 84, bas = c >= 84 && c < 92 ? Math.round((92 - c) * .8) : 0;
+      for (let i = 0; i < 3; i++) { const X = Math.round(cx - 8 + i * 6), h = b ? Math.round(Math.abs(Math.sin(f * .16 + i + k)) * 2) : 0; if (!tombe) vuePx(g, QUILLE, X, 14 - h - bas, P); else if (c < 74) { const q = (c - 56) / 18, x = Math.round(X + (i - 1) * q * (ev && k === 1 ? 26 : 5)), y = Math.round(14 - Math.sin(q * Math.PI) * (ev && k === 1 ? 10 : 3) + q * (ev && k === 1 ? 14 : 3)); g.rect(x, y, 5, 2, '#FFFFFF'); g.rect(x + 1, y, 1, 2, '#FF4F6F'); } }
+      if (c < 56) { const q = c / 56, y = 45 - q * 24, s = .5 + (y - 20) / 56, x = 48 + (k - 1) * 43 * s, r = 5.4 * s, C = [['#FF4FD8', '#A82F9A'], ['#4FCBF0', '#2D7FB5'], ['#7FD98A', '#2F9A62']][k]; for (let j = -5; j < 6; j++) for (let i = -5; i < 6; i++) if (Math.hypot(i, j) < r) g.p(Math.round(x + i), Math.round(y + j), i + j < -r * .7 ? '#FFFFFF' : i + j > r * .6 ? C[1] : C[0]); const A = f * .5; g.p(Math.round(x + Math.cos(A)), Math.round(y + Math.sin(A) * 1.6), '#2D1A62'); } });
+    for (let x = 2; x < 96; x += 6) if (((x / 6 | 0) + (f >> 3)) % 3 === 0) { g.rect(x, 0, 2, 1, '#FFFFFF'); g.rect(x, 10, 2, 1, '#FFFFFF'); }
+    if (ev) for (let k = 0; k < 22; k++) { const A = k * 2.4, r = t * (18 + k % 5 * 7), x = Math.round(48 + Math.cos(A) * r * 1.5), y = Math.round(20 + Math.sin(A) * r + t * t * 8); if (y < 47) g.rect(x, y, 2, 2, ['#FFD04F', '#FF4FD8', '#4FE3FF', '#7FE08A'][k % 4]); }
+  } },
+  pizzeria: { w: 96, h: 48, fill: true, draw(g, f, n) { // le pizzaïolo lance la pâte (plus vite pendant le travail) ; un chat goûte pendant les pauses ; une pizza géante jaillit du four
+    const w = studying(), b = onBreak(), t = vueEvent(8000), pizza = (cx, cy, r, ro) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d > r) continue; const A = Math.atan2(j, i) + ro, m = Math.round(A / 1.05), p = Math.hypot(d * Math.cos(A - m * 1.05) - r * .55, d * Math.sin(A - m * 1.05)); g.p(Math.round(cx + i), Math.round(cy + j), d > r - 1.2 ? '#D98A4F' : p < r * .2 + .4 ? '#E8405F' : (i * 3 + j * 5 + 90) % 13 === 0 ? '#4FB56B' : '#FFD98A'); } };
+    for (let i = 0; i < 7; i++) { const h = 3 + Math.round(Math.abs(Math.sin(f * .25 + i * 1.7)) * 3), x = 14 + i * 1.6; g.rect(Math.round(x), 32 - h, 2, h, '#FF7F3F'); g.rect(Math.round(x), 33 - Math.ceil(h / 2), 1, Math.ceil(h / 2) - 1, '#FFD04F'); }
+    const p = (f * (w ? .055 : .025)) % 1, hy = Math.sin(p * Math.PI), L = Math.round(4 + hy * 4), bras = hy < .5 ? 2 : 0;
+    vuePx(g, CHEF_SUSHI, 42, 25, { w: '#FFFFFF', r: '#5FB56B', h: '#4B2A5E', s: '#F7C4A0', k: '#2D1A62', m: '#C9406F', b: '#FF5F6F' }); g.rect(40, 26 + bras, 2, 7, '#FFFFFF'); g.rect(54, 26 + bras, 2, 7, '#FFFFFF'); g.rect(40, 24 + bras, 2, 2, '#F7C4A0'); g.rect(54, 24 + bras, 2, 2, '#F7C4A0');
+    const y = Math.round(23 - hy * 16), ep = (f >> 2) % 2; g.rect(48 - L, y, L * 2, 2 + ep, '#FFF0CF'); g.rect(49 - L, y + 2 + ep, L * 2 - 2, 1, '#E8C48F'); // la pâte
+    pizza(72, 35, 3, 0); g.rect(68, 36, 9, 2, '#FFFFFF');
+    if (b) { vuePx(g, CHAT_BOULE, 80, 28, { b: '#FFB56B', k: '#2D1A62', p: '#FF8FC4', w: '#FFFFFF' }); if ((f >> 3) % 2) g.rect(80, 33, 3, 2, '#FFD98A'); }
+    if (t < 1) { const x = 19 + t * 92, yy = 28 - Math.sin(Math.min(1, t * 1.15) * Math.PI) * 17 + t * 8; pizza(Math.round(x), Math.round(yy), Math.round(3 + Math.min(1, t * 4) * 6), f * .15); for (let k = 0; k < 6; k++) g.p(Math.round(x - 8 - k * 3), Math.round(yy + Math.sin(k + f * .4) * 5), ['#FFD04F', '#FF7F3F'][k % 2]); }
+  } },
+  carnaval: { w: 96, h: 48, fill: true, draw(g, f, n) { // les chars défilent ; danseurs et confettis pendant les pauses ; un chat-ballon géant survole la rue
+    const w = studying(), b = onBreak(), t = vueEvent(9000), C = ['#FF4FD8', '#FFD04F', '#4FCBF0', '#7FD98A', '#FF7F5F'];
+    for (let x = 0; x < 96; x += 5) { const y = Math.round(7 + 5 * Math.sin((x % 48) / 48 * Math.PI)), v = (f >> 3) % 2 && x % 2; g.rect(x, y, 5, 1, n ? '#C9BDEB' : '#8F6FC9'); g.rect(x + 1, y + 1, 3, 2, C[(x / 5) % 5]); g.rect(x + 2 - (v ? 1 : 0), y + 3, 1, 1, C[(x / 5) % 5]); }
+    for (let k = 0; k < 3; k++) { const x = Math.round((f * (w ? .3 : .12) + k * 46) % 138 - 30), c = [['#FF6FB5', '#C93F85'], ['#5BB8F0', '#2F7FC0'], ['#A97FF0', '#7048C0']][k], h = (f >> 3) % 2;
+      if (k === 1) vuePx(g, COURONNE_CHAR, x + 5, 27 - h, { y: '#FFD04F', o: '#E09A2F', p: '#FF4FD8', c: '#4FE3FF' }); else vuePx(g, CANARD_CHAR, x + 5, 24 - h, { y: k ? '#8FE0C4' : '#FFD04F', o: k ? '#FFD04F' : '#FF7F3F', k: '#2D1A62', w: '#FFFFFF' });
+      g.rect(x, 34, 25, 6, c[0]); g.rect(x, 40, 25, 1, c[1]); for (let i = 0; i < 5; i++) { g.rect(x + i * 5, 34, 3, 2, '#FFFFFF'); g.rect(x + 1 + i * 5, 37, 2, 2, ((f >> 2) + i) % 2 ? '#FFF0B8' : c[1]); } for (const q of [4, 17]) { g.rect(x + q, 40, 4, 4, '#2D1A62'); g.rect(x + q + 1, 41, 2, 2, '#FFD04F'); } }
+    for (let k = 0; k < 8; k++) { const x = 3 + k * 12, h = b ? Math.round(Math.abs(Math.sin(f * .2 + k)) * 3) : 0; g.rect(x + 1, 43 - h, 3, 2, ['#8A4B4A', '#FFC46B', '#4B2A5E'][k % 3]); g.rect(x + 1, 45 - h, 3, 1, '#F7C4A0'); g.rect(x, 46 - h, 5, 2 + h, C[k % 5]); if (b) { g.rect(x - 1, 43 - h, 1, 3, '#F7C4A0'); g.rect(x + 5, 43 - h, 1, 3, '#F7C4A0'); } }
+    for (let k = 0; k < (b || t < 1 ? 34 : 8); k++) { const y = (f * (.3 + k % 4 * .08) + k * 13) % 50; g.rect(Math.round((k * 29 + Math.sin(y * .3 + k) * 3 + 96) % 96), Math.round(y), 1, 1 + k % 2, C[k % 5]); }
+    if (t < 1) { const x = Math.round(98 - t * 128), y = Math.round(9 + Math.sin(t * 14) * 2); vuePx(g, CHAT_BALLON, x, y, { m: '#FF8FC9', l: '#E0559A', k: '#2D1A62', p: '#FFFFFF' }); for (const q of [5, 14, 19]) for (let j = 0; j < 22; j += 2) g.p(x + q + Math.round(Math.sin(j * .3 + t * 9)), y + 9 + j, n ? '#FFFFFF' : '#8F6FC9'); }
+  } },
+  montagnesRusses: { w: 96, h: 48, fill: true, draw(g, f, n) { // le train file sur le rail (plus vite pendant le travail) ; ballons et bras levés pendant les pauses ; un train-fusée doré
+    const w = studying(), b = onBreak(), t = vueEvent(5000), C = ['#FF4F8F', '#4FCBF0', '#FFC93C', '#7FD98A'];
+    const wagon = (x, c, d, bras) => { const y = Math.round(RAIL(x)) - 5; g.rect(Math.round(x) - 3, y + 1, 7, 3, c); g.rect(Math.round(x) - 3, y + 3, 7, 1, d); g.rect(Math.round(x) - 2, y + 4, 2, 1, '#2D1A62'); g.rect(Math.round(x) + 2, y + 4, 2, 1, '#2D1A62'); g.rect(Math.round(x) - 1, y - 2, 3, 1, '#8A4B4A'); g.rect(Math.round(x) - 1, y - 1, 3, 2, '#F7C4A0'); if (bras) { g.rect(Math.round(x) - 2, y - 4, 1, 3, '#F7C4A0'); g.rect(Math.round(x) + 2, y - 4, 1, 3, '#F7C4A0'); } };
+    const x0 = (f * (w ? 1.1 : .5)) % 150 - 10; for (let k = 0; k < 4; k++) { const x = x0 - k * 8.5; if (x > -5 && x < 101) wagon(x, C[k], ['#B8325F', '#2D86C0', '#D9883A', '#3FA568'][k], b || RAIL(x + 2) > RAIL(x) + .5); }
+    if (b) for (let k = 0; k < 6; k++) { const q = (f * .2 + k * 8) % 52, x = Math.round(6 + k * 17 + Math.sin(q * .2 + k) * 3), y = Math.round(44 - q); g.rect(x - 1, y, 4, 4, C[k % 4]); g.rect(x, y - 1, 2, 6, C[k % 4]); g.p(x, y, '#FFFFFF'); g.rect(x + 1, y + 5, 1, 4, n ? '#C9BDEB' : '#8F7FD0'); }
+    for (let k = 0; k < 5; k++) { const v = (f * .1 + k * 23) % 104 - 4, x = Math.round(k % 2 ? v : 96 - v); g.rect(x, 41, 2, 1, ['#8A4B4A', '#FFC46B', '#4B2A5E'][k % 3]); g.rect(x, 42, 2, 1, '#F7C4A0'); g.rect(x, 43, 2, 3, C[(k + 1) % 4]); }
+    if (t < 1) { const x = -10 + t * 130; for (let k = 0; k < 14; k++) { const q = x - 6 - k * 2.5; if (q > 0 && q < 96) g.rect(Math.round(q), Math.round(RAIL(q)) - 3 + (hash2(k, f >> 1) % 5) - 2, 2, 1, ['#FFF3B0', '#FFC93C', '#FF7F3F'][k % 3]); } if (x > -4 && x < 100) { const y = Math.round(RAIL(x)) - 7; g.rect(Math.round(x) - 6, y + 1, 11, 4, '#FFD04F'); g.rect(Math.round(x) + 5, y + 2, 2, 2, '#FF4F6F'); g.rect(Math.round(x) - 8, y - 1, 2, 6, '#FF4F6F'); g.rect(Math.round(x) - 6, y + 5, 11, 1, '#D9883A'); g.rect(Math.round(x), y + 1, 3, 2, '#8FF0FF'); } }
+  } },
+  mondeFourmis: { w: 96, h: 48, fill: true, draw(g, f, n) { // les fourmis transportent des miettes (plus vite pendant le travail) ; bal dans les salles pendant les pauses ; un cookie géant arrive
+    const w = studying(), b = onBreak(), t = vueEvent(9000), K = '#4B1F3F', C = ['#FF6FA8', '#FFD04F', '#7FD98A', '#4FCBF0'];
+    const fourmi = (x, y, s, m) => { x = Math.round(x); y = Math.round(y); const X = (i, w) => s > 0 ? x + i : x - i - w + 1, p = (f >> 2) % 2; g.rect(X(-4, 3), y - 1, 3, 2, '#A8405F'); g.rect(X(-1, 2), y, 2, 1, K); g.rect(X(1, 2), y - 1, 2, 2, '#A8405F'); g.p(X(2, 1), y - 1, '#FFFFFF'); g.p(X(3, 1), y - 2, K); g.p(X(-3 + p, 1), y + 1, K); g.p(X(p, 1), y + 1, K); if (m) g.rect(x - 1, y - 4, 3, 3, m); };
+    for (const [x, y, k] of [[22, 40, 0], [25, 42, 0], [28, 41, 0], [31, 42, 0], [34, 40, 0], [24, 38, 0]]) { g.rect(x, y, 2, 2, '#FFFFFF'); g.p(x + 1, y + 1, '#E3CFF0'); } // les œufs
+    for (const [x, c] of [[82, '#FF6FA8'], [87, '#B07AF0']]) { g.rect(x, 24, 1, 3, '#FFFFFF'); g.rect(x - 1, 22, 3, 2, c); g.p(x, 22, '#FFFFFF'); } g.rect(47, 22, 3, 2, '#FF5F6F'); g.rect(51, 21, 3, 3, '#FFD04F'); g.rect(55, 22, 2, 2, '#7FD98A'); // champignons et réserves
+    if (b) { for (const [i, [cx, cy]] of [[12, 21], [19, 21], [50, 18], [84, 19]].entries()) fourmi(cx + ((f >> 3) % 2 ? 1 : -1), cy - Math.round(Math.abs(Math.sin(f * .2 + i)) * 2), (f >> 3) % 2 ? 1 : -1); for (let k = 0; k < 5; k++) { const q = (f * .1 + k * 3) % 10; g.rect(10 + k * 3, Math.round(23 - q * .6), 1, 2, C[k % 4]); } }
+    GALERIES.forEach((G, k) => { const L = G.slice(1).map((p, i) => Math.hypot(p[0] - G[i][0], p[1] - G[i][1])), T = L.reduce((a, c) => a + c, 0); for (let i = 0; i < 2; i++) { let q = (f * (w ? .4 : .15) + i * T + k * 9) % (T * 2), s = 1; if (q > T) { q = T * 2 - q; s = -1; } let j = 0; while (j < L.length - 1 && q > L[j]) q -= L[j++]; const r = q / L[j], x = G[j][0] + (G[j + 1][0] - G[j][0]) * r, y = G[j][1] + (G[j + 1][1] - G[j][1]) * r; fourmi(x, y, (G[j + 1][0] - G[j][0]) * s, s > 0 && (i + k) % 2 === 0 ? C[(i + k) % 4] : 0); } });
+    const h = b ? Math.round(Math.abs(Math.sin(f * .15))) : 0; g.rect(70, 38 - h, 7, 4, n ? '#C05FB0' : '#8F3F6F'); g.rect(77, 38 - h, 3, 3, n ? '#C05FB0' : '#8F3F6F'); g.rect(80, 36 - h, 4, 4, n ? '#C05FB0' : '#8F3F6F'); g.p(82, 37 - h, '#FFFFFF'); g.rect(80, 34 - h, 4, 1, '#FFD04F'); g.p(80, 33 - h, '#FFD04F'); g.p(83, 33 - h, '#FFD04F'); g.rect(71, 38 - h, 1, 4, n ? '#F2A6DC' : '#C26F9A'); g.rect(74, 38 - h, 1, 4, n ? '#F2A6DC' : '#C26F9A'); // la reine
+    if (t < 1) { const x = Math.round(-14 + t * 124); for (let j = -5; j < 6; j++) for (let i = -8; i < 9; i++) if (Math.hypot(i / 1.6, j) < 5) g.p(x + i, 1 + j + 1, Math.hypot(i / 1.6, j) > 4.2 ? '#B5703F' : [[-4, -1], [1, -2], [4, 1], [-1, 2], [-5, 2], [2, 3]].some(([p, q]) => Math.abs(i - p) < 1.2 && Math.abs(j - q) < 1) ? '#6B3428' : '#E8AD6B'); for (const i of [-6, 4]) fourmi(x + i, 8, 1); }
+  } },
+  theatre: { w: 96, h: 48, fill: true, draw(g, f, n) { // le ballet pendant le travail ; l'entracte (rideau fermé, un chat curieux) pendant les pauses ; pluie de roses à la fin
+    const b = onBreak(), t = vueEvent(6000), L = b && t >= 1 ? 48 : 13, R = (c, d) => { for (let x = 0; x < L; x++) { const o = Math.round(Math.sin(f * .04 + x * .3) * .6), h = Math.ceil(6 + Math.abs(Math.sin(x * .262)) * 3), H = Math.ceil(6 + Math.abs(Math.sin((95 - x) * .262)) * 3), k = (x + o + 60) % 6; const C = k < 2 ? c : k === 5 ? (n ? '#6B0F3A' : '#B52A4C') : d; g.rect(x, h, 1, 38 - h, C); g.rect(95 - x, H, 1, 38 - H, C); } g.rect(0, 37, L, 1, '#FFC46B'); g.rect(96 - L, 37, L, 1, '#FFC46B'); };
+    const pal = c => ({ s: '#F7C4A0', h: '#6B3A4E', k: '#2D1A62', p: c, w: n ? '#FFD9F2' : '#FFFFFF' });
+    if (L < 48) { const x = Math.round(48 + Math.sin(f * .025) * 22), p = Math.floor(f / 8) % 2, y = Math.round(23 - Math.abs(Math.sin(f * .1)) * 2); for (let j = 0; j < 4; j++) g.rect(x - [4, 7, 7, 4][j], 34 + j, [9, 15, 15, 9][j], 1, n ? '#FFE3A6' : '#FFF3C4'); vuePx(g, DANSEUSE[p], x - 4, y, pal('#FF6FB0'));
+      if (t < 1) { vuePx(g, DANSEUSE[1 - p], 20, y, pal('#8F7FF0')); vuePx(g, DANSEUSE[1 - p], 67, y, pal('#4FCBF0')); for (let k = 0; k < 16; k++) { const q = (t * 3 + k * .19) % 1, X = 14 + (k * 29) % 68, Y = Math.round(9 + q * 26); g.rect(X, Y, 2, 2, ['#FF4F7F', '#FFB5DA', '#FFFFFF'][k % 3]); g.p(X + 1, Y + 2, '#4FA56A'); } } }
+    R(n ? '#C93A6B' : '#F2708A', n ? '#A81F55' : '#D94862');
+    if (L === 48) { const q = Math.sin(f * .03) > -.3 ? 0 : 4; vuePx(g, CHAT_BOULE.slice(0, 7), 27 + q, 29, { b: '#FFB56B', k: '#2D1A62', p: '#FF8FC9', w: '#FFFFFF' }); for (let j = 0; j < 9; j++) { const w = [1, 1, 2, 9, 7, 5, 5, 6, 2][j]; g.rect(70 - (w >> 1), 15 + j, w, 1, '#FFC93C'); } }
+    for (let k = 0; k < 9; k++) { const x = 3 + k * 11, y = 43 - (t < 1 || b ? Math.round(Math.abs(Math.sin(f * .12 + k * 1.7))) : 0), C = n ? ['#4B2A8F', '#7A3F9F', '#35206F'][k % 3] : ['#5B3A8F', '#A85F9F', '#4B2A7A'][k % 3]; g.rect(x, y, 5, 5, C); g.rect(x + 1, y - 1, 3, 1, C); if (k % 3 === 1) { g.p(x, y - 1, C); g.p(x + 4, y - 1, C); } if (t < 1) { g.rect(x - 1, y - 2, 1, 4, '#F7C4A0'); g.rect(x + 5, y - 2, 1, 4, '#F7C4A0'); } }
+  } },
+  courseEscargots: { w: 96, h: 48, fill: true, draw(g, f, n) { // quatre escargots font la course (tout doucement) ; goûter de salade pendant les pauses ; un escargot-fusée doré
+    const w = studying(), b = onBreak(), t = vueEvent(5000), C = [['#FF6FA8', '#FFC4DF'], ['#4FBFF0', '#C4EEFF'], ['#FFB53F', '#FFE9A6'], ['#9A7FF0', '#DDD0FF']], P = ['#FFB56B', '#C9BDEB', '#FF8FC9', '#8A5A4A', '#FFFFFF', '#7FD98A'];
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 11; k++) { if ((k * 5 + r) % 7 === 3) continue; const x = 2 + k * 9 - r * 3, y = (r ? 16 : 9) - (b || t < 1 ? Math.round(Math.abs(Math.sin(f * .16 + k * 2 + r))) : 0), c = P[(k * 3 + r) % 6]; if (x % 24 > 20 || x < 1) continue; g.rect(x, y, 4, 4, c); g.p(x, y - 1, c); g.p(x + 3, y - 1, c); g.p(x + 1, y + 1, '#2D1A62'); g.p(x + 3, y + 1, '#2D1A62'); if (k % 4 === 0) { g.rect(x + 5, y - 1, 1, 4, '#FFFFFF'); g.rect(x + 6, y - 1, 2, 2, C[k % 4 === 0 ? (k >> 2) % 4 : 0][0]); } }
+    for (let k = 0; k < 4; k++) { const v = b ? 0 : (w ? .11 : .06) * (1 + [.2, 0, .35, .1][k]), x = Math.round((b ? 14 + k * 19 : (f * v + k * 27) % 108 - 10) + (b ? 0 : Math.sin(f * .15 + k) * .6)), y = 25 + k * 5; vuePx(g, ESCARGOT_COURSE, x, y, { b: n ? '#FFD9A8' : '#F2B98A', c: C[k][0], C: C[k][1], k: '#2D1A62' }); if (b) { g.rect(x + 11, y + 2, 5, 3, '#4FB56A'); g.rect(x + 12, y + 1, 3, 2, '#A6E87F'); if ((f >> 3) % 6 === k) g.p(x + 10, y + 1, '#A6E87F'); } }
+    if (t < 1) { const x = Math.round(-16 + t * 130), y = 32; for (let k = 0; k < 14; k++) g.rect(x - 3 - k * 2, y + 1 + hash2(k, f >> 1) % 4, 2, 1, ['#FFF3B0', '#FFC93C', '#FF7F3F'][k % 3]); vuePx(g, ESCARGOT_COURSE, x, y, { b: '#FFE9A6', c: '#E89A2F', C: '#FFD04F', k: '#2D1A62' }); g.rect(x - 2, y + 2, 2, 3, '#FF4F6F'); for (let k = 0; k < 12; k++) g.p((k * 17 + 7) % 96, Math.round((t * 60 + k * 9) % 46), C[k % 4][0]); }
+  } },
+  camionGlaces: { w: 96, h: 48, fill: true, draw(g, f, n) { // la file avance et chacun repart avec son cornet ; dégustation sur l'herbe pendant les pauses ; un cornet géant en parachute
+    const w = studying(), b = onBreak(), t = vueEvent(8000), P = ['#FFB56B', '#C9BDEB', '#FF8FC9', '#FFFFFF', '#8A5A4A', '#7FD98A'], G = ['#FF8FC4', '#8FE3C4', '#FFE27A', '#B98CFF', '#FF934F', '#4FCBF0'];
+    const bete = (x, y, k, s, cornet) => { x = Math.round(x); y = Math.round(y); const c = P[k]; g.rect(x, y, 5, 6, c); g.p(x, y - 1, c); g.p(x + 4, y - 1, c); g.p(x + (s > 0 ? 2 : 0), y + 2, '#2D1A62'); g.p(x + (s > 0 ? 4 : 2), y + 2, '#2D1A62'); g.p(x, y + 6, '#2D1A62'); g.p(x + 4, y + 6, '#2D1A62'); if (cornet) { const X = x + (s > 0 ? 5 : -3); g.rect(X, y, 3, 2, G[k]); g.p(X + 1, y - 1, G[k]); g.rect(X, y + 2, 3, 1, '#E8A25F'); g.p(X + 1, y + 3, '#E8A25F'); } };
+    const v = Math.round(Math.sin(f * .12)); g.rect(56 + v, 19, 6, 7, '#5B6FC0'); g.rect(57 + v, 21, 4, 5, '#FFFFFF'); g.p(57 + v, 20, '#FFFFFF'); g.p(60 + v, 20, '#FFFFFF'); g.p(59 + v, 22, '#FF9A3C'); g.rect(56 + v, 18, 6, 1, '#FFFFFF'); // le marchand est un pingouin
+    for (let k = 0; k < 4; k++) { g.rect(49 + k * 5 + (k > 1 ? 2 : 0), 24, 3, 1, G[k]); g.rect(50 + k * 5 + (k > 1 ? 2 : 0), 25, 1, 1, '#E8A25F'); }
+    if (b) for (let k = 0; k < 6; k++) bete([2, 12, 22, 32, 58, 84][k], 38 - Math.round(Math.abs(Math.sin(f * .12 + k * 1.3)) * 2), k, k % 2 ? -1 : 1, 1);
+    else for (let k = 0; k < 6; k++) { const q = (f * (w ? .0022 : .0012) + k / 6) % 1; if (q < .55) bete(-8 + Math.min(1, q / .48) * 44, 33 - Math.round(Math.abs(Math.sin(f * .2 + k)) * .8), k, 1, 0); else bete(37 - (q - .55) / .45 * 48, 40 - Math.round(Math.abs(Math.sin(f * .2 + k)) * .8), k, -1, 1); }
+    for (let k = 0; k < 3; k++) { const q = (f * .015 + k / 3) % 1; g.rect(Math.round(70 + Math.sin(q * 6 + k) * 3 + k * 4), Math.round(9 - q * 9), 1, 3, n ? '#FFB5EE' : '#8F5FC4'); g.rect(Math.round(69 + Math.sin(q * 6 + k) * 3 + k * 4), Math.round(11 - q * 9), 2, 1, n ? '#FFB5EE' : '#8F5FC4'); } // la musique du camion
+    if (t < 1) { const x = Math.round(22 + Math.sin(t * 9) * 5), y = Math.round(-26 + t * 80); for (let j = 0; j < 5; j++) { const h = [4, 6, 8, 8, 9][j]; for (let i = -h; i < h; i++) g.p(x + i, y + j, Math.floor((i + 9) / 3) % 2 ? '#FF6FA8' : '#FFFFFF'); } for (let j = 0; j < 5; j++) { g.p(x - 8 + j, y + 5 + j, '#C9BDEB'); g.p(x + 7 - j, y + 5 + j, '#C9BDEB'); } for (let j = -4; j < 5; j++) for (let i = -5; i < 6; i++) if (Math.hypot(i, j) < 5) g.p(x + i, y + 12 + j, i + j < -4 ? '#FFFFFF' : (i * 3 + j * 5 + 40) % 11 === 0 ? '#4FCBF0' : j > 1 ? '#8A4B4A' : '#FF8FC4'); for (let j = 0; j < 9; j++) { const h = 4 - (j >> 1); g.rect(x - h, y + 16 + j, h * 2 + 1, 1, j % 3 === 0 ? '#C97F3F' : '#F2B56B'); } }
+  } },
+  salonToilettage: { w: 96, h: 48, fill: true, draw(g, f, n) { // un chien au bain, un chat sous le séchoir, un mouton qu'on brosse ; bulles partout pendant les pauses ; un canard géant sur la mousse
+    const w = studying(), b = onBreak(), t = vueEvent(6000), v = w ? .3 : .12, K = '#2D1A62';
+    const y = 21 + Math.round(Math.sin(f * v * .5)); g.rect(15, y, 10, 8, '#D99A6B'); g.rect(13, y + 1, 3, 5, '#A8694F'); g.rect(24, y + 1, 3, 5, '#A8694F'); g.p(17, y + 3, K); g.p(22, y + 3, K); g.rect(19, y + 5, 2, 1, K); for (const [i, j, r] of [[15, 0, 2], [19, -2, 3], [23, 0, 2]]) g.rect(i - 1, y + j - 1, r + 1, r, '#FFFFFF'); // le chien et sa mousse
+    for (let k = 0; k < 9; k++) g.rect(7 + k * 3, 27 + Math.round(Math.sin(f * .08 + k)), 4, 2, k % 3 ? '#FFFFFF' : n ? '#D9D0F5' : '#E3F5FC'); const B = Math.round(Math.sin(f * v) * 4); g.rect(18 + B, y - 4, 6, 2, '#4FCBF0'); g.rect(19 + B, y - 2, 4, 1, '#FFFFFF');
+    for (let k = 0; k < 4; k++) { const q = (f * .1 + k * 3) % 10; g.p(10 + k % 3, Math.round(19 + q), '#8FE3FF'); } // la douche
+    g.rect(42, 19, 13, 5, '#FF8FC4'); g.rect(44, 17, 9, 2, '#FF8FC4'); g.rect(44, 18, 3, 1, '#FFFFFF'); g.rect(56, 20, 1, 19, n ? '#B9AEE0' : '#A79CD0'); g.rect(44, 24, 9, 9, '#C9BDEB'); g.p(44, 23, '#C9BDEB'); g.p(46, 27, K); g.p(51, 27, K); g.p(48, 29, '#FF8FC9'); g.rect(43, 31, 11, 2, '#FFFFFF'); for (let k = 0; k < 3; k++) if ((f >> 2) % 3 === k) g.rect(45 + k * 3, 24, 2, 1, '#FFC46B'); // le chat sous le casque
+    const R = 6.2 + Math.sin(f * .03) * 1.6; for (let j = -8; j < 8; j++) for (let i = -9; i < 10; i++) { const d = Math.hypot(i, j * 1.1) + Math.sin(Math.atan2(j, i) * 8) * .7; if (d < R) g.p(78 + i, 24 + j, i + j > 5 ? (n ? '#C9BDEB' : '#E3D9F5') : '#FFFFFF'); } g.rect(75, 21, 6, 6, '#5B4A85'); g.p(76, 23, '#FFFFFF'); g.p(79, 23, '#FFFFFF'); g.rect(75, 30, 2, 1, '#5B4A85'); g.rect(80, 30, 2, 1, '#5B4A85'); const M = Math.round(Math.sin(f * v) * 3); g.rect(87, 22 + M, 2, 5, '#FF934F'); g.rect(86, 22 + M, 1, 5, '#FFFFFF'); // le mouton gonfle sous la brosse
+    for (let k = 0; k < (b ? 16 : 5); k++) { const q = (f * .12 + k * 23) % 52, x = Math.round((b ? (k * 37) % 92 : 8 + k * 5) + Math.sin(q * .2 + k) * 2), Y = Math.round((b ? 46 : 27) - q), r = 2 + k % 2; g.rect(x, Y, r, r, k % 3 ? '#BFEFFF' : '#FFC9EC'); g.p(x, Y, '#FFFFFF'); }
+    if (t < 1) { const x = Math.round(-20 + t * 136), y = 31 + Math.round(Math.sin(f * .15)); for (let j = -5; j < 6; j++) for (let i = -9; i < 10; i++) if (Math.hypot(i / 1.8, j) < 5) g.p(x + i, y + 6 + j, j > 2 ? '#F2A83A' : '#FFD84F'); for (let j = -5; j < 6; j++) for (let i = -5; i < 6; i++) if (Math.hypot(i, j) < 5) g.p(x + 5 + i, y - 2 + j, i + j < -4 ? '#FFF3B0' : '#FFD84F'); g.rect(x + 10, y - 2, 4, 2, '#FF7F3F'); g.rect(x + 6, y - 4, 2, 2, K); g.p(x + 6, y - 4, '#FFFFFF'); g.rect(x - 4, y + 5, 6, 2, '#F2A83A'); for (let k = 0; k < 10; k++) g.rect(x - 14 + k * 3, y + 11 + Math.round(Math.sin(f * .2 + k)), 4, 3, k % 3 ? '#FFFFFF' : '#D3F1FB'); }
+  } },
+  bateauxPapier: { w: 96, h: 48, fill: true, draw(g, f, n) { // des bateaux en papier descendent le ruisseau, plus vite pendant le travail ; lanternes flottantes et grenouilles pendant les pauses ; un cygne en papier géant
+    const w = studying(), b = onBreak(), t = vueEvent(7000), C = ['#FF8FC4', '#8FE3C4', '#FFE27A', '#B98CFF'];
+    for (let k = 0; k < 4; k++) { const x = Math.round((f * (w ? .16 : .06) * (1 + k * .12) + k * 31) % 116 - 14), y = [20, 32, 25, 35][k] + Math.round(Math.sin(f * .08 + k * 2)); g.rect(x - 2, y + 7, 14, 1, n ? '#C4E3FF' : '#FFFFFF'); vuePx(g, BATEAU_PAPIER, x, y, { w: '#FFFFFF', l: n ? '#B9C4F0' : '#D3DDF5', c: C[k] }); if (n) g.p(x + 5, y - 1, '#FFE3A6'); }
+    for (let k = 0; k < 3; k++) { const x = [6, 60, 84][k], y = [39, 40, 37][k]; g.rect(x - 1, y + 3, 9, 1, n ? '#2A8F7A' : '#5FBF7F'); const h = b && (f * .04 + k) % 2 < 1 ? Math.round(Math.sin((f * .04 + k) % 1 * Math.PI) * 5) : 0; g.rect(x + 1, y - h, 5, 3, '#6FCB6A'); g.p(x + 1, y - 1 - h, '#6FCB6A'); g.p(x + 5, y - 1 - h, '#6FCB6A'); g.p(x + 1, y - h, '#2D1A62'); g.p(x + 5, y - h, '#2D1A62'); g.rect(x + 2, y + 2 - h, 3, 1, '#C4F0A6'); }
+    for (let k = 0; k < 7; k++) { const q = (f * .05 + k * 9) % 60; g.p(Math.round((k * 17 + q * .8) % 96), Math.round(q * .8), k % 2 ? '#FFB5DA' : '#FFFFFF'); } // pétales
+    if (b) for (let k = 0; k < 7; k++) { const x = Math.round((k * 14 + 5 + f * .03) % 98 - 1), y = 23 + (k * 5) % 14 + Math.round(Math.sin(f * .06 + k)); g.rect(x, y, 3, 3, '#FFC46B'); g.p(x + 1, y + 1, '#FFFFFF'); g.rect(x - 1, y + 3, 5, 1, C[k % 4]); }
+    if (t < 1) { const x = Math.round(-24 + t * 128), y = 22 + Math.round(Math.sin(f * .07)), P = n ? '#E3DBFA' : '#E3E9FA'; for (let j = 0; j < 9; j++) { g.rect(x + (j >> 1), y + 8 + j, 22 - j, 1, j > 5 ? P : '#FFFFFF'); } for (let j = 0; j < 10; j++) g.rect(x + 2 + j, y - 1 + j, 1, 10 - j, j % 3 === 0 ? P : '#FFFFFF'); g.rect(x + 17, y - 5, 3, 14, '#FFFFFF'); g.rect(x + 19, y - 4, 1, 13, P); g.rect(x + 17, y - 7, 5, 3, '#FFFFFF'); g.rect(x + 22, y - 6, 3, 2, '#FF934F'); g.p(x + 20, y - 6, '#2D1A62'); g.rect(x - 2, y + 17, 26, 1, n ? '#C4E3FF' : '#FFFFFF'); }
+  } },
+  cuisineSorciere: { w: 96, h: 48, fill: true, draw(g, f, n) { // le chaudron bout, plus fort pendant le travail ; le balai danse et le chat dort pendant les pauses ; la potion explose en étoiles
+    const w = studying(), b = onBreak(), t = vueEvent(5000), V = t < 1 ? ['#FF8FE6', '#FF4FD8'] : ['#A6F2B0', '#5FD98A'];
+    for (let k = 0; k < 9; k++) { const h = 2 + hash2(k, f >> 2) % (w ? 5 : 3); g.rect(27 + k * 1.6 | 0, 38 - h, 2, h, k % 3 ? '#FF934F' : '#FFD04F'); } vuePx(g, CHAUDRON_VUE, 26, 24, { k: n ? '#3F3580' : '#3A2D6B', l: V[0] }); g.rect(29, 28, 1, 2, '#8F82D9');
+    for (let k = 0; k < (w ? 7 : 3); k++) { const q = (f * (w ? .14 : .07) + k * 3.1) % 14, x = Math.round(33 + Math.sin(k * 2.4 + q * .3) * 6), r = 1 + k % 3; g.rect(x, Math.round(24 - q), r, r, V[k % 2]); if (r > 1) g.p(x, Math.round(24 - q), '#FFFFFF'); }
+    const s = Math.round(Math.sin(f * (w ? .12 : .05)) * 3); if (!b) { g.rect(33 + s, 17, 1, 8, '#C98F5F'); g.rect(33 + s, 15, 1, 2, '#E3B08A'); }
+    const S = b ? 0 : Math.round(Math.sin(f * .06)); g.rect(18, 26, 6, 12, '#6B3FA8'); g.rect(17, 32, 8, 7, '#6B3FA8'); g.rect(18, 20, 6, 6, '#A6E39A'); g.rect(17, 21, 1, 6, '#FF934F'); g.rect(23, 25, 1, 2, '#FF934F'); g.p(21, 22, '#2D1A62'); g.p(23, 22, '#2D1A62'); g.rect(24, 23, 1, 1, '#7FC97F'); g.rect(15, 19, 12, 1, '#4B2A8F'); g.rect(17, 17, 8, 2, '#4B2A8F'); g.rect(17, 18, 8, 1, '#FFC46B'); g.rect(18, 14, 5, 3, '#4B2A8F'); g.rect(17 + S, 11, 3, 3, '#4B2A8F'); g.rect(24, 27, 3, 2, '#A6E39A'); // la sorcière
+    const D = b ? Math.sin(f * .1) : 0, bx = Math.round(52 + D * 3), by = Math.round(b ? 15 - Math.abs(D) * 2 : 18); g.rect(bx, by, 1, 14, '#C98F5F'); g.rect(bx - 1, by + 14, 3, 2, '#E8508F'); g.rect(bx - 2, by + 16, 5, 5, '#FFC46B'); g.p(bx - 1, by + 19, '#D98F35'); g.p(bx + 1, by + 18, '#D98F35');
+    const K = n ? '#5B4AA8' : '#3A2D6B'; g.rect(80, 30, 7, 3, K); g.rect(78, 28, 4, 4, K); g.p(78, 27, K); g.p(81, 27, K); g.rect(87, 27 + (Math.sin(f * .05) > 0 ? 0 : 1), 1, 4, K); if (b) { g.p(78, 30, '#C9BDEB'); g.p(80, 30, '#C9BDEB'); const q = (f * .05) % 8; g.rect(75 - Math.round(q / 3), Math.round(26 - q), 2, 1, n ? '#FFFFFF' : '#8F6FC4'); g.p(76 - Math.round(q / 3), Math.round(27 - q), n ? '#FFFFFF' : '#8F6FC4'); } else { g.p(78, 29, '#FFE27A'); g.p(80, 29, '#FFE27A'); } // le chat noir
+    if (t < 1) for (let k = 0; k < 26; k++) { const A = k * 2.4, d = t * (22 + k % 5 * 9), x = Math.round(34 + Math.cos(A) * d), y = Math.round(22 + Math.sin(A) * d * .6 + t * t * 12), c = ['#FFE27A', '#FF8FE6', '#8FF0FF', '#A6F2B0'][k % 4]; g.p(x, y, '#FFFFFF'); g.p(x - 1, y, c); g.p(x + 1, y, c); g.p(x, y - 1, c); g.p(x, y + 1, c); }
+  } },
+  fjord: { w: 96, h: 48, fill: true, draw(g, f, n) { // les cheminées fument (toutes pendant le travail), les reflets ondulent ; un ferry traverse toutes les 30 s et à chaque fin de phase ; un pêcheur sur le ponton pendant les pauses ; mouettes le jour ; la nuit, étoiles et reflets ambre
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    if (n) for (let k = 0; k < 6; k++) { const x = 26 + hash2(k, 101) % 34, y = hash2(k, 102) % 12; if (y < FJORD_CRETE[x] - 1 && (f + k * 7) % 22 < 10) g.p(x, y, '#FFF7FE'); } // les étoiles scintillent
+    else for (let k = 0; k < 2; k++) { const x = Math.round((f * .35 + k * 9) % 80) - 8, y = 7 + k * 3 + Math.round(Math.sin(f * .07 + k) * 2), w = (f >> 1) % 4 < 2 ? 1 : 0; g.p(x, y, '#7A2380'); g.p(x - 1, y - w, '#7A2380'); g.p(x + 1, y - w, '#7A2380'); } // les mouettes
+    FJORD_MAISONS.forEach(([x, w, y], k) => { if (k % 2 && !studying()) return; // la fumée des cheminées
+      for (let i = 0; i < 4; i++) { const a = (f * .22 + i * 3 + k) % 12, sx = Math.round(x + w - 2 + a * .35 + Math.sin(a * .7 + k) * .8), sy = Math.round(y - 7 - a), c = n ? (a < 6 ? '#8E6BC0' : '#5A3A94') : a < 7 ? '#F4B5E8' : '#FBE9FF'; if (a < 8) g.rect(sx, sy, 2, 2, c); else g.p(sx, sy, c); }
+    });
+    for (let k = 0; k < 9; k++) { const x = hash2(k, 103 + (f >> 3)) % 58, y = 33 + hash2(k, 104 + (f >> 3)) % 13; if ((f + k) % 8 < 6) g.rect(x, y, 2 + k % 3, 1, n ? '#4B1A72' : '#D9F7FF'); } // les rides de l'eau
+    if (n) FJORD_MAISONS.forEach(([x, w], k) => { for (let i = 0; i < 5; i++) if ((f + i * 3 + k * 5) % 14 < 10) g.rect(x + 2 + ((f >> 2) + i + k) % 2, 34 + i * 2, w > 8 && i < 3 ? 4 : 2, 1, i < 2 ? '#FFC46B' : '#A8487F'); }); // la lumière des fenêtres sur l'eau
+    if (onBreak()) { const b = (f >> 3) % 9 === 0 ? 1 : 0; // le pêcheur et sa ligne
+      dessin(FJORD_PECHEUR, 41, 19, n ? { b: '#FF4FD8', s: '#D9BDEE', m: '#4FE3FF', j: '#110927' } : { b: '#FF4FD8', s: '#F2A98C', m: '#FFC46B', j: '#2D1A62' });
+      for (let i = 0; i < 6; i++) g.p(46 + i, 22 - (i >> 1), n ? '#D9BDEE' : '#7A2380');
+      for (let y = 20; y < 34 + b; y++) g.p(52, y, n ? '#A98BD0' : '#FFFFFF');
+      g.p(52, 34 + b, '#FF4FD8'); if (b) g.rect(50, 36, 5, 1, n ? '#4FE3FF' : '#FFF7FE');
+    }
+    const tp = (Date.now() - phaseAt) / 13000, t = tp < 1 ? tp : Date.now() % 30000 / 13000; // le ferry : à chaque fin de phase, sinon toutes les 30 s
+    if (t < 1) { const x = Math.round(-22 + t * 122), y = 33 + ((f >> 3) % 2);
+      dessin(FJORD_FERRY, x, y, n ? { c: '#FF4FD8', k: '#150B31', w: '#A98BD0', v: '#FFD99A', b: '#7A2380' } : { c: '#FF4FD8', k: '#2D1A62', w: '#FFFFFF', v: '#4B1A72', b: '#FF4FD8' });
+      for (let i = 0; i < 3; i++) { const a = (f * .3 + i * 2) % 6; g.p(Math.round(x + 7 - a * 1.2), Math.round(y - 1 - a * .6), n ? '#8E6BC0' : '#FFFFFF'); }
+      for (let i = 0; i < 9; i++) if ((f + i) % 3) g.p(x - 1 - i * 2, 41 + (i + (f >> 1)) % 2, n ? '#4FE3FF' : '#FFFFFF'); // le sillage
+      g.p(x + 19, 41, n ? '#4FE3FF' : '#FFFFFF');
+      if (n) { g.halo(x + 9, y + 4, 5, 'rgba(255, 196, 107, .2)'); for (let i = 2; i < 17; i += 3) if ((f + i) % 5) g.p(x + i, 43, '#FFC46B'); }
+    }
+  } },
+  pirates: { w: 96, h: 48, fill: true, draw(g, f, n) { // le galion tangue ; une vigie à la longue-vue pendant le travail ; pendant les pauses, un pirate creuse et le coffre s'ouvre ; toutes les 30 s et à chaque fin de phase, une pieuvre fait coucou et le perroquet s'envole ; la nuit, lanternes et reflets
+    const dessin = (s, x, y, map) => s.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && map[c] && g.p(x + i, y + j, map[c])));
+    const tp = (Date.now() - phaseAt) / 7000, t = tp < 1 ? tp : Date.now() % 30000 / 7000; // l'événement : à chaque fin de phase, sinon toutes les 30 s
+    if (n) for (let k = 0; k < 7; k++) if ((f + k * 7) % 22 < 10) g.p(20 + hash2(k, 111) % 40, hash2(k, 112) % 14, '#FFF7FE'); // les étoiles scintillent
+    for (let k = 0; k < 9; k++) { const x = 19 + hash2(k, 113 + (f >> 3)) % 42, y = 24 + hash2(k, 114 + (f >> 3)) % 13; if ((f + k) % 8 < 6) g.rect(x, y, 2 + k % 2, 1, n ? '#4B1A72' : '#FFF7FE'); } // l'eau scintille
+    const roulis = Math.sin(f * .09), bob = Math.round(Math.sin(f * .09 + 1.2) * .6), C = n ? GALION_N : GALION_J; // le galion : il monte, descend et penche du mât
+    const dx = y => Math.round(roulis * (27 - y) / 13), X = GALION_X, Y = GALION_Y + bob;
+    if (n) for (let i = 0; i < 4; i++) if ((f + i * 3) % 12 < 9) g.rect(X + 26 + ((f >> 2) + i) % 2, 37 + i, 3, 1, i < 3 ? '#FFC46B' : '#A8487F'); // le reflet des lanternes
+    for (const [x, y, l, c] of GALION) if (Y + y < 36) g.rect(X + x + dx(y), Y + y, l, 1, C[c]);
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) g.p(X + 15 + dx(0) - i, Y - 5 + j + (i > 1 ? Math.round(Math.sin(f * .3 - i * .7) * .7) : 0), PIRATE_PAVILLON[j][i] === 'w' ? '#FFFFFF' : n ? '#7A2380' : '#2D1A62'); // le pavillon
+    for (let i = -1; i < 31; i++) if ((i + (f >> 2)) % 5 < 3) g.p(X + i, 36, n ? '#4FE3FF' : '#FFFFFF'); // l'écume contre la coque
+    if (studying()) { const v = (f >> 4) % 4 < 2 ? 1 : -1, x = X + 7 + dx(4), y = Y + 3; // la vigie et sa longue-vue
+      g.rect(x - 1, y + 2, 4, 1, C.d); g.rect(x, y, 2, 2, n ? '#D9BDEE' : '#F2A98C'); g.rect(x, y - 1, 2, 1, '#FF4FD8'); g.rect(v > 0 ? x + 2 : x - 3, y, 3, 1, n ? '#FFC46B' : '#2D1A62'); if (f % 16 < 3) g.p(v > 0 ? x + 5 : x - 4, y, '#FFFFFF');
+    }
+    if (n) for (const [lx, ly] of [[0, 15], [29, 17]]) { const x = X + lx + dx(ly), y = Y + ly; g.halo(x, y, f % 11 < 2 ? 3 : 4, 'rgba(255, 196, 107, .3)'); g.rect(x, y - 1, 1, 3, '#FFD99A'); } // les lanternes
+    const or = { b: n ? '#7A2380' : '#A8487F', d: '#FFC46B', k: n ? '#110927' : '#2D1A62' };
+    if (onBreak()) { // le coffre s'ouvre et brille, le pirate creuse
+      if (n) g.halo(9, 32, 5, 'rgba(255, 196, 107, .35)');
+      dessin(PIRATE_COFFRE.ouvert, 6, 29, or);
+      for (let k = 0; k < 4; k++) if ((f + k * 4) % 16 < 5) { const x = 6 + k * 2, y = 28 - k * 3 % 4; g.p(x, y, '#FFFFFF'); if ((f + k * 4) % 16 === 2) for (const d of [-1, 1]) { g.p(x + d, y, '#FFD99A'); g.p(x, y + d, '#FFD99A'); } }
+      const q = (f >> 2) % 3, a = q ? 'b' : 'a';
+      g.rect(23, 41, 6, 1, n ? '#110927' : '#A8487F'); g.rect(27, 39, 4, 2, n ? '#4B1A72' : '#FFB04F'); g.rect(28, 38, 2, 1, n ? '#4B1A72' : '#FFB04F'); // le trou et son tas de sable
+      dessin(PIRATE_CREUSE[a], 19, 34 + (q ? 1 : 0), n ? { b: '#FF4FD8', s: '#D9BDEE', k: '#110927', r: '#4FE3FF', v: '#D9BDEE', p: '#FFC46B', j: '#110927' } : { b: '#FF4FD8', s: '#FFD9C2', k: '#2D1A62', r: '#7A2380', v: '#FFF7FE', p: '#4B1A72', j: '#2D1A62' });
+      if (!q) for (let i = 0; i < 3; i++) g.p(25 + i * 2, 35 - (f + i) % 4, n ? '#7A5FB0' : '#FFC46B');
+    } else { dessin(PIRATE_COFFRE.ferme, 6, 30, or); if (f % 40 < 3) g.p(11, 31, '#FFFFFF'); }
+    const P = { c: '#FFC46B', e: '#2D1A62', r: n ? '#C43BB0' : '#FF4FD8', b: '#4FE3FF', j: '#FFC46B' }; // le perroquet, sur le crâne ou en vol
+    if (t < 1 && !n) { const a = t * Math.PI * 2; dessin(PIRATE_PERROQUET[f % 4 < 2 ? 'vol' : 'vol2'], Math.round(28 - Math.cos(a) * 22), Math.round(3 + Math.sin(a) * 4 * (t < .5 ? -.6 : 1)), P); }
+    else dessin(PIRATE_PERROQUET.pose, 6, 2 + ((f >> 3) % 7 === 0 ? 1 : 0), P);
+    if (t < 1) { // la pieuvre sort de l'eau, salue, replonge
+      const h = Math.round(Math.min(1, Math.sin(t * Math.PI) * 2.2) * 9), x = 57, c = n ? '#C43BB0' : '#FF8FE6', o = n ? '#7A2380' : '#FF4FD8', y0 = 40 - h, px = (a, b, l, k) => { if (b < 40) g.rect(a, b, l, 1, k); };
+      for (let j = 0; j < 9; j++) { const m = [2, 1, 0, 0, 0, 0, 0, 1, 1][j]; px(x + m, y0 + j, 8 - 2 * m, c); px(x + 7 - m, y0 + j, 1, o); }
+      const cl = f % 24 < 2; for (const e of [2, 5]) { px(x + e - 1, y0 + 4, 2, cl ? o : '#2D1A62'); if (!cl) { px(x + e - 1, y0 + 3, 2, '#2D1A62'); px(x + e - 1, y0 + 3, 1, '#FFFFFF'); } } px(x + 3, y0 + 6, 2, o);
+      px(x + 2, y0 + 1, 1, '#FFFFFF');
+      for (let i = 0; i < 9; i++) { const s = Math.sin(f * .55) * i * i * .035; px(Math.round(x - 2 - Math.sin(i * .35) * 1.5 + s), y0 + 7 - i, 2, i % 3 === 1 ? '#FFF7FE' : c); } // le tentacule qui salue
+      if ((f >> 1) % 2) g.rect(x - 4, 40, 14, 1, n ? '#4FE3FF' : '#FFFFFF'); else g.rect(x - 3, 40, 12, 1, n ? '#4FE3FF' : '#FFFFFF');
+    }
+  } },
 };
 const pxa = (id, k = 3) => { const a = PXANIM[id]; return `<canvas class="pxa${a.fill ? ' fill' : ''}" data-anim="${id}" width="${a.w}" height="${a.h}" aria-hidden="true"${a.fill ? '' : ` style="width:${a.w * k / 16}em;height:${a.h * k / 16}em"`}></canvas>`; };
 const spa = (id, style, k = 3, cls = '') => `<span class="sd ${cls}" style="${style}">${pxa(id, k)}</span>`;
@@ -3282,7 +4603,7 @@ const ROOMS = {
   serre: { name: 'Véranda', price: 300, desc: 'Lattes vertes et carrelage' },
   zen: { name: 'Chambre zen', price: 350, desc: 'Cloisons de papier et nattes' },
   neon: { name: 'Studio néon', price: 400, desc: 'Carrelage, cœur lumineux et fenêtre en néon' },
-  grenier: { name: 'Grenier étoilé', price: 450, desc: 'Plafond en pente et plinthe néon la nuit' },
+  grenier: { forme: 'triangle', name: 'Grenier étoilé', price: 450, desc: 'Plafond en pente et plinthe néon la nuit' },
   bibliotheque: { name: 'Bibliothèque', price: 400, desc: 'Étagères pleines du sol au plafond et lampe verte qui s\'allume pendant le travail et la nuit',
     html: spa('lampeBanquier', 'right:2%;bottom:18px', 3, 'lit banquier') }, // coin droit du sol, libre sans saison (le menu des saisons est à gauche)
   cafe: { name: 'Café lofi', price: 450, desc: 'Briques roses, ardoise du menu, comptoir et percolateur qui fume',
@@ -3349,7 +4670,105 @@ const ROOMS = {
   cabine: { name: 'Cabine de bateau', price: 500, desc: 'Planches peintes, hublots en laiton et pont en bois' },
   cinema: { name: 'Salle de cinéma', price: 500, desc: 'Rideaux de velours, moquette à motifs et projecteur qui s\'allume pendant le travail',
     html: spa('projecteur', 'left:calc(var(--winL) - 3.2em);top:8%') }, // html : posé dans la pièce sans saison (roomHTML)
+  chalet: { forme: 'triangle', name: 'Chalet de montagne', price: 500, desc: 'Un toit pointu sous la neige, de grosses poutres et une guirlande de sapin qui brille la nuit',
+    html: ['left', 'right'].map(s => sp('lanterne', `${s}:calc(50% - 8.5em);top:5.2em;--gy:50%;--gs:7em;--gc:rgba(255, 196, 107, .55)`, 3, 'lit', 'Popy')).join('') }, // pendues aux chevrons (ROOM_PX.chalet)
+  tente: { forme: 'triangle', name: 'Tente nomade', price: 450, desc: 'Toiles rayées tendues depuis le mât, festons, lanternes de laiton et tapis tissés',
+    html: ['left', 'right'].map(s => sp('lanterneNomade', `${s}:calc(50% - 8.4em);top:5em;--gy:46%;--gs:7.5em`, 3, 'lit') + sp('lanterneNomade', `${s}:calc(50% - 5em);top:2.9em;--gy:46%;--gs:5em`, 2, 'lit')).join('') },
+  mansarde: { forme: 'triangle', name: 'Mansarde parisienne', price: 480, desc: 'Sous les toits, deux lucarnes sur le ciel, des moulures et un parquet en point de Hongrie' },
+  sorciere: { forme: 'triangle', name: 'Grenier de sorcière', price: 500, desc: 'Un toit pointu tout tordu, des bouquets d\'herbes et des fioles pendus aux planches ; potions néon la nuit',
+    html: spa('fioleRonde', `${pignonAt(37.5, 24)};--gy:72%;--gs:5em;--gc:rgba(255, 79, 216, .5)`, 3, 'lit') + spa('fioleLongue', `${pignonAt(-68, 41)};--gy:72%;--gs:4.5em;--gc:rgba(79, 227, 255, .45)`, 3, 'lit') },
+  clocher: { forme: 'triangle', name: "Tour de l'horloge", price: 550, desc: 'Le grand cadran de la tour vu de l\'intérieur, une charpente en bois et une cloche qui se balance à la fin de chaque phase',
+    html: spa('clocheTour', pignonAt(-15, 4)) },
+  pagode: { forme: 'triangle', name: 'Pavillon de thé', price: 480, desc: 'Un toit laqué aux bords relevés, des claustras en bois et deux lanternes rondes qui se balancent',
+    html: spa('lanterneRonde', pignonAt(-68, 27), 3, 'lit lantern') + spa('lanterneRonde', pignonAt(55, 27), 3, 'lit lantern') },
+  rotonde: { forme: 'rond', name: 'Serre en rotonde', price: 520, desc: 'Un grand dôme de verre, du lierre sur l\'arc et un jardin fleuri à ses pieds ; ciel étoilé la nuit' },
+  terrier: { forme: 'rond', name: 'Terrier douillet', price: 480, desc: 'Une galerie ronde sous la terre, un arceau de bois et des carottes au plafond ; lanternes allumées la nuit',
+    html: [-52, 43].map(u => sp('lanterne', `${pignonAt(u, 25)};--gy:50%;--gs:6em;--gc:rgba(255, 196, 107, .5)`, 2, 'lit', 'Popy')).join('') },
+  cristal: { forme: 'losange', name: 'Cœur de cristal', price: 550, desc: 'Un losange taillé à facettes au fond d\'une géode, et des cristaux qui luisent la nuit' },
+  artDeco: { forme: 'losange', name: 'Salon Art déco', price: 500, desc: 'Un grand losange doré, des filets en écho et des éventails dans les coins ; or et néon la nuit' },
+  pyramide: { forme: 'triangle', name: 'Pyramide', price: 520, desc: 'La grande galerie en escalier, une frise peinte, des hiéroglyphes et deux torches',
+    html: [-59, 54].map(u => sp('torche', `${pignonAt(u, 42)};--gy:20%;--gs:6em;--gc:rgba(255, 196, 107, .5)`, 3, 'lit')).join('') },
+  nef: { forme: 'ogive', name: 'Nef gothique', price: 550, desc: 'Un arc brisé, des colonnes de pierre lilas et deux rosaces de verre qui brillent la nuit' },
+  porteLune: { forme: 'rond', name: 'Porte de lune', price: 520, desc: 'Une porte ronde dans le mur d\'un jardin, des bambous et des massifs fleuris ; pierre dorée la nuit' },
+  bulle: { forme: 'rond', name: 'Bulle au fond de la mer', price: 550, desc: 'Une grande bulle d\'air au milieu des poissons et des coraux ; bord néon cyan la nuit' },
+  cerfVolant: { forme: 'losange', name: 'Cerf-volant', price: 480, desc: 'Un immense cerf-volant de quatre couleurs tendu dans un ciel de nuages, étoilé la nuit' },
+  vaisseau: { forme: 'hexagone', name: 'Vaisseau hexagonal', price: 550, desc: 'Un cadre riveté à six côtés, des câbles et des voyants ; contour néon magenta la nuit' },
+  grange: { forme: 'triangle', name: 'Grange', price: 450, desc: 'Des planches framboise sous une charpente, du foin plein la mezzanine et des bottes de paille ; lanternes la nuit',
+    html: [-46, 37].map(u => sp('lanterne', `${pignonAt(u, 29)};--gy:50%;--gs:6em;--gc:rgba(255, 196, 107, .5)`, 2, 'lit', 'Popy')).join('') },
+  palais: { forme: 'ogive', name: 'Palais des Mille et Une Nuits', price: 580, desc: 'Un arc en bulbe bordé d\'or, des mosaïques en étoile et deux lanternes de laiton',
+    html: ['left', 'right'].map(c => sp('lanterneNomade', `${c}:calc(50% - 9.3em);top:4.7em;--gy:46%;--gs:6em`, 2, 'lit')).join('') },
+  maisonChat: { forme: 'fantaisie', name: 'Tête de chat', price: 550, desc: 'Une ouverture en forme de tête de chat, des moustaches et des petites empreintes ; contour néon la nuit' },
+  fleurGeante: { forme: 'fantaisie', name: 'Fleur géante', price: 520, desc: 'La fenêtre au cœur d\'une fleur, deux rangs de pétales et un feuillage tout autour' },
+  serreTropicale: { forme: 'triangle', name: 'Serre tropicale', price: 500, desc: 'Un toit de verre sur le ciel, des lianes fleuries et de grandes feuilles ; étoiles la nuit' },
+  treillis: { forme: 'losange', name: 'Treillis aux roses', price: 480, desc: 'Un treillis blanc ouvert en losange, des roses grimpantes et une haie' },
+  alveole: { forme: 'hexagone', name: 'Alvéole royale', price: 520, desc: 'Une grande cellule de cire, du miel qui goutte et deux abeilles ; miel lumineux la nuit' },
+  tonneau: { forme: 'rond', name: 'Tonneau géant', price: 480, desc: 'Le fond d\'un tonneau immense, ses cercles de fer et du raisin dans les coins' },
+  palaisGlace: { forme: 'ogive', name: 'Palais de glace', price: 550, desc: 'Un arc taillé dans la glace, des stalactites et de la neige ; reflets cyan la nuit' },
+  boiteBijoux: { forme: 'hexagone', name: 'Boîte à bijoux', price: 550, desc: 'Un velours capitonné et une monture dorée à six côtés, sertie de pierres de couleur' },
+  carrosse: { forme: 'fantaisie', name: 'Carrosse-citrouille', price: 580, desc: 'L\'intérieur d\'une citrouille de conte de fées, des vrilles et deux roues dorées ; ciel étoilé la nuit' },
+  cocon: { forme: 'fantaisie', name: 'Cocon de nuage', price: 520, desc: 'Un nid au creux d\'un nuage, des étoiles et une lune suspendues à des fils' },
+  arlequin: { forme: 'losange', name: "Loge d'Arlequin", price: 500, desc: 'Un mur de losanges multicolores aux coutures dorées et une bordure de perles ; néon la nuit' },
+  planete: { forme: 'rond', name: 'Planète à anneau', price: 560, desc: 'La fenêtre au cœur d\'une planète, son grand anneau et ses petites lunes ; étoiles la nuit' },
+  gueuleDragon: { forme: 'fantaisie', name: 'Gueule de dragon', price: 600, desc: 'Un gentil dragon bâille autour de la fenêtre : des dents, des écailles et deux gros yeux ; la langue sert de tapis' },
+  salonVinyle: { forme: 'rond', name: 'Salon vinyle', price: 520, desc: 'Un disque géant autour de la fenêtre, des notes et un égaliseur en néon' },
+  toitOrigami: { forme: 'triangle', name: 'Toit d\'origami', price: 480, desc: 'Un toit de papier plié en facettes pastel et deux grues posées près de la fenêtre' },
+  kaleidoHexagone: { forme: 'hexagone', name: 'Grand kaléidoscope', price: 560, desc: 'Un motif de verre coloré répété tout autour de l\'hexagone ; il brille la nuit' },
+  riad: { forme: 'ogive', name: 'Riad', price: 540, desc: 'Un arc en fer à cheval, des zelliges bleus et une cour carrelée d\'étoiles' },
+  templeSoleil: { forme: 'losange', name: 'Temple du soleil', price: 530, desc: 'Un losange en escalier, des pierres ocre et quatre soleils souriants' },
+  cabaneCrayons: { forme: 'triangle', name: 'Cabane de crayons', price: 500, desc: 'Un toit de crayons de couleur géants, taillés vers la fenêtre, sur une page de cahier' },
+  foretEnchantee: { forme: 'ogive', name: 'Forêt enchantée', price: 560, desc: 'Deux arbres se penchent et se rejoignent ; des lianes, des champignons et des lucioles la nuit' },
+  carapace: { forme: 'hexagone', name: 'Dans la carapace', price: 510, desc: 'L\'intérieur d\'une carapace de tortue, ses grandes écailles vertes et un sol de sable' },
+  grandeVague: { forme: 'rond', name: 'Grande vague', price: 570, desc: 'Une vague d\'estampe s\'enroule autour de la fenêtre, avec son écume et un soleil rouge' },
+  chateauCartes: { forme: 'losange', name: 'Château de cartes', price: 520, desc: 'Un mur de cartes à jouer et un sol en damier ; surtout, ne souffle pas' },
+  theiereGeante: { forme: 'fantaisie', name: 'Théière géante', price: 560, desc: 'La fenêtre au milieu d\'une théière en porcelaine peinte, avec son anse, son bec et une nappe vichy' },
+  maisonPainEpice: { forme: 'triangle', name: 'Maison en pain d\'épice', price: 540, desc: 'Un toit de biscuits et de bonbons, du glaçage qui coule et deux sucres d\'orge' },
+  nidDouillet: { forme: 'rond', name: 'Nid douillet', price: 490, desc: 'Des brindilles tressées autour de la fenêtre, des œufs tachetés, une plume et des feuilles' },
+  boiteAquarelle: { forme: 'hexagone', name: 'Boîte d\'aquarelle', price: 510, desc: 'Des godets de toutes les couleurs autour de la fenêtre et un plancher d\'atelier plein de taches' },
+  ailesPapillon: { forme: 'fantaisie', name: 'Ailes de papillon', price: 600, desc: 'Deux ailes immenses aux couleurs de vitrail de chaque côté de la fenêtre ; elles brillent la nuit' },
+  cabaneDraps: { forme: 'triangle', name: 'Cabane de draps', price: 470, desc: 'Deux draps tendus, une guirlande de lampions, des coussins et un plaid pour réviser caché' },
+  pullJacquard: { forme: 'losange', name: 'Pull jacquard', price: 490, desc: 'Une chambre toute en tricot : des flocons, des losanges et des mailles bien chaudes' },
+  cageDoree: { forme: 'ogive', name: 'Cage dorée', price: 540, desc: 'Des barreaux d\'or qui se rejoignent en ogive, du feuillage et des oiseaux venus se percher ; la porte est grande ouverte' },
+  teleRetro: { forme: 'fantaisie', name: 'Télé rétro', price: 530, desc: 'La fenêtre dans une vieille télé en bois, avec ses antennes et ses boutons ; moquette des années 70' },
+  donutGeant: { forme: 'rond', name: 'Donut géant', price: 510, desc: 'La fenêtre au milieu d\'un donut : pâte dorée, glaçage rose et vermicelles' },
+  ballonFoot: { forme: 'hexagone', name: 'Ballon de foot', price: 480, desc: 'Les coutures d\'un ballon autour de la fenêtre, un filet au mur et la pelouse au sol' },
+  plumesPaon: { forme: 'ogive', name: 'Plumes de paon', price: 580, desc: 'Une arche de plumes aux yeux d\'or, de turquoise et de violet' },
+  sousLeSapin: { forme: 'triangle', name: 'Sous le sapin', price: 540, desc: 'Blotti sous les branches enneigées : des boules, une guirlande lumineuse et deux cadeaux à ouvrir après la séance' },
+  toileAraignee: { forme: 'losange', name: 'Toile d\'araignée', price: 490, desc: 'Des toiles perlées de rosée dans les quatre coins, et deux petites araignées très polies' },
+  dansLaTulipe: { forme: 'ogive', name: 'Dans la tulipe', price: 560, desc: 'Au cœur d\'une tulipe : trois rangs de pétales qui se rejoignent en pointe et du pollen au mur' },
+  floconGivre: { forme: 'hexagone', name: 'Flocon de givre', price: 530, desc: 'Au milieu d\'un flocon : un cadre de glace et des branches de givre' },
+  horlogeGeante: { forme: 'rond', name: 'Horloge géante', price: 570, desc: 'Derrière le cadran d\'une horloge : des chiffres romains et les minutes tout autour de la fenêtre' },
+  tipi: { forme: 'triangle', name: 'Tipi peint', price: 460, desc: 'Une toile peinte de zigzags et de soleils, une lisière lacée et un tapis tissé' },
+  briquesJouets: { forme: 'fantaisie', name: 'Briques de construction', price: 520, desc: 'Une arche en escalier montée brique par brique, avec tous ses petits plots' },
+  eventail: { forme: 'rond', name: 'Éventail japonais', price: 540, desc: 'Un grand éventail de papier plissé, des fleurs de cerisier et des tatamis' },
+  domeGeodesique: { forme: 'hexagone', name: 'Dôme géodésique', price: 550, desc: 'Une serre en triangles de verre aux nœuds dorés, avec des plantes tout autour' },
+  geode: { forme: 'losange', name: 'Géode d\'améthyste', price: 590, desc: 'Des cristaux violets tout autour de la fenêtre, puis des anneaux d\'agate et la roche' },
+  pastequeGeante: { forme: 'rond', name: 'Rondelle de pastèque', price: 480, desc: 'La fenêtre au milieu d\'une rondelle de pastèque : pulpe, pépins et écorce rayée' },
+  fougeres: { forme: 'ogive', name: 'Sous les fougères', price: 520, desc: 'De grandes fougères qui se rejoignent en pointe, des lucioles et un chemin de pierres' },
+  pianoGeant: { forme: 'fantaisie', name: 'Piano géant', price: 560, desc: 'Un piano grand ouvert : le clavier monte de chaque côté, les portées courent sur le mur' },
+  boiteChocolats: { forme: 'hexagone', name: 'Boîte de chocolats', price: 540, desc: 'Un assortiment dans ses caissettes plissées, tout autour de la fenêtre ; à ne pas finir avant l\'examen' },
+  tunnelGlycine: { forme: 'ogive', name: 'Tunnel de glycines', price: 580, desc: 'Des grappes mauves, roses et blanches qui pendent de l\'arche, et une allée semée de pétales' },
+  grandVoilier: { forme: 'triangle', name: 'Grand voilier', price: 510, desc: 'Sur le pont, entre deux voiles rayées : des haubans, une étoile cousue et des lattes cirées' },
+  chateauGonflable: { forme: 'fantaisie', name: 'Château gonflable', price: 530, desc: 'Des boudins colorés, deux tourelles et un sol qui rebondit (les chaussures restent dehors)' },
+  tapisPersan: { forme: 'losange', name: 'Tapis persan', price: 560, desc: 'Un grand tapis tendu au mur : un médaillon en losange, des rosettes et des bordures d\'or' },
+  flammes: { forme: 'ogive', name: 'Rideau de flammes', price: 550, desc: 'Des flammes douces, du jaune au violet, qui montent en pointe autour de la fenêtre' },
+  grandeRoue: { forme: 'rond', name: 'Grande roue', price: 570, desc: 'Au centre d\'une grande roue : une jante illuminée et douze nacelles de toutes les couleurs' },
+  coeurVolcan: { forme: 'triangle', name: 'Cœur du volcan', price: 560, desc: 'Dans la cheminée d\'un volcan endormi : des roches craquelées et des coulées de lave' },
+  salleCoffres: { forme: 'hexagone', name: 'Salle des coffres', price: 580, desc: 'Une porte blindée à six côtés, des casiers numérotés (certains restés ouverts) et des lingots' },
+  treillisJaponais: { forme: 'losange', name: 'Treillis japonais', price: 550, desc: 'Des lattes de bois en étoiles autour d\'un losange ; la lumière passe au travers la nuit' },
+  tunnelNeon: { forme: 'triangle', name: 'Tunnel de néons', price: 540, desc: 'Des triangles de néon qui s\'emboîtent, façon années 80' },
+  brasPieuvre: { forme: 'fantaisie', name: 'Bras de la pieuvre', price: 570, desc: 'Au fond de l\'eau : des tentacules enroulés autour de la fenêtre, avec leurs ventouses' },
+  boussoleGeante: { forme: 'rond', name: 'Boussole géante', price: 560, desc: 'Au milieu d\'un cadran de laiton posé sur une vieille carte au trésor' },
+  grandesOrgues: { forme: 'ogive', name: 'Grandes orgues', price: 590, desc: 'Des tuyaux d\'argent et d\'or serrés autour d\'un arc sculpté, sur un buffet en bois' },
+  toitsChats: { forme: 'triangle', name: 'Toit aux chats', price: 530, desc: 'Sous un toit de tuiles roses : un chat assis d\'un côté, une cheminée qui fume de l\'autre' },
+  teteRobot: { forme: 'fantaisie', name: 'Tête de robot', price: 560, desc: 'À l\'intérieur d\'un casque de robot : des oreilles lumineuses, des antennes et des jauges' },
+  biblioBabel: { forme: 'hexagone', name: 'Bibliothèque de Babel', price: 580, desc: 'Une bibliothèque sans fin à six côtés : des rayons pleins jusqu\'au plafond et des lampes entre les livres' },
+  cubeMagique: { forme: 'losange', name: 'Cube magique', price: 540, desc: 'Un casse-tête géant posé sur la pointe, ses carrés de couleur autour de la fenêtre' },
+  cotesBaleine: { forme: 'ogive', name: 'Squelette de baleine', price: 570, desc: 'Dans les grandes côtes blanches d\'une baleine échouée, avec la mer au loin' },
+  soucheArbre: { forme: 'rond', name: 'Cœur de l\'arbre', price: 550, desc: 'Les cernes d\'un arbre géant, son écorce, de la mousse et des champignons' },
 };
+// forme du toit, pour le filtre de la Boutique ; une chambre sans `forme` a un mur plein
+const FORMES = { carre: '⬜ Carré', triangle: '🔺 Triangle', rond: '🟣 Rond', losange: '🔷 Losange', ogive: '⛪ Ogive', hexagone: '🐝 Hexagone', fantaisie: '✨ Fantaisie' };
+const formeOf = r => r.forme || 'carre';
 const sameSpot = (a, b) => a !== b && !!(DECOR[a].rug && DECOR[b].rug || DECOR[a].spot && DECOR[a].spot === DECOR[b].spot); // deux objets qui iraient au même endroit
 // Pixel art des chambres : chaque tuile est dessinée au chargement (t(x, y) = couleur d'un pixel) puis répétée en CSS.
 // Un pixel vaut PX_EM, comme les dessins de la déco (k = 3), donc tout grandit avec la pièce.
@@ -3385,9 +4804,9 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
     }),
     floor: boards(6, n ? '#201246' : '#D9BDEE', n ? '#150B31' : '#C9A6E4'), plinthe: n ? '#FF4FD8' : '#F4B5E8', glow: n && 'rgba(255, 79, 216, .6)',
     // pentes du toit dans les coins du haut (cachées pendant une saison, qui change le mur)
-    extra: sel => `${sel}[data-saison=""] .wall::before, ${sel}[data-saison=""] .wall::after { content: ""; position: absolute; top: 0; left: 0; width: ${50 * PX_EM}em; height: ${40 * PX_EM}em;
+    extra: sel => `${sel}.room-swatch { --k: .62; } ${pignonSel(sel)}::before, ${pignonSel(sel)}::after { content: ""; position: absolute; top: 0; left: 0; width: calc(${50 * PX_EM}em * var(--k, 1)); height: calc(${40 * PX_EM}em * var(--k, 1));
       background: ${pxURL(50, 40, (x, y) => { const d = (2000 - 40 * (x + .5) - 50 * (y + .5)) / 64; return d < 0 ? '' : d < 2 ? '#2D1A62' : (x * .8 + y) % 9 < 2 ? (n ? '#201246' : '#C9A6E4') : (n ? '#150B31' : '#D9BDEE'); })} 0 0 / 100% 100%; }
-      ${sel}[data-saison=""] .wall::after { left: auto; right: 0; transform: scaleX(-1); }`,
+      ${pignonSel(sel)}::after { left: auto; right: 0; transform: scaleX(-1); }`,
   }),
   neon: n => ({
     wall: pxTile(8, 8, (x, y) => !x || !y ? (n ? '#2D1A62' : '#D9BDEE') : n ? '#201246' : '#E7CFF5'),
@@ -4335,6 +5754,1205 @@ const ROOM_PX = { // n = nuit : couleurs de nuit explicites, jamais de filtre
       background: ${pxURL(5, 10, (x, y) => PXC[SPR.torche[y][x]] || '')} 0 0 / 100% 100%; ${n ? 'filter: drop-shadow(0 0 .3em #FFC46B) drop-shadow(0 0 .8em #FF8FE6);' : ''} }
       ${sel}[data-saison=""] .wall::after { left: auto; right: calc(var(--winL) - 2.2em); }`,
   }),
+  chalet: n => ({ // maison vue en coupe : ciel et sapins au-dessus du toit enneigé, chevrons en A, entrait au cœur gravé, murs en gros madriers
+    wall: pxTile(68, 20, (x, y) => {
+      const r = y / 10 | 0, j = y % 10, h = hash2(x >> 3, y);
+      if (j === 9) return n ? '#201246' : '#E8943A';
+      if (x === (r ? 50 : 14)) return n ? '#2D1A62' : '#F2AC52'; // bouts de madriers
+      if (!j) return n ? '#4B1A72' : '#FFF0D6';
+      return j === 8 || (j === 3 || j === 6) && h % 5 === 0 ? (n ? '#2D1A62' : '#FFCD84') : n ? '#35206F' : '#FFDFAC';
+    }),
+    floor: pxTile(44, 14, (x, y) => { const j = y % 7; return j === 6 || x === (y < 7 ? 6 : 28) ? (n ? '#150B31' : '#D98A4A') : !j ? (n ? '#4B1A72' : '#FFCD84') : (n ? '#2D1A62' : '#F7B65C'); }),
+    plinthe: n ? '#FFC46B' : '#B8693F', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignon(sel, 48, (m, y, x) => {
+      const z = y - chaletBas(m), neige = 4 + Math.round(Math.sin(m * .42) + Math.sin(m * .17));
+      if (chaletAmpoule(m, y)) return n ? '#FFD99A' : '#FF8FE6';
+      if (m < 54 && [0, 1, hash2(m, 3) % 3 ? 1 : 2].includes(y - chaletGuirlande(m))) return hash2(m, y) % 3 === 0 ? (n ? '#22A783' : '#4FE3B0') : (n ? '#1B5E6B' : '#22A783');
+      if (z >= 0) { // sous le chevron
+        const c = CHALET_COEUR[y - 17]?.[x - 65] ?? CHALET_COEUR[y - 17]?.[x - 66];
+        if (y < 16 || y > 21) return z < 1 && y < 22 ? (n ? '#201246' : '#FFCD84') : '';
+        return x > 64 && x < 71 && c === 'k' ? (n ? '#FFC46B' : '#B8693F') : y === 16 ? (n ? '#7A2380' : '#FFC46B') : y === 21 ? (n ? '#150B31' : '#B8693F') : (y === 19 && hash2(x >> 2, 9) % 3 === 0) ? (n ? '#35206F' : '#D07F35') : n ? '#4B1A72' : '#E8943A';
+      }
+      if (z >= -7) return z === -1 ? (n ? '#150B31' : '#B8693F') : z === -7 ? (n ? '#7A2380' : '#FFC46B') : (m - 9) % 18 === 0 && z === -4 ? (n ? '#FFC46B' : '#B8693F') : z === -3 && hash2(m >> 2, 5) % 3 === 0 ? (n ? '#35206F' : '#D07F35') : n ? '#4B1A72' : '#E8943A';
+      if (z >= -7 - neige) return z === -8 ? (n ? '#8E5BB5' : '#BFF6FF') : z > -9 - neige / 3 ? (n ? '#C9A6E4' : '#EFFDFF') : n ? '#E7CFF5' : '#FFFFFF';
+      for (const [a, s] of [[10, 5], [22, 4], [-2, 9]]) { const dy = y - s; if (dy >= 0 && Math.abs(m - a) <= (dy % 5) * .8 + dy * .16) return dy % 5 < 1 ? (n ? '#C9A6E4' : '#FFFFFF') : n ? '#3A2A7F' : '#7EC4A8'; } // sapins enneigés
+      if (hash2(m, y) % 53 === 0) return n ? '#FBE9FF' : '#FFFFFF'; // flocons
+      return y < 9 ? (n ? '#110927' : '#8FF0FF') : y < 18 ? (n ? '#241050' : '#BFF6FF') : n ? '#4B1A72' : '#D9F7FF';
+    }, n && ((m, y) => chaletAmpoule(m, y) ? '#FFF1C9' : '')),
+  }),
+  tente: n => ({ // toile rayée qui rayonne depuis le mât, galon et festons, tentures plissées et tapis cousus bord à bord
+    wall: pxTile(34, 8, (x, y) => {
+      const p = x % 17, k = x < 17;
+      return !p ? (n ? '#201246' : '#F0B9A0') : p === 1 ? (n ? '#4B1A72' : '#FFF7FE') : p === 9 || p === 13 && y < 5 ? (n ? k ? '#2D1A62' : '#241050' : k ? '#FBD3C2' : '#FFE9CC') : n ? (k ? '#35206F' : '#2D1A62') : k ? '#FFE3D3' : '#FFF4E4';
+    }),
+    floor: pxTile(24, 26, (x, y) => { // bandes tissées : dents, losanges, rayures
+      const c = n ? ['#4B1A72', '#7A2380', '#B0773F', '#241050'] : ['#F4B5E8', '#E86FC4', '#FFC46B', '#FFE3D3'], a = Math.abs(x % 12 - 5.5);
+      if (y === 25) return n ? '#150B31' : '#C96A9A';
+      if (y < 2 || y === 12 || y === 13) return y % 12 ? c[2] : c[1];
+      if (y < 12) { const d = a + Math.abs(y - 6.5); return d < 2 ? c[2] : d < 4 ? c[1] : d < 5.5 ? c[3] : c[0]; }
+      if (y < 20) return (y - 14) > a ? c[0] : c[3];
+      return y === 20 || y === 24 ? c[1] : (x + y) % 4 < 2 ? c[2] : c[3];
+    }),
+    plinthe: n ? '#FFC46B' : '#C96A9A', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignon(sel, 72, (m, y, x) => {
+      const z = y - Math.round(tenteBord(m)), pli = Math.round(tenteBord(m - 1)) - Math.round(tenteBord(m)), i = m + 2, // pli : hauteur de la marche, pour un galon sans trou
+        r = (67.5 - m) / (y + 5), k = Math.floor(Math.atan(r) * 9.2), f = i % 11 - 5, bas = tenteFeston(m), cape = Math.hypot((67.5 - m) / 17, (y - 1) / 13);
+      const ray = [[n ? '#7A2380' : '#FF8FE6', n ? '#5A1E78' : '#F772D6'], [n ? '#35206F' : '#FFF0DC', n ? '#2D1A62' : '#FFE0BD']];
+      if (cape < 1) return cape > .9 ? (n ? '#FFC46B' : '#E8943A') : n ? '#2D1A62' : '#FFF4E4'; // couronne unie au sommet, derrière le minuteur
+      if (m > 65) return m === 66 ? (n ? '#201246' : '#E8943A') : n ? '#4B1A72' : '#FFC46B'; // mât
+      if (z < -1) { if (!n && TENTE_ETOILES.some(([a, c]) => Math.abs(m - a) + Math.abs(y - c) <= 1)) return '#FFC46B'; const u = Math.atan(r) * 9.2 - k; return ray[k % 2][u > .78 ? 1 : 0]; }
+      if (z < Math.max(1, pli)) return n ? '#FFC46B' : '#E8943A'; // galon
+      if (y < bas) return y >= Math.min(bas - 1, tenteFeston(m - 1), tenteFeston(m + 1)) ? (n ? '#FFC46B' : '#E8943A') : !f && z > 2 && z < 6 ? (n ? '#FFD99A' : '#FFF7FE') : Math.floor(i / 11) % 2 ? (n ? '#7A2380' : '#FF8FE6') : n ? '#4B1A72' : '#FFF0DC';
+      return y === bas ? (n ? '#201246' : '#F0B9A0') : '';
+    }, n && ((m, y) => TENTE_ETOILES.some(([a, c]) => Math.abs(m - a) + Math.abs(y - c) <= 1) ? '#FFD99A' : '')),
+  }),
+  mansarde: n => ({ // toit brisé : lucarnes en biais dans le brisis, corniche, papier à petits lys, lambris mouluré, point de Hongrie
+    wall: pxTile(34, 18, (x, y) => { // lambris
+      const p = x % 34;
+      if (y < 2) return y ? (n ? '#201246' : '#C9A6E4') : n ? '#8E5BB5' : '#FFFFFF';
+      if (p < 3 || p > 30 || y < 5 || y > 14) return n ? '#35206F' : '#FFF7FE';
+      if (p === 3 || y === 5) return n ? '#201246' : '#D9BDEE';
+      if (p === 30 || y === 14) return n ? '#4B1A72' : '#FFFFFF';
+      return n ? '#2D1A62' : '#F6EAFB';
+    }).replace(' 0 0 /', ' 0 100% /').replace(/$/, ' repeat-x, ') + pxTile(20, 24, (x, y) => {
+      const dx = Math.abs(x % 10 - 5), k = (x / 10 | 0) * 12, j = (y + k) % 24 - 6;
+      if (x % 10 === 0) return n ? '#2D1A62' : '#CDEFFA'; // rayure fine
+      return j === 0 && !dx || j === 1 && dx <= 1 || j === 2 && (dx === 2 || !dx) || j === 3 && dx <= 1 || j === 4 && !dx ? (n ? '#A8339B' : '#A6DDF0') : n ? '#241050' : '#E4F8FF';
+    }),
+    floor: pxTile(28, 24, (x, y) => { // point de Hongrie
+      const p = x % 14, v = (y + (x < 14 ? p : 13 - p)) % 24, l = v / 6 | 0;
+      return !p || v % 6 === 0 ? (n ? '#150B31' : '#D98A4A') : v % 6 === 1 ? (n ? '#4B1A72' : '#FFDFAC') : n ? ['#2D1A62', '#35206F', '#2D1A62', '#241050'][l] : ['#FFC46B', '#FFCD84', '#F7B65C', '#FFD08C'][l];
+    }),
+    plinthe: n ? '#4FE3FF' : '#FFFFFF', glow: n && 'rgba(79, 227, 255, .5)',
+    extra: sel => pignon(sel, 62, (m, y, x) => {
+      const z = y - mansardeBord(m), h = m > 40 ? 1 : 1.5;
+      if (z >= 3 * h) return '';
+      if (z >= 0) return z < h ? (n ? '#8E5BB5' : '#FFFFFF') : z < 2 * h ? (n ? '#4B1A72' : '#E7CFF5') : n ? '#201246' : '#C9A6E4'; // corniche moulurée
+      const u = m + (y - 7) / 1.2, dx = u - 15, dy = y - 7; // lucarne : penchée comme le brisis
+      if (dx >= -2 && dx < 23 && dy >= -2 && dy < 21) {
+        if (dx < 0 || dx >= 21 || dy < 0 || dy >= 19) return dy === 20 || dx >= 22 ? (n ? '#201246' : '#8E5BB5') : n ? '#C9A6E4' : '#FFFFFF';
+        if (dy === 9 || dx >= 10 && dx < 11) return n ? '#C9A6E4' : '#FFFFFF';
+        if (n && x < 68 && Math.hypot(m - 26, y - 11.5) < 3.4 && Math.hypot(m - 27.6, y - 10.5) > 2.7) return '#FFF1C9'; // lune à gauche
+        const toit = [2, 2, 5, 5, 2, 2, 3, 4, 5, 6, 5, 4, 3, 2, 6, 6, 2, 2, 3, 3, 4, 4, 3, 3, 2][m] ?? 2; // toits et cheminées
+        if (x > 67 && y > 12 && Math.abs(m - 15) <= (y < 19 ? 0 : y < 23 ? 1 : 2) && !(y > 23 && m === 15)) return n ? (y % 3 ? '#FFC46B' : '#FFF1C9') : '#8E5BB5'; // la tour, à droite
+        if (y > 25 - toit) return n ? ((m * 3 + y) % 7 === 0 ? '#FFC46B' : '#150B31') : (y > 26 - toit ? '#A98FD0' : '#8E5BB5');
+        if (!n && (x < 68 ? [[24, 13, 4], [28, 12, 3]] : [[23, 13, 4], [27, 12, 3]]).some(([a, b, c]) => Math.abs(m - a) <= c && y <= b + 1 && y >= b - (c - Math.abs(m - a)) / 2)) return '#FFFFFF';
+        return y < 12 ? (n ? '#110927' : '#8FF0FF') : y < 18 ? (n ? '#241050' : '#BFF6FF') : n ? '#4B1A72' : '#FFD9F5';
+      }
+      if (y === 3 && m < 41) return n ? '#4B1A72' : '#C9A6E4'; // pli du toit
+      return y < 3 || m > 40 ? (n ? '#201246' : '#F3E4FA') : (Math.floor(u) % 12 === 7 ? (n ? '#241050' : '#D9BDEE') : n ? '#2D1A62' : '#E7CFF5');
+    }, n && ((m, y, x) => MANSARDE_ETOILES.some(([a, b]) => a === m && b === y && (x > 67 || Math.hypot(m - 26, y - 11.5) > 5)) ? '#FFFFFF' : '')),
+  }),
+  sorciere: n => ({ // papier peint de sorcière sous un toit de planches tordues
+    wall: pxTile(40, 40, (x, y) => {
+      for (const [a, b, rows] of SORCIERE_PAPIER) { const ch = rows[y - b]?.[x - a]; if (ch && ch !== '.') return (n ? { m: '#4B1A72', h: '#4B1A72', r: '#7A2380', p: '#8E5BB5', k: '#7A2380' } : { m: '#D9BDEE', h: '#C9A6E4', r: '#FF8FE6', p: '#FFF7FE', k: '#C9A6E4' })[ch]; }
+      return [[15, 8], [35, 16], [16, 33], [36, 36], [1, 16]].some(([a, b]) => Math.abs(x - a) + Math.abs(y - b) < (a % 2 ? 2 : 1)) ? (n ? '#8E5BB5' : '#FFFFFF') : n ? '#241050' : '#EFDDFA';
+    }),
+    floor: boards(6, n ? '#201246' : '#C9A6E4', n ? '#110927' : '#A87CCB'), plinthe: n ? '#4FE3B0' : '#8E5BB5', glow: n && 'rgba(79, 227, 176, .5)',
+    extra: sel => pignonCSS(sel, 66, (u, y) => {
+      const yr = SORCIERE_TOIT[u + 80], d = yr - y;
+      if (d > 0) {
+        if (d <= 4) return d === 1 ? (n ? '#FF4FD8' : '#5A3285') : d === 4 ? (n ? '#8E5BB5' : '#A87CCB') : (n ? '#4B1A72' : '#74449B'); // la poutre de rive, liseré néon la nuit
+        const e = Math.abs(u - 4) * (u < 4 ? .62 : .7) - y + 200, w = Math.sin(u * .05) * .84, k = Math.floor((e + w) / 7), q = Math.floor(e + w - k * 7), j = (u + 200 + k * 23) % 34; // planches droites, coupées de travers par la rive
+        if (!q || j === 0) return n ? '#110927' : '#8E5BB5';
+        if ((j === 2 || j === 32) && q === 3) return n ? '#7A2380' : '#74449B'; // clous
+        return hash2(u >> 3, k * 7 + q) % 9 === 0 ? (n ? '#2D1A62' : '#B690D6') : [n ? '#201246' : '#C9A6E4', n ? '#1B0E3D' : '#D2B2E9', n ? '#241050' : '#BF99DD'][hash2(k, (u + 200 + k * 23) / 34 | 0) % 3];
+      }
+      for (const [a, l, rows] of SORCIERE_HERBES) { // les bouquets
+        const t = y - SORCIERE_TOIT[a + 80]; if (u === a && t >= 0 && t < l) return '#8E5BB5';
+        const ch = rows[t - l]?.[u - a + 3]; if (ch && ch !== '.') return { t: '#8E5BB5', r: { '-41': '#FF4FD8', '-24': '#FFC46B', 23: '#4FE3FF' }[a], a: n ? '#22A783' : '#4FE3B0', b: a === -24 && n ? '#4FE3B0' : '#22A783', f: a === 23 ? (n ? '#FF8FE6' : '#FF4FD8') : n ? '#C9A6E4' : '#8E5BB5' }[ch];
+      }
+      const c = 72 - Math.abs(u), h = y - 45; // une toile d'araignée dans le coin droit
+      if (c >= 0 && h >= 0 && u > 0) { const r = Math.hypot(c, h), an = Math.atan2(h, c) / (Math.PI / 2) * 4; if (r < 18 && (Math.abs(an - Math.round(an)) * r < .9 || Math.abs((r + Math.abs(an - Math.round(an)) * 3) % 5 - 4) < .5)) return n ? '#5B3A93' : '#C9A6E4'; }
+      return '';
+    }),
+  }),
+  clocher: n => ({ // pierre claire, charpente en bois et le cadran autour de la fenêtre
+    wall: pxTile(48, 30, (x, y) => {
+      const r = y / 10 | 0, xx = (x + r * 9) % 48, b = xx < 14 ? 0 : xx < 34 ? 1 : 2, x0 = [0, 14, 34][b];
+      if (y % 10 === 9 || xx === [13, 33, 47][b]) return n ? '#201246' : '#E0C8F0';
+      if (y % 10 === 0 || xx === x0) return n ? '#4B2F86' : '#FFFFFF';
+      return hash2(x >> 1, y) % 23 === 0 ? (n ? '#2D1A62' : '#EBD9F7') : [n ? '#35206F' : '#FBE9FF', n ? '#2D1A62' : '#FFF1EA', n ? '#3A2476' : '#F5E6FD'][(r * 2 + b) % 3];
+    }),
+    floor: boards(8, n ? '#2D1A62' : '#FFD99A', n ? '#150B31' : '#E8943A'), plinthe: n ? '#FFC46B' : '#E8943A', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 62, (u, y) => {
+      const d = clocherToit(u) - y, a = Math.abs(u + .5), W = n ? ['#4B1A72', '#7A2380', '#2D1A62'] : ['#FFC46B', '#FFD99A', '#E8943A'];
+      if (y < 6 && a < 15 - y * .4) return y === 5 ? W[2] : y === 0 ? W[0] : n ? '#35206F' : '#FFD99A'; // la poutre faîtière, unie : le nom de la phase s'écrit dessus
+      if (d > 0) {
+        if (d <= 6) return d === 1 || d === 6 ? W[2] : d === 5 ? (n ? '#FFC46B' : W[1]) : W[0]; // l'arbalétrier
+        const s = Math.round(a * .82 + y * .57) % 15; // chevrons, puis voliges entre eux
+        return s < 4 ? (s === 0 ? W[1] : s === 3 ? W[2] : W[0]) : d % 6 === 0 ? (n ? '#110927' : '#C9A6E4') : n ? '#201246' : '#E7CFF5';
+      }
+      const r = Math.hypot(a - 47, y - 58); // aisseliers courbes, sur un corbeau de pierre
+      if (a >= 63 && y >= 54) return y === 54 ? (n ? '#8E5BB5' : '#FFF7FE') : a - 63 > (y - 54) * .8 ? (n ? '#4B1A72' : '#C9A6E4') : '';
+      if (a >= 64) return a < 65 ? W[2] : W[0];
+      if (a > 47 && r > 15 && r < 19 && y < 54) return r < 16 ? W[2] : r > 18 ? W[1] : W[0];
+      return '';
+    }) + `${pignonSel(sel)}::before { content: ""; position: absolute; left: 50%; top: calc(41.5% / .74); transform: translate(-50%, -50%); width: calc(${84 * PX_EM}em * var(--k, 1)); height: calc(${84 * PX_EM}em * var(--k, 1));
+      background: ${pxURL(84, 84, (x, y) => { // le cadran : cercle de fer et de laiton, verre dépoli, douze traits
+        const dx = x - 41.5, dy = y - 41.5, r = Math.hypot(dx, dy), h = Math.round(Math.atan2(dy, dx) / (Math.PI / 6)), a = h * Math.PI / 6, off = Math.abs(dy * Math.cos(a) - dx * Math.sin(a));
+        if (r > 41.8) return '';
+        if (r > 40.5) return n ? '#E8943A' : '#8E5BB5';
+        if (r > 38) return n ? '#FFC46B' : r > 39.5 ? '#E8943A' : '#FFC46B';
+        if (r > 37) return n ? '#7A2380' : '#8E5BB5';
+        if (r > 27.5 && r < 35 && off < (h % 3 ? 1.1 : 2.2)) return n ? '#FFD99A' : '#74449B';
+        if (r > 25 && r < 26) return n ? '#8E5BB5' : '#C9A6E4';
+        const k = Math.min(3, (y + (x + y) % 2 * 4) / 21 | 0); return (n ? ['#35206F', '#4B1A72', '#5E1F7B', '#7A2380'] : ['#BFF6FF', '#D9F7FF', '#ECFBFF', '#FFF7FE'])[k];
+      })} 0 0 / 100% 100%; image-rendering: pixelated; ${n ? 'filter: drop-shadow(0 0 .5em rgba(255, 196, 107, .55));' : ''} }`,
+  }),
+  pagode: n => { // papier de riz, claustras au bas du mur, poteaux laqués et toit aux bords relevés
+    const W = n ? ['#7A2380', '#FF4FD8', '#4B1A72'] : ['#FF6FDD', '#FFB8EE', '#C23FB0'], B = n ? ['#4B1A72', '#7A2380'] : ['#FFC46B', '#FFD99A'];
+    return {
+      wall: `${pxURL(24, 24, (x, y) => { // claustra : des barreaux et des traverses décalées entre deux lisses
+        if (y < 2 || y > 21) return y === 0 || y === 22 ? B[1] : B[0];
+        return x % 6 === 0 || (y - 2) % 10 === (x % 12 < 6 ? 2 : 7) ? B[0] : (x % 6 === 1 || (y - 2) % 10 === (x % 12 < 6 ? 3 : 8)) ? (n ? '#110927' : '#F1DFF9') : n ? '#201246' : '#FFF7FE';
+      })} 0 100% / ${24 * PX_EM}em ${24 * PX_EM}em repeat-x, ` + pxTile(32, 32, (x, y) => { // des fleurs de prunier
+        for (const [a, b] of [[8, 9], [24, 25]]) { const dx = Math.abs(x - a), dy = Math.abs(y - b); if (!dx && !dy) return '#FFC46B'; if (dx + dy === 1) return n ? '#7A2380' : '#FF8FE6'; if (dx === 1 && dy === 1 || dx + dy === 2) return n ? '#4B1A72' : '#F9CFF3'; }
+        return n ? '#2D1A62' : '#FBE9FF'; }),
+      floor: boards(7, n ? '#35206F' : '#F4B5E8', n ? '#7A2380' : '#E58FD4'), plinthe: n ? '#FF4FD8' : '#C23FB0', glow: n && 'rgba(255, 79, 216, .55)',
+      extra: sel => pignonCSS(sel, 36, (u, y) => {
+        const a = Math.abs(u + .5), d = pagodeToit(a) - y, th = 15 - Math.max(0, a - 54) * .55; // th = épaisseur du toit, plus mince au bout
+        if (d <= 0) return '';
+        const calme = a + (u + y & 1) * 6 < 22; // au milieu, des tons doux : le minuteur s'écrit dessus
+        if (calme && d > 2 && d <= th - 1.6) return d < 9 ? ((a + 1 | 0) % 6 < 4 && d !== 7 ? (n ? '#4B1A72' : '#FFB8EE') : n ? '#35206F' : '#F4B5E8') : (a | 0) % 5 === 4 ? (n ? '#2D1A62' : '#D9BDEE') : n ? '#35206F' : '#EFDDFA';
+        if (d <= 2) return n ? '#FFC46B' : d === 1 ? '#E8943A' : '#FFC46B'; // la rive dorée
+        if (d <= 6) return (a + 1 | 0) % 6 < 4 ? (d === 6 ? W[2] : (a + 1 | 0) % 6 === 0 ? W[1] : W[0]) : n ? '#150B31' : '#8E5BB5'; // chevrons laqués
+        if (d <= 8) return d === 7 ? W[2] : W[0];
+        if (d <= th) return d > th - 1.6 ? (n ? (calme ? '#7A2380' : '#FF4FD8') : calme ? '#C9A6E4' : '#8E5BB5') : (a | 0) % 5 === 4 ? (n ? '#201246' : '#A87CCB') : (a | 0) % 5 === 1 ? (n ? '#7A2380' : '#FBE9FF') : n ? '#4B1A72' : '#D9BDEE'; // tuiles rondes et faîtage
+        return y % 14 === 3 || (a + 3 | 0) % 14 === 0 ? (n ? '#2D1A62' : '#D9BDEE') : (y % 14 === 4 || (a + 3 | 0) % 14 === 1) ? (n ? '#110927' : '#FFFFFF') : n ? '#1B0E3D' : '#F1DFF9'; // plafond à caissons
+      }) + `${pignonSel(sel)}::before { content: ""; position: absolute; inset: 0 auto 0 50%; transform: translateX(-50%); width: calc(${92 * PX_EM}em * var(--k, 1));
+        background: ${pxURL(92, 1, x => { const e = Math.min(x, 91 - x); return e > 4 ? '' : (x < 46 ? e : 4 - e) === 1 ? W[1] : (x < 46 ? e : 4 - e) === 4 ? W[2] : W[0]; })} 0 0 / 100% 100%; image-rendering: pixelated; }`,
+    };
+  },
+  rotonde: n => ({ // un dôme de verre à nervures, du lierre sur l'arc et un jardin au pied de la verrière
+    wall: pxTile(32, 20, (x, y) => { const r = y / 10 | 0, xx = (x + r * 16) % 32; return y % 10 === 9 || xx === 31 ? (n ? '#201246' : '#D9BDEE') : y % 10 === 0 || xx === 0 ? (n ? '#4B2F86' : '#FFFFFF') : n ? '#2D1A62' : '#F5E6FD'; }),
+    floor: pxTile(24, 24, (x, y) => { const d = Math.abs(x - 11.5) + Math.abs(y - 11.5); return d > 11 && d < 13 ? (n ? '#4B1A72' : '#D9BDEE') : d < 3 ? (n ? '#22A783' : '#4FE3B0') : d < 12 ? (n ? '#201246' : '#FBE9FF') : n ? '#2D1A62' : '#EFDDFA'; }),
+    plinthe: n ? '#4FE3B0' : '#22A783', glow: n && 'rgba(79, 227, 176, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), r = Math.hypot(a, y - 68), an = Math.atan2(a, 68 - y), G = n ? ['#4FE3B0', '#22A783', '#17705F'] : ['#8BEBC4', '#4FCB9C', '#22A783'];
+      const lierre = r - 66 - 3 * Math.sin(an * 17 + (u > 0 ? 2 : 0)) - 2 * Math.sin(an * 41); // le feuillage qui déborde de l'arc
+      if (r >= 65 && lierre < 2 && an > .5) { const h = hash2(u >> 1, y >> 1); return h % 17 === 0 ? (n ? '#FF4FD8' : '#FF8FE6') : G[lierre > 0 ? 2 : h % 3]; }
+      if (r >= 67) return '';
+      if (r >= 61.5) return r > 66 ? (n ? '#150B31' : '#8E5BB5') : r > 64.5 ? (n ? '#FF8FE6' : '#FFFFFF') : r > 62.5 ? (n ? '#7A2380' : '#E7CFF5') : (n ? '#4B1A72' : '#B690D6');
+      // les plantes au pied du dôme
+      const f1 = 63 - (a > 36 ? 9 : 0) * Math.min(1, (a - 36) / 8) + 2.4 * Math.sin(u * .55) + 1.6 * Math.sin(u * 1.27), f2 = f1 - 5 - 2.5 * Math.sin(u * .31 + 1);
+      if (y > f1) { const h = hash2(u >> 1, (y >> 1) + 50); return h % 13 === 0 ? ['#FF4FD8', '#FFC46B', '#FF8FE6'][h % 3] : y - f1 < 1.5 ? G[0] : G[h % 4 ? 1 : 2]; }
+      if (y > f2 && a > 34) return n ? '#17705F' : '#8BD9BE';
+      const h = 68 - y, m = Math.sqrt(Math.max(0, 61.5 ** 2 - h * h)), doux = a < 24 && y < 22; // doux : le minuteur s'écrit dessus
+      const nerv = [.383, .707, .924].some(k => Math.abs(a - k * m) < .62) || a < .7, cercle = [22, 39, 55].some(v => Math.abs(y - v - (a / 62) ** 2 * -4) < .6);
+      if (y < 22 && r > 59.5) return n ? '#4B1A72' : '#D9F7FF';
+      if (!doux && (nerv || cercle)) return n ? '#7A2380' : '#FFFFFF';
+      if (n) { if ((u - 47) ** 2 + (y - 32) ** 2 < 20 && (u - 49) ** 2 + (y - 30) ** 2 > 15) return '#FFF7FE'; return !doux && hash2(u, y) % 47 === 0 ? ['#FFF7FE', '#BFF6FF', '#FFD99A'][hash2(y, u) % 3] : y < 16 ? '#1A0E3B' : y < 34 ? '#241050' : y < 50 ? '#35206F' : '#4B1A72'; }
+      if (!doux && (u + y * 2 + 300) % 46 < 5) return '#ECFBFF'; // reflets
+      return y < 20 ? '#BFF6FF' : y < 38 ? '#CDF8FF' : y < 52 ? '#D9F7FF' : '#FBE9FF';
+    }),
+  }),
+  terrier: n => ({ // une galerie ronde sous la terre : arceau de bois, murs à la chaux, racines, carottes et petits cailloux
+    wall: pxTile(28, 28, (x, y) => { for (const [a, b] of [[7, 7], [21, 21]]) { const dx = Math.abs(x - a), dy = y - b; if (dy >= -2 && dy < 0 && dx < 3 + dy + (dy === -1 ? 1 : 0)) return dx === 1 && dy === -1 ? (n ? '#FFD99A' : '#FFF7FE') : n ? '#7A2380' : '#FFB3C7'; if (dy >= 0 && dy < 2 && !dx) return n ? '#4B1A72' : '#F2CFA8'; } return hash2(x, y) % 41 === 0 ? (n ? '#35206F' : '#FFE8C9') : n ? '#2D1A62' : '#FFF3E0'; }),
+    floor: boards(7, n ? '#3A1C5E' : '#F0B87A', n ? '#201246' : '#C97F4E'), plinthe: n ? '#FFC46B' : '#A8603F', glow: n && 'rgba(255, 196, 107, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), r = y < 46 ? Math.hypot(a, (y - 46) * 1.32) : a - (y - 46) ** 2 * -.004, W = n ? ['#7A3E6E', '#A8487F', '#4B1A72', '#FFC46B'] : ['#E8A25C', '#FFC98A', '#A8603F', '#FFE3B0'];
+      if (r < 58) { // lambris au bas du mur
+        if (y < 58 || r > 56.5) return r > 56.5 ? (n ? '#201246' : '#F2D3B0') : '';
+        return y === 58 ? W[1] : y === 59 ? W[2] : (u + 80) % 8 === 0 ? W[2] : (u + 80) % 8 === 1 ? W[1] : W[0];
+      }
+      if (r < 65) { const an = y < 46 ? Math.atan2((46 - y) * 1.32, a) * 62 : 46 - y; return r < 59 ? W[2] : (an + 200) % 13 < 1 ? W[2] : r < 60.2 ? (n ? W[3] : W[3]) : r > 64 ? W[2] : hash2(an >> 2, r | 0) % 6 === 0 ? W[1] : W[0]; }
+      const T = n ? ['#3B1B52', '#2C1444', '#4E2766'] : ['#9C6070', '#875062', '#B07482'];
+      for (const [cx, cy, len, w] of [[57, 0, 14, 3], [67, 0, 18, 3.4]]) { // les carottes qui poussent au plafond
+        const k = w * (1 - (y - cy) / len) ** .7, dx = u + .5 - (u < 0 ? -cx - 3 : cx); if (y < len && Math.abs(dx) < k) return y % 4 === 1 && dx < 0 ? '#D9692E' : dx > k * .3 ? '#E8803A' : '#FFA347'; }
+      for (const [cx, cy, rx, ry] of [[-52, 7, 3, 2], [51, 6, 2.4, 1.8], [-66, 30, 2.6, 2], [66, 33, 2.6, 2.2], [-67, 50, 2, 3], [68, 62, 2, 2.4]]) { const q = ((u - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (q < 1) return y < cy ? (n ? '#8E5BB5' : '#F5E6FD') : n ? '#5B3A93' : '#D9BDEE'; }
+      if (a > 60 && Math.abs(a - 71 + Math.sin(y * .35) * 3 + y * .1) < .8 && y > 20 && y < 60) return n ? '#A8487F' : '#E8B98A'; // une racine
+      return T[hash2(u >> 1, y >> 1) % 11 === 0 ? 2 : hash2((u + (y >> 2) * 3) >> 3, y >> 2) % 3 === 0 ? 1 : 0];
+    }),
+  }),
+  cristal: n => ({ // une géode : le mur est taillé en losange à facettes, la roche tout autour porte des cristaux
+    wall: pxTile(40, 40, (x, y) => { const i = (x + (y >> 3) * 7) >> 3, h = hash2(i % 5, y >> 3), q = ((x + (y >> 3) * 7) & 7) + (y & 7); return q < 2 ? (n ? '#4B2F86' : '#D2B2E9') : q > 11 ? (n ? '#150B31' : '#A277C8') : [n ? '#241050' : '#B690D6', n ? '#201246' : '#AF86D2', n ? '#2D1A62' : '#BF99DD'][h % 3]; }),
+    floor: pxTile(32, 16, (x, y) => { const d = Math.abs(x - 15.5) / 2 + Math.abs(y - 7.5); return d > 7 && d < 8.2 ? (n ? '#4FE3FF' : '#FFFFFF') : d < 7.6 ? (x < 16 ? (n ? '#35206F' : '#E7CFF5') : n ? '#2D1A62' : '#DCC2F1') : (x + 16) % 32 < 16 ? (n ? '#241050' : '#D9F7FF') : n ? '#201246' : '#C8EFFB'; }),
+    plinthe: n ? '#4FE3FF' : '#8E5BB5', glow: n && 'rgba(79, 227, 255, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = losange(a, y), g = u < 0;
+      if (d < 1) {
+        const px = (1 - d) * 35; // épaisseur en pixels depuis le bord
+        if (px < 1) return n ? '#FFFFFF' : '#8E5BB5'; if (px < 2) return n ? '#4FE3FF' : '#FFFFFF';
+        const haut = y < 41, B = n ? ['#7A2380', '#4B1A72', '#35206F', '#5E1F7B', '#2D7FB5', '#241050'] : ['#FFFFFF', '#FFB8EE', '#D9BDEE', '#F4B5E8', '#8FF0FF', '#C9A6E4'];
+        if (px < 8) { const c = a / 66 > .5; return px > 7 ? (n ? '#FF8FE6' : '#FFFFFF') : B[haut ? (g ? (c ? 4 : 0) : c ? 3 : 1) : g ? (c ? 3 : 2) : c ? 5 : 2]; } // la couronne taillée
+        if (a > 36) return (y - 41) * (g ? 1 : -1) > 0 ? (n ? '#4B1A72' : '#E7CFF5') : n ? '#35206F' : '#D9F7FF'; // facettes de côté
+        const v = Math.abs(a - (y - 8) * 1.1); return y > 8 && y < 24 && v < .7 && a > 12 ? (n ? '#7A2380' : '#FFFFFF') : a > (y - 8) * 1.1 ? (n ? '#2D1A62' : '#FBE9FF') : n ? '#241050' : '#FFF7FE';
+      }
+      for (const c of GEODE) { const e = cristalPx(a, y, c); if (e >= 0) return (n ? [['#FFFFFF', '#4FE3FF', '#2D7FB5'], ['#FFFFFF', '#FF4FD8', '#7A2380'], ['#FFFFFF', '#B07AF0', '#5B2E96']] : [['#FFFFFF', '#8FF0FF', '#4FCBE8'], ['#FFFFFF', '#FF8FE6', '#D95FC4'], ['#FFFFFF', '#D9BDEE', '#A277C8']])[c[5]][e]; }
+      return d < 1.05 ? (n ? '#110927' : '#8E5BB5') : '';
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .3em rgba(79, 227, 255, .5)); }` : ''),
+  }),
+  artDeco: n => ({ // un grand losange doré, des filets en écho dans les coins et un soleil levant de chaque côté
+    wall: pxTile(8, 8, () => n ? '#241050' : '#FFF1DE'),
+    floor: pxTile(28, 28, (x, y) => { const d = Math.abs(x - 13.5) + Math.abs(y - 13.5); return Math.abs(d - 13.5) < .8 ? (n ? '#FFC46B' : '#E8A94E') : d < 13.5 ? (n ? '#4B1A72' : '#7A4FA8') : n ? '#201246' : '#FBE9FF'; }),
+    plinthe: n ? '#FFC46B' : '#E8943A', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = (losange(a, y) - 1) * 35, O = n ? '#FFC46B' : '#E8A94E', o = n ? '#E8943A' : '#C97F2E', F = n ? ['#241050', '#35206F', '#4B1A72', '#7A2380'] : ['#FFF1DE', '#FFE3C2', '#F4B5E8', '#8E5BB5'];
+      if (d < -6) return a > 38 && d < -9 && (d | 0) % 4 === 0 ? (n ? '#4B1A72' : '#FFDDB0') : ''; // filets discrets
+      if (d < -5) return O; if (d < -2) return F[2]; if (d < 0) return d < -1 ? O : o;
+      if (d < 7) return F[3]; if (d < 8) return O; if (d < 11) return F[0]; if (d < 12) return O; // les filets en écho
+      const x = 70 - a, z = y < 41 ? y + 2 : 74 - y, r = Math.hypot(x, z), an = Math.atan2(z, x) / (Math.PI / 2); // l'éventail de chaque coin
+      if (r > 27) return F[1]; if (r > 25.5) return O;
+      if (r < 6) return r > 4.6 ? o : O;
+      const k = an * 6 % 1; return k < .16 ? O : r > 19 && Math.hypot((k - .58) * r * .26, r - 21) < 2 ? (n ? '#FF4FD8' : '#FF8FE6') : F[(an * 6 | 0) % 2 ? 2 : 3];
+    }),
+  }),
+  pyramide: n => ({ // la grande galerie : des assises de pierre en encorbellement et un mur peint de hiéroglyphes
+    wall: pxTile(60, 24, (x, y) => { const i = x / 10 | 0, r = y / 12 | 0, g = PYRA_GLYPHES[(i + r * 2) % 6], ch = g[y % 12 - 3]?.[x % 10 - 2]; return ch && ch !== '.' ? (ch === 'o' ? (n ? '#FF4FD8' : '#F08BB8') : n ? '#4FB8D8' : '#D9A96B') : y % 12 === 0 ? (n ? '#4B1A72' : '#F2D0A0') : n ? '#2D1A62' : '#FFEFD2'; }),
+    floor: pxTile(40, 20, (x, y) => { const r = y / 10 | 0, xx = (x + r * 13) % 40, b = xx < 22 ? 0 : 1; return y % 10 === 9 || xx === 21 || xx === 39 ? (n ? '#150B31' : '#D99A5B') : y % 10 === 0 ? (n ? '#4B2F86' : '#FFE3B0') : hash2(x, y) % 19 === 0 ? (n ? '#2D1A62' : '#EDB878') : b ? (n ? '#35206F' : '#FFD08A') : n ? '#2D1A62' : '#F9C67F'; }),
+    plinthe: n ? '#FFC46B' : '#C97F4E', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), w = pyraDemi(y), s = Math.floor(y / 9), v = y % 9;
+      if (a < 22 && y < 18) return y === 0 ? '' : n ? '#2D1A62' : '#FFEFD2'; // uni : le minuteur s'écrit ici
+      if (a < w) return v === 0 && a > w - 10 && y > 0 ? (n ? '#110927' : '#D9A96B') : v < 3 && a > w - 10 && y > 2 ? (n ? '#201246' : '#F2D0A0') : ''; // l'ombre sous chaque marche
+      const l = a - w, j = (a + s * 11) % 24, P = n ? ['#5B3A93', '#3A2476', '#2D1A62', '#150B31'] : ['#FFE3B0', '#F9C67F', '#EDB064', '#C98544'];
+      if (l < 1) return n ? '#FFC46B' : P[0]; // l'arête
+      if (v === 8) return l < 10 ? (n ? '#A8487F' : '#B5703A') : P[3];
+      if (j < 1) return P[3]; if (v === 0) return P[0];
+      if (l < 9 && v > 2 && v < 6) return (a + v) % 4 < 2 ? (n ? '#4FE3FF' : '#6FCFE0') : (n ? '#7A2380' : '#F2A2D0'); // la frise peinte au bord des marches
+      return hash2(u, y) % 23 === 0 ? P[2] : P[hash2((a + s * 11) / 24 | 0, s) % 3 === 0 ? 2 : 1];
+    }),
+  }),
+  nef: n => ({ // un arc brisé et ses nervures, deux rosaces de verre et des colonnes de pierre lilas
+    wall: pxTile(24, 24, (x, y) => { const dx = Math.abs(x - 11.5), dy = Math.abs(y - 11.5); return dx < 1 && dy < 4 || dy < 1 && dx < 4 || dx + dy < 2.5 ? (n ? '#35206F' : '#EADBFA') : n ? '#241050' : '#F8EDFF'; }),
+    floor: pxTile(32, 32, (x, y) => { const c = ((x >> 4) + (y >> 4)) % 2, u = x & 15, v = y & 15; return !u || !v ? (n ? '#110927' : '#C9A6E4') : u === 1 || v === 1 ? (n ? '#4B2F86' : '#FFFFFF') : c ? (n ? '#35206F' : '#E7CFF5') : n ? '#201246' : '#FFF7FE'; }),
+    plinthe: n ? '#FF4FD8' : '#A277C8', glow: n && 'rgba(255, 79, 216, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y), P = n ? ['#8E5BB5', '#5B3A93', '#3A2476', '#201246'] : ['#FFFFFF', '#E7CFF5', '#D2B2E9', '#A277C8'];
+      if (o < -3) return '';
+      if (o < 0) return o < -2 ? (n ? '#FF4FD8' : '#C9A6E4') : P[1]; if (o < 1) return P[3];
+      if (o < 5) return o < 2 ? P[0] : o > 4 ? P[3] : P[1];
+      if (a > 57 && y > 33) { // la colonne, son chapiteau et sa base
+        if (y < 40) return y === 34 ? P[0] : y === 39 ? P[3] : (a | 0) % 4 === 0 ? P[3] : y < 36 ? P[1] : P[2];
+        if (y > 66) return y === 67 ? P[0] : P[2];
+        const k = (a - 57) % 6; return k < 1 ? P[3] : k < 2.2 ? P[0] : k > 4.6 ? P[2] : P[1];
+      }
+      const dx = a - 54, dy = y - 13, r = Math.hypot(dx, dy), k = Math.atan2(dy, dx) / (Math.PI / 4) + 4; // la rosace
+      if (r < 11.5) {
+        if (r > 10.4) return P[3]; if (r > 9) return P[0];
+        if (r < 2.6) return r > 1.8 ? P[3] : '#FFC46B';
+        const q = Math.abs(k % 1 - .5); if (q > .5 - 1 / r / 1.2 || Math.abs(r - 6.2) < .5) return n ? '#110927' : '#7A5FB0';
+        return (r > 6.2 ? ['#FF4FD8', '#4FE3FF'] : ['#FFC46B', '#B07AF0'])[(k | 0) % 2];
+      }
+      const j = y % 9, x = (a + (y / 9 | 0) * 9) % 18; return j === 8 || x < 1 ? P[3] : j === 0 ? P[0] : P[hash2(x / 18 | 0, y / 9 | 0) % 2 + 1];
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .25em rgba(255, 79, 216, .45)); }` : ''),
+  }),
+  porteLune: n => ({ // une porte ronde dans un mur d'enceinte, le jardin derrière et des bambous peints
+    wall: pxTile(8, 8, () => n ? '#241050' : '#F5E6FD'),
+    floor: pxTile(36, 24, (x, y) => { const r = y / 12 | 0, xx = (x + r * 18) % 36; return y % 12 === 11 || xx === 35 ? (n ? '#110927' : '#B690D6') : y % 12 === 0 || !xx ? (n ? '#4B2F86' : '#F5E6FD') : hash2(x, y) % 29 === 0 ? (n ? '#4B1A72' : '#C9A6E4') : n ? '#2D1A62' : '#DCC6F0'; }),
+    plinthe: n ? '#FFC46B' : '#8E5BB5', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), r = Math.hypot(a, y - 41), an = Math.atan2(y - 41, u + .5);
+      if (r < 41) { // le jardin
+        if (r > 39.6) return n ? '#4B1A72' : '#D9BDEE';
+        const h = 62 + Math.sin(u * .12) * 2.5, h2 = 57 + Math.cos(u * .09 + 1) * 3;
+        if (y > h) return hash2(u, y) % 13 === 0 ? ['#FF4FD8', '#FF8FE6', '#FFC46B'][hash2(y, u) % 3] : y < h + 1 ? (n ? '#4FE3B0' : '#A6F0CE') : n ? '#17705F' : '#6FD9AE';
+        if (y > h2) return n ? '#0F4D4C' : '#B8E8DC';
+        return y < 18 ? (n ? '#201246' : '#FFF7FE') : y < 34 ? (n ? '#35206F' : '#FFE9F6') : n ? '#4B1A72' : '#FFD9F4';
+      }
+      if (r < 48) { const j = (an / Math.PI * 20 + 40) % 1; return r < 42 ? (n ? '#FFC46B' : '#FFFFFF') : r > 47 ? (n ? '#150B31' : '#8E5BB5') : j < .09 ? (n ? '#150B31' : '#A277C8') : r > 45.5 ? (n ? '#4B2F86' : '#B690D6') : r < 43.4 ? (n ? '#8E5BB5' : '#EADBFA') : n ? '#5B3A93' : '#D2B2E9'; } // les pierres de l'encadrement
+      if (y < 7) { const k = (u + 80) % 6; return y === 6 ? (n ? '#FFC46B' : '#E8A94E') : k === 0 ? (n ? '#110927' : '#5B2E96') : k < 3 ? (n ? '#7A2380' : '#A45FC8') : n ? '#4B1A72' : '#8E3FB0'; } // les tuiles du mur
+      if (y < 9) return n ? '#150B31' : '#D9BDEE';
+      for (const [bx, k] of [[56, .05], [63, -.04], [70, .03]]) { const c = bx + (y - 40) * k, d = a - c; // les bambous
+        if (Math.abs(d) < 1.6) return (y + bx) % 12 === 0 ? (n ? '#8BEBC4' : '#17705F') : d < -.4 ? (n ? '#22A783' : '#8BEBC4') : n ? '#17705F' : '#4FCB9C';
+        const q = (y + bx) % 12, t = (y + bx) / 12 & 1 ? d : -d; if (q > 0 && q < 5 && t > 1 && t < 8 && Math.abs(q - t * .45) < 1.1 - t * .08) return n ? '#22A783' : '#6FD9AE'; }
+      if (y > 66) return y === 67 ? (n ? '#8E5BB5' : '#FFFFFF') : n ? '#35206F' : '#DCC6F0';
+      return '';
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .2em rgba(255, 196, 107, .35)); }` : ''),
+  }),
+  bulle: n => ({ // une bulle d'air au fond de la mer : poissons, coraux et rayons de lumière autour
+    wall: pxTile(8, 8, () => n ? '#1B0E3D' : '#8FF0FF'),
+    floor: pxTile(40, 24, (x, y) => { const q = (y + Math.round(Math.sin(x * Math.PI / 10) * 1.4) + 24) % 8; return x > 8 && x < 13 && y > 10 && y < 14 && Math.abs(x - 10.5) + (y - 11) * .8 < 2.6 ? '#FF8FE6' : x === 30 && y === 5 || x === 24 && y === 19 ? '#FFFFFF' : q === 0 ? (n ? '#4B1A72' : '#F2CFA8') : q === 1 ? (n ? '#4B2F86' : '#FFF3DC') : n ? '#35206F' : '#FFE3C2'; }),
+    plinthe: n ? '#4FE3FF' : '#F0B87A', glow: n && 'rgba(79, 227, 255, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), r = Math.hypot(a, y - 45), an = Math.atan2(y - 45, u);
+      if (r < 58) {
+        if (r > 56.6) return n ? '#4FE3FF' : '#FFFFFF'; if (r > 55) return n ? '#2D7FB5' : '#D9F7FF';
+        if (r > 49 && r < 52 && (an > -2.75 && an < -2.2 || an > -2.05 && an < -1.93)) return n ? '#BFF6FF' : '#FFFFFF'; // le reflet de la bulle
+        if (r > 50 && r < 51.6 && an > .25 && an < .62) return n ? '#7A5FB0' : '#FFFFFF';
+        return y < 20 ? (n ? '#241050' : '#ECFBFF') : y < 42 ? (n ? '#2D1A62' : '#E2F8FF') : n ? '#35206F' : '#F1EDFF';
+      }
+      for (const [x, yy, d, c] of [[-55, 9, 1, '#FFC46B'], [62, 5, 0, '#FF4FD8'], [54, 13, 0, '#FF8FE6'], [-69, 27, 1, '#FF4FD8'], [66, 34, 0, '#FFC46B']]) { const i = d ? 5 - (u - x) : u - x, ch = POISSON_BULLE[y - yy]?.[i]; if (ch && ch !== '.') return ch === 'w' ? '#2D1A62' : c; }
+      for (const [bx, h, c, d] of [[60, 24, '#FF4FD8', '#A8329F'], [69, 27, '#FFA347', '#C97F4E'], [52, 11, '#B07AF0', '#5B2E96']]) { // les coraux
+        const t = 73 - y, x = a - bx; if (t > h) continue;
+        if (Math.abs(x) < 1.5 || Math.abs(Math.abs(x) - (t - h * .3)) < 1.2 && t > h * .3 && t < h * .55 || Math.abs(Math.abs(x) - h * .25) < 1.2 && t >= h * .55 && t < h * .86) return x > .3 ? d : c; }
+      if (hash2(u, y) % 71 === 0) return n ? '#4FE3FF' : '#FFFFFF';
+      const ray = (u + y * .6 + 300) % 37 < 6 && y < 50;
+      return y < 18 ? (n ? (ray ? '#4B2F86' : '#35206F') : ray ? '#BFF6FF' : '#8FF0FF') : y < 42 ? (n ? (ray ? '#35206F' : '#241050') : ray ? '#8FF0FF' : '#5FDCF7') : n ? '#1B0E3D' : '#45C8EE';
+    }),
+  }),
+  cerfVolant: n => ({ // un grand cerf-volant tendu sur le mur, dans un ciel de nuages
+    wall: pxTile(8, 8, () => n ? '#241050' : '#CDF5FF'),
+    floor: boards(6, n ? '#35206F' : '#F5E6FD', n ? '#201246' : '#D2B2E9'), plinthe: n ? '#FF4FD8' : '#FF8FE6', glow: n && 'rgba(255, 79, 216, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = losange(a, y), g = u < 0, haut = y < 41, C = [['#FF4FD8', '#FF8FE6', '#FFE3F8'], ['#FFC46B', '#FFD99A', '#FFF4DF'], ['#4FE3FF', '#8FF0FF', '#E6FBFF'], ['#B07AF0', '#C9A6E4', '#F3E8FD']][haut ? (g ? 0 : 1) : g ? 3 : 2];
+      if (d < 1) {
+        const px = (1 - d) * 38;
+        if (px < 1.2) return n ? C[1] : '#7A4FA8'; if (px < 2.4) return n ? '#FFFFFF' : '#FFFFFF';
+        if (px < 9) return px > 4.4 && px < 5.6 && ((u + 80) >> 1) % 3 ? '#FFFFFF' : n ? mixHex(C[0], '#241050', .25) : C[1]; // l'ourlet et sa couture
+        if (px < 10) return n ? '#150B31' : C[0];
+        if (y > 40 && y < 42 && a > 36) return n ? '#FFC46B' : '#C97F4E'; // la baguette
+        return n ? mixHex(C[0], '#1B0E3D', .9) : C[2];
+      }
+      for (const [x, yy, w, c, e] of [[-57, 12, 8, '#FFC46B', '#FF4FD8'], [58, 14, 7, '#FF4FD8', '#4FE3FF']]) { // deux petits cerfs-volants et leur queue
+        const k = Math.abs(u - x) / w + Math.abs(y - yy) / (w * 1.3); if (k < 1) return k > .82 ? (n ? '#FFFFFF' : '#7A4FA8') : (u < x) === (y < yy) ? c : e;
+        const q = y - yy - w * 1.3, tx = x + Math.sin(q * .45) * 2.2; if (q > 0 && q < 26 - (x > 0 ? 6 : 0)) { if (Math.abs(u - tx) < .7) return n ? '#D9BDEE' : '#8E5BB5'; if (q % 7 > 3 && q % 7 < 6 && Math.abs(u - tx) < 2.6) return (q / 7 | 0) % 2 ? e : c; } }
+      for (const [x, yy, w] of [[-60, 66, 17], [62, 68, 19], [-74, 57, 9], [74, 56, 10]]) { const t = Math.min(((u - x) / w) ** 2 + ((y - yy) / (w * .42)) ** 2, ((u - x + w * .35) / (w * .5)) ** 2 + ((y - yy + w * .3) / (w * .38)) ** 2); if (t < 1) return t > .8 && y > yy ? (n ? '#4B2F86' : '#E7CFF5') : n ? '#7A5FB0' : '#FFFFFF'; }
+      return n ? (hash2(u, y) % 53 === 0 ? '#FFF7FE' : '') : y < 24 ? '#A8ECFF' : y < 48 ? '#BFF6FF' : '';
+    }),
+  }),
+  vaisseau: n => ({ // le hublot hexagonal d'un vaisseau : cadre riveté, voyants, câbles et grilles d'aération
+    wall: pxTile(28, 16, (x, y) => { const h = (x0, y0) => { const dx = Math.abs(x - x0), dy = Math.abs(y - y0); return Math.max(dy / 8, (dx + dy * .57) / 9.3); }, v = Math.min(h(7, 8), h(21, 0), h(21, 16), h(-7, 0), h(-7, 16), h(35, 8)); return v > .9 ? (n ? '#4B1A72' : '#DCC6F0') : v > .78 ? (n ? '#201246' : '#FFFFFF') : n ? '#241050' : '#F5EDFF'; }),
+    floor: pxTile(32, 16, (x, y) => !(x % 16) || !y ? (n ? '#110927' : '#A98BD0') : x % 16 === 1 || y === 1 ? (n ? '#5B3A93' : '#FFFFFF') : x % 16 > 4 && x % 16 < 13 && y > 5 && y < 12 && y % 2 ? (n ? '#110927' : '#B690D6') : n ? '#2D1A62' : '#DCC6F0'),
+    plinthe: n ? '#4FE3FF' : '#4FCBE8', glow: n && 'rgba(79, 227, 255, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), h = hexa(a, y), M = n ? ['#7A5FB0', '#4B2F86', '#35206F', '#150B31'] : ['#FFFFFF', '#E7DBF7', '#CDB6E8', '#8E6BC0'];
+      if (h > 0) return h < 1.2 ? (n ? '#FF4FD8' : '#4FE3FF') : h < 2.6 ? (n ? '#7A2380' : '#D9F7FF') : '';
+      if (h > -7) { if (h > -1) return M[3]; if (h < -6) return M[3]; if ((y + 5) % 11 < 2 && h < -2.6 && h > -4.8) return (y + 5) % 11 ? M[3] : M[0]; return h > -2.2 ? M[0] : h < -4.8 ? M[2] : M[1]; }
+      if (y < 27) { // en haut : des câbles et des voyants
+        for (const [k, c] of [[0, '#FF4FD8'], [3, '#4FE3FF'], [6, '#FFC46B']]) if (Math.abs(a - 62 - k - Math.sin(y * .22 + k) * 1.5) < .9 && y < 22) return c;
+        if (y > 21 && y < 25 && a > 60) return y === 22 ? M[0] : M[2];
+        if (a < 60 && y > 2 && y < 6 && a > 50) return (a | 0) % 3 === 0 ? M[3] : [['#4FE3B0', '#FF4FD8', '#FFC46B'][(a / 3 | 0) % 3], M[1]][y === 4 ? 0 : 1];
+      }
+      if (y > 54 && a > 58) { // en bas : la grille d'aération
+        if (y === 55 || a < 59) return M[0]; return y % 3 ? M[2] : M[3]; }
+      return y % 18 === 0 ? M[3] : y % 18 === 1 ? M[0] : M[1];
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .25em rgba(255, 79, 216, .5)); }` : ''),
+  }),
+  grange: n => ({ // une grange : planches framboise, charpente, foin qui dépasse de la mezzanine et bottes de paille
+    wall: pxTile(24, 40, (x, y) => x % 8 === 0 ? (n ? '#201246' : '#C9608F') : x % 8 === 1 ? (n ? '#7A2380' : '#FFA9CF') : y === [6, 22, 34][x >> 3] && x % 8 > 2 ? (n ? '#201246' : '#D9729F') : (y === [5, 7][x % 2] && x % 8 === 4) ? (n ? '#201246' : '#C9608F') : n ? '#4B1A5E' : '#F08BB8'),
+    floor: pxTile(40, 20, (x, y) => { const h = hash2(x >> 2, y); return h % 7 === 0 && hash2(x, y) % 3 ? (n ? '#A8487F' : '#FFE08A') : y % 10 === 9 ? (n ? '#150B31' : '#C98544') : n ? '#35206F' : '#EDB878'; }),
+    plinthe: n ? '#FFC46B' : '#B5703A', glow: n && 'rgba(255, 196, 107, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = a * .74 - 7 - y, B = n ? ['#FFC46B', '#A8603F', '#7A3E4E', '#3A1C4E'] : ['#FFE3B0', '#E8A25C', '#C97F4E', '#8A4B4A'], F = n ? ['#FFC46B', '#C97F4E', '#8A4B6A'] : ['#FFE9A0', '#FFD06B', '#E8A94E'];
+      if (d > 0) { // le toit : chevron, foin, voliges
+        if (d < 5) return d < 1 ? B[3] : d < 2.2 ? B[2] : d > 4 ? B[0] : B[1];
+        if (d < 9 + (hash2(u >> 1, 3) % 5)) return F[hash2(u + y * 2, y >> 1) % 3];
+        const v = Math.round(a * .74 - y + 100) % 7; return !v ? B[3] : v === 1 ? B[2] : n ? '#4B2A5E' : '#D9935C';
+      }
+      if (d > -1.2) return n ? '#201246' : '#C9608F';
+      const botte = (x0, y0, w, h) => { if (a < x0 || a >= x0 + w || y < y0 || y >= y0 + h) return ''; const i = a - x0 | 0, j = y - y0; return !i || i === w - 1 || j === h - 1 ? F[2] : i === 5 || i === w - 6 ? '#FF4FD8' : j === 0 ? F[0] : F[hash2(u, y >> 1) % 4 === 0 ? 2 : hash2(u >> 1, y) % 3 === 0 ? 0 : 1]; };
+      return botte(45, 60, 18, 13) || botte(63, 60, 18, 13) || botte(55, 47, 18, 13) || (a > 69 && a < 73 && y < 47 ? (a < 70 ? B[0] : a > 72 ? B[2] : B[1]) : '');
+    }),
+  }),
+  palais: n => ({ // un palais des Mille et Une Nuits : l'arc en bulbe, des mosaïques en étoile et deux lanternes
+    wall: pxTile(24, 24, (x, y) => { const f = (a, b) => Math.abs(x - a) + Math.abs(y - b), q = Math.min(f(12, 12), f(0, 0), f(24, 0), f(0, 24), f(24, 24)); return q < 1 ? (n ? '#FFC46B' : '#FFC46B') : q === 3 ? (n ? '#4B1A72' : '#FFD9B0') : n ? '#2D1A62' : '#FFF1DE'; }),
+    floor: pxTile(24, 24, (x, y) => { const dx = Math.abs(x - 11.5), dy = Math.abs(y - 11.5), q = Math.min(Math.max(dx, dy), (dx + dy) / 1.42); return q < 3 ? '#FFC46B' : q < 7.5 ? (n ? '#2D7FB5' : '#4FCBE8') : q < 8.8 ? (n ? '#8FF0FF' : '#FFFFFF') : n ? '#35206F' : '#C08AE0'; }),
+    plinthe: n ? '#FFC46B' : '#E8943A', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = palaisLoin(a, y), O = ['#FFE3B0', '#FFC46B', '#E8943A'];
+      if (d < -5) return a < 18 && y < 22 ? (n ? '#2D1A62' : '#FFF1DE') : '';
+      if (d < 0) return d > -1 ? O[2] : (y + 100) % 6 < 3 && d > -3.6 ? (n ? '#FF4FD8' : '#FF8FE6') : d > -4 ? (n ? '#7A2380' : '#FFD9F4') : n ? '#4B1A72' : '#FFE3C2'; // la dentelle de l'arc
+      if (d < 4) return d < 1 ? O[0] : d < 2.8 ? O[1] : O[2];
+      if (d < 6) return n ? '#7A2380' : '#A45FC8'; if (d < 7) return O[1];
+      const X = ((a + 4) % 16) - 7.5, Y = ((y + 4) % 16) - 7.5, m = Math.min(Math.max(Math.abs(X), Math.abs(Y)), (Math.abs(X) + Math.abs(Y)) / 1.42); // étoiles à huit branches
+      return m < 1.6 ? O[1] : m < 4.4 ? (n ? '#4FE3FF' : '#4FCBE8') : m < 5.6 ? (n ? '#110927' : '#FFFFFF') : Math.abs(Math.abs(X) - Math.abs(Y)) < 1 ? (n ? '#FF4FD8' : '#FF8FE6') : n ? '#4B1A72' : '#8E5BB5';
+    }),
+  }),
+  maisonChat: n => ({ // une grande tête de chat découpée dans le mur : oreilles roses, moustaches et empreintes
+    wall: pxTile(28, 28, (x, y) => { for (const [a, b] of [[4, 5], [18, 19]]) if (PATTE[y - b]?.[x - a] === 'k') return n ? '#4B1A72' : '#FFB8EE'; return n ? '#2D1A62' : '#FFD9F4'; }),
+    floor: pxTile(24, 16, (x, y) => { const c = ((x / 12 | 0) + (y / 8 | 0)) % 2; return !(x % 12) || !(y % 8) ? (n ? '#201246' : '#FFFFFF') : c ? (n ? '#4B1A72' : '#F4B5E8') : n ? '#35206F' : '#FBE9FF'; }),
+    plinthe: n ? '#FF4FD8' : '#E07FC8', glow: n && 'rgba(255, 79, 216, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = chatLoin(a, y);
+      if (d < 0) {
+        if (d > -1.2) return n ? '#FF4FD8' : '#A8487F'; if (d > -3) return n ? '#7A2380' : '#FFFFFF';
+        const k = (y + 12) / 34; if (k > .1 && y < 19 && a > 53 - k * 15 && a < 47 + k * 9) return n ? '#A8329F' : '#FF8FE6'; // l'intérieur de l'oreille
+        if (a > 42 && [[52, .12], [57, 0], [62, -.12]].some(([m, p]) => Math.abs(y - m + 5 + (a - 42) * p) < .6)) return n ? '#FF8FE6' : '#C9A6E4'; // les moustaches
+        if (Math.hypot(a - 47, (y - 41) * 1.5) < 5) return n ? '#7A2380' : '#FFD0E6'; // les joues
+        return n ? '#241050' : '#FFF7FE';
+      }
+      return d < 1.4 ? (n ? '#150B31' : '#E07FC8') : '';
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .25em rgba(255, 79, 216, .5)); }` : ''),
+  }),
+  fleurGeante: n => ({ // au cœur d'une fleur : deux rangs de pétales autour de la fenêtre, un feuillage derrière
+    wall: pxTile(32, 32, (x, y) => { const h = hash2((x + (y >> 2)) >> 2, y >> 2), v = (x + y * 2) % 16 === 0; return v ? (n ? '#22A783' : '#8BEBC4') : [n ? '#0F4D4C' : '#4FCB9C', n ? '#17705F' : '#5FD6A8', n ? '#0F4D4C' : '#45BF92'][h % 3]; }),
+    floor: boards(8, n ? '#17705F' : '#A6F0CE', n ? '#0F4D4C' : '#6FD9AE'), plinthe: n ? '#FFC46B' : '#22A783', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, e = Math.hypot(x / 66, (y - 41) / 56), d = fleurLoin(x, y), d2 = fleurLoin(x, y, 5, Math.PI / 2) / 1.14, an = Math.atan2((y - 41) / 56, x / 66) * 5 / Math.PI;
+      const P = n ? ['#FF8FE6', '#FF4FD8', '#A8329F', '#7A2380'] : ['#FFE3F8', '#FFB8EE', '#FF8FE6', '#E060B8'], Q = n ? ['#B07AF0', '#7A4FC0', '#5B2E96'] : ['#E0C8F5', '#C9A6E4', '#A277C8'];
+      if (e < .8) { const r = e > .77; return r ? (n ? '#FFC46B' : '#E8943A') : e > .735 ? ((an * 6 + 60 | 0) % 2 ? '#FFC46B' : '#FFE08A') : e > .72 ? (n ? '#4B1A72' : '#FFE3B0') : n ? '#2D1A62' : '#FFF9EC'; } // le cœur jaune
+      if (d < 1) { const k = Math.abs(an - Math.round(an)), bord = d > .96; return bord ? P[3] : k > .47 ? P[3] : k < .04 && e < .95 ? P[2] : e < .85 ? P[2] : k < .22 && d < .93 ? P[0] : P[1]; }
+      if (d2 < 1) return d2 > .965 ? Q[2] : Math.abs(an - Math.floor(an) - .5) < .06 ? Q[2] : d2 < .9 ? Q[0] : Q[1];
+      return '';
+    }),
+  }),
+  serreTropicale: n => ({ // une serre à pignon : verrière sur le ciel, lianes et grandes feuilles
+    wall: pxTile(24, 24, (x, y) => !(x % 24) || !(y % 24) ? (n ? '#4B1A72' : '#FFFFFF') : x === 1 || y === 1 ? (n ? '#201246' : '#C8EFE4') : (x + y) % 24 < 3 && y < 16 ? (n ? '#35206F' : '#F1FFFA') : n ? '#241050' : '#DFF8EF'),
+    floor: pxTile(24, 24, (x, y) => { const c = ((x / 12 | 0) + (y / 12 | 0)) % 2; return !(x % 12) || !(y % 12) ? (n ? '#110927' : '#D98A5F') : hash2(x, y) % 23 === 0 ? (n ? '#4B1A72' : '#FFC9A0') : c ? (n ? '#3A1C5E' : '#F0A878') : n ? '#2D1A62' : '#F7BC90'; }),
+    plinthe: n ? '#4FE3B0' : '#22A783', glow: n && 'rgba(79, 227, 176, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = a * .66 - 7 - y, C = n ? ['#D9BDEE', '#8E5BB5', '#4B2F86'] : ['#FFFFFF', '#D9EFE8', '#8FCFBC'], G = n ? ['#4FE3B0', '#22A783', '#17705F'] : ['#8BEBC4', '#4FCB9C', '#22A783'];
+      const feuille = (x0, y0, an, len, w) => { const c = Math.cos(an), s = Math.sin(an), l = (a - x0) * c + (y - y0) * s, t = -(a - x0) * s + (y - y0) * c + l * l * .008, k = Math.sin(Math.min(1, Math.max(0, l / len)) * Math.PI) ** .7 * w; return l < 0 || l > len || Math.abs(t) > k ? '' : Math.abs(t) < .6 ? G[0] : (l + Math.abs(t)) % 5 < 1 ? G[2] : t < 0 ? G[1] : G[2]; };
+      const f = feuille(74, 72, -2.0, 34, 5) || feuille(72, 74, -2.55, 30, 4.5) || feuille(76, 74, -1.65, 40, 5); if (f && y > 20 && d < 0) return f;
+      if (d > 0) { // la verrière
+        if (d < 4.5) return d < 1 ? C[2] : d > 3.4 ? C[0] : C[1];
+        if (a % 17 < 1.2 || (d - 4.5) % 17 > 15.6) return C[0];
+        return n ? (hash2(u, y) % 31 === 0 ? '#FFF7FE' : y < 14 ? '#110927' : '#241050') : (a + y) % 17 < 3 ? '#E6FBFF' : y < 14 ? '#8FF0FF' : '#BFF6FF';
+      }
+      for (const [x0, len] of [[24, 7], [38, 11], [47, 17], [56, 12], [64, 19]]) { const h = -d, x = a - x0 - Math.sin(h * .5) * .8; if (h < len) { if (Math.abs(x) < .6) return G[2]; if (h % 4 < 2 && Math.abs(x) < 2.6) return (h / 4 | 0) % 2 === (x > 0 ? 1 : 0) ? G[h % 8 < 4 ? 0 : 1] : ''; } if (h >= len && h < len + 3 && Math.abs(x) < 2 - (h - len) * .3) return x0 % 2 ? '#FFC46B' : '#FF4FD8'; } // les lianes
+      return '';
+    }),
+  }),
+  treillis: n => ({ // un treillis de jardin ouvert en losange, bordé de roses grimpantes
+    wall: pxTile(8, 8, () => n ? '#241050' : '#FFF7FE'),
+    floor: pxTile(32, 16, (x, y) => { const r = y / 8 | 0, xx = (x + r * 8) % 16; return y % 8 === 7 || xx === 15 ? (n ? '#110927' : '#C9A6E4') : hash2(x, y) % 17 === 0 ? (n ? '#22A783' : '#A6F0CE') : (n ? ['#35206F', '#2D1A62'] : ['#F1E2FA', '#E7CFF5'])[hash2(x + r * 8 >> 4, r) % 2]; }),
+    plinthe: n ? '#4FE3B0' : '#4FCB9C', glow: n && 'rgba(79, 227, 176, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = (losange(a, y) - 1) * 38, W = n ? ['#D9BDEE', '#8E5BB5'] : ['#FFFFFF', '#D9BDEE'], G = n ? ['#4FE3B0', '#22A783', '#17705F'] : ['#8BEBC4', '#4FCB9C', '#22A783'];
+      if (d < -5) return '';
+      for (let i = 0; i < 9; i++) { const y0 = -6 + i * 10.5, x0 = (1 - Math.abs(y0 - 41) / 56) * 68 + (i % 2 ? 1 : -1), r = ROSE[Math.round(y - y0) + 2]?.[Math.round(a - x0) + 2]; if (r && r !== '.') return (i % 3 === 1 ? { r: '#FFC46B', R: '#FFE3B0', d: '#E8943A' } : i % 3 ? { r: '#FF8FE6', R: '#FFE3F8', d: '#FF4FD8' } : { r: '#FF4FD8', R: '#FF8FE6', d: '#A8329F' })[r]; } // les roses
+      const l = Math.abs(d - Math.sin(y * .55) * 1.5) - 3.2 - hash2(u >> 1, y >> 1) % 3; if (l < 0) return G[hash2(u >> 1, y >> 1) % 3]; // le feuillage
+      if (d < 0) return '';
+      const p = (a + y) % 12, q = (a - y + 240) % 12; if (p < 2.4) return p < 1.2 ? W[0] : W[1]; if (q < 2.4) return q < 1.2 ? W[0] : W[1]; // les lattes
+      return hash2(u, y) % 29 === 0 ? (n ? '#FF8FE6' : '#FFD9F4') : hash2(u >> 1, y >> 1) % 4 === 0 ? (n ? '#0A3A3C' : '#6FD9AE') : n ? '#0F4D4C' : '#8BE0BC';
+    }),
+  }),
+  alveole: n => ({ // au cœur de la ruche : une alvéole de cire, des cellules pleines de miel et deux abeilles
+    wall: pxTile(8, 8, () => n ? '#2D1A62' : '#FFF4DF'),
+    floor: pxTile(28, 16, (x, y) => { const h = (x0, y0) => { const dx = Math.abs(x - x0), dy = Math.abs(y - y0); return Math.max(dy / 8, (dx + dy * .57) / 9.3); }, v = Math.min(h(7, 8), h(21, 0), h(21, 16), h(-7, 0), h(-7, 16), h(35, 8)); return v > .88 ? (n ? '#A8603F' : '#FFF0C4') : v > .7 ? (n ? '#4B1A72' : '#E8943A') : n ? '#35206F' : '#FFC46B'; }),
+    plinthe: n ? '#FFC46B' : '#C97F2E', glow: n && 'rgba(255, 196, 107, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), h = hexa(a, y), M = n ? ['#FFE08A', '#FFC46B', '#E8943A', '#8A4B4A'] : ['#FFF0C4', '#FFD06B', '#F0A83E', '#C97F2E'];
+      for (const [x, yy] of [[-59, 34], [54, 9]]) { const c = ABEILLE[y - yy]?.[u - x]; if (c && c !== '.') return c === 'w' ? (n ? '#BFF6FF' : '#FFFFFF') : c === 'y' ? '#FFC46B' : '#2D1A62'; }
+      if (h > 6) { const g = [[46, 9], [38, 5], [30, 8]].find(([x]) => Math.abs(a - x) < 2.2); return y < 2 && a > 18 ? M[1] : g && y < g[1] + (Math.abs(a - g[0]) < 1.2 ? 2 : 0) ? (a < g[0] - .6 ? M[0] : M[1]) : ''; } // le miel qui goutte
+      if (h > 0) return h > 5 ? M[3] : h > 3.6 ? M[0] : h > 1.2 ? M[1] : M[2];
+      if (h > -1) return M[3];
+      const X = a + 3, col = Math.round(X / 13.5), oy = col % 2 ? 7.8 : 0; let best = 9, cx = 0, cy = 0; // les cellules voisines
+      for (let i = col - 1; i <= col + 1; i++) for (let j = -1; j < 7; j++) { const px = i * 13.5, py = j * 15.6 + (i % 2 ? 7.8 : 0), v = Math.max(Math.abs(y - py) / 7.8, (Math.abs(X - px) + Math.abs(y - py) * .577) / 9); if (v < best) [best, cx, cy] = [v, px, py]; }
+      if (best > .86) return n ? '#A8603F' : '#FFF0C4'; if (best > .74) return M[3];
+      return hash2(cx * 2, cy | 0) % 3 === 0 ? (best > .5 ? (n ? '#4B1A72' : '#B5652E') : n ? '#2D1A62' : '#94502E') : y - cy < -2 && X < cx ? M[0] : y - cy > 3 ? M[2] : M[1];
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .2em rgba(255, 196, 107, .45)); }` : ''),
+  }),
+  tonneau: n => ({ // l'intérieur d'un grand tonneau : douelles qui filent vers le fond, cercles de fer et une vigne dans les coins
+    wall: pxTile(24, 24, (x, y) => { const r = y / 8 | 0, xx = (x + r * 9) % 24; return y % 8 === 7 || xx === 23 ? (n ? '#150B31' : '#A277C8') : y % 8 === 0 || !xx ? (n ? '#4B2F86' : '#F1E2FA') : n ? '#2D1A62' : '#D2B2E9'; }),
+    floor: boards(9, n ? '#4B2A5E' : '#D9935C', n ? '#201246' : '#A8603F'), plinthe: n ? '#FFC46B' : '#8A4B4A', glow: n && 'rgba(255, 196, 107, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, r = Math.hypot(x, y - 41), an = Math.atan2(y - 41, x) / Math.PI * 16 + 32, B = n ? ['#C97F4E', '#8A4B6A', '#6A3560', '#3A1C4E'] : ['#F5C48F', '#E8A86C', '#D18A50', '#A8603F'];
+      if (r < 43) { // le fond : des planches debout, unies sous le minuteur
+        if (r > 41.6) return B[3]; if (r > 40) return n ? '#FFC46B' : '#FFE3B0';
+        const k = ((u + 80) % 12 + 12) % 12; return !k ? (n ? '#35206F' : '#F2D3A8') : n ? '#2D1A62' : '#FFEBCB';
+      }
+      if (r < 64) { // les douelles, plus claires vers nous
+        if (r > 50 && r < 53.5 || r > 60.5) return r > 63 || r > 53 && r < 54 || r > 50 && r < 51 ? (n ? '#110927' : '#5B3A93') : (r | 0) % 2 ? (n ? '#8E5BB5' : '#B690D6') : n ? '#5B3A93' : '#8E6BC0'; // les cercles de fer
+        const k = an % 1; return k < .06 ? B[3] : r < 47 ? B[2] : k < .3 ? B[0] : B[hash2(an | 0, 5) % 2 + 1 - (r > 54 ? 1 : 0)];
+      }
+      if (r < 65.2) return n ? '#110927' : '#8A4B4A';
+      const a = Math.abs(x); for (const [gx, gy] of [[64, 4], [72, 13], [73, 58]]) { const c = RAISIN[y - gy]?.[Math.round(a - gx) + 2]; if (c && c !== '.') return c === 'v' ? '#22A783' : c === 'G' ? '#D9BDEE' : n ? '#B07AF0' : '#8E3FB0'; }
+      return '';
+    }),
+  }),
+  palaisGlace: n => ({ // un arc brisé taillé dans la glace, des stalactites et de la neige au pied des murs
+    wall: pxTile(28, 28, (x, y) => { for (const [a, b] of [[7, 7], [21, 21]]) { const dx = Math.abs(x - a), dy = Math.abs(y - b); if (!dx && dy < 4 || !dy && dx < 4 || dx === dy && dx < 3) return n ? '#35408F' : '#C9EEFB'; } return n ? '#1F1B5A' : '#F3FCFF'; }),
+    floor: pxTile(40, 20, (x, y) => (x + y * 2) % 40 < 2 || (x - y * 3 + 80) % 40 < 1 ? (n ? '#5FA8E0' : '#FFFFFF') : hash2(x, y) % 31 === 0 ? (n ? '#8FF0FF' : '#FFFFFF') : y < 10 ? (n ? '#2D3280' : '#C4EEFB') : n ? '#241F6A' : '#B0E4F7'),
+    plinthe: n ? '#8FF0FF' : '#7FC8EC', glow: n && 'rgba(143, 240, 255, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y), G = n ? ['#D9FBFF', '#5FA8E0', '#35408F', '#1B1550'] : ['#FFFFFF', '#CFF3FD', '#A3DCF3', '#6FB4DE'];
+      if (y > 68 - Math.max(0, a - 44) * .22 + Math.sin(u * .6) * .8 && a > 38) return y > 71 ? G[1] : n ? '#A9C4F0' : '#FFFFFF'; // la neige
+      if (o < 0) { const k = [[20, 5], [27, 9], [33, 5], [40, 12], [46, 7], [51, 10]].find(([x]) => Math.abs(a - x) < 2); if (k && y < 60) { let t = 0; while (t < 14 && ogive(a, y - t) < 0) t++; if (t < k[1] * (1 - Math.abs(a - k[0]) / 2.4)) return a < k[0] ? G[0] : G[1]; } return o > -1 ? G[1] : ''; } // les stalactites
+      if (o < 1) return G[3]; if (o < 6) return o < 2.2 ? G[0] : o > 5 ? G[3] : (u * 3 + y * 2 + 300) % 23 < 4 ? G[0] : G[1];
+      const X = a + (y / 14 | 0) * 9, i = X / 18 | 0, j = y / 14 | 0, q = X % 18, v = y % 14; // les blocs à facettes
+      if (q < 1 || v < 1) return G[3]; if (q < 2 || v < 2) return G[0]; const f = q / 18 + v / 14; return hash2(i, j) % 3 === 0 ? (f < .9 ? G[1] : G[2]) : f < .6 ? G[1] : f > 1.45 ? G[3] : G[2];
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .25em rgba(143, 240, 255, .45)); }` : ''),
+  }),
+  boiteBijoux: n => ({ // un écrin : velours framboise capitonné, monture dorée à six côtés sertie de pierres
+    wall: pxTile(16, 16, (x, y) => { const p = (x + y) % 16, q = (x - y + 16) % 16; return !p || !q ? (n ? '#35206F' : '#FFE3F3') : n ? '#2D1A62' : '#FFF5FB'; }),
+    floor: pxTile(24, 24, (x, y) => { const d = Math.abs(x - 11.5) + Math.abs(y - 11.5); return Math.abs(d - 11.5) < .8 ? (n ? '#FFC46B' : '#F0B85E') : d < 3 ? (n ? '#4FE3FF' : '#8FF0FF') : d < 11.5 ? (n ? '#7A2380' : '#F28BC4') : n ? '#4B1A5E' : '#E070B0'; }),
+    plinthe: n ? '#FFC46B' : '#E8A94E', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), h = hexa(a, y), O = n ? ['#FFE9A8', '#FFC46B', '#E8943A', '#8A4B4A'] : ['#FFF3CC', '#FFD680', '#E8A94E', '#B5703A'];
+      if (h > 0) return h < 1.2 ? O[2] : h < 2.2 ? (n ? '#7A2380' : '#FFD9F0') : '';
+      for (const [gx, gy, c, d] of [[58.5, 20, '#4FE3FF', '#2D9FC5'], [70, 41, '#4FE3B0', '#22A783'], [58.5, 62, '#FFC46B', '#E8803A'], [47.5, 1, '#B07AF0', '#7A4FC0']]) { const g = GEMME[Math.round(y - gy) + 2]?.[Math.round(a - gx) + 2]; if (g && g !== '.') return { w: '#FFFFFF', c, d }[g]; if (Math.abs(a - gx) + Math.abs(y - gy) < 4.6) return O[3]; }
+      if (h > -8) return h > -1 ? O[3] : h > -2.4 ? O[0] : h < -7 ? O[3] : h < -5.6 ? O[2] : O[1];
+      const p = (a + y) % 14, q = (a - y + 140) % 14, V = n ? ['#C2329F', '#A8329F', '#7A2380', '#4B1A5E'] : ['#FF9CCF', '#F070B0', '#D94F97', '#A8326F']; // le velours et ses boutons
+      const m = Math.min(p, 14 - p), k = Math.min(q, 14 - q); return m + k < 1.7 ? O[0] : m < .7 || k < .7 ? V[3] : p < 4 && q > 9 ? V[0] : p > 10 || q < 4 ? V[2] : V[1];
+    }),
+  }),
+  carrosse: n => ({ // un carrosse-citrouille : l'intérieur crème, les côtes orangées, des roues dorées et des vrilles
+    wall: pxTile(24, 24, (x, y) => { const d = Math.abs(x - 12) + Math.abs(y - 12); return d < 1.5 ? (n ? '#FFC46B' : '#FFC98A') : d === 3 && (x === 12 || y === 12) ? (n ? '#7A4FC0' : '#FFE0B8') : n ? '#2D1A62' : '#FFF6E6'; }),
+    floor: boards(7, n ? '#35206F' : '#E7CFF5', n ? '#201246' : '#C9A6E4'), plinthe: n ? '#FFC46B' : '#E8943A', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = potiron(a, y), O = n ? ['#FFC98A', '#FF9A4C', '#D9602E', '#8A2F4E'] : ['#FFD9A0', '#FFB061', '#F08A3E', '#C25A34'], D = n ? ['#FFF0C4', '#FFC46B', '#E8943A'] : ['#FFF3CC', '#FFD06B', '#E8A03E'], V = n ? ['#4FE3B0', '#22A783'] : ['#6FD9AE', '#22A783'];
+      const wr = Math.hypot(a - 66, y - 70), wa = Math.atan2(y - 70, a - 66) / Math.PI * 6; // la roue
+      if (wr < 15) { if (wr > 14 || wr > 10.6 && wr < 11.6) return D[2]; if (wr > 11.5) return D[1]; if (wr < 3) return D[0]; if (Math.abs(wa - Math.round(wa)) * wr < 1.4) return D[1]; }
+      if (e < .8) return e > .775 ? D[2] : e > .74 ? D[0] : '';
+      const cote = a / Math.sqrt(Math.max(.02, 1 - Math.min(.98, ((y - 40) / 52) ** 2))) / 67; // position entre deux côtes
+      if (e < 1 + .03 * Math.cos(cote * 18)) { const k = cote * 5.2 % 1; return e < .815 ? O[3] : k < .1 ? O[3] : k < .35 ? O[0] : k > .82 ? O[2] : O[1]; }
+      for (const [cx, cy, r, s] of [[65, 7, 6, 1], [71, 22, 4, -1]]) { const d = Math.hypot(a - cx, y - cy), t = Math.atan2(y - cy, (a - cx) * s) / (Math.PI * 2) + .5; if (d < r && Math.abs(d - (t + (d > r * .5 + t * r * .5 ? 1 : 0)) * r * .5) < .75) return V[d > r * .5 ? 1 : 0]; } // les vrilles
+      if (y < 6 && a > 46 && a < 58 && Math.abs(y - 3 + (a - 52) ** 2 * .06) < 2.4) return a < 52 ? V[0] : V[1];
+      return n ? (hash2(u, y) % 47 === 0 ? '#FFF7FE' : y < 26 ? '#150B31' : y < 50 ? '#241050' : '#35206F') : hash2(u, y) % 61 === 0 ? '#FFFFFF' : y < 26 ? '#D9BDEE' : y < 50 ? '#E7CFF5' : '#F4DDF6';
+    }),
+  }),
+  cocon: n => ({ // un nid au creux d'un nuage, des étoiles et une lune suspendues à des fils
+    wall: pxTile(32, 32, (x, y) => (x === 8 && y === 8 || x === 24 && y === 24) ? (n ? '#8E5BB5' : '#FFE3B0') : n ? '#2D1A62' : '#FDF8FF'),
+    floor: pxTile(32, 16, (x, y) => { const h = 5 + 3 * Math.abs(Math.sin((x + 2) * Math.PI / 16)), v = (y + (y > 7 ? 0 : 0)) % 8, xx = (x + (y / 8 | 0) * 8) % 16, q = Math.hypot(xx - 7.5, v - 8); return q > 6.6 && q < 8 ? (n ? '#A98BD0' : '#FFFFFF') : q < 6.6 ? (n ? '#5B3A93' : '#F1E8FD') : n ? '#4B2F86' : '#E2D3F7'; }),
+    plinthe: n ? '#D9BDEE' : '#FFFFFF', glow: n && 'rgba(217, 189, 238, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = coconLoin(a, y), N = n ? ['#F1E8FD', '#C4ABE8', '#8E6BC0'] : ['#FFFFFF', '#EFE3FC', '#D2BFF0'];
+      if (d < -6) return ''; if (d < -5) return N[2]; if (d < 0) return d > -1.4 ? N[0] : d < -3.4 ? N[1] : (hash2(u >> 1, y >> 1) % 9 ? N[0] : N[1]);
+      if (d < 1) return n ? '#4B2F86' : '#B79BE0';
+      for (const [x, l, k] of [[-72, 26, 1], [-62, 11, 0], [59, 9, 1], [63, 24, 2]]) { // le mobile : fils, étoiles et lune
+        if (Math.round(u) === x && y < l - 3) return n ? '#8E6BC0' : '#C9A6E4'; const dx = Math.abs(u - x), dy = Math.abs(y - l);
+        if (k < 2 && dx + dy < 4 && (dx < 1.5 || dy < 1.5 || dx + dy < 3)) return dx + dy < 1.5 ? '#FFFFFF' : k ? '#FFC46B' : n ? '#4FE3FF' : '#FF8FE6';
+        if (k === 2 && Math.hypot(u - x, y - l) < 5 && Math.hypot(u - x - 2.4, y - l + 1.4) > 4) return '#FFC46B'; }
+      if (n) return hash2(u, y) % 43 === 0 ? '#FFF7FE' : y < 24 ? '#110927' : y < 48 ? '#1B0E3D' : '#241050';
+      return y < 18 ? '#BFE0FF' : y < 36 ? '#CFE0FF' : y < 54 ? '#E2D9FF' : '#F6D9F8';
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .25em rgba(217, 189, 238, .4)); }` : ''),
+  }),
+  arlequin: n => ({ // la loge d'Arlequin : un costume de losanges, une bordure de perles et des grelots
+    wall: pxTile(8, 8, () => n ? '#241050' : '#FFF6E6'),
+    floor: pxTile(16, 32, (x, y) => { const d = Math.abs(x - 7.5) * 2 + Math.abs(y - 15.5); return d < 15 ? (n ? '#4B1A72' : '#7A4FC0') : d < 17 ? '#FFC46B' : n ? '#201246' : '#FBE9FF'; }),
+    plinthe: n ? '#FF4FD8' : '#E8A94E', glow: n && 'rgba(255, 79, 216, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = (losange(a, y) - 1) * 38, O = ['#FFE9A8', '#FFC46B', '#E8943A'];
+      if (d < -6) return d > -7 ? (n ? '#4B1A72' : '#FFE3B0') : '';
+      if (d < 0) { const t = (y + 60) % 5; return d > -1 || d < -5 ? O[2] : t < 3.5 && Math.abs(d + 3) + Math.abs(t - 1.7) * .6 < 2.4 ? (Math.abs(d + 3.4) + Math.abs(t - 1.2) < 1.2 ? '#FFFFFF' : n ? '#4FE3FF' : '#8FF0FF') : n ? '#4B1A72' : '#7A4FC0'; } // les perles
+      if (d < 2) return O[d < 1 ? 0 : 1];
+      const X = (a + 5) / 10, Y = (y + 3) / 18, p = X + Y, q = X - Y + 20, i = Math.floor(p), j = Math.floor(q), fp = p - i, fq = q - j; // le costume
+      if (fp < .09 || fq < .09) return fp < .09 && fq < .09 ? O[0] : O[1];
+      const c = (n ? [['#FF4FD8', '#C2329F'], ['#4FE3FF', '#2D9FC5'], ['#7A4FC0', '#5B2E96'], ['#35206F', '#241050']] : [['#FF8FE6', '#F06FCF'], ['#8FF0FF', '#6FDCF2'], ['#B58AE8', '#9A6BD4'], ['#FFF1DE', '#F7DDBE']])[((i % 2 + 2) % 2) * 2 + (j % 2 + 2) % 2];
+      return fp + (1 - fq) < 1 ? c[0] : c[1];
+    }),
+  }),
+  planete: n => ({ // au cœur d'une planète à anneau, avec ses lunes et ses étoiles
+    wall: pxTile(8, 8, () => n ? '#1B0E3D' : '#E2D3F7'),
+    floor: pxTile(40, 24, (x, y) => { for (const [cx, cy, r] of [[8, 7, 4], [28, 15, 5], [20, 4, 2]]) { const q = Math.hypot(x - cx, (y - cy) * 1.7); if (q < r) return q > r - 1.3 ? (y < cy ? (n ? '#201246' : '#B090DC') : n ? '#8E6BC0' : '#FFFFFF') : n ? '#2D1A62' : '#C9B2EA'; } return hash2(x, y) % 37 === 0 ? (n ? '#8E6BC0' : '#FFFFFF') : n ? '#4B2F86' : '#DCCBF3'; }),
+    plinthe: n ? '#FF8FE6' : '#A98BD0', glow: n && 'rgba(255, 143, 230, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, r = Math.hypot(x, y - 41), P = n ? ['#FF8FE6', '#D95FC4', '#A8329F', '#5B1E72'] : ['#FFE3F3', '#FFB8E0', '#F58CC8', '#C9609F'], bande = Math.sin((y + x * .22) * .28) + Math.sin((y + x * .22) * .61) * .5;
+      const X = x * .966 + (y - 41) * -.259, Y = x * .259 + (y - 41) * .966, q = Math.hypot(X / 78, Y / 15), dev = Y > 0; // l'anneau, incliné
+      if (q < 1 && q > .66 && (r > 50 || dev && r > 44)) return q > .97 || q > .8 && q < .83 ? (n ? '#8A4B8A' : '#C98AC0') : q > .83 ? (n ? '#FFC46B' : '#FFD99A') : n ? '#4FE3FF' : '#A6EBFA';
+      if (r < 41) return r > 39.6 ? (n ? '#4B1A72' : '#FFD9F0') : y < 28 ? (n ? '#241050' : '#FFFAFD') : y < 50 ? (n ? '#2D1A62' : '#FFF3FA') : n ? '#35206F' : '#FFE9F6';
+      if (r < 50) return r < 42.2 ? P[3] : r > 49 ? P[3] : x + (y - 41) * .8 > 24 ? (bande > .4 ? P[2] : P[1]) : bande > .4 ? P[1] : bande < -.7 ? P[2] : P[0];
+      for (const [cx, cy, R, c, o] of [[-65, 10, 6, '#4FE3FF', '#2D9FC5'], [66, 64, 5, '#FFC46B', '#E8943A'], [60, 6, 3, '#B07AF0', '#7A4FC0']]) { const m = Math.hypot(u - cx, y - cy); if (m < R) return Math.hypot(u - cx + R * .3, y - cy + R * .3) < R * .35 ? '#FFFFFF' : u - cx + y - cy > R * .35 ? o : c; }
+      const h = hash2(u, y); if (h % 41 === 0) return n ? ['#FFFFFF', '#BFF6FF', '#FFD99A'][h % 3] : '#FFFFFF';
+      return Math.sin(x * .05 + y * .09) + Math.sin(x * .09 - y * .05 + 2) > .9 ? (n ? '#2D1A62' : '#F0DDFB') : '';
+    }),
+  }),
+  gueuleDragon: n => ({ // la gueule grande ouverte d'un gentil dragon : des dents, des écailles et deux gros yeux
+    wall: pxTile(16, 16, (x, y) => n ? ((x + y) % 16 === 0 ? '#4B1A5E' : '#3A1552') : (x + y) % 16 === 0 ? '#FFB8CC' : '#FFC9D8'),
+    floor: pxTile(32, 16, (x, y) => { const v = y % 8, q = Math.hypot((x + (y >> 3) * 8) % 16 - 7.5, v * 1.1 - 1); return q > 6.4 && q < 7.8 ? (n ? '#C2329F' : '#F58CB0') : q < 6.4 ? (n ? '#8A2380' : '#FFB3CB') : n ? '#6B1A6E' : '#FFA3BF'; }), // la langue
+    plinthe: n ? '#FF8FE6' : '#F0709A', glow: n && 'rgba(255, 143, 230, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = gueule(a, y), D = n ? ['#4FE3B0', '#22A783', '#17705F', '#0F4A52'] : ['#B5F2CF', '#7FDDB0', '#4FBF92', '#2F8F78'];
+      const r = e ** (1 / 2.6), ang = Math.atan2(y - 38, a);
+      if (r < .99) { if (a < 24 || r < .82) return ''; const t = (ang * 9 + 30) % 1, h = (r - .82) / .17; return Math.abs(t - .5) * 2 < h ? (t < .5 ? '#FFFFFF' : n ? '#D9BDEE' : '#F2E3D0') : ''; } // les dents
+      if (r < 1.07) return r < 1.02 ? (n ? '#7A2380' : '#E0608F') : r > 1.05 ? D[3] : D[0];
+      const ex = Math.hypot(a - 58, y - 7); if (ex < 9) { if (ex > 7.8) return D[3]; if (Math.abs(a - 57) < 1.6 && Math.abs(y - 7) < 5) return '#2D1A62'; return Math.hypot(a - 55, y - 4) < 2 ? '#FFFFFF' : ex > 6 ? '#F0A83E' : '#FFD06B'; } // les yeux
+      const row = Math.floor(y / 6), q = Math.hypot((a + (row & 1) * 5) % 10 - 5, y - row * 6); // les écailles
+      return q > 5.6 ? D[3] : q > 4.5 ? D[2] : hash2((a + (row & 1) * 5) / 10 | 0, row) % 5 === 0 ? (n ? '#B07AF0' : '#C9A6F0') : q < 2.6 ? D[0] : D[1];
+    }),
+  }),
+  salonVinyle: n => ({ // un disque géant autour de la fenêtre, un égaliseur de chaque côté
+    wall: pxTile(12, 12, (x, y) => x % 12 === 0 ? (n ? '#4B1A72' : '#F4D9F2') : n ? '#2D1A62' : '#FFF3FB'),
+    floor: pxTile(24, 12, (x, y) => ((x / 12 | 0) + (y / 6 | 0)) % 2 ? (n ? '#201246' : '#E7CFF5') : n ? '#4B1A72' : '#FBE9FF'), plinthe: n ? '#4FE3FF' : '#FF8FE6', glow: n && 'rgba(79, 227, 255, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, a = Math.abs(x), r = Math.hypot(x, y - 41), V = n ? ['#6B4AB0', '#1B0E3D', '#2D1A62', '#110927'] : ['#8E6BC0', '#46306F', '#5B4189', '#35206F'];
+      if (r < 42) return r > 40.6 ? '#FFC46B' : '';
+      if (r < 58) { const t = Math.atan2(y - 41, x), w = Math.abs(((t + .8) % Math.PI + Math.PI) % Math.PI - .35); return r < 45 ? (r < 43.4 ? '#FF4FD8' : n ? '#C2329F' : '#FF9CEB') : r > 57 ? V[3] : w < .16 && r % 3 > 1 ? V[0] : Math.floor(r) % 3 === 0 ? V[1] : V[2]; } // les sillons et leur reflet
+      if (r < 59.4) return n ? '#7A2380' : '#D9BDEE';
+      const c = Math.floor((a - 47) / 4), k = Math.floor((a - 47) % 4), h = [3, 6, 9, 12, 8, 5][c] ?? 0; // l'égaliseur, en bas
+      const lv = Math.floor((72 - y) / 2.4), on = (72 - y) % 2.4 > .7; if (c >= 0 && k < 3 && lv < h && on) return lv > 8 ? '#FF4FD8' : lv > 4 ? '#FFC46B' : n ? '#4FE3FF' : '#4FCBE8';
+      const nx = u < 0 ? u + 61 : u - 58, ny = y - 11; if (Math.hypot(nx + 1, (ny - 4) * 1.2) < 3 || nx > 1 && nx < 3 && ny > -6 && ny < 5 || nx > 1 && nx < 7 && ny > -7 && ny < -3 + nx * .2) return n ? '#FF8FE6' : '#C2329F'; // une note de musique
+      return '';
+    }),
+  }),
+  toitOrigami: n => ({ // un grand pliage de papier : des facettes pastel et des grues qui s'envolent
+    wall: pxTile(24, 24, (x, y) => (x + y) % 24 === 0 || (x - y + 24) % 24 === 0 ? (n ? '#3A2476' : '#F1E4FB') : n ? '#2D1A62' : '#FDF8FF'),
+    floor: pxTile(32, 32, (x, y) => { const t = (x + y) % 32, q = (x - y + 32) % 32; return t < 1 || q < 1 ? (n ? '#8E6BC0' : '#FFFFFF') : t < 16 === q < 16 ? (n ? '#35206F' : '#E7D6F7') : n ? '#4B2F86' : '#D9C4F0'; }),
+    plinthe: n ? '#B07AF0' : '#C9A6E4', glow: n && 'rgba(176, 122, 240, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), toit = (a - 18) * 1.05 - 2, d = toit - y; if (d < 0) { const g = GRUE_PAPIER[Math.floor(y) - 51]?.[Math.floor(a) - 47]; return g && g !== '.' ? (n ? { a: '#FFD9F6', b: '#FF8FE6', c: '#C2329F' } : { a: '#FFD0F3', b: '#FF9CE3', c: '#E070C4' })[g] : ''; }
+      if (d < 1.4) return n ? '#D9BDEE' : '#FFFFFF'; if (d < 5) return a % 9 < d ? (n ? '#8E6BC0' : '#D9BDEE') : n ? '#5B3A93' : '#C9A6E4'; // l'ourlet replié
+      const i = Math.floor((a - 20) / 16), j = Math.floor(y / 16), fx = (a - 20) / 16 - i, fy = y / 16 - j, up = (i + j) % 2 ? fx + fy < 1 : fx > fy, h = hash2(i * 2 + (up ? 1 : 0), j) % 5;
+      const e = (i + j) % 2 ? Math.abs(fx + fy - 1) : Math.abs(fx - fy); if (e < .06 || fx < .06 || fy < .06) return n ? '#D9BDEE' : '#FFFFFF';
+      const P = n ? ['#A8329F', '#2D7FB5', '#5B2E96', '#D9803F', '#22806F'] : ['#FFB3EC', '#A6EBFA', '#D4B5FA', '#FFD99A', '#B0F0D0']; return up ? P[h] : mixHex(P[h], '#7A4FC0', .18);
+    }),
+  }),
+  kaleidoHexagone: n => ({ // un kaléidoscope : le même motif de verre coloré répété tout autour de l'hexagone
+    wall: pxTile(8, 8, () => n ? '#1B0E3D' : '#FFFAFF'),
+    floor: pxTile(24, 28, (x, y) => { const p = (x + y * .577 + 48) % 12, q = (x - y * .577 + 48) % 12, l = y % 14; return p < 1 || q < 1 || l < 1 ? (n ? '#4B1A72' : '#FFFFFF') : [n ? '#35206F' : '#E7CFF5', n ? '#5B2E96' : '#F4B5E8', n ? '#2D3F8F' : '#BFF6FF'][((x + y * .577 + 48) / 12 + (y / 14 | 0) | 0) % 3]; }),
+    plinthe: n ? '#4FE3FF' : '#B07AF0', glow: n && 'rgba(79, 227, 255, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), h = hexa(a, y); if (h > 0) return h < 1.3 ? (n ? '#FFD9F4' : '#D9BDEE') : '';
+      const L = n ? '#110927' : '#5B2E80', d = -h; if (d < 1.6 || Math.abs(d - 11) < .7 || Math.abs(d - 24) < .7) return L;
+      const t = Math.abs(((Math.atan2(y - 41, a) / (Math.PI / 6)) % 1 + 1) % 1 - .5) * 2, ring = d < 11 ? 0 : d < 24 ? 1 : 2, k = (d - [0, 11, 24][ring]) / [11, 13, 20][ring];
+      const z = t - k, w = t + k - 1; if (Math.abs(z) < .07 || Math.abs(w) < .07) return L;
+      const c = z < 0 ? (w < 0 ? 0 : 1) : w < 0 ? 2 : 3, P = [['#FF4FD8', '#FFC46B', '#4FE3FF', '#B07AF0'], ['#4FE3B0', '#FF8FE6', '#7A5FF0', '#FFE27A'], ['#4FCBE8', '#B07AF0', '#FF6F8F', '#FFC46B']][ring][c];
+      const lum = hash2(u + 200 >> 1, y >> 1) % 9 === 0; return lum ? mixHex(P, '#FFFFFF', .55) : n ? P : mixHex(P, '#FFFFFF', .3);
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .25em rgba(255, 79, 216, .4)); }` : ''),
+  }),
+  riad: n => ({ // un arc en fer à cheval, des zelliges et une frise d'étoiles
+    wall: pxTile(8, 8, () => n ? '#2D1A62' : '#FFF6EA'),
+    floor: pxTile(20, 20, (x, y) => { const X = Math.abs(x - 9.5), Y = Math.abs(y - 9.5), s = Math.min(Math.max(X, Y), (X + Y) * .707); return s < 2 ? '#FFC46B' : s < 5.5 ? (n ? '#2D7FB5' : '#4FCBE8') : s < 6.6 ? (n ? '#D9BDEE' : '#FFFFFF') : X > 7.5 && Y > 7.5 ? (n ? '#A8329F' : '#FF8FE6') : n ? '#201246' : '#D6F3FA'; }),
+    plinthe: n ? '#FFC46B' : '#2D9FC5', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = ferACheval(a, y), O = n ? ['#FFE9A8', '#FFC46B', '#E8943A'] : ['#FFF3CC', '#FFD080', '#E8A03E'];
+      const lob = .03 * Math.abs(Math.sin(Math.atan2(42 - y, a) * 9)); // le bord festonné
+      if (e < 1 - .02 - lob) return ''; if (e < 1.01) return O[2]; if (e < 1.05) return O[0];
+      if (e < 1.17) { const t = y < 42 ? Math.floor(Math.atan2(42 - y, a) * 9) : Math.floor(-(y - 42) / 7); return e > 1.155 ? O[2] : t & 1 ? (n ? '#A8329F' : '#F07FA8') : n ? '#F0D9C4' : '#FFFFFF'; } // les claveaux bicolores
+      const X = Math.abs((a + 6) % 14 - 7), Y = Math.abs((y + 3) % 14 - 7), s = Math.min(Math.max(X, Y), (X + Y) * .707); // les étoiles à huit branches
+      return s < 1.4 ? O[1] : s < 3.4 ? (n ? '#4FE3FF' : '#4FCBE8') : s < 4.4 ? (n ? '#D9BDEE' : '#FFFFFF') : X > 5.4 && Y > 5.4 ? O[2] : X > 6 || Y > 6 ? (n ? '#4FE3B0' : '#6FD9AE') : n ? '#1F4F8F' : '#2D8FC0';
+    }),
+  }),
+  templeSoleil: n => ({ // un temple à gradins : des losanges en escalier, un soleil gravé dans chaque coin
+    wall: pxTile(16, 16, (x, y) => hash2(x >> 1, y) % 23 === 0 ? (n ? '#4B2A6E' : '#FBE3C0') : n ? '#35206F' : '#FFF3DC'),
+    floor: pxTile(24, 16, (x, y) => { const v = Math.floor((Math.abs(x - 11.5) + Math.abs(y - 7.5) * 1.4) / 3) % 4; return [n ? '#FF4FD8' : '#FF7F9C', n ? '#4B1A72' : '#FFC98A', n ? '#2D9FC5' : '#4FCBC0', n ? '#35206F' : '#F0A860'][v]; }),
+    plinthe: n ? '#FFC46B' : '#D9803F', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), A = Math.floor(a / 4) * 4 + 2, Y = Math.floor(y / 4) * 4 + 1.5, e = losange(A, Y), P = n ? ['#D9803F', '#A8583F', '#7A3E5E', '#5B2E5E'] : ['#FFD099', '#F0AC6B', '#D9874F', '#A85F4B'];
+      if (e < 1) return '';
+      const b = Math.floor((e - 1) * 15), lum = losange(A - 4, Y) < 1 || losange(A, Y + (Y < 41 ? 4 : -4)) < 1; // les gradins, marche par marche
+      const sx = a - 60, sy = y - (y < 41 ? 9 : 66), r = Math.hypot(sx, sy), t = Math.atan2(sy, sx) / Math.PI * 6; // les soleils
+      if (r < 5) return r < 1.6 || Math.abs(sx) > 1 && Math.abs(sx) < 2.6 && Math.abs(sy + 1) < .8 || Math.abs(sy - 2) < .7 && Math.abs(sx) < 2 ? '#A85F2E' : sx + sy < -2 ? '#FFF0B8' : '#FFC93C'; if (r < 9 && Math.abs(t - Math.round(t)) < .3 && r > 5.8) return n ? '#FFC46B' : '#FFE27A';
+      if (lum) return b < 1 ? (n ? '#4FE3FF' : '#4FCBC0') : P[0]; const fx = a % 4, fy = y % 4; if (fx < 1 || fy < 1) return P[(b + 1) % 3 + 1 > 3 ? 3 : (b % 3) + 1];
+      return b % 3 === 1 ? (n ? '#C2329F' : '#F0708F') : b % 3 === 2 ? P[1] : P[0];
+    }),
+  }),
+  cabaneCrayons: n => ({ // un toit fait de crayons de couleur géants, taillés en pointe vers la fenêtre
+    wall: pxTile(16, 12, (x, y) => y === 11 ? (n ? '#4B3F96' : '#CFE6FF') : x === 2 ? (n ? '#7A2380' : '#FFC4DC') : n ? '#2D1A62' : '#FFFDF8'), // une page de cahier
+    floor: pxTile(24, 12, (x, y) => y % 6 === 0 ? (n ? '#4B2A5E' : '#D99A5F') : (x + (y / 6 | 0) * 12) % 24 === 0 ? (n ? '#4B2A5E' : '#D99A5F') : n ? '#6B3F6E' : '#F5C48F'), plinthe: n ? '#FFC46B' : '#FF8FE6', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), i = Math.floor((a - 12) / 8), fx = (a - 12) - i * 8; if (i < 0) return '';
+      const bout = [2, 9, 16, 25, 35, 49, 62, 70][i] ?? 72, d = bout - y, m = Math.abs(fx - 4), C = [['#FF4F8F', '#FF9CBF', '#B8245F'], ['#FF9A4C', '#FFC98A', '#C2602E'], ['#FFD04F', '#FFEDA8', '#D9983A'], ['#4FCB7C', '#A6F0B5', '#22905F'], ['#4FCBE8', '#B5F3FF', '#2D7FB5'], ['#7A6FF0', '#B9B3FF', '#4B3FB0'], ['#B07AF0', '#DDB9FF', '#7A3FC0'], ['#FF6FD0', '#FFB3EC', '#A8329F']][i % 8];
+      if (d < 0) return ''; if (d < 10) { if (m > d * .42 + .3) return ''; return d < 3.4 ? C[0] : fx < 3 ? '#FFE9C9' : fx > 5 ? '#D9A877' : '#F5CFA0'; } // la mine et le bois
+      if (d < 12 && Math.abs(((fx + 1) % 3) - 1.5) < .6) return '#F5CFA0';
+      return fx < 1 ? C[2] : fx < 3 ? C[1] : fx > 6 ? C[2] : (Math.floor(d) === 24 || Math.floor(d) === 26) ? '#FFE27A' : C[0];
+    }),
+  }),
+  foretEnchantee: n => ({ // deux arbres se penchent et se rejoignent en ogive, des champignons luisent au pied
+    wall: pxTile(24, 24, (x, y) => (x === 5 && y === 7 || x === 17 && y === 18) ? (n ? '#4FE3B0' : '#FFFFFF') : n ? '#16305A' : '#EFFBEA'),
+    floor: pxTile(32, 16, (x, y) => { const h = hash2(x, y); return y < 2 && h % 3 ? (n ? '#22A783' : '#A6E88F') : h % 13 === 0 ? (n ? '#4FE3B0' : '#FF8FE6') : h % 5 === 0 ? (n ? '#17605F' : '#8FD98A') : n ? '#124A52' : '#7FCB7C'; }),
+    plinthe: n ? '#4FE3B0' : '#5FB56A', glow: n && 'rgba(79, 227, 176, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y) + Math.sin(y * .35 + (u < 0 ? 1 : 0)) * .8, T = n ? ['#8E6BC0', '#5B3A83', '#3A2060'] : ['#D9A877', '#A8734F', '#7A4A4E'], F = n ? ['#4FE3B0', '#22A783', '#17605F', '#0F3F52'] : ['#C4F5A6', '#7FD98A', '#4FB56A', '#2F8F5F'];
+      const L = u < 0 ? 0 : 5; for (const [cx, h, w, c] of [[60, 9, 5, 0], [51 + L * .4, 5, 3.4, 1], [66, 5, 3, 2]]) { const v = 72 - y; if (v < h && v > h - w * .8 && ((a - cx) / w) ** 2 + ((v - h + w * .8) / (w * .8)) ** 2 < 1) return (Math.floor(a) * 3 + Math.floor(y) * 2) % 7 === 0 ? '#FFFFFF' : [n ? '#FF4FD8' : '#FF6F9C', n ? '#4FE3FF' : '#FFB061', '#B07AF0'][c]; if (v >= 0 && v <= h - w * .8 && Math.abs(a - cx) < w * .36) return n ? '#D9BDEE' : '#FFF7E6'; } // les champignons
+      const lianes = [[24, 6], [31, 11], [39, 8], [46, 13]].some(([x, l]) => Math.round(a) === x && o < 0 && ogive(a, y - l) > 0); if (o < 0) { if (lianes) return y % 3 < 1 ? (n ? '#FFE9A0' : '#FF8FE6') : F[1]; return ''; }
+      if (o < 7) return o < 1 ? T[2] : o < 2.6 ? T[0] : o > 6 ? T[2] : (Math.floor(y * .7 + a) % 7 === 0) ? T[2] : T[1]; // le tronc
+      const q = Math.sin(a * .55 + (y >> 3)) * 2 + (y + (u < 0 ? 3 : 0)) % 9; return hash2(u, y) % 47 === 0 ? (n ? '#FFE9A0' : '#FFFFFF') : q < 1.4 ? F[0] : q < 4.6 ? F[1] : q < 7 ? F[2] : F[3]; // le feuillage
+    }),
+  }),
+  carapace: n => ({ // l'intérieur d'une carapace : de grandes écailles autour de l'hexagone
+    wall: pxTile(8, 8, () => n ? '#1F2A5E' : '#F6FCEB'),
+    floor: pxTile(24, 16, (x, y) => { const h = hash2(x >> 1, y); return h % 17 === 0 ? (n ? '#FFC46B' : '#FFFFFF') : h % 7 === 0 ? (n ? '#4B3F86' : '#F0D09A') : n ? '#3A2F76' : '#FBE3B5'; }), plinthe: n ? '#4FE3B0' : '#5FB592', glow: n && 'rgba(79, 227, 176, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, a = Math.abs(x), d = -hexa(a, y), G = n ? ['#A6F0CE', '#4FCB9C', '#22907F', '#17605F', '#0F3F52'] : ['#E3FFD9', '#A6E8A8', '#6FCB96', '#4FA88A', '#2F7F78'];
+      if (d < 0) return ''; if (d < 5) { const t = Math.atan2(y - 41, a) * 6; return d < 1 || d > 4 ? G[4] : Math.abs(t - Math.round(t)) < .12 ? G[4] : d < 2.4 ? (n ? '#FFE9A8' : '#FFF3CC') : n ? '#E8A94E' : '#FFD99A'; } // le rebord clair
+      const H = (px, py) => { let m = 1e9, m2 = 1e9; for (let j = -2; j < 7; j++) for (let i = -1; i < 7; i++) { const cx = i * 19 + (j & 1) * 9.5 + 4, cy = j * 16 - 6, q = Math.max(Math.abs(px - cx) * 1.05, Math.abs(px - cx) * .52 + Math.abs(py - cy) * .95); if (q < m) { m2 = m; m = q; } else if (q < m2) m2 = q; } return [m, m2 - m]; };
+      const [m, e] = H(a, y); return e < 1.5 ? G[4] : m < 2.4 ? G[0] : Math.abs(m - 5.4) < .8 ? G[3] : m > 7 ? G[2] : G[1];
+    }),
+  }),
+  grandeVague: n => ({ // une vague s'enroule autour de la fenêtre, comme sur une estampe
+    wall: pxTile(8, 8, () => n ? '#241F6A' : '#FFF9EC'),
+    floor: pxTile(32, 12, (x, y) => { const q = Math.hypot((x + (y / 6 | 0) * 8) % 16 - 7.5, (y % 6) - 6); return q < 2 ? (n ? '#D9BDEE' : '#FFFFFF') : q < 4 ? (n ? '#2D5FB5' : '#4FA8E0') : q < 6 ? (n ? '#8FB8F0' : '#D9F2FF') : q < 8 ? (n ? '#2D3F9F' : '#3F7FC9') : n ? '#8FB8F0' : '#D9F2FF'; }),
+    plinthe: n ? '#8FF0FF' : '#2D6FB5', glow: n && 'rgba(143, 240, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, r = Math.hypot(x, y - 41), t = Math.atan2(y - 41, x), V = n ? ['#FFFFFF', '#8FD0FF', '#3F6FD9', '#2D3F9F', '#1F2468'] : ['#FFFFFF', '#BFE9FF', '#5FB5EE', '#2F7FCB', '#1F4F96'];
+      const ec = 45 + Math.abs(Math.sin(t * 7)) * 3.4 + Math.sin(t * 19) * 1; if (r < 41.5) return ''; if (r < ec) return r < 43 ? (Math.sin(t * 26) > 0 ? V[0] : '') : V[0]; if (r < ec + 1.2) return V[1]; // l'écume griffue
+      if (y < 24 && x > 52) { const s = Math.hypot(x - 60, y - 12); if (s < 7) return s > 6 ? (n ? '#C2329F' : '#D9503F') : n ? '#FF6FA8' : '#FF7F5F'; } // le soleil rouge
+      const w = (r - 45 + t * 7 + 60) % 9; if (r > 78) return hash2(u, y) % 9 === 0 ? V[0] : V[4]; return w < 1.4 ? V[1] : w < 4 ? V[2] : w < 7.4 ? V[3] : V[4];
+    }),
+  }),
+  chateauCartes: n => ({ // un château de cartes : cœurs, piques, trèfles et carreaux
+    wall: pxTile(12, 12, (x, y) => (x + y) % 12 === 0 || (x - y + 12) % 12 === 0 ? (n ? '#4B1A72' : '#FFE3EE') : n ? '#2D1A62' : '#FFFAFC'),
+    floor: pxTile(24, 24, (x, y) => (x / 12 | 0) + (y / 12 | 0) & 1 ? (n ? '#201246' : '#5B3A96') : n ? '#D9BDEE' : '#FFFFFF'), plinthe: n ? '#FF4FD8' : '#E8325F', glow: n && 'rgba(255, 79, 216, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = losange(a, y); if (e < 1) return ''; if (e < 1.035) return '#FFC46B'; if (e < 1.07) return n ? '#E8325F' : '#E8325F';
+      const i = Math.floor((a + 4) / 15), j = Math.floor((y + 2) / 19), fx = Math.floor(a + 4 - i * 15), fy = Math.floor(y + 2 - j * 19), B = n ? '#4B1A72' : '#B58AE0';
+      if (fx < 1 || fy < 1 || fx > 13 || fy > 17) return n ? '#150B31' : '#5B2E80'; const dos = (i + j) % 3 === 2;
+      if ((fx === 1 || fx === 13) && (fy === 1 || fy === 17)) return n ? '#150B31' : '#5B2E80';
+      if (dos) return fx < 3 || fx > 11 || fy < 3 || fy > 15 ? '#FFFFFF' : (fx + fy) % 4 === 0 || (fx - fy + 40) % 4 === 0 ? '#FFB3EC' : n ? '#A8329F' : '#E85FC4'; // le dos des cartes
+      const k = ['coeur', 'pique', 'carreau', 'trefle'][(i + j * 3) % 4], g = CARTES[k][fy - 6]?.[u < 0 ? 10 - fx : fx - 4], R = k === 'coeur' || k === 'carreau' ? '#F0325F' : '#35206F';
+      if (g && g !== '.') return R; if (fx < 4 && fy < 5 && fx > 1 && fy > 2 || fx > 10 && fx < 13 && fy > 13 && fy < 16) return R; return n ? '#F1E4FB' : '#FFFFFF';
+    }),
+  }),
+  theiereGeante: n => ({ // dans une théière : l'anse d'un côté, le bec de l'autre, de la vapeur et des fleurs peintes
+    wall: pxTile(20, 20, (x, y) => { const d = Math.abs(x - 10) + Math.abs(y - 10); return d < 1.5 ? (n ? '#FFC46B' : '#FFC98A') : d === 2 ? (n ? '#FF8FE6' : '#FFB3DC') : n ? '#2D1A62' : '#FFF9F2'; }),
+    floor: pxTile(16, 16, (x, y) => { const c = x < 8, l = y < 8; return c && l ? (n ? '#A8329F' : '#FF9CCB') : c || l ? (n ? '#5B2380' : '#FFCFE4') : n ? '#35206F' : '#FFFFFF'; }), // une nappe vichy
+    plinthe: n ? '#FF8FE6' : '#F070B0', glow: n && 'rgba(255, 143, 230, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, e = panse(x, y), P = n ? ['#D9F2FF', '#8FD0E8', '#4F8FC9', '#2D4F96'] : ['#FFFFFF', '#D6F3FA', '#8FD6EA', '#4F9FC9'], S = n ? '#110927' : '#D9BDEE';
+      if (e < .84) return ''; if (e < .87) return '#FFC46B'; if (e < 1) { const t = Math.atan2((y - 42) / 47, x / 60) * 6, f = Math.hypot((t - Math.round(t)) * 9, (e - .935) * 55); return e > .985 ? P[3] : f < 1.1 ? '#FFC46B' : f < 2.8 ? (Math.round(t) & 1 ? '#FF6FB8' : '#7A6FF0') : x < 0 ? P[0] : P[1]; } // la porcelaine peinte
+      if (x < 0) { const h = Math.hypot((x + 57) / 13, (y - 38) / 22); if (h < 1 && h > .58) return h > .92 || h < .66 ? P[3] : x < -62 ? P[0] : P[1]; } // l'anse
+      else { const m = 60 + (50 - y) * .1, w = 3.4 + Math.max(0, y - 26) * .2; if (y > 14 && y < 62 && Math.abs(x - m) < w) return Math.abs(x - m) > w - 1 || y < 15.5 ? P[3] : y < 19 ? '#FFC46B' : x < m ? P[0] : P[1]; const v = 12 - y; if (v > 0 && Math.abs(x - 63 + Math.sin(y * .7) * 1.6) < 1.7) return n ? '#D9BDEE' : '#FFFFFF'; }
+      const d = Math.hypot((x + 63) / 1, y - 7); if (n && d < 5 && Math.hypot(x + 60.5, y - 5.5) > 4) return '#FFE9A8'; if (!n && d < 4) return '#FFFFFF';
+      return hash2(u, y) % 43 === 0 ? (n ? '#FFFFFF' : '#FFFFFF') : y < 26 ? S : y < 50 ? (n ? '#241050' : '#EBCDEB') : n ? '#4B1A72' : '#FBD9EA';
+    }),
+  }),
+  maisonPainEpice: n => ({ // une maison en pain d'épice : glaçage qui coule, bonbons et sucres d'orge
+    wall: pxTile(24, 24, (x, y) => { const d = Math.hypot(x - 11.5, y - 11.5); return d < 1.6 ? (n ? '#8E5BB5' : '#FFC9DC') : n ? '#3A1F5E' : '#FFF6E9'; }),
+    floor: pxTile(20, 20, (x, y) => x % 20 === 0 || y % 20 === 0 ? (n ? '#4B2A5E' : '#B5703A') : [[5, 5], [15, 5], [5, 15], [15, 15], [10, 10]].some(([a, b]) => Math.hypot(x - a, y - b) < 1.4) ? (n ? '#4B2A5E' : '#B5703A') : y % 20 === 1 || x % 20 === 1 ? (n ? '#A8658A' : '#F5C48F') : n ? '#7A4668' : '#E0A262'), // de gros biscuits
+    plinthe: n ? '#FF8FE6' : '#FFFFFF', glow: n && 'rgba(255, 143, 230, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = (a - 17) * .95 - y, W = n ? '#E7CFF5' : '#FFFFFF', B = n ? ['#B5708A', '#8F4F72', '#6B3A60'] : ['#E8AC6B', '#CF8A4A', '#A8683A'];
+      if (a > 60 && d < -9) { if (y > 70) return W; return (a + y * 1.1) % 8 < 4 ? '#FF4F7F' : W; } // les sucres d'orge
+      if (a > 58.6 && a <= 60 && d < -9) return n ? '#A8329F' : '#D9A8C4';
+      const goutte = 4.4 + [1, 4, 6, 3, 1, 5, 2][Math.floor(a / 4) % 7] * (Math.abs(a % 4 - 2) < 1.6 ? 1 : .2); if (d < 0) return -d < goutte ? (-d > goutte - 1 ? (n ? '#B99AD9' : '#F0D9EA') : W) : ''; // le glaçage
+      if (d < 7) { const t = (a * 1.38) % 11, e = Math.hypot(t - 5.5, d - 3.5), C = ['#FF4FD8', '#4FE3FF', '#FFD04F', '#4FCB7C', '#B07AF0'][Math.floor(a * 1.38 / 11) % 5]; if (e < 3) return e < 1.2 ? '#FFFFFF' : C; return d > 6 ? B[2] : W; } // les bonbons
+      const X = (a + (Math.floor(d / 9) & 1) * 6) % 12, Y = d % 9; if (Y < 1) return W; if (Math.abs(X - 6) ** 2 / 30 + (Y - 1) / 9 > 1) return W; return Y > 7 ? B[2] : X < 4 ? B[0] : B[1]; // les tuiles en biscuit
+    }),
+  }),
+  nidDouillet: n => ({ // un nid tressé tout autour de la fenêtre, des œufs, des plumes et des feuilles
+    wall: pxTile(24, 24, (x, y) => (x === 6 && y === 6 || x === 18 && y === 18) ? (n ? '#FFC46B' : '#FFD99A') : n ? '#2D2468' : '#F6FCFF'),
+    floor: pxTile(24, 12, (x, y) => { const h = (x * 3 + y * 7 + (hash2(x >> 2, y) % 3)) % 9; return h < 2 ? (n ? '#A8708A' : '#F0CF9A') : h < 5 ? (n ? '#7A4A72' : '#DDB07A') : h < 8 ? (n ? '#5F3A66' : '#C9955F') : n ? '#4B2A5E' : '#A8734F'; }),
+    plinthe: n ? '#FFC46B' : '#A8734F', glow: n && 'rgba(255, 196, 107, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, a = Math.abs(x), r = Math.hypot(x, y - 41), t = Math.atan2(y - 41, x), B = n ? ['#D9A0A8', '#A8708A', '#7A4A72', '#4B2A5E'] : ['#F5D9A8', '#DDB07A', '#B98556', '#7F563F'];
+      for (const [ex, ey, c, o] of [[58, 66, '#8FD6EA', '#4F9FC9'], [49, 69, '#FFC9DC', '#E88FB5'], [65, 70, '#D4F0B0', '#8FC47F']]) { const q = Math.hypot((a - ex) / 4.6, (y - ey) / 6); if (q < 1) return q > .82 ? o : (Math.floor(a) * 5 + Math.floor(y) * 3) % 11 === 0 ? o : a < ex - 1 && y < ey - 1 ? '#FFFFFF' : c; } // les œufs
+      const bord = 43 + Math.sin(t * 23) * 1.1 + Math.sin(t * 41) * .8, fin = 57 + Math.sin(t * 17) * 2 + Math.sin(t * 31) * 1.4; if (r < bord) return '';
+      if (r < fin) { const k = (r + Math.sin(t * 9) * 3 + t * 6 + 60) % 5, l = (r - Math.sin(t * 7 + 2) * 3 - t * 5 + 60) % 7; return l < 1 ? B[0] : k < 1 ? B[3] : k < 2.6 ? B[1] : k < 4 ? B[2] : B[1]; } // les brindilles
+      for (const [px, py, k] of [[61, 12, 0], [50, 4, 1], [66, 30, 1]]) { const dx = a - px, dy = y - py, L = dx * .7 + dy * .7, W = Math.abs(dx * .7 - dy * .7); if (Math.abs(L) < 6 && W < 2.6 * (1 - (L / 6) ** 2) + .3) return W < .5 ? (k ? (n ? '#17705F' : '#3F9F6A') : '#A98BD0') : k ? (n ? '#22A783' : '#8FDF8F') : n ? '#F1E4FB' : '#FFFFFF'; } // une plume et des feuilles
+      return n && hash2(u, y) % 53 === 0 ? '#D9BDEE' : '';
+    }),
+  }),
+  boiteAquarelle: n => ({ // une boîte d'aquarelle à six côtés : ses godets, un pinceau et des taches sur le papier
+    wall: pxTile(48, 48, (x, y) => { for (const [cx, cy, r, c, d] of [[10, 12, 5, '#FFD9EC', '#4B1A72'], [34, 30, 6, '#D9F4FF', '#1F3A7A'], [16, 40, 4, '#FFF0C4', '#4B3A62']]) { const q = Math.hypot(x - cx, y - cy) + Math.sin(Math.atan2(y - cy, x - cx) * 5); if (q < r) return n ? d : c; } return hash2(x, y) % 29 === 0 ? (n ? '#35206F' : '#F1E9F7') : n ? '#2D1A62' : '#FFFDFB'; }),
+    floor: pxTile(32, 16, (x, y) => { const h = hash2(x >> 1, y >> 1) % 61; return h < 5 ? ['#FF4FD8', '#4FCBE8', '#FFC93C', '#4FCB7C', '#B07AF0'][h] : y % 8 === 0 ? (n ? '#4B2A5E' : '#D9A877') : n ? '#5F3F76' : '#F0CFA8'; }), // un plancher d'atelier taché
+    plinthe: n ? '#4FE3FF' : '#7A6FF0', glow: n && 'rgba(79, 227, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = -hexa(a, y), M = n ? ['#D9BDEE', '#A98BD0', '#5B3A93', '#35206F'] : ['#FFFFFF', '#E7DDF5', '#C4B2E0', '#8E75B8']; if (d < 0) return ''; if (d < 3) return d < 1 ? M[3] : d < 2 ? M[0] : M[2];
+      const C = [['#FF4F7F', '#FFB3C9', '#C2325F'], ['#FF9A4C', '#FFD0A0', '#D9702E'], ['#FFD04F', '#FFF0B8', '#E8A53A'], ['#4FCB7C', '#B5F0C4', '#2F9A5F'], ['#4FCBE8', '#C4F3FF', '#2D8FC0'], ['#6F7FF0', '#C0C8FF', '#4553C2'], ['#B07AF0', '#E0C9FF', '#7F4FC9'], ['#FF6FD0', '#FFC9EE', '#C23F9F']];
+      const j = Math.floor((y + 1) / 15), fy = (y + 1) - j * 15, i = Math.floor((a - 24) / 15), fx = a - 24 - i * 15, dx = Math.abs(fx - 7.5), dy = Math.abs(fy - 7.5);
+      if (dx < 6 && dy < 6 && !(dx > 5 && dy > 5)) { const c = C[(i * 3 + j + (u < 0 ? 0 : 4)) % 8]; if (dx > 5 || dy > 5) return M[3]; const q = Math.hypot((fx - 7.5) / 1.25, fy - 8.6); return fy < 3.6 ? c[2] : q < 3.4 ? (fx < 6 && fy < 8 ? '#FFFFFF' : c[1]) : q < 4.2 ? c[2] : c[0]; } // les godets
+      return dx > 7 || dy > 7 ? M[2] : M[1];
+    }),
+  }),
+  ailesPapillon: n => ({ // un papillon immense, posé derrière la fenêtre : deux ailes de vitrail
+    wall: pxTile(32, 32, (x, y) => { const m = [[8, 8], [24, 22]].some(([a, b]) => Math.abs(Math.abs(x - a) - 1.5) < 1 && Math.abs(y - b) < 2 - Math.abs(x - a) * .3); return m ? (n ? '#7A5FB0' : '#E7D6F7') : n ? '#1F1B5A' : '#FBF7FF'; }),
+    floor: pxTile(32, 16, (x, y) => { const h = hash2(x, y) % 67; return h < 3 ? ['#FF8FE6', '#FFFFFF', '#FFC46B'][h] : (x * 5 + y * 3) % 11 < 2 ? (n ? '#22907F' : '#8FD98A') : n ? '#17605F' : '#B5EBA6'; }), plinthe: n ? '#FF4FD8' : '#7FCB7C', glow: n && 'rgba(255, 79, 216, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), K = n ? '#110927' : '#4B2A7A', haut = Math.hypot((a - 38) / 31, (y - 24 + (a - 38) * .3) / 27), bas = Math.hypot((a - 36) / 25, (y - 58) / 19), w = Math.min(haut, bas); if (a < 38.5 && y > 21 && y < 61) return ''; const bord = a - 19 - (y < 41 ? Math.max(0, 21 - y) * .45 : Math.max(0, y - 61) * .8); if (w > 1 || bord < 0) return ''; if (bord < 1.4) return K; // l'aile s'affine vers le corps
+      const H = haut < bas, cx = H ? 12 : 14, cy = H ? 40 : 48, t = Math.atan2(y - cy, a - cx) * (H ? 7 : 6), r = Math.hypot(a - cx, y - cy), v = Math.abs(t - Math.round(t));
+      if (w > .93) return K; if (w > .8) { const q = Math.hypot((t * 2 - Math.round(t * 2)) * 4, (w - .865) * 28); return q < 1.3 ? '#FFFFFF' : K; } // la bordure à pois
+      if (v < .07 || Math.abs(w - .5) < .025) return K; const oe = H ? Math.hypot(a - 53, y - 20) : Math.hypot(a - 47, y - 62); if (oe < 5.5) return oe < 1.8 ? '#FFFFFF' : oe < 3.6 ? (n ? '#2D3FC9' : '#5B4FD0') : oe < 4.7 ? '#FFD04F' : K; // les ocelles
+      const P = n ? ['#FF4FD8', '#B04FE8', '#4F6FF0', '#4FE3FF'] : ['#FF8FD0', '#C99AF5', '#8FA8FA', '#8FE8FA'], P2 = n ? ['#FFC46B', '#FF7F6F', '#FF4FA8', '#C24FE0'] : ['#FFD98F', '#FFB08F', '#FF9CC4', '#D9A6F5']; const q = Math.min(3, Math.floor(w * 4.6)); return (H ? P : P2)[q];
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .3em rgba(255, 79, 216, .4)); }` : ''),
+  }),
+  cabaneDraps: n => ({ // une cabane de draps : deux pans de tissu, une guirlande de lampions et des coussins
+    wall: pxTile(24, 24, (x, y) => { return Math.abs(x - 6) + Math.abs(y - 6) < 2 || Math.abs(x - 18) + Math.abs(y - 18) < 2 ? (n ? '#FFC46B' : '#FFDDA8') : n ? '#3A2470' : '#FFF7F0'; }),
+    floor: pxTile(24, 24, (x, y) => { const q = (x % 12 < 1 || y % 12 < 1), c = ((x / 12 | 0) + (y / 12 | 0)) & 1; return q ? (n ? '#8E6BC0' : '#FFFFFF') : c ? (n ? '#5B3A93' : '#FFC9DC') : n ? '#4B2F86' : '#D4E3FF'; }), // un plaid
+    plinthe: n ? '#FFC46B' : '#FF9CC4', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), g = u < 0, lim = 20 + y * .62 + Math.sin(y * .16) * 1.6;
+      for (const [cx, cy, w, h, c] of [[62, 66, 8, 6, 0], [53, 69, 6, 4, 1], [66, 58, 6, 4.4, 2]]) { const e = Math.abs((a - cx) / w) ** 3 + Math.abs((y - cy) / h) ** 3; if (e < 1) { const C = [['#FF8FC4', '#FFC4E0', '#D95F9F'], ['#6FC4F0', '#B5E8FF', '#3F8FCB'], ['#FFD04F', '#FFEDA8', '#E8A53A']][c]; return e > .72 && y > cy ? C[2] : y < cy - h * .45 ? C[1] : Math.hypot(a - cx, y - cy) < 1 ? C[2] : C[0]; } } // les coussins
+      const gy = 13 + 12 * ((a - 17) / 50) ** 1.6 + 3 * Math.sin((a - 17) / 50 * Math.PI) + (a - 17) * .35, k = (a - 21) % 9, kk = Math.floor((a - 21) / 9); // la guirlande
+      if (a > 22) { if (Math.abs(y - gy) < .6) return n ? '#D9BDEE' : '#8E6BC0'; const L = Math.hypot(k - 4.5, y - gy - 3); if (L < 2.5 && a > 30) return L < 1.1 ? '#FFFFFF' : ['#FFD04F', '#FF8FE6', '#6FE3FF'][kk % 3]; }
+      if (a < lim) return ''; const f = (a - 20) / (y + 14), pli = (f * 21) % 3, T = g ? (n ? ['#7A6FD9', '#5B4FB5', '#43378F'] : ['#E3EEFF', '#C4DAFF', '#A3C0F2']) : n ? ['#C25FA8', '#A0448F', '#7A2F72'] : ['#FFE3EF', '#FFC9DE', '#F5A9C8'];
+      if (a < lim + 1.6) return n ? '#F1E4FB' : '#FFFFFF'; if (Math.abs(a - 56 - Math.sin(y)) < 0) return ''; if (g ? Math.floor(y / 6) % 2 && pli > .5 && pli < 1.4 : Math.hypot((a * 1.1) % 10 - 5, y % 10 - 5) < 1.7) return n ? '#D9BDEE' : '#FFFFFF'; return pli < 1 ? T[0] : pli < 2.1 ? T[1] : T[2];
+    }),
+  }),
+  pullJacquard: n => ({ // tout en tricot : des mailles, des losanges et des flocons
+    wall: pxTile(6, 6, (x, y) => { const m = (y + Math.abs(x % 6 - 2.5) | 0) % 6; return m === 0 ? (n ? '#3F2A7A' : '#F2E6EE') : n ? '#33206B' : '#FFFAF6'; }),
+    floor: pxTile(12, 12, (x, y) => { const v = (y + (x % 4 < 2 ? x % 4 : 3 - x % 4)) % 4, r = (y >> 2) % 3; return v === 0 ? (n ? '#5B2350' : '#C94F6F') : r === 1 && x % 4 < 2 ? (n ? '#E7CFF5' : '#FFFFFF') : n ? '#8A2F62' : '#F0708F'; }), plinthe: n ? '#FF8FE6' : '#FFFFFF', glow: n && 'rgba(255, 143, 230, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = losange(a, y); if (e < 1) return ''; const d = (e - 1) * 38, C = n ? { r: '#C2325F', b: '#35409F', w: '#F1E4FB', g: '#22907F', y: '#FFC46B' } : { r: '#F0607F', b: '#5B7FD9', w: '#FFFFFF', g: '#4FBF92', y: '#FFD080' };
+      if (d < 5) return (Math.floor(a + y) % 4 < 2) === (d < 2.5) ? C.w : C.r; // les côtes du bord
+      const X = Math.floor(a), Y = Math.floor(y), my = Y % 24, mail = (Y + (X % 2 ? 1 : 0)) % 3 === 0; let c;
+      if (my < 13) { const fx = Math.abs(X % 14 - 7), fy = Math.abs(my - 6), et = fx === 0 && fy < 6 || fy === 0 && fx < 6 || fx === fy && fx < 5 || fx + fy === 5 && (fx === 1 || fy === 1); c = et ? C.w : C.r; } // les flocons
+      else if (my === 13 || my === 23) c = C.w; else { const q = Math.abs(X % 10 - 5) + Math.abs(my - 18); c = q < 2 ? C.y : q < 5 ? C.w : C.b; if (q === 5) c = C.g; }
+      return mail ? mixHex(c, '#2D1A62', n ? .22 : .12) : c;
+    }),
+  }),
+  cageDoree: n => ({ // une cage dorée grande ouverte : les barreaux se rejoignent en haut, des oiseaux sont perchés dessus
+    wall: pxTile(8, 8, () => n ? '#241F6A' : '#F3FBFF'),
+    floor: pxTile(24, 12, (x, y) => { const h = hash2(x, y) % 53; return y < 1 ? '#FFC46B' : h < 2 ? (n ? '#FF8FE6' : '#FFFFFF') : (x + y) % 12 === 0 || (x - y + 12) % 12 === 0 ? (n ? '#C98A5F' : '#E8B56B') : n ? '#4B2F6E' : '#FBE3B5'; }), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y), O = ['#FFF0C4', '#FFC93C', '#D9883A'];
+      for (const [px, py, k] of [[56, 27, 0], [45, 8, 1], [62, 50, 2]]) { const r = OISEAU_CAGE[Math.floor(y) - py]?.[u < 0 ? Math.floor(a) - px + 5 : 5 + px - Math.floor(a)]; if (r && r !== '.') return { b: ['#FF8FC4', '#6FC4F0', '#FFD04F'][k], l: ['#FFD0E6', '#C4EBFF', '#FFF0B8'][k], d: ['#D95F9F', '#3F8FCB', '#E8A53A'][k], k: '#2D1A62', o: '#FF7F3F' }[r]; }
+      if (o < 0) return ''; if (o < 4) return o < 1.2 ? O[0] : o < 3 ? O[1] : O[2];
+      if ([38, 60].some(v => y > v && y < v + 2.4)) return y < 0 ? O[0] : (y % 1 < .5 && Math.floor(y) % 2) ? O[1] : O[2]; // les cerclages
+      const pied = 67.5 - (67.5 - 12) * 0, t = Math.max(0, (60 - y) / 60), k = o * (1 + t * .35) % 7; if (k > 4.6) return k < 5.3 ? O[0] : k < 6.3 ? O[1] : O[2];
+      const f = Math.sin(a * .5 + y * .23) + Math.sin(a * .21 - y * .4); if (f > 1.35) return n ? '#22A783' : '#8FDF9A'; if (f > 1.1) return n ? '#17605F' : '#5FBF7F'; // du feuillage derrière
+      return n ? (hash2(u, y) % 41 === 0 ? '#FFFFFF' : y < 30 ? '#110927' : '#1F1550') : y < 30 ? '#BFE9FF' : '#DDF5FF';
+    }),
+  }),
+  teleRetro: n => ({ // la fenêtre dans une vieille télé : deux antennes, des boutons et une grille de haut-parleur
+    wall: pxTile(8, 8, () => n ? '#1B1550' : '#FFF9F2'),
+    floor: pxTile(32, 32, (x, y) => { const q = Math.hypot((x % 16) - 7.5, (y % 16) - 7.5), k = ((x >> 4) + (y >> 4)) & 1; return q < 3 ? (n ? '#FFC46B' : '#FFFFFF') : q < 5.4 ? (k ? '#FF9A4C' : '#4FC4B5') : q < 7.4 ? (k ? (n ? '#A8325F' : '#FFC46B') : n ? '#2D6F8F' : '#A6E8DC') : n ? '#4B2350' : '#F5D0A8'; }), // une moquette des années 70
+    plinthe: n ? '#FF9A4C' : '#C9743F', glow: n && 'rgba(255, 154, 76, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, a = Math.abs(x), B = n ? ['#D9804F', '#B0563F', '#7F3A4A', '#4F2346'] : ['#F5B57F', '#E0905A', '#BF6F42', '#8F4F3A'], bx = x - 4, coin = Math.hypot(Math.max(0, a - 35), Math.max(0, Math.abs(y - 40.5) - 15.5)) - 6;
+      const cb = Math.hypot(Math.max(0, Math.abs(bx) - 55), Math.max(0, Math.abs(y - 43) - 21.5)) - 5; // le meuble commence sous les chiffres du minuteur
+      for (const d of [-1, 1]) { const ax = 26 * d + d * (17 - y) * 1.15; if (y < 17 && y > 1.5 && Math.abs(x - ax) < 1.1) return n ? '#D9BDEE' : '#8E97C9'; if (Math.hypot(x - 26 * d - d * 17, y - 2.5) < 2.4) return '#FF4FD8'; } // les antennes
+      if (cb > 0 || y > 69.5) { if (y > 69 && (Math.abs(bx + 46) < 3 || Math.abs(bx - 46) < 3)) return B[3]; if (a < 24 && y < 17) return ''; const v = Math.hypot(((x % 16) + 16) % 16 - 8, (y % 18) - 9); return v < 3.4 ? (n ? '#FF8FE6' : '#FFC9A0') : v < 6.4 ? (n ? '#4B2F86' : '#FFE6CF') : (((x % 16) + 16) % 16 < 1) ? (n ? '#2D2468' : '#FFEFE0') : ''; } // le papier peint à ronds
+      if (coin < 0) return ''; if (coin < 1.6) return n ? '#110927' : '#4B2A5E'; if (coin < 3) return n ? '#4B3F86' : '#D9CFEA';
+      if (cb > -1.2) return B[3]; if (x > 45) { if (Math.hypot(x - 54, y - 25) < 5) { const r = Math.hypot(x - 54, y - 25); return r > 3.8 ? '#8F6F4F' : Math.abs((x - 54) - (y - 25)) < 1 ? '#5B2E5E' : '#FFE9A8'; } if (Math.hypot(x - 54, y - 37) < 4) return Math.abs(x - 54) < .8 && y < 37 ? '#5B2E5E' : Math.hypot(x - 54, y - 37) > 2.9 ? '#8F6F4F' : '#FFC46B'; if (y > 44 && y < 63 && x > 48 && x < 60) return Math.floor(y) % 3 ? B[1] : B[3]; if (Math.hypot(x - 50, y - 66) < 1.3) return '#FF4F6D'; }
+      const v = Math.sin(y * .9 + Math.sin(x * .12) * 2); return y < 18.6 ? B[0] : v > .8 ? B[2] : B[1]; // le bois
+    }),
+  }),
+  donutGeant: n => ({ // la fenêtre au milieu d'un donut géant : pâte dorée, glaçage qui coule et vermicelles
+    wall: pxTile(16, 16, (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); return d < 4.6 && d > 1.6 ? (n ? '#4B2F8E' : '#FFE0EC') : n ? '#33206B' : '#FFF6FA'; }),
+    floor: pxTile(16, 16, (x, y) => x % 8 === 0 || y % 8 === 0 ? (n ? '#2D1A62' : '#FFFFFF') : ((x >> 3) + (y >> 3)) & 1 ? (n ? '#7A2F72' : '#FFB8D4') : n ? '#4B2F86' : '#FFF0DC'), plinthe: n ? '#FF8FE6' : '#E8A56B', glow: n && 'rgba(255, 143, 230, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const d = Math.hypot(u + .5, (y - 41) * 1.1), A = Math.atan2(y - 41, u + .5), coule = Math.sin(A * 9) * 1.8 + Math.sin(A * 5 + 1), P = n ? ['#E8A56B', '#C27A4F', '#8F4F4A'] : ['#FFD9A0', '#F0B06B', '#CF8449'], G = n ? ['#FF8FD9', '#E04FB5', '#A8328F'] : ['#FFC4E3', '#FF8FC9', '#E867AE'];
+      if (d < 43 || d > 72) return ''; if (d < 44.2 || d > 70.8) return P[2]; const i = 47.5 + coule * .6, e = 65 + coule; if (d < i || d > e) return d > e && d < e + 1.4 ? P[2] : d < 46 ? P[0] : P[1];
+      const X = Math.floor(u) + 700, Y = Math.floor(y) + 70, lx = X % 7 - 3, ly = Y % 7 - 3, h = hash2(X / 7 | 0, Y / 7 | 0), v = [ly === 0 && Math.abs(lx) < 2, lx === 0 && Math.abs(ly) < 2, lx === ly && Math.abs(lx) < 2, lx === -ly && Math.abs(lx) < 2][h % 4];
+      if (v && d > i + 2 && d < e - 2) return ['#FFFFFF', '#FFD04F', '#4FCBF0', '#6FD98A', '#8F5FE0'][(h >> 3) % 5]; return d > e - 1.8 ? G[2] : d < i + 1.4 || Math.abs(d - 53) < .8 && Math.sin(A * 4 + 2) > .3 && y < 41 ? G[0] : G[1];
+    }),
+  }),
+  ballonFoot: n => ({ // dans un ballon de foot : pentagones et coutures, un filet au mur, la pelouse au sol
+    wall: pxTile(12, 12, (x, y) => (x + y) % 12 === 0 || (x - y + 12) % 12 === 0 ? (n ? '#4B3F9A' : '#D9E6F5') : n ? '#241B5E' : '#F6FBFF'),
+    floor: pxTile(48, 24, (x, y) => { if (y > 9 && y < 12) return n ? '#D9BDEE' : '#FFFFFF'; const h = hash2(x, y) % 9 === 0, b = x < 24; return n ? (h ? '#2F9F7F' : b ? '#1F6F6F' : '#195C66') : h ? '#BFF0A6' : b ? '#8FDC8F' : '#7ACC80'; }), plinthe: n ? '#8FF0FF' : '#FFFFFF', glow: n && 'rgba(143, 240, 255, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = hexa(a, y); if (o > 0) return ''; if (o > -1.4) return n ? '#8FF0FF' : '#7A6FC9'; if (o > -3) return n ? '#4B3F9A' : '#D9CFF0';
+      let d1 = 99, d2 = 99, k = 0; for (let r = -1; r < 8; r++) for (let q = -5; q < 8; q++) { const d = Math.hypot(a - 13 * (q + r / 2) - 6.5, y - 11.3 * r - 1.5); if (d < d1) { d2 = d1; d1 = d; k = (q - r + 30) % 3; } else if (d < d2) d2 = d; } // le pavage d'hexagones
+      if (d2 - d1 < 1.5) return n ? '#7A6FC9' : '#A99AD6'; if (!k) return d1 < 2.6 && (Math.floor(u) + Math.floor(y)) % 2 ? (n ? '#241050' : '#5B4699') : n ? '#110927' : '#3F2A7A'; return d2 - d1 < 3 ? (n ? '#A99AD6' : '#E3DAF5') : n ? '#C9BDEB' : '#FFFFFF';
+    }),
+  }),
+  plumesPaon: n => ({ // une arche en plumes de paon, avec leurs yeux d'or, de turquoise et de violet
+    wall: pxTile(16, 20, (x, y) => { const e = Math.hypot((x - 7.5) * 1.3, y - 8); return e < 1.6 || e > 4.4 && e < 5.6 && y < 12 || Math.abs(x - 7.5) < 1 && y > 12 && y < 18 ? (n ? '#2A4F8E' : '#D3F0EC') : n ? '#1D2A66' : '#F4FFFC'; }),
+    floor: pxTile(16, 16, (x, y) => { const f = (X, Y) => Math.hypot(X - 7.5, Y - 8), j = y < 8 ? f(x, y + 8 - 8 + 0) : f((x + 8) % 16, y - 8), r = Math.floor(j); return r === 7 ? '#FFC46B' : r > 4 ? (n ? '#17606F' : '#7FDCC9') : r > 2 ? (n ? '#2D4FA8' : '#8FC4F5') : n ? '#4B2FA8' : '#C9B0F0'; }), plinthe: '#FFC46B', glow: n && 'rgba(79, 227, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y); if (o < 0) return ''; if (o < 3) return o < 1 ? '#FFF0C4' : o < 2.2 ? '#FFC93C' : '#D9883A';
+      const t = Math.atan2(72 - y, a + 17), rg = Math.floor((o - 3) / 13), pas = 15 / (82 + rg * 13), k = t / pas + (rg % 2) * .5, dx = (k - Math.floor(k) - .5) * 15, dy = o - 3 - rg * 13 - 6, e = Math.hypot(dx, dy * (dy < 0 ? .8 : 1.15));
+      if (e < 1.7) return n ? '#8FF0FF' : '#FFFFFF'; if (e < 3) return '#4B2FA8'; if (e < 4.4) return '#3FC9F0'; if (e < 5.6) return '#FFC93C'; if (e < 6.6) return n ? '#22A783' : '#6FDDA8';
+      return Math.floor(Math.abs(dx) * 1.2 + dy + 40) % 3 ? (n ? '#17606F' : '#35B08F') : n ? '#124A66' : '#238F80';
+    }),
+  }),
+  sousLeSapin: n => ({ // blotti sous un grand sapin : branches enneigées, boules, guirlande et cadeaux
+    wall: pxTile(24, 24, (x, y) => { const e = (cx, cy) => { const X = Math.abs(x - cx), Y = Math.abs(y - cy); return X === 0 && Y < 3 || Y === 0 && X < 3 || X === Y && X < 2; }; return e(6, 6) || e(18, 18) ? (n ? '#8E7FD0' : '#CFE6FA') : n ? '#241B5E' : '#F6FBFF'; }),
+    floor: pxTile(16, 16, (x, y) => { const a = x % 16 < 5, b = y % 16 < 5, l = x % 16 === 10 || y % 16 === 10; return a && b ? (n ? '#5B1A4F' : '#C23A5B') : a || b ? (n ? '#7A2358' : '#E0607A') : l ? '#FFD080' : n ? '#A8325F' : '#F58A9C'; }), plinthe: n ? '#FFC46B' : '#4FBF8F', glow: n && 'rgba(255, 196, 107, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), et = y % 14, lim = 23 + y * .6 - et * .36 + (Math.floor(y) % 2) * .9;
+      for (const [x0, x1, y0, c, d, r] of [[51, 60, 63, '#4FCBF0', '#2D8FC0', '#FFFFFF'], [58, 69, 57, '#FF6F9C', '#C9406F', '#FFD04F']]) if (y > y0 && a > x0 && a < x1) { const m = (x0 + x1) / 2; return Math.abs(a - m) < 1.3 || y < y0 + 1.2 ? r : Math.abs(y - y0 - 4) < .6 || a > x1 - 1.6 ? d : c; } else if (y <= y0 && y > y0 - 3 && Math.abs(Math.abs(a - (x0 + x1) / 2) - 1.7) < 1.3) return r; // les cadeaux
+      if (a < lim) return ''; for (const [cx, cy, c] of [[36, 7, 0], [52, 11, 1], [64, 5, 2], [46, 22, 3], [61, 25, 0], [54, 37, 2], [65, 41, 1], [62, 51, 3]]) { const d = Math.hypot(a - cx, y - cy); if (Math.abs(a - cx) < .8 && y < cy - 2.6 && y > cy - 4.4) return '#FFE9A8'; if (d < 3.2) return Math.hypot(a - cx + 1, y - cy + 1) < 1.1 ? '#FFFFFF' : [['#FF5F8F', '#C9406F'], ['#FFC93C', '#D9883A'], ['#4FCBF0', '#2D8FC0'], ['#B07AF0', '#7A4FC0']][c][+(d > 2 && a - cx + y - cy > 0)]; }
+      const g = (y + 3 * Math.sin(a * .22) + a * .3) % 17; if (g < 1.1) return Math.floor(a) % 4 < 2 ? '#FFF7C4' : '#FFC46B'; // la guirlande
+      if (et < 1.6 + Math.sin(a * .8)) return n ? '#C9D3F5' : '#FFFFFF'; const v = (Math.floor(a * 1.4) + Math.floor(y)) % 4; return et > 10.5 ? (n ? '#0F3F4F' : '#1F8060') : v === 0 ? (n ? '#2F9F7F' : '#7FDCA0') : v === 1 ? (n ? '#17606A' : '#2F9F6F') : n ? '#1F7A74' : '#4FBF85';
+    }),
+  }),
+  toileAraignee: n => ({ // des toiles perlées de rosée tendues dans les coins, et deux petites araignées
+    wall: pxTile(20, 20, (x, y) => { const e = Math.abs(x - 9.5) + Math.abs(y - 9.5); return e > 8 && e < 9.4 ? (n ? '#4B2F8E' : '#EADCF7') : e < 1.4 ? (n ? '#8FF0FF' : '#FFC4E3') : n ? '#241050' : '#FCF6FF'; }),
+    floor: boards(6, n ? '#4B2A7A' : '#D3BFF0', n ? '#2D1652' : '#A98BD0'), plinthe: n ? '#8FF0FF' : '#A98BD0', glow: n && 'rgba(143, 240, 255, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = losange(a, y); if (e < 1) return ''; const F = n ? ['#1B0E3D', '#2D1A62'] : ['#B08FDB', '#C4A6E8'];
+      if (e < 1.05) return n ? '#D9F7FF' : '#FFFFFF'; if (e < 1.09) return n ? '#8E7FD0' : '#A98BD0';
+      const ax = 52, ay = 19; if (y < 41) { const X = Math.floor(a - ax) + 4, Y = Math.floor(y - ay) + 3, c = ARAIGNEE[Y]?.[X]; if (c && c !== '.') return { v: n ? '#8F4FD9' : '#5B2E96', w: '#FFFFFF', k: '#2D1A62', p: '#FF6FC4' }[c]; }
+      const bas = y > 41, dx = 69 - a, dy = bas ? 74 - y : y + 1, r = Math.hypot(dx, dy), A = Math.atan2(dy, dx) / (Math.PI / 2) * 5, fa = A - Math.round(A), rr = r + 7 * (.25 - fa * fa) * -1 * r / 20, k = ((rr % 8) + 8) % 8;
+      const fil = Math.abs(fa) * r * .314 < .55, tour = k < 1; if (fil && tour) return n ? '#8FF0FF' : '#FFFFFF'; if (fil || tour) return n ? '#A99AE0' : '#FFFFFF'; // les fils et la rosée
+      return (Math.floor(r / 8) & 1) ? F[0] : F[1];
+    }),
+  }),
+  dansLaTulipe: n => ({ // au cœur d'une tulipe : trois rangs de pétales qui se rejoignent en pointe, des feuilles au pied
+    wall: pxTile(16, 16, (x, y) => { const p = (cx, cy) => Math.hypot(x - cx, y - cy) < 1.5; return p(4, 4) || p(12, 12) ? (n ? '#FFC46B' : '#FFE09A') : n ? '#3F1A5E' : '#FFFBF0'; }), // du pollen
+    floor: pxTile(24, 16, (x, y) => { const f = (cx, cy) => Math.abs(x - cx) + Math.abs(y - cy); if (!f(6, 5) || !f(18, 12)) return '#FFD04F'; if (f(6, 5) === 1 || f(18, 12) === 1) return n ? '#FF8FE6' : '#FFFFFF'; return hash2(x, y) % 6 === 0 ? (n ? '#2F8F7F' : '#B5EBA6') : (x >> 2) % 2 ? (n ? '#17605F' : '#7FD98A') : n ? '#1A5560' : '#73CF82'; }), plinthe: n ? '#FF8FE6' : '#4FBF7F', glow: n && 'rgba(255, 79, 216, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5); if (ogive(a, y) < 0) return ''; const m = 61 + (73 - y) * .12, w = (y - 40) * .24; // les feuilles
+      if (w > 0 && Math.abs(a - m) < Math.min(w, 6.5)) return Math.abs(a - m) < .7 ? (n ? '#8FF0C0' : '#D3F7C4') : a < m ? (n ? '#2F9F7F' : '#6FD98A') : n ? '#17706A' : '#3FAF72';
+      const L = n ? [['#E04FB5', '#C23A9F', '#FF9CE0'], ['#A82F96', '#8F2585', '#E86FCB'], ['#6B1F78', '#5B1A6B', '#B54FAE']] : [['#FF9CCB', '#FF86BD', '#FFDCEC'], ['#FF6FAE', '#F55C9F', '#FFB5D6'], ['#E0478F', '#CF3A82', '#FF8FC0']];
+      for (const [k, d] of [[2, 36], [1, 17], [0, 0]]) { const o = ogive(a - d, y); if (o < 0) continue; if (o < 1.5) return L[k][2]; const v = Math.atan2(73 - y, a - d + 17) * 26; return ((v % 3) + 3) % 3 < .8 && o > 4 ? L[k][1] : o > 14 ? L[k][1] : L[k][0]; }
+    }),
+  }),
+  floconGivre: n => ({ // au milieu d'un flocon : six branches de givre autour d'un cadre de glace
+    wall: pxTile(24, 24, (x, y) => { const e = (cx, cy) => { const X = Math.abs(x - cx), Y = Math.abs(y - cy); return X === 0 && Y < 4 || Y === 0 && X < 4 || X === Y && X < 3; }; return e(6, 6) || e(18, 18) ? (n ? '#4F6FC9' : '#D3EDFC') : n ? '#1F2266' : '#F8FDFF'; }),
+    floor: pxTile(32, 16, (x, y) => { const v = (x + y * 2) % 32; return y % 16 < 1 || (x + (y >> 4) * 8) % 16 < 1 ? (n ? '#8FC9F5' : '#FFFFFF') : v < 3 || v > 5 && v < 7 ? (n ? '#6F9FE8' : '#F1FBFF') : n ? '#35409F' : '#BFE6FA'; }), plinthe: n ? '#8FF0FF' : '#8FC9F0', glow: n && 'rgba(143, 240, 255, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = hexa(a, y); if (o > 0) return ''; if (o > -1.2) return n ? '#D9F7FF' : '#FFFFFF'; if (o > -3) return n ? '#6F9FE8' : '#8FC9F0'; if (o > -4.2) return n ? '#D9F7FF' : '#FFFFFF';
+      const r = Math.hypot(a, y - 41), t = Math.atan2(Math.abs(y - 41), a) - .55, p = r * Math.cos(t), q = Math.abs(r * Math.sin(t)), b = (((p - q * .6) % 9) + 9) % 9; // l'axe de la branche vise le coin
+      if (q < 1.3) return '#FFFFFF'; if (b < 1.5 && q < 15) return n ? '#BFF0FF' : '#FFFFFF'; if (b > 4 && b < 5 && q < 7) return n ? '#8FC9F5' : '#E3F6FF';
+      return hash2(u, y) % 47 === 0 ? '#FFFFFF' : r > 70 ? (n ? '#2D3A96' : '#8FCBF2') : r > 60 ? (n ? '#35409F' : '#A3D8F7') : n ? '#3F55B5' : '#B8E4FA';
+    }),
+  }),
+  horlogeGeante: n => ({ // derrière le cadran d'une horloge géante : chiffres romains et minutes tout autour de la fenêtre
+    wall: pxTile(16, 16, (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5), A = Math.atan2(y - 7.5, x - 7.5); return d < 4.4 + (Math.cos(A * 8) > .2 ? 1.2 : 0) && d > 1.8 ? (n ? '#3F2F8A' : '#F0E6FA') : n ? '#2D1F68' : '#FFFCF6'; }),
+    floor: pxTile(16, 16, (x, y) => { const g = x < 8, v = (g ? x + y : 15 - x + y) % 8; return x === 0 || x === 8 ? (n ? '#3F1F4F' : '#A8694F') : v < 1 ? (n ? '#4B2558' : '#B87A58') : g ? (n ? '#8A4B62' : '#E0A878') : n ? '#75405A' : '#D3966A'; }), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = Math.floor(u), d = Math.hypot(u + .5, (y - 41) * 1.1); if (d < 43) return ''; if (d < 45) return d < 44 ? '#FFF0C4' : '#D9883A';
+      if (d > 66) return d > 72 ? (hash2(x >> 2, y >> 2) % 3 ? (n ? '#4B2558' : '#B5705F') : n ? '#5B2E62' : '#C9826B') : d < 67 ? '#D9883A' : d < 69 ? '#FFF0C4' : d < 71 ? '#FFC93C' : '#D9883A';
+      for (const [c, cx, cy] of CADRAN) { const w = c[0].length, X = x - Math.round(cx - w / 2), Y = Math.floor(y) - cy + 3; if (c[Y]?.[X] === 'x') return n ? '#FFC46B' : '#4B2A7A'; }
+      const m = Math.atan2(y - 41, u + .5) / (Math.PI / 30), k = Math.round(m), f = Math.abs(m - k) * d * .1047; if (d > 60 && f < (k % 5 ? .55 : 1.2)) return k % 5 ? (n ? '#8E7FD0' : '#A99AD6') : '#FF4FD8'; // les minutes
+      return n ? (d < 47 ? '#1B0E3D' : '#241050') : d < 47 ? '#F0E0C9' : '#FFF9EC';
+    }),
+  }),
+  tipi: n => ({ // un tipi en toile peinte : zigzags, soleils et triangles, une lisière lacée
+    wall: pxTile(24, 24, (x, y) => { const f = (cx, cy) => Math.abs(x - cx) < 1 && Math.abs(y - cy) < 4 || Math.abs(Math.abs(x - cx) - (y - cy + 3) * .6) < .6 && y > cy - 3 && y < cy + 1; return f(6, 7) || f(18, 19) ? (n ? '#7A4F8E' : '#F2D9BC') : n ? '#2D1A55' : '#FFF9EF'; }),
+    floor: pxTile(24, 16, (x, y) => { const r = y % 16, z = Math.abs(x % 12 - 6); return r === 0 || r === 9 ? '#FFC46B' : r < 9 ? (z + 1 > r ? (n ? '#A8325F' : '#F0708F') : z + 4 > r ? (n ? '#E8C9A0' : '#FFF3E0') : n ? '#22707F' : '#4FC4B5') : n ? '#4B2558' : '#E8B58A'; }), plinthe: n ? '#FFC46B' : '#C98A62', glow: n && 'rgba(255, 196, 107, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), lim = 20 + y * .66, d = a - lim; if (d < 0) return ''; const T = n ? ['#7A5278', '#6B4570', '#F1DCC4'] : ['#FBE6C6', '#F3D5AC', '#FFFFFF'], C = n ? ['#E0507F', '#2FA8A8', '#FFC46B'] : ['#F0607F', '#3FBDB0', '#FFB53F'];
+      if (d < 1.2) return n ? '#F1DCC4' : '#B0704F'; if (d < 4) return Math.floor(y) % 5 < 2 ? (n ? '#F1DCC4' : '#B0704F') : T[1]; // le laçage
+      if (y > 9 && y < 21) { const z = Math.abs((a % 10) - 5); if (y < 10.5 || y > 19.5) return C[2]; const q = y - 11 - z; return q > 0 && q < 2.4 ? C[0] : q > 3.4 && q < 5 ? C[1] : T[0]; }
+      const s = Math.hypot(a - 58, y - 31), A = Math.atan2(y - 31, a - 58); if (s < 3) return C[2]; if (s > 4.2 && s < 6.6 && Math.cos(A * 8) > .1) return C[0]; // le soleil
+      if (y > 43 && y < 54) { const z = Math.abs((a % 8) - 4); if (y < 44.2 || y > 52.8) return C[1]; return z < (y - 45) * .5 ? C[0] : T[0]; } if (y > 60 && Math.floor(y) % 5 === 0) return C[2];
+      return (Math.floor(a * .5 + y * .2) % 7) === 0 ? T[1] : T[0];
+    }),
+  }),
+  briquesJouets: n => ({ // une arche en escalier, tout en briques de construction
+    wall: pxTile(8, 8, (x, y) => { const d = Math.hypot(x - 3.5, y - 3.5); return d < 2.4 ? (d > 1.6 && x + y > 7 ? (n ? '#2D1F68' : '#E8E0F5') : n ? '#4B3A96' : '#FFFFFF') : n ? '#35267A' : '#F7F2FD'; }),
+    floor: pxTile(32, 16, (x, y) => { const X = x % 8, Y = y % 8, d = Math.hypot(X - 3.5, Y - 3.5), k = ((x >> 4) + (y >> 3)) % 2, C = k ? (n ? ['#22806F', '#2FA88F', '#17605F'] : ['#6FD99A', '#9DEBB8', '#4FBF82']) : n ? ['#1F6F6A', '#2A9684', '#155456'] : ['#5FCB8C', '#8FE3AE', '#43B276']; return x % 16 === 0 || Y === 7 ? C[2] : Math.hypot(X - 3.5, Y - 2.5) < 2.4 ? C[1] : Math.hypot(X - 3.5, Y - 3.5) < 2.4 ? C[2] : C[0]; }), plinthe: n ? '#4FE3FF' : '#FFD04F', glow: n && 'rgba(79, 227, 255, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), r = Math.floor(y / 9), lim = [24, 32, 40, 48, 48, 56, 56, 48, 48][r]; if (a < lim) return '';
+      const X = a - 8 * (r % 2), k = Math.floor(X / 16), x = X - k * 16, Y = y - r * 9, C = [['#FF5F7F', '#FF9CB0', '#C9355F'], ['#FFC93C', '#FFE58F', '#E09A2F'], ['#4FB5F0', '#A6DFFF', '#2D85C9'], ['#5FCB7C', '#A6EBB0', '#2F9A62'], ['#A875F0', '#D3B5FF', '#7A45C4'], ['#FF934F', '#FFC49A', '#D9652F']][(k * 5 + r * 7 + 60) % 6];
+      if (a < lim + 1 || Y >= 8 || x < 1) return C[2]; if (Y < 1 || x < 2) return C[1]; const d = Y => Math.hypot(x % 8 - 4, Y - 3.5) < 2.4; return d(Y) ? C[1] : d(Y - 1) ? C[2] : C[0];
+    }),
+  }),
+  eventail: n => ({ // un grand éventail de papier plissé, ses baguettes de bois et ses fleurs de cerisier
+    wall: pxTile(16, 8, (x, y) => { const f = X => Math.hypot(X - 7.5, y - 8), r = Math.min(f(x), 99), q = Math.floor(r); return q === 7 || q === 4 ? (n ? '#4B2F86' : '#FBE3EE') : n ? '#2A1A5E' : '#FFFAFC'; }),
+    floor: pxTile(48, 24, (x, y) => { const b = x % 24 < 1 || y % 12 < 1; return b ? (n ? '#22604F' : '#6FA87A') : (x + (y >> 1)) % 3 === 0 ? (n ? '#6B6A7F' : '#DDE0A6') : n ? '#5B5A78' : '#EDEDBB'; }), // des tatamis
+    plinthe: n ? '#FF8FE6' : '#A8604F', glow: n && 'rgba(255, 143, 230, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), r = Math.hypot(a * 1.13, 73 - y); if (r < 71) return ''; if (r < 72.4) return '#FFC93C'; const t = Math.atan2(73 - y, a * 1.13), k = t / (Math.PI / 30), f = k - Math.floor(k), p = Math.floor(k) % 2;
+      if (r > 102) return n ? '#1B0E3D' : '#F5D3E3'; if (r > 100.5) return '#FFC93C'; if (r < 76.5) return f < .45 ? (n ? '#8A4B5E' : '#B5735B') : n ? '#4B2350' : '#F0C9A8'; // les baguettes
+      for (const [cx, cy, R] of [[42, 7, 4.6], [58, 20, 5.2], [64, 40, 4.2], [57, 3, 3.4], [66, 28, 3], [49, 15, 2.6]]) { const d = Math.hypot(a - cx, y - cy), A = Math.atan2(y - cy, a - cx); if (d < R * (.72 + .28 * Math.cos(A * 5))) return d < R * .28 ? '#FFD04F' : d < R * .55 ? (n ? '#FFB5E6' : '#FFFFFF') : '#FF8FC9'; }
+      const b = Math.abs(r - 87 - Math.sin(t * 9) * 3); if (b < 1) return n ? '#C98A9A' : '#8A4B4A'; // une branche
+      return p ? (n ? '#7A2F86' : '#FF9CBC') : f < .2 ? (n ? '#C25FC0' : '#FFE0EA') : n ? '#9C3F9F' : '#FFB8CF';
+    }),
+  }),
+  domeGeodesique: n => ({ // une serre en dôme géodésique : des triangles de verre, des nœuds dorés et des plantes dehors
+    wall: pxTile(14, 12, (x, y) => { const t = Math.abs(((x + y * 7 / 12) % 14) - 0) < 1 || Math.abs(((x - y * 7 / 12) + 14) % 14) < 1 || y === 0; return t ? (n ? '#2F4F8E' : '#DDF0F5') : n ? '#1D2560' : '#F6FDFF'; }),
+    floor: pxTile(24, 24, (x, y) => { const cx = ((x / 12 | 0) * 12) + 6, cy = ((y / 12 | 0) * 12) + 6, d = Math.max(Math.abs(x - cx) * .9 + Math.abs(y - cy) * .5, Math.abs(y - cy)); return d > 5 ? (hash2(x, y) % 3 ? (n ? '#17605F' : '#7FD08F') : n ? '#2F8F7F' : '#A6E8A0') : d > 4.2 ? (n ? '#6F68A8' : '#C9C3DD') : n ? '#8A82C4' : '#E8E3F2'; }), plinthe: n ? '#4FE3FF' : '#8FC9B5', glow: n && 'rgba(79, 227, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = hexa(a, y); if (o > 0) return ''; if (o > -1.2) return '#FFFFFF'; if (o > -3) return n ? '#7A8FE0' : '#8FB5D9';
+      const P = 13, l = [(y + 3) / P, (a * .866 + y * .5) / P, (a * .866 - y * .5 + 60) / P], f = l.map(v => v - Math.floor(v)), m = f.map(v => Math.min(v, 1 - v) * P), pr = m.filter(v => v < .9).length;
+      if (pr > 1) return '#FFC93C'; if (pr) return n ? '#A6B5F5' : '#FFFFFF';
+      const sol = 57 + 4 * Math.sin(a * .5) - (a - 50) * .25, fe = Math.sin(a * .9 + y * .7) + Math.sin(a * .4 - y * .9); if (y > sol) return fe > .8 ? (n ? '#3FB58F' : '#A6E89A') : fe < -.9 ? (n ? '#FF8FE6' : '#FF9CC4') : n ? '#17706A' : '#5FC482';
+      if (n && hash2(u, y) % 27 === 0) return '#FFFFFF'; const p = l.reduce((v, w) => v + Math.floor(w), 0) & 1; return n ? (p ? '#2D2F7F' : '#1F1F62') : p ? '#BFE9FA' : '#A3DCF5';
+    }),
+  }),
+  geode: n => ({ // au cœur d'une géode : des cristaux d'améthyste, des anneaux d'agate et la roche autour
+    wall: pxTile(18, 18, (x, y) => { const e = Math.abs(x - 8.5) * 1.6 + Math.abs(y - 8.5); return e < 5 ? (x < 9 ? (n ? '#5B3FA8' : '#EEDFFC') : n ? '#4B2F92' : '#E0CBF5') : n ? '#2D1A66' : '#FBF6FF'; }),
+    floor: pxTile(32, 16, (x, y) => { const v = Math.sin(x / 32 * Math.PI * 2) * 2.4 + y, k = Math.floor((v % 16 + 16) % 16 / 2); return (n ? ['#3F2268', '#5B2E8E', '#7A3FB0', '#A85FD0', '#5B2E8E', '#2D5F9A', '#3F2268', '#8F4FC0'] : ['#E3CDF7', '#D3B3F0', '#F1E3FC', '#FFFFFF', '#D3B3F0', '#BFE0F7', '#E3CDF7', '#F7D3EC'])[k]; }), plinthe: n ? '#D9A6FF' : '#A875E0', glow: n && 'rgba(217, 166, 255, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = losange(a, y); if (e < 1) return ''; const d = (e - 1) * 44, q = a * .75 - Math.abs(y - 41) * .66 + 80, m = ((q % 7) + 7) % 7, h = 10 + (hash2(Math.floor(q / 7), y < 41 ? 1 : 2) % 5), pte = Math.abs(m - 3.5) * 1.5;
+      if (d < 1) return '#FFFFFF'; if (d < h - pte) return m < .8 ? (n ? '#4B1F8E' : '#8F55CC') : m < 3 ? (n ? '#D99CFF' : '#EBCBFF') : m < 5 ? (n ? '#A55FE8' : '#C78FF2') : n ? '#7A3FC0' : '#A568DB'; // les cristaux
+      const w = d + Math.sin(a * .3) * 1.2 + Math.sin(y * .4); if (w < 14) return n ? '#4B1F7A' : '#7F45B8'; if (w < 16) return '#FFFFFF'; if (w < 19) return n ? '#4F8FD9' : '#8FD0F2'; if (w < 20.4) return '#FFC46B'; if (w < 23) return n ? '#A8429F' : '#F29CCB';
+      return hash2(u >> 1, y >> 1) % 6 === 0 ? (n ? '#5B4F86' : '#C2B8D6') : n ? '#3F3568' : '#A89CC2';
+    }),
+  }),
+  pastequeGeante: n => ({ // la fenêtre dans une rondelle de pastèque : pulpe, pépins, écorce rayée
+    wall: pxTile(16, 16, (x, y) => { const p = (cx, cy) => Math.hypot((x - cx) * 1.5, y - cy) < 2; return p(4, 4) || p(12, 12) ? (n ? '#5B2358' : '#FFD3DC') : n ? '#3A1A52' : '#FFF8F6'; }),
+    floor: pxTile(24, 12, (x, y) => { const v = (x + Math.round(Math.sin(y / 12 * Math.PI * 2) * 1.6) + 24) % 12; return v < 5 ? (n ? '#17605F' : '#3FAF72') : v === 5 || v === 11 ? (n ? '#2A8A78' : '#7FD98A') : n ? '#22786C' : '#A6EB9A'; }), plinthe: n ? '#FF8FB5' : '#FFFFFF', glow: n && 'rgba(255, 111, 156, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const d = Math.hypot(u + .5, (y - 41) * 1.1), A = Math.atan2((y - 41) * 1.1, u + .5); if (d < 43) return ''; const P = n ? ['#FF8FA8', '#E8456F', '#C2305F'] : ['#FFB0BC', '#FF6F85', '#F2546F'];
+      if (d < 44.4) return P[0]; if (d < 59) { const N = 26, k = A / (Math.PI * 2) * N, g = d < 51.5 ? 0 : 1, f = k + g * .5, da = (f - Math.round(f)) * d * 6.283 / N, dr = d - (g ? 55.4 : 48.4); if (Math.hypot(da * 1.7, dr) < 2) return da < 0 && dr < 0 ? '#8A5A7A' : '#3A1A3F'; return hash2(u, y) % 13 === 0 ? P[0] : d > 57 ? P[2] : P[1]; }
+      if (d < 60.4) return n ? '#FFB5C4' : '#FFD6DA'; if (d < 63) return n ? '#D9F5C9' : '#F6FFE8'; if (d < 72) { const z = Math.sin(A * 22 + Math.sin(d) * .5); return d > 70.8 ? (n ? '#0F3F4F' : '#1F8060') : z > .15 ? (n ? '#17605F' : '#2F9A62') : n ? '#3FB58A' : '#8FE08A'; } return '';
+    }),
+  }),
+  fougeres: n => ({ // sous deux rangs de grandes fougères qui se rejoignent en pointe, avec des lucioles
+    wall: pxTile(20, 20, (x, y) => { const f = (cx, cy) => { const X = x - cx, Y = y - cy; return X === 0 && Math.abs(Y) < 5 || Y % 2 === 0 && Math.abs(Y) < 5 && Math.abs(X) <= (Y + 5) / 3; }; return f(5, 6) || f(15, 16) ? (n ? '#22566F' : '#DDF2D8') : n ? '#1A2A5A' : '#FAFFF6'; }),
+    floor: pxTile(28, 20, (x, y) => { const p = (cx, cy, r) => Math.hypot((x - cx) * .8, y - cy) - r, d = Math.min(p(7, 5, 4.6), p(21, 15, 4.6), p(22, 4, 3), p(6, 15, 3)); return d < 0 ? (d > -1 ? (n ? '#5B558E' : '#B5AFCB') : n ? '#776FB0' : '#D9D4E8') : hash2(x, y) % 4 === 0 ? (n ? '#3FA88A' : '#B5EBA0') : n ? '#17605F' : '#7FCB7F'; }), plinthe: n ? '#8FF0C0' : '#5FAF6F', glow: n && 'rgba(143, 240, 192, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y); if (o < 0) return ''; const t = Math.atan2(72 - y, a + 17), F = n ? [['#8FF0B5', '#3FC08F', '#2A9478'], ['#4FAF95', '#1F7A74', '#176066']] : [['#D3F7B0', '#7FDB85', '#54BF72'], ['#8FD99A', '#3FA56F', '#2F8A62']];
+      for (const [x, yy] of [[60, 12], [44, 4], [66, 46], [52, 21]]) { const d = Math.hypot(a - x, y - yy); if (d < 1.2) return '#FFFFFF'; if (d < 2.4) return '#FFE27A'; }
+      for (const [k, c] of [[0, 9], [1, 25]]) { const dr = o - c, R = 73 + o, L = (k ? 10 : 9) * (1.02 - Math.max(0, t - .35) * .42), q = Math.abs(dr); if (q < .8) return F[k][0]; const v = (((t * R - q * .8) % 5.5) + 5.5) % 5.5; if (q < L && v < 3.7 - q / L * 1.8) return v < 1.1 ? F[k][0] : dr > 0 ? F[k][2] : F[k][1]; }
+      return o < 1.2 ? (n ? '#3FC08F' : '#BFEBA6') : (hash2(u >> 2, y >> 2) % 5) ? (n ? '#123F55' : '#23705A') : n ? '#1A5062' : '#2F8062';
+    }),
+  }),
+  pianoGeant: n => ({ // un piano grand ouvert : le clavier monte de chaque côté, des portées au mur
+    wall: pxTile(48, 32, (x, y) => { const N = (cx, cy) => Math.hypot((x - cx) * .85, y - cy) < 2 || x === cx + 2 && y <= cy && y > cy - 8 || y === cy - 7 && x > cx + 2 && x < cx + 5; if (N(9, 16) || N(33, 20)) return n ? '#FF8FE6' : '#C9A6EC'; return y > 7 && y < 24 && y % 4 === 0 ? (n ? '#4B3A8E' : '#EADFF5') : n ? '#241858' : '#FFFCFF'; }),
+    floor: boards(6, n ? '#3A2468' : '#C98F86', n ? '#241050' : '#A86F6F'), plinthe: n ? '#FF4FD8' : '#3F2A7A', glow: n && 'rgba(255, 79, 216, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), lim = 42 - (y < 14 ? ((14 - y) / 14) ** 2 * 17 : 0), d = a - lim; if (d < 0) return ''; const V = n ? ['#7A5FD9', '#3F2A8E', '#1B0E3D'] : ['#8F75D9', '#4F388F', '#35206F'];
+      if (d < 1) return '#FFC46B'; if (d < 2) return V[0]; if (a < 46.5) return V[1]; if (a < 48) return '#FF4F8F'; // le feutre rouge
+      const k = Math.floor((y + 5) / 9), m = (y + 5) - k * 9;
+      const bord = Math.min(Math.abs(y + 5 - k * 9), Math.abs(y + 5 - (k + 1) * 9)), j = Math.round((y + 5) / 9); if (a > 55 && [0, 1, 3, 4, 5].includes(j % 7) && bord < 2.6) return a < 56.4 ? V[0] : Math.abs(y + 5 - j * 9 + 1) < .8 ? V[0] : V[2]; // les touches noires
+      if (m < 1) return n ? '#8E7FD0' : '#C9BDE3'; return k === 3 && a < 53 ? (n ? '#FFB5E6' : '#FFD3EC') : a < 49.4 ? '#FFFFFF' : m > 7.4 ? (n ? '#C9BDEB' : '#EBE3F7') : n ? '#E7DCFA' : '#FFFEFA';
+    }),
+  }),
+  boiteChocolats: n => ({ // une boîte de chocolats ouverte : un assortiment dans ses caissettes plissées
+    wall: pxTile(16, 16, (x, y) => { const h = (cx, cy) => { const X = Math.abs(x + .5 - cx), Y = y - cy; return X < 3 - Math.max(0, Y) && Y > -2 && !(X < .6 && Y < -.5) && Y < 3; }; return h(4.5, 4) || h(12.5, 12) ? (n ? '#7A2F62' : '#FFD3DF') : n ? '#3A1A48' : '#FFFAF5'; }),
+    floor: pxTile(16, 16, (x, y) => { const X = x % 8, Y = y % 8, d = ((x >> 3) + (y >> 3)) & 1; return X === 0 || Y === 0 ? (d ? (n ? '#8A4B5E' : '#C98A6B') : n ? '#9C7F9F' : '#FFFFFF') : X === 7 || Y === 7 ? (d ? (n ? '#3A1A32' : '#7A4438') : n ? '#6B5478' : '#E8D0B8') : d ? (n ? '#5B2A44' : '#9A5B48') : n ? '#8A6C90' : '#F7E6D0'; }), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = hexa(a, y); if (o > 0) return ''; if (o > -1.2) return '#FFF0C4'; if (o > -2.6) return '#FFC93C'; if (o > -4) return '#D9883A';
+      const i = Math.floor((a - 37) / 15), j = Math.floor((y + 1) / 15), X = a - 37 - i * 15 - 7.5, Y = y + 1 - j * 15 - 7, k = ((i * 3 + j * 5) % 6 + 6) % 6, d = Math.hypot(X, Y), A = Math.atan2(Y, X), B = n ? '#3A1A32' : '#6B3440';
+      if (Math.abs(X) > 7 || Math.abs(Y) > 7) return n ? '#7A3F4F' : '#A85F55'; if (d > 6.3 + .5 * Math.cos(A * 12)) return B; if (d > 5) return Math.cos(A * 12) > 0 ? '#FFE9C4' : n ? '#D99A7A' : '#F0C08F';
+      const C = [['#6B3428', '#9A5B48', '#FFF3E0'], ['#FFF0DC', '#FFFFFF', '#FF8FB0'], ['#B5703F', '#DB9A62', '#6B3428'], ['#FF8FB5', '#FFC4DA', '#C9406F'], ['#7A4438', '#A86F58', '#FFC93C'], ['#8FD9A6', '#C9F5CF', '#6B3428']][k];
+      if (k === 1 || k === 4) { if (Math.max(Math.abs(X), Math.abs(Y)) > 3.7) return B; } else if (k === 3) { const x = Math.abs(X), v = Y + 1; if (x > 4.2 - Math.max(0, v) * .95 || v < -3 || x < .6 && v < -1.6) return B; } else if (d > 4.4) return B;
+      return k === 0 || k === 2 ? (Math.abs(((d + A * .64 + 9) % 2.6) - 1.3) < .5 ? C[2] : X + Y < -2 ? C[1] : C[0]) : Math.abs((X - Y + 20) % 4) < 1 ? C[2] : X + Y < -3 ? C[1] : C[0];
+    }),
+  }),
+  tunnelGlycine: n => ({ // un tunnel de glycines : des grappes mauves, roses et blanches qui pendent de l'arche
+    wall: pxTile(18, 18, (x, y) => { const p = (cx, cy) => Math.abs(x - cx) + Math.abs(y - cy) * .6; return p(4, 5) < 2 || p(13, 14) < 2 ? (n ? '#8F5FD0' : '#EBD6FA') : n ? '#2A1A62' : '#FFFCFF'; }),
+    floor: pxTile(32, 24, (x, y) => { const g = hash2(x, y); if (g % 23 === 0) return n ? '#D99CFF' : '#C79AF0'; const j = y % 8 === 0 || (x + ((y >> 3) % 2) * 8) % 16 === 0; return j ? (n ? '#3A2A6E' : '#CDBEDD') : g % 9 === 0 ? (n ? '#6F5FAE' : '#FFFFFF') : n ? '#5B4C98' : '#EDE4F5'; }), plinthe: n ? '#D99CFF' : '#A98BD0', glow: n && 'rgba(217, 156, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y); if (o < 0) return ''; if (o < 2.6) return o < .9 ? (n ? '#D99A8A' : '#D9A37F') : n ? '#7A4562' : '#9A6450';
+      const P = n ? [['#C98FFF', '#9A5FE8', '#6B3FB8'], ['#FF9CE0', '#E060C0', '#9C3A98'], ['#F1E6FF', '#C9B5F0', '#8F78CC']] : [['#D9B0FF', '#B580F5', '#8F5AD6'], ['#FFC9E8', '#FF9CD0', '#E070B0'], ['#FFFFFF', '#EBDDFB', '#C9B0EB']];
+      for (const [w, dec, per, k0] of [[9, 0, 30, 0], [9, 4.5, 26, 1]]) { const c = Math.floor((a + dec) / w), X = a + dec - c * w - w / 2, h = hash2(c + 3, k0 + 5), Y = ((y + h % per) % per + per) % per, L = 19 + h % 6, l = 4.4 * (1 - Y / L) ** .6; if (Y < L && Math.abs(X) < l && Y > 1) { const C = P[(c + k0 * 2 + Math.floor((y + h % per) / per)) % 3], m = (Math.floor(a) + Math.floor(y / 2)) % 2; return X > l * .45 ? C[2] : Math.floor(y) % 2 && m ? C[0] : C[1]; } if (Y <= 1 && Math.abs(X) < 1) return n ? '#3FA88A' : '#5FAF6F'; }
+      const f = Math.sin(a * .9 + y * .5) + Math.sin(a * .5 - y * .8); return f > .7 ? (n ? '#2F9F7F' : '#A6E08F') : f < -.8 ? (n ? '#124A55' : '#4FA56A') : n ? '#1F6F68' : '#74C47C';
+    }),
+  }),
+  grandVoilier: n => ({ // sur le pont d'un voilier : deux voiles rayées, des haubans et une étoile cousue
+    wall: pxTile(24, 16, (x, y) => { const v = Math.sin(x / 24 * Math.PI * 2) * 1.4; return Math.abs(y - 5 - v) < .7 || Math.abs(y - 13 + v) < .7 ? (n ? '#33509A' : '#D3EBF7') : n ? '#1D2660' : '#F9FDFF'; }),
+    floor: boards(5, n ? '#7A4F6B' : '#E3B585', n ? '#4B2A52' : '#B57F5B'), plinthe: n ? '#4FE3FF' : '#FFFFFF', glow: n && 'rgba(79, 227, 255, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), g = u < 0, d = a - (20 + y * .66); if (d < 0) return ''; if (d < 1.6) return Math.floor(y) % 3 ? (n ? '#E8C49A' : '#C99463') : n ? '#8A5A62' : '#8F5F42'; // le cordage
+      const C = g ? (n ? ['#E04F7F', '#B8355F'] : ['#FF7F97', '#F0607F']) : n ? ['#3F8FD9', '#2D6BB0'] : ['#6FC4F0', '#4FABE0'], T = n ? ['#EADDF7', '#CDBBE6'] : ['#FFFFFF', '#F1E6F5'];
+      if (d < 8) { const r = d - 1.6; return Math.floor(y) % 6 === 0 || Math.abs(r - 3.2) < .5 || r > 5.6 ? (n ? '#C9A0B0' : '#A87A5F') : n ? (hash2(u, y) % 23 === 0 ? '#FFFFFF' : '#1B1650') : y > 52 ? '#D3F1FB' : '#A6E3FA'; } // les haubans, le ciel derrière
+      const A = Math.atan2(y - 27, a - 58), e = Math.hypot(a - 58, y - 27); if (e < 7.4 * (.62 + .38 * Math.cos(A * 5 + 1.57))) return '#FFC93C'; if (e < 9 * (.66 + .34 * Math.cos(A * 5 + 1.57))) return n ? '#7A4562' : '#D9883A';
+      if (d < 9.4) return T[1]; const v = y + Math.sin(a * .12) * 2, b = Math.floor(v / 9) % 2; if (Math.floor(v) % 9 === 0 && Math.floor(a) % 3) return b ? T[1] : C[1]; return b ? C[(Math.floor(a / 7) % 3) === 0 ? 1 : 0] : T[(Math.floor(a / 7) % 3) === 0 ? 1 : 0];
+    }),
+  }),
+  chateauGonflable: n => ({ // dans un château gonflable : des boudins colorés, des tourelles et un sol qui rebondit
+    wall: pxTile(14, 14, (x, y) => { const e = Math.abs(x - 6.5) + Math.abs(y - 6.5); return e < 2 ? (n ? '#FFC46B' : '#FFD98A') : x === 0 || y === 0 ? (n ? '#4B3A9A' : '#E6DCF7') : n ? '#35267A' : '#FBF8FF'; }),
+    floor: pxTile(24, 12, (x, y) => { const k = (x / 12 | 0), X = x % 12, C = (k ? (n ? ['#4FA8E8', '#3A80C9', '#255A9C'] : ['#A6E6FF', '#6FCBF5', '#46A8DB']) : n ? ['#F07FC4', '#C9509E', '#8F2F75'] : ['#FFC4E3', '#FF98CD', '#EB72B0']); return X === 0 || y === 0 ? C[2] : X < 4 && X > 1 && y > 1 && y < 4 ? '#FFFFFF' : X < 6 && y < 7 ? C[0] : X > 10 || y > 10 ? C[2] : C[1]; }), plinthe: n ? '#FF8FE6' : '#FFC93C', glow: n && 'rgba(255, 143, 230, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), B = { r: n ? ['#FF9CD0', '#E8509F', '#9C2F78'] : ['#FFC4E0', '#FF7FBB', '#E0559A'], b: n ? ['#8FD9FF', '#3F9FE0', '#2A66A8'] : ['#B8EDFF', '#5FC6F5', '#3A9FD6'], j: n ? ['#FFE9A0', '#FFBE45', '#C97F3A'] : ['#FFF3B8', '#FFD045', '#E8A02F'], v: n ? ['#D3B5FF', '#9A6BE8', '#6440A8'] : ['#E6D3FF', '#B48AF5', '#8C5FD6'] };
+      const tube = (t, l, C) => l < .8 ? C[2] : t < .12 || t > .8 ? C[2] : t > .2 && t < .36 ? (l > 2 && l < 6 ? '#FFFFFF' : C[0]) : t < .5 ? C[0] : C[1]; // un boudin : brillant à gauche, ombre à droite
+      if (a >= 41 && a < 52 && y >= 15) return tube((a - 41) / 11, (y - 15) % 12, Math.floor((y - 15) / 12) % 2 ? B.b : B.j);
+      if (a >= 52 && y >= 21) return tube((a - 52) / 16, (y - 21) % 13, Math.floor((y - 21) / 13) % 2 ? B.r : B.v);
+      if (a >= 52) { const h = (y - 3) * .5; if (Math.abs(a - 60) < 1 && y < 4) return '#FFFFFF'; if (y >= 3 && y < 18 && Math.abs(a - 60) < h) return a - 60 < -h * .3 ? B.b[0] : a - 60 > h * .5 ? B.b[2] : B.b[1]; if (y >= 18) return y < 19 ? '#FFFFFF' : B.j[1]; }
+      if (a > 23 && a < 53 && y < 15 && y > 3) { const c = Math.hypot(Math.max(0, 29.5 - a), y - 9); if (c > 6) return ''; return tube((y - 3) / 12, ((a - 23) % 10), Math.floor((a - 23) / 10) % 2 ? B.v : B.r); } return '';
+    }),
+  }),
+  tapisPersan: n => ({ // un grand tapis persan au mur : un médaillon en losange, des rosettes et des bordures d'or
+    wall: pxTile(16, 20, (x, y) => { const X = Math.abs(x - 7.5), Y = Math.abs(y - 9.5), e = X / 4 + Y / 6; return e < 1 && e > .6 || e < .25 ? (n ? '#8A4F7F' : '#F5D9C0') : n ? '#3A1A52' : '#FFFAF2'; }),
+    floor: pxTile(24, 24, (x, y) => { const X = Math.abs(x - 11.5), Y = Math.abs(y - 11.5), e = X + Y; return y < 2 || x < 2 ? '#FFC46B' : e < 3 ? '#FFC46B' : e < 6 ? (n ? '#2F6F9F' : '#6FB8DB') : e < 8 ? (n ? '#E8D3F5' : '#FFF6E6') : e < 11 ? (n ? '#8F2358' : '#D94F6F') : Math.min(23 - x, x - 2) + Math.min(23 - y, y - 2) < 5 ? (n ? '#2F6F9F' : '#6FB8DB') : n ? '#6B1A4B' : '#C23A5B'; }), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = losange(a, y); if (e < 1) return ''; const d = (e - 1) * 44, q = a * .75 - Math.abs(y - 41) * .66 + 80, K = n ? { r: '#8F2358', R: '#6B1A4B', b: '#2F5F9F', c: '#EAD6F5', o: '#FFC46B', v: '#2F9F8A' } : { r: '#D94F6F', R: '#C23A5B', b: '#4F9FCB', c: '#FFF6E6', o: '#FFC46B', v: '#5FC4A5' };
+      if (d < 1.2) return K.o; if (d < 6.2) { const m = Math.abs(((q % 6) + 6) % 6 - 3), h = Math.abs(d - 3.7); return m + h < 1.6 ? K.r : m + h < 2.7 ? K.o : K.c; } if (d < 7.4) return K.o; if (d < 12) { const m = ((q % 8) + 8) % 8, h = Math.abs(d - 9.7 - Math.sin(m / 8 * 6.283) * 1.3); return h < .8 ? K.c : Math.hypot(m - 4, d - 9.7) < 1 ? K.o : K.b; } if (d < 13.2) return K.o;
+      const X = (((a - 4) % 13) + 13) % 13 - 6.5, Y = (((y + (Math.floor((a - 4) / 13) % 2) * 7) % 14) + 14) % 14 - 7, r = Math.hypot(X, Y), A = Math.atan2(Y, X); if (r < 1.3) return K.o; if (r < 4.6 * (.7 + .3 * Math.cos(A * 6))) return K.c; if (r < 5.8 * (.72 + .28 * Math.cos(A * 6))) return K.b; if (Math.abs(X) + Math.abs(Y) > 11) return K.v; return (Math.floor(a) + Math.floor(y)) % 5 === 0 ? K.R : K.r;
+    }),
+  }),
+  flammes: n => ({ // derrière un rideau de flammes douces : du jaune au violet, avec des braises qui montent
+    wall: pxTile(16, 20, (x, y) => { const f = (cx, cy) => { const Y = y - cy, X = Math.abs(x - cx); return Y > -5 && Y < 3 && X < (Y < 0 ? (Y + 5) * .5 : 2.6 - Y * .6); }; return f(4, 7) || f(12, 17) ? (n ? '#7A2F62' : '#FFE0C4') : n ? '#331450' : '#FFFAF3'; }),
+    floor: pxTile(32, 16, (x, y) => { const h = hash2(x >> 1, y >> 1), j = y % 8 === 0 || (x + (y >> 3) * 8) % 16 === 0; return j ? (n ? '#FF8F4F' : '#FFB56B') : h % 17 === 0 ? '#FFD04F' : h % 5 === 0 ? (n ? '#4B2358' : '#C99AA8') : n ? '#3A1A4B' : '#D9AFB8'; }), plinthe: n ? '#FF934F' : '#FFC46B', glow: n && 'rgba(255, 147, 79, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y); if (o < 0) return ''; const t = Math.atan2(72 - y, a + 17), s = t * 73, C = n ? ['#FFF3C4', '#FFD04F', '#FF934F', '#E8456F', '#A82F8A', '#5B1F7A', '#2A1254'] : ['#FFFDF0', '#FFE79A', '#FFC06B', '#FF9A7A', '#F27FA8', '#D9A6E8', '#F3E0FA'];
+      for (const [x, yy] of [[64, 10], [50, 5], [67, 30], [58, 17], [66, 52]]) if (Math.abs(a - x) + Math.abs(y - yy) < 1.4) return n ? '#FFD04F' : '#FF934F'; // les braises
+      let k = 0; for (const [b, w, p, h] of [[1.4, 7, 0, 3], [5, 11, 2, 5], [9.5, 13, 5, 7], [15, 15, 1, 9], [22, 17, 8, 9], [29, 19, 3, 8]]) { const m = (((s + p + o * .25) % w) + w) % w / w; if (o > b + h * (1 - Math.abs(m * 2 - 1)) ** 1.5) k++; } return C[k];
+    }),
+  }),
+  grandeRoue: n => ({ // au centre d'une grande roue : la jante lumineuse et ses nacelles de toutes les couleurs
+    wall: pxTile(12, 12, (x, y) => (x + y) % 12 < 1 ? (n ? '#4B3A9A' : '#E3D6F7') : Math.hypot(x - 6, y - 6) < 1.3 ? (n ? '#FFC46B' : '#FFB5DA') : n ? '#2D1F6E' : '#FDFBFF'),
+    floor: pxTile(24, 16, (x, y) => { const k = ((x >> 2) + (y >> 3) * 3) % 6; return y % 8 === 0 ? (n ? '#FFC46B' : '#FFFFFF') : k < 3 ? (n ? '#A8327F' : '#FF9CC9') : n ? '#3F2A86' : '#FFF6FB'; }), plinthe: n ? '#4FE3FF' : '#FF7FBB', glow: n && 'rgba(79, 227, 255, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, Y = (y - 41) * 1.1, d = Math.hypot(x, Y), A = Math.atan2(Y, x); if (d < 43) return ''; const F = n ? '#C9BDEB' : '#8F7FD0', L = ['#FFD04F', '#FF4FD8', '#4FE3FF'];
+      for (let k = 0; k < 12; k++) { const t = (k + .5) / 12 * Math.PI * 2, X = x - Math.cos(t) * 61, V = y - 41 - Math.sin(t) * 55 - 2, C = [['#FF6FA8', '#C9407F'], ['#FFC93C', '#E0952F'], ['#4FBFF0', '#2D86C0'], ['#7FD98A', '#3FA568'], ['#A97FF0', '#7048C0'], ['#FF934F', '#D9652F']][k % 6]; if (Math.abs(X) < 6 && V > -5 && V < 6) { if (V < -1) { if (Math.abs(X) < (V + 5) * 1.5 + .8) return V < -4 ? '#FFFFFF' : C[1]; continue; } if (V < 2) return Math.abs(X) > 4.6 ? F : Math.abs(X) < .7 ? F : n ? '#FFF0B8' : '#E3F7FF'; if (Math.abs(X) < 6 - Math.max(0, V - 4)) return V > 4.6 ? C[1] : Math.abs(V - 3) < .6 ? '#FFFFFF' : C[0]; } } // les nacelles
+      if (d < 45 || d > 53 && d < 55) return d < 43.9 ? '#FFFFFF' : F; if (d < 53) { const p = A / (Math.PI * 2) * 36, m = Math.abs(p - Math.round(p)) * 2, h = (d - 45) / 8; if (Math.abs(m - h) < .16) return F; const q = A / (Math.PI * 2) * 36 + .5; if (Math.hypot((q - Math.round(q)) * 8.5, d - 49) < 1.5) return L[((Math.round(q) % 3) + 3) % 3]; }
+      return n ? (hash2(u, y) % 29 === 0 ? '#FFFFFF' : y < 20 ? '#110927' : y < 45 ? '#241050' : '#4B1A72') : Math.abs(y - 31 - Math.sin(u * .3) * 2) < 2.5 ? '#FFFFFF' : y < 20 ? '#A6E3FF' : y < 45 ? '#C4EDFF' : '#FFE3F0';
+    }),
+  }),
+  coeurVolcan: n => ({ // dans la cheminée d'un volcan endormi : roches craquelées, coulées de lave et bain de braise
+    wall: pxTile(20, 20, (x, y) => { const h = hash2(x >> 1, y >> 1) % 19; return h === 0 ? (n ? '#FF8F4F' : '#FFC9A0') : h < 3 ? (n ? '#4B1F5E' : '#F9E3DC') : n ? '#3A1650' : '#FFF6F0'; }),
+    floor: pxTile(32, 24, (x, y) => { const [d, k] = fissures(x, y, 8, 32, 24); return d < 1 ? (n ? '#FF934F' : '#FFB04F') : d < 1.9 ? (n ? '#C2305F' : '#FF7F5F') : k % 3 ? (n ? '#3A1F4F' : '#8F6F92') : n ? '#4B2A5E' : '#A584A6'; }), plinthe: '#FF934F', glow: n && 'rgba(255, 111, 63, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), l = a - 20 - y * .66 + Math.sin(y * .7) * 1.1; if (l < 0) return ''; if (l < 1.2) return n ? '#FFC46B' : '#C99AB0'; if (l < 2.6) return n ? '#6B3472' : '#7F5F86';
+      const bain = 66 + Math.sin(a * .5) * 1.2; if (y > bain) return y < bain + 1.2 ? '#FFF3B0' : Math.sin(a * .7 + y) > .3 ? '#FFC93C' : '#FF8F3F';
+      for (const [c, w, y0] of [[64, 2.8, 0], [51, 2, 10]]) { const X = Math.abs(a - c - Math.sin(y * .22 + c) * 2.6), W = w + Math.sin(y * .5) * .5; if (y >= y0 && X < W + 1.2 && l > 3) return X < W * .4 ? '#FFF3B0' : X < W ? (Math.sin(y * .8) > .2 ? '#FFC93C' : '#FF9F3F') : '#E8456F'; } // les coulées
+      const [d, k] = fissures(Math.floor(a), Math.floor(y), 9); return d < .9 ? (n ? (y > 44 ? '#FF7F4F' : '#A8325F') : y > 44 ? '#FF8F5F' : '#5B3F66') : [n ? '#3A1F4F' : '#9A7A9C', n ? '#4B2A5E' : '#AE8DAD', n ? '#2D1644' : '#86678A'][k % 3];
+    }),
+  }),
+  salleCoffres: n => ({ // la salle des coffres : une porte blindée à six côtés, des casiers numérotés et des lingots
+    wall: pxTile(18, 16, (x, y) => { const X = x % 18, Y = y % 16; return Math.hypot(X - 8.5, Y - 7.5) < 2.4 ? (n ? '#8F6A3F' : '#FFE3A6') : (X + Y) % 17 === 0 ? (n ? '#3F3585' : '#E9E3FA') : n ? '#2A2066' : '#FCFBFF'; }),
+    floor: pxTile(24, 16, (x, y) => { const X = (x + (y >> 3) * 12) % 24, Y = y % 8; return Y === 0 || X === 0 ? (n ? '#241050' : '#A79CD0') : (X === 2 || X === 22) && (Y === 2 || Y === 6) ? '#FFC46B' : Y === 1 ? (n ? '#8478C4' : '#F1EDFC') : n ? '#54489A' : '#CFC7EA'; }), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = -hexa(a, y); if (d < 0) return ''; const q = y - 41;
+      if (d < 1.2) return n ? '#FFE3A6' : '#FFFFFF'; if (d < 2.4) return '#FFC46B'; if (d < 8) { const m = ((q % 9) + 9) % 9; return Math.hypot(m - 4.5, (d - 5.2) * 1.1) < 1.7 ? (m < 4 ? '#FFF0C4' : '#E8A23F') : d < 3.6 ? (n ? '#9A8FD6' : '#EDE8FB') : d > 7 ? (n ? '#2D1A62' : '#8F82C2') : n ? '#6558AE' : '#B9AEE0'; }
+      const X = Math.floor(a - 1) % 11, Y = Math.floor(y) % 9, k = hash2(Math.floor((a - 1) / 11), Math.floor(y / 9) + (u < 0 ? 40 : 0)); if (!X || !Y) return n ? '#1B0F45' : '#8F82C2';
+      if (y > 54) { const L = Math.floor(y - 1) % 5, I = Math.floor(a + (Math.floor((y - 1) / 5) % 2) * 5) % 10; return !L ? '#FFF0C4' : !I ? '#B5702F' : L === 4 ? '#E09A35' : '#FFC93C'; }
+      if (k % 5 === 0) return X > 1 && Y > 5 ? '#FFC93C' : X > 1 && Y > 4 && X % 3 ? '#FFF0C4' : n ? '#120A33' : '#5B4A94'; // un casier resté ouvert
+      return Y === 3 && X > 3 && X < 8 ? '#FFC46B' : X === 8 && Y > 4 && Y < 7 ? (n ? '#120A33' : '#4B3A85') : Y === 1 || X === 1 ? (n ? '#8478C4' : '#F1EDFC') : n ? '#54489A' : '#CFC7EA';
+    }),
+  }),
+  treillisJaponais: n => ({ // un grand treillis japonais (kumiko) : des lattes de bois en étoiles, éclairées par-derrière
+    wall: pxTile(16, 16, (x, y) => { const X = Math.abs(x - 7.5), Y = Math.abs(y - 7.5); return X < 1 && Y < 3 || Y < 1 && X < 3 ? (n ? '#6B3F7F' : '#F3DFD0') : n ? '#2D1650' : '#FFFCF6'; }),
+    floor: pxTile(48, 24, (x, y) => { const k = (x >> 4) % 3 ^ (y >= 12 ? 1 : 0), X = x % 24, Y = y % 12; return Y === 0 || X === 0 ? (n ? '#3F2A5E' : '#7F9F5F') : Y === 11 ? (n ? '#8F6FB5' : '#B5CB85') : (y + (x >> 1)) % 3 === 0 ? (n ? '#5E4A86' : '#C9DB9C') : n ? '#6B5594' : '#D7E5AE'; }), plinthe: n ? '#FFC46B' : '#A8694F', glow: n && 'rgba(255, 196, 107, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), e = losange(a, y); if (e < 1) return ''; const d = (e - 1) * 44, B = n ? '#8F4F5E' : '#B5764F', S = n ? '#5B2A4F' : '#8A5038';
+      if (d < 1.2) return n ? '#E0A07F' : '#E3B08A'; if (d < 4) return B; if (d < 5.2) return S;
+      const x = Math.floor(a), Y = Math.floor(y) - 41, m = (v, t) => ((v % t) + t) % t, p = m(x + Y, 16), q = m(x - Y, 16), h = m(x, 8), v = m(Y, 8); if (!p || !q) return S; if (!h || !v) return B;
+      const r = Math.hypot(m(x + 8, 16) - 8, m(Y + 8, 16) - 8); return r < 5 ? (n ? '#FFF0C4' : '#FFFFFF') : r < 8 ? (n ? '#FFD98A' : '#FFF3D6') : n ? '#FFB55F' : '#FFE3B5';
+    }),
+  }),
+  tunnelNeon: n => ({ // un tunnel de néons : des triangles qui s'emboîtent, façon années 80
+    wall: pxTile(20, 18, (x, y) => { const b = Math.abs(x - 9.5) - (y - 4) * .6; return y > 3 && y < 12 && b < 0 && (b > -1.3 || y === 11) ? (n ? '#8F3FA8' : '#F9CBEB') : n ? '#1F1048' : '#FFFAFF'; }),
+    floor: pxTile(16, 12, (x, y) => !x || !y ? '#FF4FD8' : x === 1 || y === 1 || x === 15 || y === 11 ? (n ? '#7A2380' : '#FBB5EA') : n ? '#241050' : '#FBE3FA'), plinthe: '#4FE3FF', glow: n && 'rgba(255, 79, 216, .7)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), l = a - 20 - y * .66; if (l < 0) return ''; const k = Math.floor(l / 8), m = l % 8, C = ['#4FE3FF', '#FF4FD8', '#FFC46B', '#A97FF5', '#4FE3FF', '#FF4FD8'][k % 6], F = n ? '#1B0F45' : '#F3DDFA';
+      if (m < 2) return m < .8 ? '#FFFFFF' : C; if (m < 3.4) return mixHex(F, C, .5); if (m < 4.6) return mixHex(F, C, .2); if (m > 7) return mixHex(F, ['#FF4FD8', '#FFC46B', '#A97FF5', '#4FE3FF'][k % 4], .3);
+      return hash2(Math.floor(a), Math.floor(y)) % 23 === 0 ? (n ? '#FFFFFF' : '#FF8FE6') : F;
+    }) + (n ? ` ${pignonSel(sel)}::after { filter: drop-shadow(0 0 .25em rgba(255, 79, 216, .5)); }` : ''),
+  }),
+  brasPieuvre: n => ({ // au fond de l'eau, dans les bras d'une pieuvre : quatre tentacules enroulés et leurs ventouses
+    wall: pxTile(24, 24, (x, y) => { const b = (X, Y, r) => { const d = Math.hypot(x - X, y - Y); return d < r && d > r - 1.2; }; return b(6, 7, 3.2) || b(18, 17, 2.4) ? (n ? '#3F6FB5' : '#B5E6F7') : x === 5 && y === 6 ? '#FFFFFF' : Math.abs(y - 13 - Math.sin(x / 24 * 6.283) * 2) < .5 && x > 12 ? (n ? '#2D4F9A' : '#D3F1FB') : n ? '#1B2A6B' : '#F0FBFF'; }),
+    floor: pxTile(32, 20, (x, y) => { const h = hash2(x, y), w = Math.abs(y - 6 - Math.sin(x / 32 * 6.283) * 1.5) < .6 || Math.abs(y - 15 - Math.sin(x / 32 * 6.283 + 2) * 1.5) < .6; return h % 61 === 0 ? '#FF8FC9' : h % 47 === 0 ? '#FFFFFF' : w ? (n ? '#8F6FA8' : '#F1CF9A') : n ? '#6B5594' : '#FBE3B8'; }), plinthe: n ? '#4FE3FF' : '#8FD9F0', glow: n && 'rgba(79, 227, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5); let D = 9, c = 0; for (const [X, Y, w, v] of TENTACULES) { if (v && Math.hypot(a - X, y - Y) < v) return Math.hypot(a - X, y - Y) < v * .45 ? (n ? '#C94F9F' : '#F29AC9') : n ? '#FFC4EA' : '#FFF0F9'; const d = Math.hypot(a - X, y - Y) / w; if (d < D) { D = d; c = a - X + (y - Y) * .6; } }
+      if (D > 1) return ''; const h = hash2(Math.floor(a / 2), Math.floor(y / 2)); return D > .82 ? (n ? '#4B1A72' : '#8F4FC0') : c > 1.5 ? (n ? '#7A3FB5' : '#A86FE0') : h % 13 === 0 ? (n ? '#C08FF0' : '#E3C4FF') : n ? '#9A5FD6' : '#C28FF2';
+    }),
+  }),
+  boussoleGeante: n => ({ // au milieu d'une boussole posée sur une vieille carte au trésor
+    wall: pxTile(20, 20, (x, y) => { const X = Math.abs(x - 9.5), Y = Math.abs(y - 9.5), e = Math.min(X * 3 + Y, X + Y * 3); return e < 7 ? (x < 10 === y < 10 ? (n ? '#8F5A6F' : '#F2D3A6') : n ? '#6B3F6F' : '#F9E6C8') : n ? '#2F1A58' : '#FFFBF2'; }),
+    floor: boards(16, n ? '#7A4A5E' : '#D9A06B', n ? '#4B2A4F' : '#A8694F'), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, a = Math.abs(x), Y = (y - 41) * 1.1, d = Math.hypot(x, Y), A = Math.atan2(Y, x); if (d < 43) return '';
+      if (d < 44.2) return '#FFF0B8'; if (d < 46) return '#E8A23F'; if (d < 55) { const L = x < 0 ? ['###', '#.#', '#.#', '#.#', '###'] : ['###', '#..', '##.', '#..', '###'], i = Math.floor(x) - (x < 0 ? -52 : 49), j = Math.floor(y) - 38; if (a > 47 && a < 54 && j > -2 && j < 6) return L[j] && L[j][i] === '#' ? '#D9365F' : n ? '#EAD6C4' : '#FFFFFF'; const q = A / (Math.PI * 2) * 72, m = Math.abs(q - Math.round(q)) * 4.4; return m < .55 && d > (Math.round(q) % 3 ? 51 : 48) ? (n ? '#6B3F6F' : '#8A5A6F') : n ? '#EAD6C4' : '#FFFFFF'; }
+      if (d < 56) return '#FFF0B8'; if (d < 58.5) return '#D98F35'; if (d < 59.5) return '#8A5038';
+      const c = Math.sin(x * .16 + 1) * 5 + Math.sin(y * .21 + x * .05) * 5, K = Math.floor(a), J = Math.floor(y); if (x < 0 && Math.abs(Math.abs(K - 63) - Math.abs(J - 9)) < 1 && Math.abs(J - 9) < 4) return '#E8405F'; if (Math.abs(a - 58 - Math.sin(y * .25) * 5) < .7 && J % 5 < 3) return n ? '#FFB5DA' : '#D9365F';
+      return Math.abs(c) < .9 ? (n ? '#A8785F' : '#C99A63') : c > 0 ? (n ? '#5F7F6B' : '#C9DB9C') : (J + K) % 11 === 0 ? (n ? '#5B6FA8' : '#FFFFFF') : n ? '#3F4F8F' : '#BFE3EA';
+    }),
+  }),
+  grandesOrgues: n => ({ // sous les grandes orgues : des tuyaux d'argent et d'or serrés autour d'un arc sculpté
+    wall: pxTile(16, 20, (x, y) => { const X = Math.abs(x - 7.5), Y = y - 10; return Math.hypot(X - 0, Y + 4) < 2 || Math.hypot(X - 2.5, Y) < 2 || X < 1 && Y > -4 && Y < 5 ? (n ? '#5B3F95' : '#EBDFFA') : n ? '#24164F' : '#FDFAFF'; }),
+    floor: pxTile(24, 24, (x, y) => { const X = Math.abs(x - 11.5), Y = Math.abs(y - 11.5); return X + Y < 5 ? '#FFC46B' : Math.abs(X + Y - 12) < 1 ? (n ? '#8F7FD0' : '#FFFFFF') : X + Y < 12 ? (n ? '#4B2F7F' : '#E3D3F7') : n ? '#7A2F6B' : '#F2B8D6'; }), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y); if (o < 0) return ''; if (o < 1.2) return '#FFF0B8'; if (o < 3) return '#E8A23F'; if (o < 4) return '#A8612F';
+      if (y > 60) { if (y < 61.2) return '#FFC46B'; const X = (a + 3) % 9 - 4.5; return Math.hypot(X, y - 67) < 2.6 ? (Math.hypot(X, y - 67) < 1.2 ? '#FFF0B8' : '#E8A23F') : y > 71 ? '#8A4F3F' : n ? '#7A3F4F' : '#C2835C'; } // le buffet en bois
+      const k = Math.floor(a / 7), m = a - k * 7, or = k % 3 === 1, t = 2 + [6, 2, 9, 4, 0, 5, 1, 7, 3, 6][k], b = 46 + (k * 5) % 9, C = or ? ['#FFF6D0', '#FFC93C', '#D98F35'] : n ? ['#FFFFFF', '#B9AEE0', '#7F72BA'] : ['#FFFFFF', '#D3CCEE', '#9F94CC'];
+      if (y < t || m < .9) return n ? '#1B0F45' : '#8F7FC4'; if (Math.hypot(m - 3.5, 0) > 2.6 && y < t + 1) return n ? '#1B0F45' : '#8F7FC4'; if (y > b && y < b + 4 && Math.abs(m - 3.6) < 2 - (b + 4 - y) * .35 + .6) return y > b + 2.6 ? '#FFF0B8' : n ? '#120A33' : '#4B3A85'; if (Math.abs(y - b + 6) < .6) return C[2];
+      return m < 2.6 ? C[0] : m < 5 ? C[1] : C[2];
+    }),
+  }),
+  toitsChats: n => ({ // sous un toit de tuiles où les chats se promènent : le ciel, une cheminée, deux gouttières
+    wall: pxTile(18, 18, (x, y) => { const p = [[4, 5], [13, 14]].some(([X, Y]) => Math.hypot((x - X) * .9, y - Y - 1) < 1.7 || [[-2, -1], [0, -2], [2, -1]].some(([i, j]) => x === X + i && y === Y + j)); return p ? (n ? '#6B4FA8' : '#F6D3E6') : n ? '#2D1A62' : '#FFFAF6'; }),
+    floor: boards(16, n ? '#7A4F72' : '#E3B08A', n ? '#4B2A58' : '#B5764F'), plinthe: n ? '#FF8FC4' : '#E8708A', glow: n && 'rgba(255, 143, 196, .45)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), l = a - 20 - y * .66; if (l < 0) return ''; if (l < 2.4) return l < 1 ? (n ? '#C98A7A' : '#D99A6B') : n ? '#6B3A58' : '#A8654A';
+      if (l < 17) { const q = (l - 2.4) / 4.9, r = Math.floor(q), v = q - r, s = (y + r * 3) % 6; if (l > 15.8) return n ? '#FFB5C4' : '#FFC4B0'; return s < 1 ? (n ? '#6B1F4F' : '#A83F4F') : v < .22 ? (n ? '#7A2455' : '#B84A55') : s < 2.4 ? (n ? '#D95F85' : '#FF9A8A') : (r + Math.floor((y + r * 3) / 6)) % 4 === 0 ? (n ? '#A8376B' : '#D95F62') : n ? '#BF4675' : '#EB7570'; }
+      const X = Math.floor(a), Y = Math.floor(y); if (u < 0) { const k = (CHAT_TOIT[Y - 12] || '')[X - 49]; if (k && k !== '.') return { b: n ? '#FFB56B' : '#4B2A7A', y: n ? '#2D1A62' : '#FFE27A', w: '#FFFFFF' }[k]; }
+      else { if (X >= 52 && X < 61 && Y > 9) return Y < 12 ? '#FFE3D3' : X === 52 || Y % 4 === 0 || (X + (Y >> 2 & 1) * 2) % 5 === 0 ? (n ? '#6B2F58' : '#B5604F') : n ? '#A8506F' : '#E08A6B'; if (Math.hypot(X - 57, Y - 5) < 3.2 || Math.hypot(X - 61, Y - 2) < 3) return n ? '#8F7FC4' : '#FFFFFF'; }
+      return n ? (hash2(u, y) % 19 === 0 ? '#FFFFFF' : y < 14 ? '#110927' : y < 34 ? '#241050' : '#4B1A72') : y < 14 ? '#8FDFFF' : y < 34 ? '#B8EEFF' : '#FFE3F0';
+    }),
+  }),
+  teteRobot: n => ({ // dans la tête d'un robot : le casque, deux oreilles qui clignotent, des antennes et des circuits
+    wall: pxTile(24, 24, (x, y) => { const L = n ? '#3F5FA8' : '#D3E6F9'; if (Math.hypot(x - 6, y - 6) < 1.8 || Math.hypot(x - 18, y - 17) < 1.8) return n ? '#4FE3FF' : '#A6E3F7'; return y === 6 && x > 7 && x < 18 || x === 18 && y >= 6 && y < 16 || y === 17 && (x > 19 || x < 6) || x === 6 && y > 17 || x === 6 && y < 5 ? L : n ? '#1B1F5A' : '#FAFDFF'; }),
+    floor: pxTile(24, 24, (x, y) => { const X = x % 12, Y = y % 12; return !X || !Y ? (n ? '#1B1048' : '#8FA3CF') : X === 1 || Y === 1 ? (n ? '#7F8FD6' : '#F1F6FF') : (X === 3 || X === 10) && (Y === 3 || Y === 10) ? '#4FE3FF' : (x > 11) === (y > 11) ? (n ? '#454F9F' : '#C4D3F0') : n ? '#3A4390' : '#B5C6E8'; }), plinthe: '#4FE3FF', glow: n && 'rgba(79, 227, 255, .6)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), q = (a / 47) ** 4 + ((y - 41) / 47) ** 4, e = (q ** .25 - 1) * 47, K = n ? ['#C9D3FF', '#7F8FD6', '#5563B5', '#343F8F'] : ['#FFFFFF', '#C4D3F0', '#A3B5DD', '#7488BD']; if (e < 0) return '';
+      const E = Math.hypot(a - 63, (y - 36) * .9); if (E < 10) return E < 2.4 ? '#FFFFFF' : E < 4 ? '#FF4FD8' : E < 5.4 ? '#7A2380' : E < 6.6 ? '#FFB5EE' : E < 8.6 ? K[1] : K[3]; // les oreilles
+      if (Math.hypot(a - 60, y - 5) < 3.4) return Math.hypot(a - 59, y - 4) < 1.2 ? '#FFFFFF' : '#FFC93C'; if (Math.abs(a - 60) < 1 && y > 5 && y < 16) return K[3]; if (y > 14 && y < 18 && Math.abs(a - 60) < 4) return K[1]; // les antennes
+      if (e < 1.3) return '#4FE3FF'; if (e < 2.4) return K[3]; if (e < 12.5) { if (e > 11.4) return K[3]; if (e < 3.8) return K[0]; if (y > 52 && y < 68 && e > 5 && e < 10.6) return Math.floor(y) % 3 === 0 ? K[3] : e < 5 + (hash2(Math.floor(y / 3), 7) % 5) + 1.5 ? ['#7FE8A0', '#FFC93C', '#FF6F9F'][Math.floor(y / 3) % 3] : n ? '#1B1048' : '#4B5A95'; if (Math.floor(y) % 12 === 2 && e > 6.5 && e < 8.5) return '#FFC46B'; return e > 9 ? K[2] : K[1]; }
+      return '';
+    }),
+  }),
+  biblioBabel: n => ({ // une bibliothèque sans fin, à six côtés : des rayons de livres jusqu'au plafond et des lampes
+    wall: pxTile(18, 18, (x, y) => { const X = x % 18, Y = y % 18, B = (i, j) => X >= i && X < i + 7 && Y >= j && Y < j + 5; return B(1, 3) || B(10, 12) ? ((X === 4 || X === 13) ? (n ? '#8F6FC4' : '#FFFFFF') : n ? '#5B3F95' : '#EBDDF7') : n ? '#24164F' : '#FFFBF5'; }),
+    floor: boards(8, n ? '#6B3F5E' : '#C98A5F', n ? '#3F2350' : '#945B45'), plinthe: '#FFC46B', glow: n && 'rgba(255, 196, 107, .55)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), d = -hexa(a, y); if (d < 0) return ''; if (d < 1.2) return n ? '#FFD98A' : '#F2C48F'; if (d < 3.6) return n ? '#96587A' : '#B5764F'; if (d < 4.6) return n ? '#4B2350' : '#7A4438';
+      const Y = Math.floor(y) % 12, r = Math.floor(y / 12), x = Math.floor(a) + r * 3 + (u < 0 ? 5 : 0), k = Math.floor(x / 3), h = hash2(k, r + (u < 0 ? 9 : 0)), m = x % 3; if (Y > 9) return Y === 10 ? (n ? '#A8658A' : '#D99A6B') : n ? '#4B2350' : '#7A4438';
+      if (h % 13 === 0) return Y > 6 ? '#D98F35' : Y > 2 && Math.abs(m - 1) < (Y < 4 ? 1 : 2) ? '#FFF0B8' : n ? '#1B0F3F' : '#5B3448'; // une lampe entre les livres
+      if (Y < 1 + h % 3) return n ? '#1B0F3F' : '#5B3448'; const C = [['#E8506F', '#B5325A'], ['#4FA8E0', '#2F78B0'], ['#FFC04F', '#D98F35'], ['#7FCB8A', '#4F9F6A'], ['#A97FF0', '#7A50C4'], ['#FF8FC4', '#D95F9A'], ['#F2E3C9', '#C9B08F']][h % 7]; return Y === 3 + h % 3 || Y === 8 ? '#FFF0B8' : m === 2 ? C[1] : C[0];
+    }),
+  }),
+  cubeMagique: n => ({ // un cube magique géant posé sur la pointe : ses carrés de couleur entourent le losange
+    wall: pxTile(18, 18, (x, y) => { const X = Math.abs(x - 8.5) + Math.abs(y - 8.5); return X < 5 ? (X > 3.4 ? (n ? '#5B4AA8' : '#D9CDF5') : ((x < 9) === (y < 9)) ? (n ? '#A8407F' : '#FFD3E6') : n ? '#2F6FA8' : '#C9EDFA') : n ? '#1F1652' : '#FDFCFF'; }),
+    floor: pxTile(24, 24, (x, y) => { const X = x % 8, Y = y % 8, k = (x >> 3) + (y >> 3) * 3; return !X || !Y ? (n ? '#120A33' : '#4B3F85') : X === 1 && Y === 1 ? '#FFFFFF' : (n ? ['#C9365F', '#2F86C9', '#E0A030', '#3FA56A', '#D9672F', '#B9AEE0', '#2F86C9', '#E0A030', '#C9365F'] : ['#FF8FA3', '#8FD0F5', '#FFE08A', '#9FE0A6', '#FFB58A', '#FFFFFF', '#8FD0F5', '#FFE08A', '#FF8FA3'])[k]; }), plinthe: n ? '#4FE3FF' : '#8F7FD0', glow: n && 'rgba(79, 227, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, a = Math.abs(x), e = losange(a, y); if (e < 1) return ''; const N = n ? '#120A33' : '#3F3375'; if (e < 1.035) return n ? '#8F82D9' : '#8F7FD0'; if (e < 1.07) return N;
+      const p = (x / 68 + (y - 41) / 56 + 8) * 4.1, q = (x / 68 - (y - 41) / 56 + 8) * 4.1, i = Math.floor(p), j = Math.floor(q), P = p - i, Q = q - j; if (P < .1 || P > .9 || Q < .1 || Q > .9) return N; const C = [['#FF5F7F', '#FFB5C0', '#C9365F'], ['#4FB5F0', '#B5E3FF', '#2F80C0'], ['#FFC93C', '#FFEFA6', '#D9952F'], ['#5FCB7C', '#B5F0BA', '#3A9A5C'], ['#FF934F', '#FFD0A6', '#D9652F'], ['#FFFFFF', '#FFFFFF', '#C9BDEB']][hash2(i, j) % 6];
+      return P < .24 || Q > .76 ? C[1] : P > .78 || Q < .22 ? C[2] : C[0];
+    }),
+  }),
+  cotesBaleine: n => ({ // dans le squelette d'une baleine échouée : de grandes côtes blanches, du sable et la mer au loin
+    wall: pxTile(24, 16, (x, y) => { const w = Y => Math.abs(y - Y - Math.sin(x / 24 * 6.283) * 1.6) < .6; return w(4) || w(12) ? (n ? '#3F6FA8' : '#C9EBF5') : n ? '#1B2560' : '#F7FCFF'; }),
+    floor: pxTile(32, 20, (x, y) => { const h = hash2(x, y); return h % 71 === 0 ? '#FF8FA8' : h % 53 === 0 ? '#FFFFFF' : Math.abs(y - 9 - Math.sin(x / 32 * 6.283) * 2) < .6 ? (n ? '#8A6F9A' : '#EBC88F') : h % 7 === 0 ? (n ? '#7A5F8F' : '#F2D6A6') : n ? '#6B5285' : '#F9E3BA'; }), plinthe: n ? '#8FE3FF' : '#8FD0E3', glow: n && 'rgba(143, 227, 255, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const a = Math.abs(u + .5), o = ogive(a, y), X = Math.floor(a), Y = Math.floor(y), S = n ? '#8F86C4' : '#B5A8C9', sable = 64 + Math.sin(a * .3) * 1.5; if (o >= 0 && y > sable) return hash2(X, Y) % 6 === 0 ? (n ? '#9A7FA8' : '#EBC88F') : n ? '#7A5F8F' : '#F9DCA6'; if (o < 0) return '';
+      const cote = (d, l) => o >= d && o < d + l ? ((o - d) < l * .34 ? '#FFFFFF' : (o - d) < l * .72 ? (n ? '#E3DBFA' : '#F6EFE3') : S) : ''; const c = cote(0, 5.5) || cote(11, 5) || cote(21.5, 4.5) || cote(31, 4); if (c) return y < 7 && Math.floor(a) % 9 === 0 ? S : c;
+      const m = 40; if (y > m) return Math.abs((y - m) % 6 - 2 - Math.sin(a * .4 + Math.floor((y - m) / 6) * 2)) < .6 ? (n ? '#8FC4F0' : '#FFFFFF') : y < 50 ? (n ? '#2F5FA8' : '#7FD3EB') : n ? '#27508F' : '#5FC0E0';
+      if (!(Y % 14 - 8) && X % 17 < 5 || Y % 14 === 7 && (X % 17 === 0 || X % 17 === 4)) return n ? '#B9AEE0' : '#FFFFFF'; return n ? (hash2(X, Y) % 23 === 0 ? '#FFFFFF' : y < 18 ? '#110927' : '#241050') : y < 18 ? '#A6E6FA' : '#D3F5FC';
+    }),
+  }),
+  soucheArbre: n => ({ // au cœur d'un arbre géant : les cernes du bois, l'écorce, de la mousse et des champignons
+    wall: pxTile(20, 16, (x, y) => { const f = (X, Y, s) => { const i = (x - X) * s, j = y - Y; return i > -1 && i < 5 && Math.abs(j) < 2.6 - Math.abs(i - 1.5) * .7; }; return f(3, 4, 1) || f(16, 11, -1) ? (n ? '#3F7F6B' : '#D3EBC4') : n ? '#2A1B4F' : '#FFFCF3'; }),
+    floor: pxTile(28, 20, (x, y) => { const h = hash2(x >> 1, y >> 1); return h % 19 === 0 ? '#FFD98A' : h % 7 === 0 ? (n ? '#3FA07F' : '#B5E89A') : h % 3 === 0 ? (n ? '#226B62' : '#84CB7F') : n ? '#2A7A6B' : '#97D98C'; }), plinthe: n ? '#A8785F' : '#A8694F', glow: n && 'rgba(127, 217, 138, .5)',
+    extra: sel => pignonCSS(sel, 73, (u, y) => {
+      const x = u + .5, a = Math.abs(x), Y = (y - 41) * 1.1, A = Math.atan2(Y, x), D = Math.hypot(x, Y), d = D + Math.sin(A * 5 + 1) * .9 + Math.sin(A * 11) * .5; if (D < 43) return ''; const B = 62 + Math.sin(A * 9) * 1.2;
+      for (const [X, V, r, c] of [[60, 58, 5, 0], [53, 65, 3.6, 1]]) { const i = Math.abs(a - X), j = y - V; if (j > -r && j < 0 && i < Math.sqrt(r * r - j * j) + .5) return (Math.floor(a * 1.3) + Math.floor(j)) % 4 === 0 && j < -1 ? '#FFFFFF' : c ? '#FFB53F' : '#FF5F8F'; if (j >= 0 && j < 5 && i < 1.6) return i < .7 ? '#FFFFFF' : '#EBDDCF'; }
+      if (d > B) return hash2(Math.floor(a), Math.floor(y)) % 5 === 0 ? (n ? '#3FA07F' : '#B5E89A') : hash2(Math.floor(a / 3), Math.floor(y / 3)) % 3 === 0 ? (n ? '#22645F' : '#7FC97F') : n ? '#1B5558' : '#94D68C'; if (d > B - 5) return Math.sin(A * 46) > .3 ? (n ? '#4B2A4F' : '#7A4A40') : n ? '#6B3F58' : '#96604A';
+      if (d < 44.3) return n ? '#FFDCA8' : '#FFFFFF'; const k = Math.floor((d - 44) / 2.1), fente = Math.abs(Math.sin(A * 3.5 + .4)) < .025 + (d - 44) * .002; return fente ? (n ? '#8F5A5E' : '#C99060') : k % 2 ? (n ? '#C98F7A' : '#EBBF8A') : n ? '#E3B08F' : '#F9DDB0';
+    }),
+  }),
 };
 // Les autres chambres et les saisons : tuiles de jour seulement, la nuit garde le voile violet (style.css).
 // Les saisons gardent leur sélecteur .scene[data-saison=…], plus précis que les chambres, donc leur mur l'emporte.
@@ -4417,15 +7035,32 @@ function roomCSS() { // une feuille de style générée : jour, puis nuit (body.
   let css = `:root { --px-coeur: ${pxImg('coeurMini')}; --px-zed: ${pxImg('zed')}; --px-etoile: ${pxImg('etoile')}; }
 ` + Object.entries(FLAT_PX).map(([sel, r]) => `${sel} .wall { background: ${r.wall}; } ${sel} .floor { background: ${r.floor}; box-shadow: none; }\n`
     + (r.night ? `body.night ${sel} .wall { background: ${r.night.wall}; } body.night ${sel} .floor { background: ${r.night.floor}; }\n` : '')).join('');
-  for (const [id, f] of Object.entries(ROOM_PX)) for (const n of [false, true]) {
-    const r = f(n), sel = `${n ? 'body.night ' : ''}[data-chambre=${id}]`;
-    css += `${sel} .wall { background: ${r.wall}; } ${sel} .floor { background: linear-gradient(${r.plinthe} 0 0) 0 0 / 100% ${2 * PX_EM}em no-repeat, ${r.floor}; box-shadow: ${r.glow ? `0 -2px 12px ${r.glow}` : 'none'}; } ${r.extra ? r.extra(sel) : ''}\n`;
-  }
-  for (const [id, f] of Object.entries(VIEW_PX)) for (const n of [false, true])
-    css += `${n ? 'body.night ' : ''}.sky.v-${id} { background: ${pxURL(96, 48, f(n))} 0 0 / 100% 100%; image-rendering: pixelated; }
-`;
   document.head.insertAdjacentHTML('beforeend', `<style id="pxRooms">${css}</style>`);
 }
+// Une chambre ou une vue en pixel art n'est dessinée (jour et nuit) qu'à sa première apparition : tout dessiner à l'ouverture prenait 0,4 s
+const pxFait = new Set();
+function pxRoom(id) {
+  if (!ROOM_PX[id] || pxFait.has(id)) return; pxFait.add(id);
+  pxStyle([false, true].map(n => {
+    const r = ROOM_PX[id](n), sel = `${n ? 'body.night ' : ''}[data-chambre=${id}]`;
+    return `${sel} .wall { background: ${r.wall}; } ${sel} .floor { background: linear-gradient(${r.plinthe} 0 0) 0 0 / 100% ${2 * PX_EM}em no-repeat, ${r.floor}; box-shadow: ${r.glow ? `0 -2px 12px ${r.glow}` : 'none'}; } ${r.extra ? r.extra(sel) : ''}`;
+  }));
+}
+let pxFile = [];
+function pxRooms(ids) { // la boutique : les premières tout de suite, les autres au fil des images (tout d'un coup bloquait la page 0,5 s)
+  ids.slice(0, 9).forEach(pxRoom); const enCours = pxFile.length;
+  pxFile = ids.slice(9).filter(id => ROOM_PX[id] && !pxFait.has(id));
+  if (pxFile.length && !enCours) requestAnimationFrame(pxSuite);
+}
+function pxSuite() {
+  const t = performance.now(); while (pxFile.length && performance.now() - t < 10) pxRoom(pxFile.shift());
+  if (pxFile.length) requestAnimationFrame(pxSuite);
+}
+function pxView(id) {
+  if (!VIEW_PX[id] || pxFait.has('v-' + id)) return; pxFait.add('v-' + id);
+  pxStyle([false, true].map(n => `${n ? 'body.night ' : ''}.sky.v-${id} { background: ${pxURL(96, 48, VIEW_PX[id](n))} 0 0 / 100% 100%; image-rendering: pixelated; }`));
+}
+const pxStyle = css => document.head.insertAdjacentHTML('beforeend', `<style>${css.join('\n')}</style>`);
 const rugCache = {};
 const rugBg = c => `background: ${rugCache[c] ||= pxURL(60, 12, (x, y) => { // tapis rond en pixels : bord, liseré clair, centre
   const d = ((x + .5 - 30) / 30) ** 2 + ((y + .5 - 6) / 6) ** 2, e = ((x + .5 - 30) / 25) ** 2 + ((y + .5 - 6) / 4.2) ** 2, f = ((x + .5 - 30) / 22) ** 2 + ((y + .5 - 6) / 3.2) ** 2;
@@ -4438,6 +7073,487 @@ const rugBg = c => `background: ${rugCache[c] ||= pxURL(60, 12, (x, y) => { // t
 const hash2 = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return (h ^ h >>> 16) >>> 0; }; // pseudo-hasard sans motif visible
 const RUE_BAT = [[0, -1], [24, 4], [50, -1], [72, 7]], RUE_LAMP = [22, 47, 72]; // vue Rue animée : immeubles [début, corniche] (-1 = plus haut que la fenêtre), réverbères
 const VIEW_PX = {
+  bateauxPapier: n => (x, y) => { // un ruisseau entre deux berges fleuries, un petit pont et des roseaux
+    const X = x + .5, h1 = 17 + Math.sin(x * .12) * 1.5, h2 = 42 + Math.sin(x * .16 + 1) * 1.5, H = hash2(x, y);
+    const p = Math.abs(X - 72); if (p < 15) { const t = 13 + p * p * .035; if (y >= t && y < t + 3) return y < t + 1 ? (n ? '#FFB5C4' : '#FFFFFF') : n ? '#C93A6B' : '#F2607F'; if (y >= t - 5 && y < t && (x % 5 === 0 || y < t - 4)) return n ? '#E8508F' : '#FF8FA3'; if (y >= t + 3 && y < 22 && p > 11) return n ? '#7A5FB5' : '#C9BDEB'; }
+    if (y > h2) { if (y < h2 + 1) return n ? '#3FA88A' : '#C4F0A6'; return H % 17 === 0 ? ['#FF8FC9', '#FFE27A', '#FFFFFF'][x % 3] : H % 5 === 0 ? (n ? '#2A8F7A' : '#A6E39A') : n ? '#1F6F68' : '#84D08A'; }
+    if (y > h1 + 3) { const w = Math.sin(x * .2 + y * 1.3) + Math.sin(x * .07 - y * .8); return w > 1.55 ? (n ? '#8FC4F5' : '#FFFFFF') : y < h1 + 5 ? (n ? '#2F4FA0' : '#6FC9E8') : w < -1.2 ? (n ? '#2A4594' : '#74CFEB') : n ? '#335AB0' : '#8FDDF2'; }
+    if (y > h1) return y > h1 + 2 ? (n ? '#5B3F6B' : '#C9A07A') : H % 6 === 0 ? (n ? '#3FA88A' : '#C4F0A6') : n ? '#22786C' : '#8FDB8C';
+    for (const [c, r, k] of [[10, 6, 8], [22, 4.5, 11], [46, 6, 9], [90, 5, 10]]) { if (Math.hypot(X - c, y - k) < r) return X - c + y - k < -r * .4 ? (n ? '#C97FD0' : '#FFD9EE') : n ? '#8F4FA8' : '#FFB5DA'; if (Math.abs(X - c) < 1 && y > k) return n ? '#6B3F62' : '#A8694F'; }
+    return n ? (H % 29 === 0 ? '#FFFFFF' : y < 6 ? '#110927' : y < 12 ? '#241050' : '#4B1A72') : y < 6 ? '#A6E6FF' : y < 12 ? '#C9F2FF' : '#EBFBFF';
+  },
+  cuisineSorciere: n => (x, y) => { // la cuisine d'une sorcière : une cheminée, des étagères de potions, un livre, des herbes
+    const X = x + .5; if (y > 39) return y === 40 ? (n ? '#C98A7A' : '#E3B08A') : (x + (y > 43 ? 9 : 0)) % 18 === 0 || y === 44 ? (n ? '#4B2A4F' : '#A8694F') : n ? '#7A4A62' : '#C98F6B';
+    const a = Math.abs(X - 34); if (a < 17 && y > 9) { if (y < 13) return y === 10 ? (n ? '#C98A7A' : '#F2D0B0') : n ? '#7A4A62' : '#C98F6B'; if (a < 13 && y > 17 + Math.max(0, a - 8) * .8) return y > 36 ? (x % 4 === 0 ? '#8A4B3F' : '#6B3428') : n ? '#160B31' : '#4B2F6B'; return (y % 5 === 0 || (x + (Math.floor(y / 5) % 2) * 4) % 8 === 0) ? (n ? '#3A2470' : '#B5A3D3') : n ? '#5B4596' : '#D3C4EA'; } if (a < 12 && y < 10) return (y % 5 === 0 || (x + (Math.floor(y / 5) % 2) * 4) % 8 === 0) ? (n ? '#3A2470' : '#B5A3D3') : n ? '#5B4596' : '#D3C4EA';
+    if (x > 57 && x < 93) { for (const Y of [15, 27]) { if (y === Y || y === Y + 1) return y === Y ? (n ? '#C98A7A' : '#E3B08A') : n ? '#7A4A62' : '#A8694F'; const k = Math.floor((x - 59) / 6), m = (x - 59) % 6, j = Y - y; if (x > 58 && k < 6 && j > 0 && j < 9) { const c = [['#FF6FA8', '#7FE8A0', '#FFD04F', '#4FCBF0', '#B98CFF', '#FF934F'], ['#4FCBF0', '#FFD04F', '#FF6FA8', '#B98CFF', '#7FE8A0', '#FF8FC4']][Y > 20 ? 1 : 0][k], r = k % 2; if (j === 8 && m === 2) return '#C98F5F'; if (j > 5 && j < 8 && m === 2) return n ? '#C9D3FF' : '#FFFFFF'; if (j <= 5 && m < 5 && (r || j > 1 && j < 5 || m > 0 && m < 4)) return j === 5 ? (n ? '#C9D3FF' : '#FFFFFF') : m === 1 && j > 2 ? '#FFFFFF' : c; } } }
+    if (x > 60 && x < 90 && y > 32 && y < 36) return y === 33 ? (n ? '#C98A7A' : '#E3B08A') : n ? '#7A4A62' : '#A8694F'; if ((x === 62 || x === 63 || x === 87 || x === 88) && y > 35) return n ? '#7A4A62' : '#A8694F'; if (x > 64 && x < 78 && y > 29 && y < 33) return y === 32 ? '#8F4FC0' : Math.abs(X - 71) < .8 ? '#C9BDEB' : (x + y) % 3 ? '#FFF8E6' : '#C9A6E8';
+    if (y < 2) return n ? '#7A4A62' : '#A8694F'; if (x > 1 && x < 16) { const k = Math.floor((x - 2) / 5), m = (x - 2) % 5; if (y < 5 + k && m === 2) return '#D9B08A'; if (y >= 5 + k && y < 12 + k && Math.abs(m - 2) < 1 + (y - 5 - k) * .28) return ['#7FCB8A', '#C98CF0', '#FF9FB5'][k]; }
+    return (x + y * 2) % 23 === 0 ? (n ? '#4B3596' : '#EBDDF9') : n ? '#2D1D66' : '#F6EDFC';
+  },
+  camionGlaces: n => (x, y) => { // un camion de glaces garé dans un parc
+    const X = x + .5; if (x >= 42 && x < 82) { // le camion
+      const a = X - 66; if (y >= 3 && y < 9 && Math.hypot(X - 62, y - 8) < 5) return Math.hypot(X - 60, y - 5) < 1.4 ? '#FFFFFF' : y < 6 ? '#FFB5DA' : '#FF7FBB'; if (y === 9 && X > 56 && X < 68) return '#E8A25F';
+      if (y >= 10 && y < 36 && x < 76) { if (y < 12) return '#FFFFFF'; if (x > 47 && x < 70 && y > 14 && y < 18) return Math.floor((x - 48) / 3) % 2 ? '#FFFFFF' : '#FF6FA8'; if (x > 48 && x < 69 && y > 17 && y < 26) return n ? '#FFE3A6' : '#8F6FC4'; if (y === 26 && x > 46 && x < 71) return '#FFFFFF'; if (y > 28 && y < 31) return '#4FCBF0'; if (y > 32) return n ? '#C94F8F' : '#F28FBE'; return n ? '#E878B0' : '#FFC4DF'; }
+      if (x >= 76 && y >= 18 && y < 36) return y < 26 && x > 77 && y > 19 ? (n ? '#FFE3A6' : '#C4F0FF') : y > 32 ? (n ? '#C94F8F' : '#F28FBE') : n ? '#E878B0' : '#FFC4DF'; }
+    if (x === 82 && y > 27 && y < 32) return '#FFE27A'; for (const c of [51, 75]) { const d = Math.hypot(X - c, y - 36); if (d < 4) return d < 1.6 ? '#FFFFFF' : '#2D1A62'; }
+    if (y > 38) return y === 39 ? (n ? '#B9AEE0' : '#FFFFFF') : n ? (hash2(x, y) % 17 ? '#4B3A85' : '#5E4C9A') : hash2(x, y) % 17 ? '#D9CDEB' : '#EBE3F7'; if (y > 32) return hash2(x, y) % 9 === 0 ? (n ? '#3FA88A' : '#C4F0A6') : n ? '#1F6F68' : '#8FDB8C';
+    for (const [c, r, h] of [[8, 8, 18], [30, 6, 22], [90, 8, 17]]) { if (Math.hypot(X - c, y - h) < r) return X - c + y - h < -r * .4 ? (n ? '#3FA88A' : '#B5EFA0') : n ? '#22786C' : '#6FCB84'; if (Math.abs(X - c) < 1.4 && y > h) return n ? '#7A3F62' : '#A8694F'; }
+    if (y > 28 + Math.sin(x * .15)) return n ? '#22786C' : '#A6E3A0'; return n ? (hash2(x, y) % 31 === 0 ? '#FFFFFF' : y < 10 ? '#110927' : y < 20 ? '#241050' : '#4B1A72') : y < 10 ? '#8FDFFF' : y < 20 ? '#B8EEFF' : '#E3F9FF';
+  },
+  salonToilettage: n => (x, y) => { // un salon de toilettage : une baignoire, un casque séchoir, une table et des miroirs ronds
+    const X = x + .5; if (y > 40) return (Math.floor(x / 6) + Math.floor((y - 41) / 4)) % 2 ? (n ? '#4B3A95' : '#FFFFFF') : n ? '#8F3F95' : '#FFB5DA'; if (y === 40) return n ? '#B9AEE0' : '#FFFFFF';
+    if (x > 5 && x < 34 && y > 27 && y < 39) { const k = Math.max(0, y - 34); if (x > 5 + k && x < 33 - k) return y === 28 ? '#FFFFFF' : x < 9 + k ? '#FFFFFF' : y > 35 ? (n ? '#8F82C8' : '#C9BDEB') : n ? '#C9BDEB' : '#F1EBFC'; } if (y === 39 && (x > 10 && x < 14 || x > 25 && x < 29)) return '#FFC46B'; if (x === 4 && y > 17 && y < 39 || y === 17 && x > 3 && x < 11) return '#FFC46B'; if (y === 18 && x > 8 && x < 13) return '#E8A23F';
+    if (x > 64 && x < 92 && y > 30 && y < 33) return y === 31 ? '#FFFFFF' : n ? '#C94FA8' : '#FF8FC4'; if ((x === 67 || x === 89) && y > 32) return n ? '#8F82C8' : '#C9BDEB'; if (x > 41 && x < 55 && y > 32) return y < 35 ? '#4FCBF0' : Math.abs(X - 48) < 1.6 || y > 37 ? (n ? '#8F82C8' : '#C9BDEB') : n ? '#2A2066' : '#E3F5FC';
+    for (const [c, r] of [[20, 7], [78, 7]]) { const d = Math.hypot(X - c, y - 11); if (d < r) return X - c + y - 11 > -3 && X - c + y - 11 < 0 ? '#FFFFFF' : n ? '#5F7FD6' : '#BFEFFF'; if (d < r + 1.4) return Math.floor(Math.atan2(y - 11, X - c) * 3) % 2 ? '#FFC46B' : '#FFF6D0'; }
+    if (x > 35 && x < 61) { if (y === 12 || y === 13) return y === 12 ? '#FFFFFF' : n ? '#8F82C8' : '#C9BDEB'; const k = Math.floor((x - 37) / 4), m = (x - 37) % 4; if (x > 36 && k < 6 && y > 6 && y < 12 && m < 3) return y === 7 ? (m === 1 ? '#FFFFFF' : n ? '#3A2A80' : '#E3F5FC') : ['#FF8FC4', '#4FCBF0', '#FFD04F', '#B98CFF', '#7FD98A', '#FF934F'][k]; }
+    return x % 8 === 0 || y % 8 === 0 ? (n ? '#4B3F9A' : '#FFFFFF') : y > 30 ? (n ? '#33287A' : '#C9EEF7') : n ? '#2A2066' : '#E3F5FC';
+  },
+  theatre: n => (x, y) => { // une scène de théâtre : cadre doré, décor de château peint, plancher, premiers rangs
+    const X = x + .5; if (y < 2) return y ? '#FFC46B' : '#D98F35'; if (y < 6 + Math.abs(Math.sin(x * .262)) * 3) return y > 4.6 + Math.abs(Math.sin(x * .262)) * 3 ? '#FFC46B' : x % 6 < 2 ? (n ? '#A81F55' : '#E8506F') : n ? '#8A1548' : '#D13A5C';
+    if (y > 41) return n ? '#1B0F45' : '#7A4A9A'; if (y > 38) return y === 39 ? '#FFC46B' : x % 8 === 4 ? '#FFF0B8' : n ? '#5B2A4F' : '#A8654A'; if (y > 31) return (x + (y - 32) * (x < 48 ? -1 : 1)) % 9 === 0 || y === 32 ? (n ? '#7A4566' : '#C98A5F') : n ? '#96587A' : '#E3AD7C';
+    const T = (c, w, h, t) => { const a = Math.abs(X - c); return y >= h && a < w ? 1 : y < h && y > h - t && a < (y - h + t) * w / t + .6 ? 2 : 0; }; for (const q of [T(60, 3, 17, 5), T(74, 3, 17, 5), T(67, 4, 14, 5)]) if (q) return q > 1 ? (n ? '#C94FA8' : '#FF8FC4') : (y === 19 || y === 20) && Math.floor(X) % 7 === 4 ? '#FFD98A' : n ? '#6F5FC0' : '#C9BDF2'; if (y > 22 && X > 55 && X < 79) return Math.hypot(X - 67, y - 31) < 3.4 ? (n ? '#2D1A62' : '#8F7FD0') : y < 24 && x % 3 === 0 ? (n ? '#241A6B' : '#A6D9FF') : n ? '#6F5FC0' : '#C9BDF2';
+    const col = 27 + Math.sin(x * .13) * 2.5; if (y > col) return n ? '#1F6F68' : '#8FDB8C'; if (Math.hypot(X - 26, y - 14) < 4.5 && Math.hypot(X - 28, y - 13) > 3.8) return '#FFE27A'; return (x * 7 + y * 13) % 67 === 0 ? '#FFFFFF' : y < 18 ? (n ? '#241A6B' : '#A6D9FF') : n ? '#3F2A8F' : '#C9E9FF';
+  },
+  courseEscargots: n => (x, y) => { // une piste d'herbe à quatre couloirs, une tribune et la ligne d'arrivée
+    if (y < 5) return n ? (hash2(x, y) % 19 === 0 ? '#FFFFFF' : '#1B1048') : Math.abs(x - 20) < 6 && y > 1 && y < 4 ? '#FFFFFF' : '#A6E3FF'; if (y < 8) return y === 7 && Math.floor(x / 4) % 2 ? (n ? '#1B1048' : '#A6E3FF') : Math.floor(x / 4) % 2 ? '#FFFFFF' : n ? '#E8407F' : '#FF7FA8'; // le toit de la tribune
+    if (y < 21) return y === 13 || y === 20 ? (n ? '#8F82C8' : '#FFFFFF') : x % 24 === 0 ? (n ? '#B9AEE0' : '#D9BDEE') : n ? '#3A2A80' : '#E3D3F7'; if (y < 25) return y === 21 ? (n ? '#3FA88A' : '#A6E89A') : hash2(x, y) % 13 === 0 ? '#FF8FC9' : n ? '#1F6F68' : '#5FBF7F';
+    if (x > 83 && x < 88) return (x + y) % 2 ? '#FFFFFF' : '#2D1A62'; if (y > 45) return n ? '#1F6F68' : '#5FBF7F'; const v = (y - 25) % 5; if (!v) return n ? '#C9F2D0' : '#FFFFFF'; return hash2(x, y) % 11 === 0 ? (n ? '#3FA07F' : '#C4F0A6') : Math.floor((y - 25) / 5) % 2 ? (n ? '#27806F' : '#9FE08C') : n ? '#2D8C78' : '#AEE89A';
+  },
+  montagnesRusses: n => (x, y) => { // un grand huit au-dessus d'un parc : le rail, ses poteaux, une billetterie et des arbres
+    const r = RAIL(x + .5); if (Math.abs(y - r) < .8) return n ? '#FF4FD8' : '#E8407F'; if (y > r && y < r + 3 && (y >= r + 1.8 || x % 4 === 0)) return n ? '#C9BDEB' : '#FF9CC4';
+    const sol = 38 + Math.sin(x * .08) * 1.2; if (y > r + 2 && y < sol && x % 12 === 5) return n ? '#7A6FC9' : '#A99AD6';
+    for (const [c, R, k] of [[8, 5, 0], [30, 4, 1], [88, 5, 0], [44, 3.4, 1]]) { if (Math.hypot(x + .5 - c, y - sol + R + 1) < R) return x + .5 - c + y - sol + R < -1 ? (n ? '#3FA88A' : '#A6E89A') : n ? '#1F6F68' : '#5FBF7F'; if (Math.abs(x + .5 - c) < 1 && y > sol - 3 && y < sol + 1) return n ? '#7A3F62' : '#A8694F'; }
+    if (x > 63 && x < 77) { const a = Math.abs(x + .5 - 70); if (y > 28 && y < 33 && a < 7) return Math.floor(a / 2) % 2 ? '#FFFFFF' : '#FF5F7F'; if (y >= 33 && y < sol + 1 && a < 5.5) return y < 37 && a < 3 ? (n ? '#FFC46B' : '#5B3A8F') : n ? '#8F6FE0' : '#FFD98A'; }
+    if (y > sol) { if (y > 43 && y < 46) return n ? '#8A82C4' : '#F1E3D3'; return hash2(x, y) % 9 === 0 ? (n ? '#2F9F7F' : '#C4F0A6') : n ? '#17605F' : '#8FDB8C'; }
+    if (n) return Math.hypot(x - 80, y - 6) < 4 ? '#FFE9B8' : hash2(x, y) % 31 === 0 ? '#FFFFFF' : y < 10 ? '#110927' : y < 22 ? '#241050' : '#4B1A72'; return Math.hypot(x - 82, y - 6) < 4 ? '#FFE27A' : Math.abs(y - 8 - Math.sin(x * .4)) < 2 && (x > 38 && x < 52) ? '#FFFFFF' : y < 10 ? '#8FDFFF' : y < 22 ? '#B8EEFF' : '#E3F9FF';
+  },
+  mondeFourmis: n => (x, y) => { // une fourmilière en coupe : l'herbe, les galeries, cinq salles
+    const X = x + .5, sol = 9 + Math.sin(x * .2) * .7; if (y < sol) { const h = hash2(x, 5) % 4; if (y > sol - 1 - h * .8 && x % 2) return n ? '#3FA88A' : '#6FCB7C'; for (const [c, k] of [[12, 0], [48, 1], [90, 2]]) { const d = Math.hypot(X - c, y - 4); if (d < 1) return '#FFD04F'; if (d < 2.6) return ['#FF8FC9', '#FFFFFF', '#B58FF5'][k]; if (Math.abs(X - c) < .6 && y > 4) return '#4FA56A'; } return n ? (hash2(x, y) % 17 === 0 ? '#FFFFFF' : '#1B1048') : y < 4 ? '#A6E9FF' : '#D3F5FF'; }
+    if (y < sol + 2) return n ? '#22786C' : '#8FDB7F';
+    let d = 9; for (const g of GALERIES) for (let i = 1; i < g.length; i++) { const [a, b] = g[i - 1], [c, e] = g[i], t = Math.max(0, Math.min(1, ((X - a) * (c - a) + (y - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2))); d = Math.min(d, Math.hypot(X - a - t * (c - a), y - b - t * (e - b))); }
+    for (const [a, b, rx, ry] of SALLES) { const e = Math.hypot((X - a) / rx, (y - b) / ry); d = Math.min(d, e < 1 ? 0 : 1.9 + (e - 1) * Math.min(rx, ry)); }
+    if (d < 1.9) return n ? '#FFC98F' : '#FFE9C9'; if (d < 2.9) return n ? '#7A3F5E' : '#B0704F';
+    const c = y < 20 + Math.sin(x * .15) * 1.5 ? 0 : y < 33 + Math.sin(x * .1 + 2) * 1.5 ? 1 : 2, h = hash2(x >> 1, y >> 1) % 23; return h === 0 ? (n ? '#8F7FB5' : '#D9CFC9') : h < 3 ? (n ? ['#5B2A55', '#4B224F', '#35184A'] : ['#C98A62', '#B0734F', '#925A45'])[c] : (n ? ['#6B3560', '#552A58', '#3F1F52'] : ['#D99E73', '#C0835C', '#A3694F'])[c];
+  },
+  pizzeria: n => (x, y) => { // un four en briques, des étagères, un comptoir en marbre
+    if (y > 36) return y === 37 ? '#FFFFFF' : y === 38 ? (n ? '#A99AD6' : '#D9CFEA') : ((x >> 2) + ((y - 39) >> 2)) & 1 ? (n ? '#A8325F' : '#FF7F8F') : n ? '#D3BFE8' : '#FFFFFF';
+    const a = x + .5 - 19, d = Math.hypot(a, (y - 27) * 1.05), P = n ? ['#A8506B', '#8F4060', '#6B2F52'] : ['#F0A080', '#E08A6B', '#C06F58'];
+    if (y < 37 && d < 18.5 && y < 28 || Math.abs(a) < 18.5 && y >= 28) { const o = Math.hypot(a, (y - 29)); if (o < 9.5 && y < 34) return o > 8 ? (n ? '#D9A08A' : '#FFD3B0') : y > 31 ? '#7A3F3A' : '#3A1630'; if (y === 34 && Math.abs(a) < 11) return n ? '#D9BDEE' : '#F1E6F5'; const r = y >> 2; return y % 4 === 0 || (x + (r % 2) * 4) % 8 === 0 ? P[2] : hash2(x >> 3, r) % 3 ? P[0] : P[1]; } // le four
+    if (Math.abs(a) < 4 && y < 10) return y % 3 === 0 ? P[2] : P[1];
+    for (const q of [12, 23]) { if (x > 63 && x < 94 && (y === q || y === q + 1)) return y === q ? (n ? '#D99A7A' : '#D9A06B') : n ? '#7A4562' : '#A8704F'; if (x > 64 && x < 93 && y < q && y > q - 8) { const k = (x - 65) / 7 | 0, X = (x - 65) % 7, b = q - y, t = (k + (q > 15 ? 2 : 0)) % 4; if (X < 5) { if (t === 0 && b < 7 && (b < 5 || X > 0 && X < 4 && b < 6 || X === 2)) return b === 3 ? '#FFFFFF' : '#5FB56B'; if (t === 1 && b < 5) return b === 4 ? '#D9CFEA' : b === 2 ? '#FFFFFF' : '#FF5F6F'; if (t === 2 && b < 6 && Math.abs(X - 2) < 3.4 - Math.abs(b - 2.5)) return '#FFD98A'; if (t === 3 && b < 5) return b > 2 ? '#6FD98A' : '#E08A5F'; } } } // huiles, tomates, fromages, basilic
+    if (y < 3) return (x >> 3) % 3 === 0 ? '#4FB56B' : (x >> 3) % 3 === 1 ? '#FFFFFF' : '#FF5F6F'; return (x + y * 2) % 14 === 0 && y % 3 === 0 ? (n ? '#6B3A72' : '#FFDDBF') : n ? '#4B2358' : '#FFF1DC';
+  },
+  carnaval: n => (x, y) => { // une rue en fête : façades colorées, fanions, pavés
+    if (y > 34) { if (y < 37) return y === 35 ? (n ? '#C9BDEB' : '#FFFFFF') : n ? '#6F62A8' : '#D9CFEA'; return (y % 4 === 0 || (x + (y >> 2) % 2 * 4) % 8 === 0) ? (n ? '#2D2060' : '#B5A3D6') : n ? '#3F2F7A' : '#CBBCE6'; }
+    const k = x / 16 | 0, X = x % 16, T = [9, 5, 11, 7, 4, 10][k], C = (n ? ['#A8427F', '#3F5FB0', '#B5704F', '#6B45B0', '#2F8F8A', '#B0405F'] : ['#FF9CC4', '#8FC9F5', '#FFD08A', '#C7A6F5', '#8FE0C4', '#FF9C94'])[k];
+    if (y >= T + 5) { if (X === 0) return n ? '#1B0E3D' : '#FFFFFF'; if (y > 25 && X > 5 && X < 11) return y === 26 ? '#FFFFFF' : X === 9 && y === 31 ? '#FFD04F' : n ? '#4B1A72' : '#8F6FC9'; for (const c of [T + 8, T + 16]) if (y >= c && y < c + 5 && c < 22) for (const q of [3, 10]) if (X >= q && X < q + 4) return y === c + 4 ? '#FFFFFF' : n ? ((k + q + c) % 3 ? '#FFC46B' : '#35206F') : '#F1FBFF'; if (y === T + 5) return '#FFFFFF'; return C; }
+    const m = Math.abs(X - 8); if (k % 2 ? y > T + 4 - (8 - m) * .75 : y > T + 2 || y === T + 1 && X % 4 < 2) return n ? '#4B2A72' : ['#E0709F', '#6F9FE0', '#E09A5F', '#9A78DB', '#5FBFA0', '#E0706B'][k];
+    if (n) return hash2(x, y) % 27 === 0 ? '#FFFFFF' : y < 7 ? '#110927' : '#35206F'; return y < 6 ? '#A6E3FF' : '#D3F1FF';
+  },
+  feuArtifice: n => (x, y) => { // une ville au bord d'un fleuve et sa grande horloge, prête pour le feu d'artifice
+    const ciel = Y => n ? (Y < 10 ? '#110927' : Y < 20 ? '#201246' : Y < 29 ? '#35206F' : '#5B2380') : Y < 10 ? '#8F7FE0' : Y < 20 ? '#C79AE8' : Y < 29 ? '#FFB0CF' : '#FFD3B0';
+    const ville = (X, Y) => { const t = Math.abs(X + .5 - 28); if (Y < 9 && Y > 1 && t < (Y - 1) * .75) return n ? '#7A2F86' : '#5B3FA8'; if (Y >= 9 && t < 5.5) { const d = Math.hypot(t, Y + .5 - 15); return d < 4.4 ? (d > 3.4 ? '#FFC46B' : '#FFF7E0') : Y > 22 && t < 3 && Y % 4 < 2 ? '#FFD98A' : t > 4.5 ? (n ? '#5B3F9A' : '#A98BE0') : n ? '#4B2F86' : '#8F6FD0'; }
+      const k = Math.floor(X / 7), h = [13, 21, 10, 8, 9, 17, 23, 12, 19, 10, 15, 24, 11, 18][k], T = 36 - h; if (Y < T) return ''; if (Y === T) return n ? '#7A5FD0' : '#C9A6EC'; const l = X % 7 > 0 && X % 7 < 6 && X % 2 && (Y - T) % 3 === 2 && hash2(X, Y) % 5 > 1; return l ? (n ? (hash2(Y, X) % 4 ? '#FFC46B' : '#4FE3FF') : '#FFF0B8') : k % 2 ? (n ? '#2D1A62' : '#8A6FD0') : n ? '#35206F' : '#9C7FDB'; };
+    if (y < 36) return ville(x, y) || (n && hash2(x, y) % 37 === 0 ? '#FFFFFF' : ciel(y)); if (y < 38) return y === 36 ? (x % 8 === 0 ? '#FFC46B' : n ? '#8E7FD0' : '#FFFFFF') : n ? '#241050' : '#6F55B5'; // le quai
+    const r = ville((x + Math.round(Math.sin(y * 1.7) * 1.4) + 96) % 96, Math.round(35 - (y - 38) * 2.4)), e = y % 2 === 0 && (x + hash2(y, 3) % 40) % 21 < 4; return e ? (n ? '#6F5FD0' : '#FFE3D3') : r ? (n ? '#2A2070' : '#8F78D9') : n ? '#241C62' : '#C2A0EA';
+  },
+  bowling: n => (x, y) => { // trois pistes cirées, un fronton au néon
+    if (y < 11) { if (y === 10) return '#FF4FD8'; if (y === 0) return '#4FE3FF'; const e = (cx, r) => { const A = Math.atan2(y - 5, x + .5 - cx), d = Math.hypot(x + .5 - cx, y - 5); return d < r * (.62 + .38 * Math.cos(A * 5 + 1.57)); }; if (e(26.5, 4.6) || e(69.5, 4.6)) return '#FFD04F'; if (Math.hypot(x + .5 - 48, y - 5) < 3.8) return Math.hypot(x + .5 - 49.5, y - 4) < 1 ? '#FFFFFF' : '#4FCBF0'; return (x + y) % 8 < 1 ? (n ? '#4B2F92' : '#A98BE8') : n ? '#35206F' : '#8F6FE0'; }
+    if (y < 21) { for (const c of [26.5, 48, 69.5]) if (Math.abs(x + .5 - c) < 10) return y < 12 ? '#110927' : n ? '#1B0E3D' : '#3A2868'; return x % 6 === 0 ? (n ? '#3F2F8A' : '#D3BFF2') : n ? '#2D2068' : '#E7DAFA'; }
+    const s = .5 + (y - 20) / 56, X = (x + .5 - 48) / s, k = Math.round(X / 43), L = X - k * 43; if (Math.abs(k) > 1) return y < 23 ? (n ? '#4B3F9A' : '#FFFFFF') : ((x >> 2) + (y >> 2)) % 2 ? (n ? '#2D2068' : '#CDB5F0') : n ? '#35267A' : '#DCC9F7';
+    if (Math.abs(L) > 19.5) return Math.abs(L) > 21 ? (n ? '#8E7FD0' : '#FFFFFF') : n ? '#1B0E3D' : '#7A62B5'; if (y === 35 && Math.abs(Math.round(L / 6) * 6 - L) < 1.4) return '#FF4F8F'; if (y === 44) return '#8A3F4A'; return Math.floor((L + 60) / 4) % 2 ? (n ? '#B5738A' : '#F5C99A') : n ? '#A3657F' : '#EDBB88';
+  },
+  laverie: n => (x, y) => { // une laverie : quatre machines, une étagère de lessives, un carrelage à damier
+    if (y > 42) return (((x + (y - 43) * 2) >> 3) + ((y - 43) / 3 | 0)) & 1 ? (n ? '#7A2F72' : '#FFB8D4') : n ? '#35206F' : '#FFFFFF';
+    for (let k = 0; k < 4; k++) { const X = x - 3 - k * 23, c = [['#FF8FBE', '#E8609C', '#FFC4DE'], ['#6FC9F0', '#3F9FD0', '#B8E8FC'], ['#FFC46B', '#E8983F', '#FFE3AE'], ['#A98BE8', '#7F5FC9', '#D6C4FA']][k]; if (X >= 0 && X < 20 && y > 16) { const d = Math.hypot(X - 9.5, y - 31.5); if (y === 17 || X === 0) return c[2]; if (X === 19 || y === 42) return c[1]; if (y === 22) return c[1]; if (y > 18 && y < 21) return X < 8 && X > 2 ? '#2D1A62' : X > 11 && X < 14 ? '#FFFFFF' : X > 15 && X < 18 ? '#FF4F8F' : c[0]; if (d < 7) return n ? '#2D3A8F' : '#BFEFFF'; if (d < 8.4) return X + y < 41 ? '#FFFFFF' : '#C9C3DD'; return c[0]; } }
+    if (y === 12 || y === 13) return y === 12 ? (n ? '#C98A7A' : '#E8B58A') : n ? '#8A4B5E' : '#B5735B';
+    if (y > 4 && y < 12) { for (const [c, w, h, k] of [[8, 3, 6, 0], [16, 2.4, 5, 1], [24, 3.2, 4, 2], [64, 3, 6, 3], [72, 3, 5, 0], [81, 2.4, 6, 2], [88, 2.6, 4, 1]]) { const a = Math.abs(x + .5 - c), b = 12 - y; if (a < w && b <= h) return b === h ? '#FFFFFF' : b === 2 || b === 3 ? '#FFFFFF' : ['#FF6FA8', '#4FCBF0', '#FFC93C', '#7FD98A'][k]; } }
+    if (y > 1 && y < 11 && x > 32 && x < 58) return y === 2 || y === 10 || x === 33 || x === 57 ? '#FF4FD8' : ENSEIGNE[y - 4]?.[x - 36] === 'x' ? (n ? '#4FE3FF' : '#8F4FD0') : n ? '#1B0E3D' : '#FFF3FB'; // l'enseigne
+    return x % 8 === 0 || y % 8 === 0 ? (n ? '#3F2F7F' : '#FFFFFF') : n ? '#2D2068' : '#E3F3FA';
+  },
+  musee: n => (x, y) => { // une salle de musée : trois tableaux, un socle, un parquet ciré
+    if (y > 39) return y === 40 ? (n ? '#C98A7A' : '#F5CFA0') : (x + (y >> 1) * 11) % 22 === 0 ? (n ? '#4B2350' : '#B5734F') : n ? '#75405A' : '#D9996B';
+    if (x > 63 && x < 92 && y > 34) return y === 35 ? '#FFFFFF' : x > 73 && x < 82 && y > 36 && y < 39 ? '#FFC93C' : n ? '#8E7FD0' : '#D9CFEA'; // le socle
+    const cadre = (x0, y0, w, h, f) => { const X = x - x0, Y = y - y0; if (X < 0 || Y < 0 || X >= w || Y >= h) return ''; return X < 2 || Y < 2 || X >= w - 2 || Y >= h - 2 ? (X === 0 || Y === 0 ? '#FFF0B8' : X === w - 1 || Y === h - 1 ? '#D9883A' : '#FFC93C') : f(X - 2, Y - 2); };
+    const p = cadre(5, 6, 16, 20, (X, Y) => { const a = Math.abs(X - 5.5), d = Math.hypot(a, Y - 7); if (a > 1.6 && a < 4.6 && Y > 1 && Y < 5 && a - 1.6 < Y) return '#8F6FC9'; return d < 4.4 ? '#A98BE0' : Y > 11 && a < 5.5 ? '#C9406F' : Y > 8 ? '#5FA882' : '#8FC9D9'; }) // un portrait de chat
+      || cadre(26, 9, 18, 14, (X, Y) => { const d = Math.hypot(X - 10, Y - 3); if (d < 2) return '#FFE27A'; if (Y > 7) return X % 3 ? '#2F5F9A' : '#3F7FC0'; return Math.sin(X * .9 + Y * 1.1 + Math.sin(Y)) > .3 ? '#6F9FF0' : '#35409F'; }) // une nuit étoilée
+      || cadre(51, 5, 13, 15, (X, Y) => X === 3 || Y === 4 || Y === 8 || X === 6 && Y > 4 ? '#2D1A62' : X < 3 && Y < 4 ? '#FF5F6F' : X > 6 && Y > 8 ? '#4F9FF0' : X > 3 && Y > 4 && Y < 8 ? '#FFD04F' : '#FFFFFF'); // un tableau à carrés
+    if (p) return p; if (y > 32) return y === 33 ? (n ? '#FFC46B' : '#FFFFFF') : x % 12 === 0 ? (n ? '#2D1652' : '#C9B0E3') : n ? '#4B2A7A' : '#DCC9F2'; if (y < 2) return n ? '#FFC46B' : '#FFFFFF'; return (x + y * 3) % 16 === 0 && y % 4 === 0 ? (n ? '#6B3A8E' : '#FFD9EA') : n ? '#3F1F6B' : '#FFEDF5';
+  },
+  soucoupe: n => (x, y) => { // un pré vallonné, une grange, une clôture et un cercle dans les blés
+    const c = 31 + Math.sin(x * .07 + 1) * 2.4, l = 27 + Math.sin(x * .1 + 3) * 2.6;
+    if (x > 69 && x < 84 && y > 19 && y < 32) { const a = Math.abs(x + .5 - 76.5); if (y < 24) return a < (y - 18) * 1.3 + .6 ? (a > (y - 18) * 1.3 - .8 ? '#FFFFFF' : n ? '#5B2A5E' : '#8A4B5E') : n ? (y > l ? '#1F5F6F' : '#4B1A72') : y > l ? '#A6E09A' : '#FFE3F0'; if (a < 6.4) return a < 2.4 && y > 26 ? (Math.abs(a - (y - 27) * .5) < .6 ? '#FFFFFF' : n ? '#FFC46B' : '#7A2F4F') : n ? '#A8325F' : '#F0607F'; } // la grange
+    if (y > c) { const r = Math.hypot((x - 30) / 2.6, y - 42); if (r < 5) return Math.floor(r) % 2 ? (n ? '#8E9F5F' : '#FFE79A') : n ? '#3F6F62' : '#C9C46A'; if (y < c + 1.4) return n ? '#3FA88A' : '#C4F0A6'; return hash2(x, y) % 11 === 0 ? (n ? '#2F9F7F' : '#B5EBA0') : y > 40 ? (n ? '#154A5A' : '#6FCB7F') : n ? '#1A5F62' : '#86D98C'; }
+    if (y > l) return n ? '#1F5F6F' : '#A6E09A'; if (n) return Math.hypot(x - 12, y - 8) < 4 ? (Math.hypot(x - 14, y - 7) < 3.4 ? '#241050' : '#FFE9B8') : hash2(x, y) % 31 === 0 ? '#FFFFFF' : y < 9 ? '#110927' : y < 18 ? '#241050' : '#4B1A72';
+    return Math.hypot(x - 12, y - 8) < 4 ? '#FFE27A' : y < 9 ? '#B8A6F5' : y < 18 ? '#D9BDF2' : '#FFE3F0';
+  },
+  echiquier: n => (x, y) => { // un jardin à la française : haies taillées, fontaine de ciel et grand damier
+    if (y > 30) { if (y === 31) return n ? '#FFC46B' : '#FFFFFF'; const r = y < 35 ? 0 : y < 40 ? 1 : 2, k = Math.floor((x - 48) / (8 + (y - 32) * .35)); return (k + r) & 1 ? (n ? '#C9BDEB' : '#FFFFFF') : n ? '#5B3A9F' : '#B094E3'; }
+    for (const [c, k] of [[10, 0], [26, 1], [70, 1], [86, 0]]) { const a = Math.abs(x + .5 - c); if (k ? Math.hypot(a, y - 20) < 4.6 || Math.hypot(a, y - 12.5) < 3 : y > 7 && a < (y - 7) * .36) return x + .5 < c ? (n ? '#2F9F7F' : '#7FD98A') : n ? '#17706A' : '#4FB575'; if (a < 1 && y < 26 && y > 14) return n ? '#7A3F62' : '#A8694F'; } // les topiaires
+    if (y > 24) return y === 25 ? (n ? '#3FA88A' : '#A6EBA0') : (x + (y & 1) * 3) % 6 === 0 ? (n ? '#125060' : '#4FB575') : n ? '#17605F' : '#66C983'; // la haie
+    if (x > 38 && x < 58) { const a = Math.abs(x + .5 - 48); if (y > 14 && y < 25) return a < 2.6 && y > 18 ? (n ? '#FFC46B' : '#7A5FC0') : a > 8.4 ? '' || (n ? '#6B4FA8' : '#D3BFF0') : (y === 14 + 1 && x % 3 === 0) ? (n ? '#4B1A72' : '#FFE3F0') : n ? '#5B3F9A' : '#EBDDFB'; if (y > 7 && y < 15 && a > 5.5 && a < 9.5) return y < 11 ? (a - 7.5 < y - 8 && 7.5 - a < y - 8 ? '#FF6FB5' : n ? '#4B1A72' : '#FFD3EC') : n ? '#6B4FA8' : '#D3BFF0'; } // un petit château au loin
+    if (n) return hash2(x, y) % 29 === 0 ? '#FFFFFF' : y < 8 ? '#110927' : y < 16 ? '#2D1A62' : '#4B1A72'; return Math.hypot((x - 60) / 2.4, y - 5) < 2 || Math.hypot((x - 34) / 2.4, y - 8) < 1.6 ? '#FFFFFF' : y < 8 ? '#A6E3FF' : y < 16 ? '#CFEFFF' : '#FFE9F5';
+  },
+  bouleNeige: n => (x, y) => { // une boule à neige sur une étagère, une pile de livres, une tasse et une bougie
+    const a = x + .5 - 33, d = Math.hypot(a, y + .5 - 20.5);
+    if (d < 18) { if (d > 16.8) return a < 0 && y < 20 ? '#FFFFFF' : n ? '#A6D9FF' : '#8FC9F0'; if (a > -13 && a < -9 && y > 9 && y < 15 && d > 13.4) return '#FFFFFF';
+      const sol = 29 + Math.sin(x * .35) * .8; if (y > sol) return y > sol + 4 ? (n ? '#A99AE0' : '#D3E3FA') : n ? '#D3CFF7' : '#FFFFFF';
+      for (const [c, w, t, k] of [[26, 4, 23, 0], [40, 4.6, 21, 1]]) { const m = Math.abs(x + .5 - c); if (y >= t && m < w) return m < 1 && y > t + 3 ? '#7A2F62' : m > 1.6 && m < 3.4 && y > t + 1 && y < t + 4 ? '#FFD98A' : k ? '#8F6FE0' : '#FF7FA8'; if (y < t && y > t - 6 && m < w + 1.4 - (t - y - 1) * 1.05) return y < t - 1 && m > w + .4 - (t - y - 1) * 1.05 - .3 || y < t - 4 ? '#FFFFFF' : k ? '#5B3FA8' : '#C9406F'; }
+      const s = 29 - y, m = Math.abs(x + .5 - 33); if (s > 0 && s < 13 && m < (13 - s) * .34 + (3 - s % 4) * .35) return s % 4 === 0 ? '#FFFFFF' : x < 33 ? '#3FBF8F' : '#22907F'; if (Math.abs(x - 33) + Math.abs(y - 15) < 2) return '#FFD04F';
+      return n ? (y < 14 ? '#1B1550' : y < 22 ? '#35206F' : '#5B2E8E') : y < 13 ? '#7FC4F5' : y < 21 ? '#A6DCFF' : '#D3F0FF'; }
+    if (y > 35 && y < 42 && Math.abs(a) < 11 + (y - 36) * .7) return y === 36 ? '#FFD98A' : y === 41 ? '#8A3F4A' : Math.abs(a) < 5 && y > 37 && y < 40 ? '#FFD04F' : a > 6 ? '#A84F5B' : '#C96F6F';
+    if (y > 41) return y === 42 ? (n ? '#C98A7A' : '#F5C79A') : (x * 3 + (y >> 1) * 17) % 41 < 9 ? (n ? '#5B2E5E' : '#B5734F') : n ? '#75405F' : '#CF8E62';
+    if (x > 61 && x < 91 && y > 32) { const k = (y - 33) / 3 | 0, g = [66, 63, 62][k], f = [87, 91, 89][k]; if (x >= g && x < f) return (y - 33) % 3 === 2 ? ['#C9406F', '#2D7FB5', '#5B3FA8'][k] : x > f - 3 ? '#FFF7E6' : x === g + 3 ? '#FFD04F' : ['#FF7FA8', '#4FB5E3', '#8F6FE0'][k]; }
+    if (y > 25 && y < 33) { if (x > 66 && x < 75) return y === 26 ? '#8A4B4A' : Math.abs(x - 70.5) + Math.abs(y - 29.5) < 2 ? '#FF4FD8' : x > 72 ? '#D3CFF0' : '#FFFFFF'; if ((x === 76 || x === 75 && (y === 27 || y === 31)) && y > 26 && y < 32) return '#D3CFF0'; if (x > 79 && x < 84) return x > 82 ? '#E8C9A0' : '#FFF3D6'; } // la tasse et la bougie
+    const g = 3 + 3 * Math.abs(Math.sin(x * .13)); if (Math.abs(y - g) < .6) return n ? '#22806F' : '#4FAF85';
+    const h = n && Math.hypot(x - 81.5, (y - 23) * 1.1); if (n) return h < 9 ? '#6B3A7A' : h < 14 ? '#4B2A72' : (x >> 3) % 2 ? '#2D1A62' : '#35206F'; return (x >> 3) % 2 ? '#FFEFF6' : '#FBE3EF';
+  },
+  tapisSushi: n => (x, y) => { // un comptoir à sushis : rideaux noren, menus, tapis roulant
+    if (y < 10) { const k = x / 16 | 0, m = x % 16; if (y === 0) return '#8A4B4A'; if (m === 15 && y > 2) return n ? '#2D1A62' : '#B06F5B'; if (y > 8 && (m < 1 || m > 13)) return n ? '#3F2458' : '#F0C9A0'; const v = Math.hypot(m - 7, y - 5); return v < 3.2 && (v > 1.8 || v < .8) ? '#FFFFFF' : k % 2 ? (n ? '#A8328F' : '#FF6FB5') : n ? '#4B3FA8' : '#5B8FE0'; }
+    if (y > 37) return y === 38 ? (n ? '#E8A56B' : '#FFDDA8') : y === 39 ? (n ? '#8A4B5E' : '#D99A6B') : (x + (y >> 2) * 13) % 24 === 0 ? (n ? '#4B2350' : '#B5734F') : n ? '#6B3558' : '#E0A878';
+    if (y > 27) return y === 28 ? (n ? '#D9BDEE' : '#FFFFFF') : y === 29 || y === 37 ? (n ? '#7A6FC9' : '#A99AD6') : (x + (y & 1)) % 6 === 0 ? (n ? '#2D2468' : '#5B4F8E') : n ? '#1F1850' : '#4B3F7A';
+    for (const [c, k] of [[60, 1], [72, 2], [84, 0]]) if (Math.abs(x + .5 - c) < 4 && y > 12 && y < 24) return y === 13 || Math.abs(x + .5 - c) > 3 ? '#B5734F' : y < 18 ? (Math.abs(x + .5 - c) < 2.4 && y > 14 ? ['#FF8F5F', '#4FCB7C', '#FFD04F'][k] : '#FFF7E6') : (x + y * 3) % 5 < 2 && y % 2 ? '#7A3F62' : '#FFF7E6'; // les menus
+    if (x > 13 && x < 22 && y > 14) { if (y === 27 || y === 21) return '#8A4B4A'; const h = [3, 5, 4, 5][(x - 14) >> 1], b = y < 21 ? 21 - y : 27 - y; return b <= h ? (b === h ? '#FFFFFF' : ['#FF6F8F', '#4FCBE8', '#6FD98A', '#B07AF0'][((x - 14) >> 1) + (y < 21) & 3]) : n ? '#3F2458' : '#E3B58A'; } // les bouteilles
+    return x % 8 === 0 ? (n ? '#4B2A62' : '#E3B58A') : n ? '#3F2458' : '#F5D3A8';
+  },
+  rafting: n => (x, y) => { // un canyon, une rivière qui descend, des sapins et un pont de corde
+    const riv = 30 + Math.sin(x * .1) * 1.6, R = n ? ['#D98AA0', '#A85F8A', '#7A3F7A', '#4F2A66'] : ['#FFD0A6', '#F2A878', '#D9835F', '#B0604F'];
+    if (y > riv) { if (y < riv + 1.2) return '#FFFFFF'; const v = (x * 1.4 - y * 3 + Math.sin(y * 1.3) * 6 + 400) % 24; return v < 3 ? (n ? '#A6D9FF' : '#FFFFFF') : v < 7 ? (n ? '#4F8FE0' : '#A6F0FF') : y < 38 ? (n ? '#2D5FC0' : '#5FD0F0') : n ? '#2D3F9F' : '#3FB5E3'; }
+    for (const [cx, w, t] of [[7, 17, 5], [90, 18, 3]]) { const bord = w + Math.sin(y * .7 + cx) * 1.2 + Math.floor(y / 7) % 2 * 1.6 + (y - t) * .12, d = Math.abs(x + .5 - cx); if (y > t && d < bord) { if (y < t + 2) return n ? '#22907F' : '#7FD98A'; const c = (y - t + (hash2(x >> 3, 1) % 2)) / 5 | 0; return d > bord - 1.6 ? R[x < 48 ? 3 : 0] : [1, 2, 0, 1, 2, 3][c % 6] === 0 ? R[0] : R[[1, 2, 0, 1, 2, 3][c % 6]]; } } // les falaises en strates
+    const pont = 14 + 5 * (1 - ((x - 48) / 26) ** 2); if (x > 22 && x < 74) { if (Math.abs(y - pont) < .6) return n ? '#C98A7A' : '#8A5A4A'; if (Math.abs(y - pont + 4) < .5) return n ? '#E8C48F' : '#A8734F'; if (x % 4 === 0 && y < pont && y > pont - 4) return n ? '#C98A7A' : '#A8734F'; } // le pont
+    for (const [c, b, h] of [[31, 30, 12], [38, 31, 9], [60, 30, 10], [67, 31, 13]]) { const v = b - y, a = Math.abs(x + .5 - c); if (v > 0 && v < h && a < (h - v) * .32 + (v % 3) * -.3 + .8) return x + .5 > c ? (n ? '#17605F' : '#2F8F6F') : n ? '#22806F' : '#4FB585'; }
+    if (y > 25 + Math.sin(x * .3)) return n ? '#22605F' : '#A6E09A'; if (n) return Math.hypot(x - 50, y - 7) < 4 ? '#FFE9B8' : hash2(x, y) % 37 === 0 ? '#D9BDEE' : y < 8 ? '#110927' : y < 16 ? '#2D1A62' : '#6B2380';
+    return Math.hypot(x - 50, y - 6) < 4 ? '#FFE27A' : y < 8 ? '#8FDFFF' : y < 16 ? '#B8EFFF' : '#FFF0DC';
+  },
+  festival: n => (x, y) => { // une grande scène, ses enceintes, des tentes et une foule
+    if (x > 20 && x < 76 && y > 5 && y < 33) { const a = Math.abs(x + .5 - 48);
+      if (y < 9) return a > 27 ? '' || (n ? '#35206F' : '#7A6FC9') : y === 8 ? '#FFC46B' : (x >> 2) % 2 ? '#FF4FD8' : '#B07AF0'; if (a > 25) return (x + y) % 4 === 0 || (x - y + 48) % 4 === 0 ? (n ? '#8E7FD0' : '#D9D3EA') : n ? '#201246' : '#8E7FD0'; // le pont de lumière
+      if (y > 29) return y === 30 ? '#FFC46B' : n ? '#4B2A7A' : '#5B3A93'; if (a > 18) { const v = (y - 10) % 7, r = Math.hypot(a - 21.5, v - 3); return r < 1 ? '#FF8FE6' : r < 2.6 ? '#4B3F86' : '#1B0E3D'; } // les enceintes
+      const r = Math.hypot(x - 47.5, (y - 30) * 1.1); return r % 6 < 1 ? (n ? '#A8329F' : '#C25FD0') : r < 12 ? (n ? '#7A2380' : '#8F4FC0') : n ? '#4B1A72' : '#6B3FA8'; }
+    for (const [c, k] of [[9, 0], [86, 1]]) { const a = Math.abs(x + .5 - c), t = y - 15; if (t > 0 && t < 9 && a < t * 1.15 + .5) return Math.floor(a / 2.4) % 2 ? '#FFFFFF' : k ? '#4FCBE8' : '#FF6F9C'; if (t >= 9 && t < 17 && a < 8.6) return a < 2 ? (n ? '#FFC46B' : '#8E6BC0') : Math.floor(a / 2.4) % 2 ? (n ? '#D9BDEE' : '#F6F1FC') : k ? '#2D9FC5' : '#D94F7F'; } // les tentes
+    if (y > 31) { const r = (y - 32) / 5 | 0, X = x + r * 3, h = hash2(X >> 2, r + 4), fx = X % 4, fy = (y - 32) % 5; if (fx < 3 && fy < 4) return fy < 2 ? (fy === 0 ? ['#4B2A5E', '#8A4B4A', '#FFC46B', '#A8329F', '#35206F'][h % 5] : n ? '#B98FA0' : '#F7C4A0') : ['#FF4FD8', '#4FCBE8', '#FFC93C', '#4FCB7C', '#B07AF0', '#FF7F5F'][h % 6]; return n ? '#17405F' : '#5FB57A'; } // la foule
+    if (y > 27) return n ? '#17605F' : '#8FD98A'; const c = 25 - 3 * Math.abs(Math.sin(x * .17 + 1)); if (y > c) return n ? '#22506F' : '#B5EBA6';
+    if (n) return hash2(x, y) % 33 === 0 ? '#FFFFFF' : y < 9 ? '#110927' : y < 18 ? '#241050' : '#6B2380'; return y < 9 ? '#FFB8D9' : y < 18 ? '#FFCFC4' : '#FFE9B8';
+  },
+  quaiMetro: n => (x, y) => { // un quai de métro : la voûte carrelée, un plan, des affiches, un banc
+    if (y > 41) return y === 42 ? '#FFC93C' : y === 43 ? (x % 3 ? (n ? '#8E6BC0' : '#D9BDEE') : '#FFFFFF') : n ? '#4B3F86' : '#C4B2E0'; // le bord du quai où l'on attend
+    if (y > 34) return y === 35 ? (n ? '#8E7FD0' : '#E7DDF5') : y === 39 ? (n ? '#D9BDEE' : '#8E97C9') : y === 40 && x % 6 < 3 ? '#8A5A6E' : n ? '#110927' : '#35296F'; // la voie
+    if (x > 32 && x < 63 && y > 8 && y < 15) return y === 9 || y === 14 || x === 33 || x === 62 ? '#FFFFFF' : (y === 11 || y === 12) && x > 36 && x < 59 && (x * 5) % 7 < 5 ? '#FFFFFF' : n ? '#2D4FC9' : '#3F6FE0'; // le nom de la station
+    for (const [px, k] of [[8, 0], [22, 1], [66, 2], [80, 3]]) { const dx = x - px, dy = y - 14; if (dx < 0 || dx > 10 || dy < 0 || dy > 13) continue; if (!dx || !dy || dx === 10 || dy === 13) return n ? '#FFC46B' : '#E8A94E';
+      if (k === 0) return Math.hypot(dx - 5, dy - 6) < 3.4 ? '#FFE27A' : dy > 8 ? '#FF6F9C' : '#7A4FC0'; if (k === 1) return dy > 3 && dy < 11 && Math.abs(dx - 5) < 2.6 - (dy === 4 ? 1 : 0) ? (dy < 6 ? '#FFFFFF' : '#C97F4E') : dx === 8 && dy > 5 && dy < 9 ? '#C97F4E' : '#A6F0CE';
+      if (k === 2) return [dy === 3 && '#FF4F6D', dy === 6 && '#4FCB7C', dx === 5 && '#4F6FE0', dx + dy === 12 && '#FFC93C'].find(Boolean) || '#FFFFFF'; return dy > 7 ? (dx + dy & 1 ? '#4FCBE8' : '#A6F0FF') : Math.abs(dx - 5) < (dy - 1) * .7 ? '#FFFFFF' : '#FF8FE6'; }
+    if (y > 29 && y < 33 && x > 40 && x < 56) return y === 30 ? '#FF9A4C' : x === 42 || x === 54 ? '#8A5A6E' : y === 31 ? '#D9702E' : n ? '#4B3F86' : '#E7DDF5';
+    const voute = 2 + 5 * ((x - 47.5) / 48) ** 2; if (y < voute) return n ? '#201246' : '#8E75B8'; if (y < voute + 1.4) return n ? '#4FE3FF' : '#FFC46B'; // la voûte et son filet
+    if (y > 32) return n ? '#22907F' : '#4FC4A0'; const j = y >> 1, c = (x + (j & 1) * 2) % 4; return y % 3 === 0 || c === 0 ? (n ? '#5B4B96' : '#E0D6F0') : hash2((x + (j & 1) * 2) >> 2, y / 3 | 0) % 6 === 0 ? (n ? '#8E7FD0' : '#FFFFFF') : n ? '#4B3F86' : '#F6F1FC';
+  },
+  chateauSable: n => (x, y) => { // un château de sable avec ses tours, ses drapeaux et ses douves, au bord de l'eau
+    const S = n ? ['#E8C4B0', '#B98FA8', '#8A6590'] : ['#FFF0C9', '#F5D08F', '#D9A562'], sable = 32 + Math.sin(x * .08 + 1) * 1.2;
+    for (const [c, w, t, k] of [[46, 6, 9, 1], [28, 5, 17, 0], [64, 5, 17, 0], [18, 4, 25, 0], [75, 4, 25, 0]]) { const dx = x + .5 - c, a = Math.abs(dx); // les tours
+      if (k && y < t && y >= t - 6 && a < (y - t + 7) * 1.1) return dx < 0 ? S[0] : S[2];
+      if (y >= t && y < t + 3 && a < w + 1) return !k && y === t && Math.floor(dx + 20) % 3 === 0 ? (n ? '#4B1A72' : '#BFEFFF') : dx < -w * .3 ? S[0] : S[1];
+      if (y >= t + 3 && y < 40 && a < w) { if (a < 1.3 && ((y - t) % 11 > 5 && (y - t) % 11 < 9)) return n ? '#FFC46B' : '#8A5A4A'; return y === t + 3 ? S[2] : dx < -w * .45 ? S[0] : dx > w * .4 ? S[2] : hash2(x, y) % 9 === 0 ? S[2] : S[1]; } }
+    if (y > 25 && y < 40 && x > 18 && x < 75) { const a = Math.abs(x + .5 - 46); if (y === 26) return x % 4 < 2 ? S[0] : (n ? '#4B1A72' : '#FFF0C9'); if (a < 3.6 && y > 31 && (y > 33 || a < 2.4)) return a < 2.6 && y > 33 ? (n ? '#4B2A5E' : '#8A5A4A') : S[2]; const h = hash2(x >> 1, y >> 1) % 31; return h === 0 ? '#FF8FE6' : h === 1 ? '#FFFFFF' : y % 5 === 0 ? S[2] : S[1]; }
+    if (y > 39 && y < 43 && x > 10 && x < 84) return y === 40 ? (n ? '#8FD0FF' : '#FFFFFF') : n ? '#3F6FD0' : '#6FD6F2'; // les douves
+    { const dx = x - 86, dy = y - 34; if (dx >= 0 && dx < 7 && dy >= 0 && dy < 8 && dx > dy * .15 && dx < 7 - dy * .15) return dy < 1 ? '#FF9CB5' : dy === 3 ? '#FFFFFF' : '#FF4F6D'; if (Math.abs(Math.hypot(dx - 3, dy) - 3.4) < .6 && dy < 0) return '#4FCBE8'; } // le seau
+    if (Math.abs(x - 6 - (y - 34) * .3) < .8 && y > 27 && y < 38) return '#8A5A6E'; if (Math.hypot((x - 8) / 2.6, (y - 41) / 3.6) < 1) return x < 8 ? '#8FF0FF' : '#4FCBE8'; // la pelle
+    if (y > sable) return hash2(x, y) % 23 === 0 ? (n ? '#FF8FE6' : '#FFFFFF') : hash2(x, y) % 8 === 0 ? S[2] : y < sable + 1 ? S[0] : n ? '#A07A9C' : '#FBDDA6';
+    if (y > 21) return y === 22 ? (n ? '#D9BDEE' : '#FFFFFF') : (x * 3 + y * 7) % 19 < 4 && y % 2 ? (n ? '#8FB8F0' : '#D9FBFF') : y > sable - 1.5 ? '#FFFFFF' : n ? '#2D3F9F' : y < 27 ? '#4FC4F0' : '#7FDDF5';
+    if (n) return Math.hypot(x - 82, y - 9) < 4.5 ? '#FFF7FE' : hash2(x, y) % 39 === 0 ? '#D9BDEE' : y < 8 ? '#110927' : y < 15 ? '#2D1A62' : '#6B2380'; if (Math.hypot(x - 82, y - 9) < 5) return '#FFE27A'; if (((x - 10) / 8) ** 2 + ((y - 7) / 2) ** 2 < 1) return '#FFFFFF'; return y < 8 ? '#8FE3FF' : y < 15 ? '#B8F0FF' : '#E6FBFF';
+  },
+  karts: n => (x, y) => { // un circuit : des gradins, une arche à damier et des pneus empilés
+    if (y > 27) { if (y < 30) return (x >> 2) % 2 ? '#FF4F6D' : n ? '#E7CFF5' : '#FFFFFF'; if (y > 45) return ((x + 2) >> 2) % 2 ? '#FF4F6D' : n ? '#E7CFF5' : '#FFFFFF'; if (Math.abs(x - 72) < 3 && y > 29) return (x + y) % 2 ? '#FFFFFF' : '#2D1A62'; return y === 37 && x % 9 < 5 ? (n ? '#FFC46B' : '#FFFFFF') : hash2(x, y) % 23 === 0 ? (n ? '#4B3F86' : '#A99AD0') : n ? '#35296F' : '#9486C4'; }
+    if (x > 64 && x < 81 && y > 5) { if (y < 13) return y === 6 || y === 12 ? '#2D1A62' : ((x >> 1) + (y >> 1)) % 2 ? '#FFFFFF' : '#2D1A62'; if (x < 67 || x > 78) return x === 66 || x === 80 ? '#A8329F' : '#FF4FD8'; } // l'arche
+    if (x < 44 && y > 11 + x * .06) { const r = (y - 12) % 4; if (y > 25) return n ? '#4FCBE8' : '#4FA8E8'; if (r === 3) return n ? '#5B3A93' : '#C9B2EA'; const h = hash2(x >> 1, y >> 2); return r < 2 && h % 4 && x % 2 === 0 ? (r ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#4FCB7C', '#B07AF0'][h % 5] : '#F7C4A0') : n ? '#2D1A62' : '#8E7FC0'; } // les gradins pleins
+    if (y > 9 && y < 12 && x < 46) return (x >> 2) % 2 ? '#FF8FE6' : '#FFFFFF';
+    for (const c of [50, 56, 88, 93]) if (y > 21 && Math.abs(x + .5 - c) < 2.8) return (y - 22) % 2 ? (n ? '#201246' : '#4B3F86') : c % 3 ? '#FF4F6D' : '#FFFFFF';
+    if (y > 24) return n ? '#22806F' : '#7FD98A'; const c = 18 - 3 * Math.abs(Math.sin(x * .22)) - 1.5 * Math.sin(x * .09); if (y > c) return y < c + 1 ? (n ? '#22A783' : '#C4F5B5') : hash2(x, y) % 7 === 0 ? (n ? '#22806F' : '#6FCB7F') : n ? '#175F63' : '#8FE094';
+    if (n) return hash2(x, y) % 37 === 0 ? '#D9BDEE' : y < 7 ? '#110927' : y < 13 ? '#241050' : '#4B1A72'; for (const [a, t, w] of [[54, 5, 6], [88, 8, 7], [20, 5, 8]]) if (((x - a) / w) ** 2 + ((y - t) / 2) ** 2 < 1) return '#FFFFFF'; return y < 7 ? '#8FDFFF' : y < 13 ? '#B8EFFF' : '#E3FAFF';
+  },
+  minuscule: n => (x, y) => { // le jardin vu par une fourmi : des herbes immenses, une pâquerette géante, une fraise
+    const G = n ? ['#4FCB9C', '#22907F', '#17605F', '#0F3F52'] : ['#C9F59A', '#8FDF7F', '#5FBF6F', '#3F9F6A'];
+    const fr = [30, 30]; { const dx = x + .5 - fr[0], dy = y - fr[1]; if (dy >= -9 && dy < 11) { const w = dy < -3 ? 8.4 * Math.sqrt(Math.max(0, 1 - ((dy + 3) / 6.5) ** 2)) : 8.4 * Math.sqrt(Math.max(0, 1 - ((dy + 3) / 14) ** 2)); if (Math.abs(dx) < 3 + (dy + 9) * 1.7 && dy < -7 + Math.abs((dx + 21) % 5 - 2.5) * 1.8) return dx > 0 ? G[2] : G[1]; if (Math.abs(dx) < w) return (x + (y >> 1) * 2) % 5 === 0 && y % 3 === 0 ? '#FFE9A8' : dx < -3 && dy < 0 ? '#FF9CB0' : dx > 3 ? (n ? '#B8245F' : '#D9365F') : '#FF4F6D'; } } // la fraise
+    const dm = Math.hypot(x + .5 - 72, y + .5 - 14); if (dm < 4.6) return x + y < 84 ? '#FFE27A' : '#F0A83E'; if (dm < 13) { const t = Math.atan2(y + .5 - 14, x + .5 - 72) / Math.PI * 6, f = Math.abs(t - Math.round(t)); if (f < .42 - Math.max(0, dm - 10) * .1) return dm < 6 ? (n ? '#C9A6E4' : '#FFD9F0') : f > .3 ? (n ? '#A98BD0' : '#E7CFF5') : n ? '#F1E4FB' : '#FFFFFF'; } // la pâquerette
+    if (Math.abs(x + .5 - 72 - Math.sin(y * .12) * 2) < 1.6 && y > 20) return x > 72 ? G[2] : G[1];
+    for (const [b, t, l, k] of [[5, 3, 5, 0], [12, 15, -4, 1], [17, 7, 3, 2], [44, 10, 5, 1], [50, 20, -4, 0], [57, 5, -5, 2], [84, 9, 4, 1], [91, 16, -5, 0], [94, 4, -3, 2]]) if (y > t) { const p = (47 - y) / (47 - t), c = b + l * p * p, w = 2.6 * (1 - p * .85); if (Math.abs(x + .5 - c) < w) return x + .5 < c - w * .25 ? G[k ? 1 : 0] : G[k ? 2 : 1]; } // les brins d'herbe
+    if (y > 41) return y < 42.4 + Math.sin(x) * .6 ? G[2] : hash2(x, y) % 7 === 0 ? (n ? '#8A5A6E' : '#D9A877') : n ? '#5B3A56' : '#A8734F';
+    const v = Math.sin(x * .4) + Math.sin(x * .17 + 2); if (y > 27 + v * 2) return n ? '#134652' : '#A6E8A0'; if (n) return hash2(x, y) % 43 === 0 ? '#BFF6FF' : y < 10 ? '#110927' : y < 19 ? '#1F1B5A' : '#1F3F6E';
+    const b = Math.hypot((x % 32) - 16, y - 9 - (x >> 5) * 4); return b < 4 ? '#EFFFF5' : y < 10 ? '#A6F0F5' : y < 19 ? '#CFF9EE' : '#E9FCDC';
+  },
+  aquaparc: n => (x, y) => { // de grands toboggans colorés, un palmier, un bassin
+    const E = n ? ['#4FCBE8', '#2D7FD0', '#2D4FB0'] : ['#D9FBFF', '#7FE3FA', '#4FC4F0']; if (y > 33) { if (y < 35) return n ? '#D9BDEE' : '#FFFFFF'; return (x * 2 + (y >> 1) * 9 + 30 * Math.sin(y)) % 21 < 4 && y % 2 ? E[0] : y < 41 ? E[1] : E[2]; }
+    const tubes = [[(q) => [16 + q * 30, 6 + q * 27 + Math.sin(q * 9) * 3], ['#FF8FE6', '#FF4FD8', '#A8329F'], 2.7], [(q) => [84 - q * 26 + Math.sin(q * 12) * 7, 5 + q * 28], ['#FFE9A8', '#FFC93C', '#E8943A'], 2.7], [(q) => [14 - Math.sin(q * 6.5) * 8, 8 + q * 26], ['#A6F0FF', '#4FCBE8', '#2D7FB5'], 2.4]];
+    for (const [f, C, w] of tubes) { let m = 1e9, qm = 0; for (let k = 0; k <= 60; k++) { const [a, b] = f(k / 60), d = Math.hypot(x + .5 - a, y + .5 - b); if (d < m) { m = d; qm = k; } } if (m < w) { const [a, b] = f(qm / 60); return qm % 8 === 0 ? C[2] : y + .5 < b - .7 ? C[0] : y + .5 > b + 1 ? C[2] : C[1]; } } // les tubes
+    for (const c of [12, 86]) { if (y > 3 && y < 7 && Math.abs(x - c) < 6) return y === 4 ? (n ? '#D9BDEE' : '#FFFFFF') : '#FF9A4C'; if (y < 4 && Math.abs(x - c) < y * 2) return (x >> 1) % 2 ? '#FF4F6D' : '#FFFFFF'; if (y > 6 && (Math.abs(x - c) === 5 || Math.abs(x - c) === 0 && y % 4 === 0 || (y % 9 === 0 && Math.abs(x - c) < 5))) return n ? '#7A5FB0' : '#B9A8DC'; }
+    { const dx = x - 57 - (30 - y) * .1, r = Math.hypot((x - 60) / 1.6, y - 13); if (Math.abs(dx) < 1.4 && y > 13) return y % 3 ? (n ? '#8A5A6E' : '#C98F5C') : n ? '#5B3A56' : '#A8734F'; const t = Math.atan2(y - 13, (x - 60) / 1.6) + Math.PI; if (r < 7.4 && y < 13 + r * .75 && Math.abs(Math.sin(t * 3.5)) > .25 + r * .07) return y > 13 ? (n ? '#17705F' : '#2F9F6A') : n ? '#22A783' : '#5FCB7C'; } // le palmier
+    if (y > 30) return n ? '#C9A6E4' : '#FFE9C4'; if (y > 27 - Math.abs(Math.sin(x * .3)) * 2) return n ? '#17605F' : '#7FD98A';
+    if (n) return Math.hypot(x - 71, y - 7) < 3.5 ? '#FFF7FE' : hash2(x, y) % 39 === 0 ? '#D9BDEE' : y < 8 ? '#110927' : y < 16 ? '#2D1A62' : '#6B2380'; if (Math.hypot(x - 71, y - 7) < 4) return '#FFE27A';
+    return y < 8 ? '#8FE3FF' : y < 16 ? '#B8F0FF' : '#E6FBFF';
+  },
+  regate: n => (x, y) => { // une baie, une ville blanche sur la colline, un phare et des bouées
+    const h = 21 + Math.sin(x * .3) * .5; if (y < h) {
+      for (const [c, t, w, k] of [[3, 14, 5, 0], [10, 11, 4, 1], [17, 15, 5, 0], [23, 17, 4, 1]]) { const dx = Math.abs(x + .5 - c); if (y >= t && dx < w) return y < t + 2 ? (k ? '#FF8FE6' : '#4FA8E8') : (y - t) % 4 === 0 && Math.abs(dx - 2) < .8 ? (n ? '#FFC46B' : '#7A8FD0') : x + .5 > c + w * .4 ? (n ? '#8E6BC0' : '#D9CFF0') : n ? '#C4ABE8' : '#FFFFFF'; if (k && y >= t - 3 && y < t && dx < w && dx * dx < (y - t + 4) * 5) return '#4FA8E8'; }
+      if (Math.abs(x + .5 - 88) < 2.4 - (21 - y) * .04 && y > 7) return y < 10 ? (n ? '#FFE9A8' : '#BFF6FF') : (y / 3 | 0) % 2 ? '#FF5F7F' : n ? '#D9BDEE' : '#FFFFFF'; if (Math.abs(x + .5 - 88) < 8 - y && y < 8 && y > 4) return '#C2325E';
+      if (y > 22 - 9 * Math.exp(-(((x - 10) / 17) ** 2)) || y > 21 - 4 * Math.exp(-(((x - 88) / 8) ** 2))) return n ? '#22605F' : '#8FD98A';
+      if (n) return Math.hypot(x - 60, y - 8) < 4.5 ? '#FFF7FE' : hash2(x, y) % 37 === 0 ? '#D9BDEE' : y < 7 ? '#110927' : y < 14 ? '#2D1A62' : '#5B2380';
+      if (Math.hypot(x - 60, y - 7) < 4.5) return '#FFE27A'; for (const [c, t, w] of [[40, 6, 8], [74, 10, 6], [34, 14, 5]]) if (((x - c) / w) ** 2 + ((y - t) / 1.8) ** 2 < 1) return '#FFFFFF'; return y < 7 ? '#7FDCFF' : y < 14 ? '#A6EBFF' : '#D9F7FF'; }
+    if (y < h + 1) return n ? '#D9BDEE' : '#FFFFFF';
+    if (n && Math.abs(x - 60) < 3 + (y - 21) * .25 && (x + y * 3) % 7 < 4) return '#D9BDEE';
+    const v = (x * 2 + (y / 2 | 0) * 7) % 23 < 4 && y % 2; return v ? (n ? '#4F6FD0' : '#A6F0FF') : y < 29 ? (n ? '#2D3F9F' : '#4FC4F0') : y < 38 ? (n ? '#26307F' : '#38AEE8') : n ? '#1F2468' : '#2D98DC';
+  },
+  templeJungle: n => (x, y) => { // une pyramide à degrés dans la jungle, une cascade et des feuilles au premier plan
+    const F = n ? ['#1F8F7A', '#17705F', '#0F4A52', '#0C3344'] : ['#8FE58F', '#4FC47C', '#2F9A6F', '#1F7560'];
+    for (const [cx, cy, d] of [[0, 48, 1], [95, 48, -1], [30, 53, 1], [66, 53, -1]]) for (let k = 0; k < 4; k++) { const an = (-.25 - k * .36) * Math.PI / 1.6, dx = (x + .5 - cx) * d, dy = y + .5 - cy, L = dx * Math.cos(an) + dy * Math.sin(an), W = Math.abs(-dx * Math.sin(an) + dy * Math.cos(an)); if (L > 0 && L < 19 && W < 2.5 * Math.sin(L / 19 * Math.PI) + .3) return W < .6 ? F[0] : (L | 0) % 4 === 0 ? F[3] : F[k % 2 ? 1 : 2]; }
+    const S = n ? ['#A98BD0', '#7A5FB0', '#4B2F86'] : ['#FFE9C4', '#E8C48F', '#B98F6B'], a = Math.abs(x + .5 - 46), g = Math.floor((y - 11) / 6); // la pyramide
+    if (y >= 5 && y < 11 && a < 8) return y < 6.5 ? S[0] : a < 2.4 && y > 7 ? (n ? '#FFC46B' : '#5B3A5E') : a < 6.5 ? S[1] : ''  || S[2];
+    if (y >= 11 && y < 41 && a < 11 + g * 5) { if (a < 4) return y % 2 ? S[0] : S[2]; if (a < 5) return S[2]; const v = (y - 11) % 6; if (v < 1) return S[0]; if (v > 4.5) return S[2]; return hash2(x >> 2, y >> 1) % 9 === 0 ? F[1] : x > 46 ? mixHex(S[1], S[2], .45) : S[1]; }
+    if (x > 78 && x < 86 && y > 14 && y < 42) return (x + (y >> 2)) % 3 === 0 ? (n ? '#8FD0F0' : '#FFFFFF') : n ? '#4F8FD0' : '#8FE3FF'; // la cascade
+    if (y > 40) return n ? '#17605F' : '#6FD08A';
+    const c1 = 25 - 3 * Math.abs(Math.sin(x * .33)) - (x > 72 ? 9 : 0), c2 = 32 - 3 * Math.abs(Math.sin(x * .45 + 1)); if (y > c2) return y < c2 + 1.3 ? F[1] : hash2(x, y) % 6 === 0 ? F[1] : F[2]; if (y > c1) return y < c1 + 1.2 ? (n ? '#22806F' : '#B0F0B5') : n ? '#175F63' : '#7FD99A';
+    if (n) return Math.hypot(x - 17, y - 9) < 4 ? '#FFE9B8' : hash2(x, y) % 39 === 0 ? '#BFF6FF' : y < 10 ? '#110927' : y < 18 ? '#241050' : '#4B1A72';
+    return Math.hypot(x - 17, y - 9) < 4.5 ? '#FFE27A' : y < 9 ? '#A6EBFF' : y < 17 ? '#CFF7FF' : '#FFF3D9';
+  },
+  stationSki: n => (x, y) => { // des pistes, des sapins enneigés et un chalet
+    const N = n ? ['#D9D0F8', '#A9A0E0', '#7A74C4'] : ['#FFFFFF', '#E8F3FF', '#C4DDF7'], piste = 26 + x * .1 + Math.sin(x * .09) * 2.5;
+    for (const [c, b, h] of [[6, 30, 13], [16, 33, 15], [90, 38, 16], [80, 36, 12], [48, 30, 9]]) { const v = b - y, a = Math.abs(x + .5 - c); if (v >= 0 && v < h) { const w = (h - v) * .34 + (v % 4) * -.35 + 1; if (a < w) return v % 4 === 3 || v > h - 2 ? N[0] : x + .5 > c ? (n ? '#17605F' : '#2F8F78') : n ? '#22806F' : '#4FB592'; } if (v < 0 && v > -2 && a < 1) return '#8A4B4A'; } // les sapins
+    if (x > 57 && x < 76 && y > 17 && y < 36) { const a = Math.abs(x + .5 - 66.5), t = y - 18; if (t < 8 && a < t * 1.25 + 1 && a > t * 1.25 - 2.6) return N[0]; if (t >= 0 && (t >= 8 || a < t * 1.25 - 2) && a < 8) return t > 9 && Math.abs(a - 4.5) < 1.6 && t < 14 || t > 3 && t < 6 && a < 1.5 ? (n ? '#FFC46B' : '#FFE9A8') : t > 10 && a < 1.8 ? (n ? '#7A2350' : '#C2405E') : y % 3 === 0 ? (n ? '#5B2E4E' : '#A8603F') : n ? '#8A4B5E' : '#D9935C'; }
+    if (x === 72 && y > 14 && y < 20) return n ? '#7A5FB0' : '#B98F9F';
+    if (y > piste) { const s = Math.sin((x + y * 2.2) * .16) + Math.sin(x * .05 - y * .2); return y < piste + 1 ? N[0] : Math.abs(s - .4) < .1 && y > piste + 4 ? N[2] : s > .9 ? N[1] : n ? '#C4BAF0' : '#F6FBFF'; }
+    for (const [c, t, k, i] of [[30, 5, .95, 0], [56, 9, .8, 1], [2, 11, .8, 1], [84, 6, .9, 0]]) { const d = Math.abs(x - c), v = y - t - d * k; if (v > 0) return y - t < 5 + (hash2(x >> 1, i) % 4) ? N[0] : x > c ? (n ? '#4B3F96' : '#93A8E0') : n ? '#6B5FB8' : '#B5C6F2'; } // les sommets
+    if (n) return hash2(x, y) % 31 === 0 ? '#FFFFFF' : y < 7 ? '#110927' : y < 14 ? '#241050' : '#3A1F7A'; return y < 7 ? '#8FDFFF' : y < 14 ? '#BFEFFF' : '#E3F8FF';
+  },
+  jouets: n => (x, y) => { // des châteaux de cubes, une pyramide d'anneaux et un gros ours en peluche
+    const E = (cx, cy, rx, ry) => ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2;
+    if (y > 40) return y === 41 ? (n ? '#7A5FB0' : '#FFFFFF') : y === 46 ? (n ? '#D9BDEE' : '#B07AF0') : y === 45 && x % 5 < 2 ? (n ? '#8A4B4A' : '#C97F4E') : (x + (y >> 2) * 9) % 24 === 0 ? (n ? '#201246' : '#EFC08E') : n ? '#35206F' : '#FFD9A8'; // le tapis et les rails
+    const T = n ? ['#D9935C', '#A8603F', '#7A3E4E'] : ['#F0B27A', '#D9935C', '#B5703A'];
+    if (E(68, 21, 2.4, 1.7) < 1) return y < 21 ? '#2D1A62' : T[1]; // l'ours : la truffe, les yeux, le museau
+    if (E(63.5, 17, 1.4, 1.6) < 1 || E(72.5, 17, 1.4, 1.6) < 1) return '#2D1A62';
+    if (E(68, 22, 5, 4) < 1) return n ? '#FFD99A' : '#FFF0D9';
+    if (E(68, 28.6, 7, 1.8) < 1) return Math.abs(x - 67.5) < 1.5 ? '#FFC46B' : '#FF4FD8'; // le nœud
+    if (E(68, 18, 9.5, 9) < 1) return E(66, 16, 9, 8.6) < 1 ? T[0] : T[1];
+    for (const c of [59.5, 76.5]) { if (E(c, 11, 2, 2) < 1) return '#FF8FE6'; if (E(c, 11, 4, 4) < 1) return T[1]; }
+    for (const c of [59, 77]) { if (E(c, 39, 2.4, 2.4) < 1) return '#FF8FE6'; if (E(c, 38.6, 4.6, 4.4) < 1) return T[0]; }
+    if (E(68, 36, 6, 6) < 1) return n ? '#FFD99A' : '#FFF0D9'; if (E(68, 35, 10.5, 9.5) < 1) return E(65, 33, 11, 10) < 1 ? T[0] : T[1];
+    if (E(58, 32, 3.4, 5) < 1 || E(78, 32, 3.4, 5) < 1) return T[1];
+    const C = [['#FF4FD8', '#FF9CEB', '#A8329F'], ['#4FCBE8', '#A6F0FF', '#2D7FB5'], ['#FFC46B', '#FFE9A8', '#D98A3A'], ['#4FCB9C', '#A6F0CE', '#17805F'], ['#B07AF0', '#DDB9FF', '#7A4FC0']];
+    for (const [bx, by, c, m] of [[3, 32, 0, 0], [12, 32, 1, 1], [21, 32, 2, 2], [30, 32, 4, 0], [3, 23, 3, 2], [21, 23, 0, 1], [30, 23, 3, 3], [12, 23, 4, 3], [21, 14, 1, 0], [3, 14, 2, 1], [84, 32, 3, 1]]) { // les cubes et leur symbole
+      const dx = x - bx, dy = y - by; if (dx < 0 || dy < 0 || dx > 8 || dy > 8) continue; const K = C[c];
+      if (!dx || !dy) return K[1]; if (dx === 8 || dy === 8) return K[2]; const u = Math.abs(dx - 4), v = Math.abs(dy - 4);
+      return (m === 0 ? u + v < 3 : m === 1 ? u < 1 && v < 3 || v < 1 && u < 3 : m === 2 ? Math.hypot(u, v) < 2.6 && Math.hypot(u, v) > 1.1 : v <= dy - 2 && u <= (dy - 2) / 2 && dy < 7) ? '#FFFFFF' : K[0]; }
+    for (const [cx, by, h] of [[25.5, 14, 9], [7.5, 14, 8]]) if (y < by && y >= by - h && Math.abs(x + .5 - cx - .5) < (y - by + h + 1) * .55) return x < cx ? '#FF8FE6' : '#C2329F'; // les toits
+    for (let k = 0; k < 5; k++) if (y >= 37 - k * 3 && y < 40 - k * 3 && Math.abs(x + .5 - 48.5) < 7 - k * 1.1) return C[[0, 2, 3, 1, 4][k]][y === 37 - k * 3 ? 1 : x > 50 ? 2 : 0]; if (E(48.5, 23, 2.2, 2.2) < 1) return '#FF4FD8';
+    if (y > 37) return n ? '#4B1A72' : '#FFFFFF';
+    const s = x % 12 < 6, st = (x % 24 === 9 || x % 24 === 21) && y % 12 === 6; return st ? '#FFC46B' : s ? (n ? '#241050' : '#CDEFFF') : n ? '#2D1A62' : '#DCF5FF';
+  },
+  manoir: n => (x, y) => { // un manoir de guingois sur sa colline, une lune énorme, des grilles et des citrouilles
+    const M = n ? ['#4B2F86', '#35206F', '#201246'] : ['#9A6BC4', '#7A4FA8', '#5B3A86'], T = n ? ['#7A2380', '#4B1A72'] : ['#5B2E80', '#46226B'], col = 36 - 6 * Math.exp(-(((x - 28) / 26) ** 2));
+    for (const [cx, cy, r] of [[8, 42, 3.4], [58, 43, 3], [88, 41, 4]]) { const d = Math.hypot((x + .5 - cx) / 1.2, y + .5 - cy); if (x === cx && y < cy - r + 1 && y > cy - r - 2) return '#22A783'; if (d < r) { const e = Math.abs(x + .5 - cx - .5); return y === cy - 1 && e > .6 && e < 2.2 || y === cy + 1 && e < 2.2 ? (n ? '#FFE9A8' : '#4B1A72') : (x - cx + 20) % 3 === 0 ? '#E8743A' : '#FF9A4C'; } } // les citrouilles
+    if (y > 34 && y < 44 && x > 42 && (x % 5 === 0 && y > 35 || y === 37 || y === 42)) return n ? '#110927' : '#4B2A6E'; // la grille
+    const seg = (x1, y1, x2, y2, w) => { const t = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2))); return Math.hypot(x - x1 - t * (x2 - x1), y - y1 - t * (y2 - y1)) < w; };
+    if (seg(80, 40, 79, 24, 1.8) || seg(79, 28, 71, 19, 1) || seg(79, 26, 88, 17, 1.1) || seg(75, 23, 75, 16, .7) || seg(84, 21, 91, 21, .7) || seg(79, 24, 80, 14, .8)) return n ? '#150B31' : '#5B2E5E'; // l'arbre mort
+    for (const [cx, w, top, h] of [[28, 8, 17, 10], [17, 4, 14, 11], [40, 5, 21, 7]]) { // les trois corps du manoir, toits pointus
+      const dx = x + .5 - cx, a = Math.abs(dx), pen = Math.sin(y * .5) * .3;
+      if (y < top && y >= top - h && Math.abs(dx - pen) < (y - top + h + .6) / h * (w + 1.6)) return dx < 0 ? T[0] : T[1]; if (x === cx && y >= top - h - 3 && y < top - h) return '#FFC46B';
+      if (y >= top && y <= col && a < w) { if (y === top) return M[2];
+        const f = w > 6 ? [-4.5, 4.5] : [0]; for (const o of f) for (const v of [top + 3, top + 10]) { const q = Math.abs(dx - o); if (y >= v && y < v + 5 && q < 1.6 && (y > v || q < 1)) return n ? '#FFC46B' : '#FFE9A8'; if (y >= v - 1 && y < v + 6 && q < 2.6) return M[2]; }
+        if (w > 6 && y > col - 6 && a < 1.8) return '#A8329F'; return dx < -w * .5 ? M[0] : dx > w * .5 ? M[2] : (y % 4 === 0 && hash2(x >> 1, y) % 3 === 0) ? M[2] : M[1]; } }
+    if (y > col) return y < col + 1 ? (n ? '#4B2F86' : '#B58AD0') : Math.abs(x + .5 - 28 - (y - 30) ** 1.4 * .5) < 1.5 + (y - 30) * .22 ? (n ? '#7A5FB0' : '#F0D0E8') : hash2(x, y) % 19 === 0 ? (n ? '#4B2F86' : '#B58AD0') : n ? '#241050' : '#9468B8';
+    const d = Math.hypot(x + .5 - 63, y + .5 - 14); if (d < 11) return [[59, 11, 2.4], [67, 17, 3], [66, 8, 1.5], [59, 19, 1.6]].some(([a, b, r]) => Math.hypot(x + .5 - a, y + .5 - b) < r) ? (n ? '#E8C48A' : '#FFD08A') : n ? '#FFE9B8' : '#FFF3CC';
+    if (d < 13.5 && n) return '#4B1A72'; if (n && hash2(x, y) % 53 === 0) return '#D9BDEE';
+    if (Math.sin(x * .12 + y * .5) + Math.sin(x * .07 - y * .3) > 1.35) return n ? '#35206F' : '#FFD0C4';
+    return y < 10 ? (n ? '#110927' : '#D79AE8') : y < 20 ? (n ? '#241050' : '#F0A8DC') : y < 30 ? (n ? '#4B1A72' : '#FFB8BE') : n ? '#7A2380' : '#FFCF9A';
+  },
+  tournesols: n => (x, y) => { // des rangs de tournesols jusqu'aux collines, une grange rouge
+    const sol = 25 + Math.sin(x * .07) * 1.5;
+    if (y >= sol) { const t = (y - sol) / 23, pas = 2 + (t * 5 | 0), r = Math.floor((y - sol) / (1.6 + t * 3)); if (y < sol + 1) return n ? '#22806F' : '#A6E08A'; // la perspective : des fleurs de plus en plus grosses
+      const q = (x + r * (pas >> 1)) % pas, v = (y - sol) % (1.6 + t * 3); return q < 1 + t * 2 && v < 1 + t * 1.6 ? (t > .35 && q === 1 && v >= 1 ? (n ? '#5B2E5E' : '#8A4B3A') : n ? '#E8A94E' : '#FFD04F') : hash2(x, y) % 4 === 0 ? (n ? '#17605F' : '#6FCB6F') : n ? '#124A52' : '#4FB56A'; }
+    if (x > 9 && x < 28 && y > 14) { const a = Math.abs(x + .5 - 19); if (y < 20 && a > (y - 14) * 1.7 + 1) { /* le ciel autour du toit */ } else if (y < 21 && a > (y - 15) * 1.7) return n ? '#D9BDEE' : '#FFFFFF'; else return a < 3 && y > 20 ? (a > 2 || Math.abs(a - (y - 21) * .7) < .6 ? '#FFFFFF' : n ? '#7A2350' : '#C2405E') : y < 19 && y > 16 && a < 1.5 ? (n ? '#FFC46B' : '#7A2E4E') : x % 3 === 0 ? (n ? '#7A2350' : '#C2405E') : n ? '#A8325E' : '#E85A6F'; }
+    if (x > 29 && x < 35 && y > 11) { const a = Math.abs(x + .5 - 32); if (y > 14 || a < y - 10.5) return y < 15 ? (n ? '#8E97C9' : '#B9C6F0') : a > 1.4 && x > 32 ? (n ? '#5B4B96' : '#B9A8DC') : n ? '#A98BD0' : '#EFE6FC'; } // le silo
+    for (const [c, h, w, a, b] of [[70, 12, 24, '#5FA88A', '#9BE0A6'], [44, 8, 22, '#3F7F86', '#BDEBB0'], [98, 9, 18, '#3F7F86', '#BDEBB0'], [2, 9, 18, '#3F7F86', '#BDEBB0']]) if (y > 26 - h * Math.max(0, 1 - ((x - c) / w) ** 2)) return n ? mixHex(a, '#2D1A62', .5) : b;
+    if (n) { if (Math.hypot(x - 78, y - 7) < 4 && Math.hypot(x - 80, y - 6) > 3.4) return '#FFF7FE'; if (hash2(x, y) % 41 === 0) return '#D9BDEE'; return y < 9 ? '#110927' : y < 17 ? '#241050' : '#4B1A72'; }
+    if (Math.hypot(x + .5 - 78, y + .5 - 7) < 5) return Math.hypot(x - 77, y - 6) < 3 ? '#FFF3CC' : '#FFD98A';
+    return y < 8 ? '#8FE8FF' : y < 15 ? '#B8F2FF' : y < 20 ? '#DDF8FF' : '#FFF3E0';
+  },
+  biblioMagique: n => (x, y) => { // une galerie de livres à perte de vue, une grande verrière et une échelle
+    const B = n ? ['#7A3E6E', '#4B2A5E', '#2D1A4E'] : ['#E8A86C', '#C97F4E', '#9A5A4A'], L = n ? ['#A8329F', '#2D7FB5', '#C97F4E', '#5B2E96', '#17705F', '#7A5FB0'] : ['#FF8FE6', '#4FCBE8', '#FFC46B', '#B07AF0', '#6FD9AE', '#F08BB8'];
+    if (y > 41) return y === 42 ? B[1] : (x + (y > 44 ? 7 : 0)) % 16 === 0 || y === 44 ? B[2] : B[1];
+    const a = Math.abs(x + .5 - 48), arc = y < 18 ? Math.sqrt(Math.max(0, 196 - (18 - y) ** 2 * .75)) : 14; // la verrière du fond
+    if (a < arc && y > 1 && y < 34) {
+      if (a > arc - 1.4) return B[0]; if (a > 6 && a < 7 || y === 11 || y === 26) return n ? '#8E5BB5' : '#FFFFFF';
+      if (n) return Math.hypot(x - 52, y - 7) < 3 ? '#FFF7FE' : hash2(x, y) % 17 === 0 ? '#D9BDEE' : y < 14 ? '#110927' : '#4B1A72';
+      return y < 12 ? '#8FF0FF' : y < 22 ? '#BFF6FF' : '#FBE9FF';
+    }
+    if (a < 14 && y >= 34) return y === 34 ? B[0] : (x % 6 < 1) ? B[0] : n ? '#201246' : '#7A3E4E'; // la balustrade
+    const m = x < 48 ? x : 95 - x, k = m / 17 | 0, dx = m % 17; // les rayonnages, qui rapetissent vers le fond
+    if (dx < 1.5) return dx < 1 ? B[0] : B[1]; if (y < 2) return B[0];
+    const r = (y - 2) % 10, e = (y - 2) / 10 | 0; if (r === 9) return B[0]; if (r === 0) return B[2];
+    const col = m >> 1, h = hash2(col, e + (x < 48 ? 0 : 9)); if (r < 2 + h % 3) return n ? '#1B0E3D' : '#7A4A4A';
+    return r === 5 && h % 4 === 0 ? (n ? '#FFC46B' : '#FFF7FE') : m % 2 && h % 3 ? mixHex(L[h % 6], '#2D1A62', .22) : L[h % 6];
+  },
+  sirenes: n => (x, y) => { // un palais de coquillages au fond de l'eau
+    const N = n ? ['#D9BDEE', '#8E6BC0', '#5B3A93'] : ['#FFFFFF', '#FFD9F4', '#F0A8DC'], sol = 40 + Math.sin(x * .13) * 1.5;
+    if (y > sol) return y < sol + 1 ? (n ? '#7A5FB0' : '#FFF3DC') : hash2(x, y) % 21 === 0 ? (n ? '#4FE3FF' : '#FF8FE6') : hash2(x >> 2, y) % 5 === 0 ? (n ? '#3A2476' : '#F2CFA8') : n ? '#4B2F86' : '#FFE3C2';
+    for (const [c, top, w, k] of [[24, 10, 5, 0], [13, 19, 4, 1], [35, 18, 4, 1]]) { // les tours et leur coquille en guise de toit
+      const dx = x + .5 - c, a = Math.abs(dx);
+      if (y >= top - w - 2 && y < top && a < Math.sqrt(Math.max(0, 1 - ((top - y) / (w + 2.5)) ** 2)) * (w + 2)) { const s = Math.round(Math.atan2(dx, top - y + 3) * 5); return s % 2 ? (k ? '#4FE3FF' : '#FF4FD8') : k ? (n ? '#8FF0FF' : '#BFF6FF') : '#FF8FE6'; }
+      if (y === top && a < w + 1) return N[0];
+      if (y > top && y <= sol && a < w) { if (a < 1.4 && ((y - top) % 9 > 3 && (y - top) % 9 < 8)) return n ? '#FFC46B' : '#7A4FC0'; return dx < -w * .5 ? N[0] : dx > w * .4 ? N[2] : N[1]; }
+    }
+    if (x > 13 && x < 36 && y > 27) { const r = Math.hypot(x + .5 - 24, y - 37); if (r < 5.5) return r > 4.3 ? '#FFC46B' : n ? '#7A2380' : '#5B2E96'; return y === 28 ? N[0] : y % 4 === 0 ? N[2] : N[1]; }
+    for (const [c, h, col, o] of [[4, 13, '#FF4FD8', '#A8329F'], [48, 9, '#FFA347', '#C97F4E'], [70, 14, '#B07AF0', '#7A4FC0'], [90, 18, '#FF6FB8', '#C2329F']]) { const t = sol - y, d = x - c, b = h * .28; if (t < h && (Math.abs(d) < 1.3 || t > h * .3 && t < h * .8 && Math.abs(Math.abs(d) - Math.min(b, t - h * .3)) < 1.2)) return d > 0 ? o : col; } // les coraux
+    if (y > 33 + Math.sin(x * .1 + 2) * 3) return n ? '#2D3F8F' : '#5FD0EE';
+    const ray = (x + y * .7) % 26 < 5 && y < 32;
+    return y < 10 ? (n ? (ray ? '#35408F' : '#241F6A') : ray ? '#D9FBFF' : '#A8F0FF') : y < 24 ? (n ? (ray ? '#2D3280' : '#1F1858') : ray ? '#A8F0FF' : '#7FE4FF') : n ? '#1B1248' : '#6FDCF7';
+  },
+  gateaux: n => (x, y) => { // des collines de crème, un gâteau à étages, des sucettes et une rivière de chocolat
+    const C = n ? ['#D9BDEE', '#A98BD0', '#7A5FB0'] : ['#FFFFFF', '#FFF0F8', '#FFD9EA'], sol = 38 + Math.sin(x * .1) * 1.4;
+    if (y > 42 + Math.sin(x * .16) * .8) return y < 43.5 + Math.sin(x * .16) * .8 ? (n ? '#A8603F' : '#D9935C') : (x + y * 3) % 19 < 4 ? (n ? '#8A4B4A' : '#B5703A') : n ? '#5B2E3E' : '#94502E'; // le chocolat
+    for (const [w, t, b, c, g] of [[17, 27, 39, '#FF8FE6', '#FFFFFF'], [12, 17, 27, '#FFE3B0', '#FF4FD8'], [7, 9, 17, '#8FF0FF', '#FFFFFF']]) { // le gâteau
+      const d = Math.abs(x + .5 - 27); if (d > w || y < t || y >= b) continue;
+      const cou = 3 + [2, 1, 3, 1, 2, 0][Math.floor((x + 60) / 2) % 6], K = n ? mixHex(c, '#4B1A72', .35) : c;
+      if (y < t + cou) return n ? mixHex(g, '#4B1A72', .25) : g; if (y === b - 1) return ['#FF4FD8', '#FFC46B', '#4FE3FF', '#FFFFFF'][(x >> 1) % 4];
+      return x > 27 + w * .5 ? mixHex(K, '#7A2380', .25) : x < 27 - w * .7 ? mixHex(K, '#FFFFFF', .4) : K;
+    }
+    for (const [c, t, r, k] of [[53, 20, 5, 0], [87, 15, 6, 1], [64, 26, 4, 2]]) { // les sucettes
+      const d = Math.hypot(x + .5 - c, y + .5 - t); if (d < r) { const q = (Math.atan2(y - t, x - c) / Math.PI * 3 + d * .55 + 12) % 2; return q < 1 ? ['#FF4FD8', '#4FE3FF', '#FFC46B'][k] : n ? '#E7CFF5' : '#FFFFFF'; }
+      if (Math.abs(x + .5 - c) < 1 && y >= t && y < sol + 1) return n ? '#A98BD0' : '#FFFFFF'; }
+    if (y > sol) return y < sol + 1 ? C[0] : hash2(x, y) % 9 === 0 ? ['#FF4FD8', '#4FE3FF', '#FFC46B', '#B07AF0'][x % 4] : C[1];
+    for (const [c, t, w, k] of [[75, 24, 17, 0], [5, 27, 13, 1], [97, 28, 12, 1], [46, 30, 12, 1]]) { const d = (x - c) / w, h = t + d * d * 16; if (y > h) return y < h + 3 + Math.sin(x * 1.1) * 1.2 ? C[0] : k ? (n ? '#8A4B8A' : '#FFB3DC') : n ? '#4B7A8A' : '#A6F0CE'; } // les collines glacées
+    if (n) return (x - 73) ** 2 + (y - 8) ** 2 < 18 ? ((x - 71) ** 2 + (y - 7) ** 2 < 2 || (x - 75) ** 2 + (y - 10) ** 2 < 2 ? '#E8C48A' : '#FFE9B8') : hash2(x, y) % 37 === 0 ? ['#FFF7FE', '#FF8FE6', '#8FF0FF'][x % 3] : y < 10 ? '#150B31' : y < 20 ? '#2D1A62' : '#4B1A72';
+    return y < 8 ? '#C9F6FF' : y < 16 ? '#E2F0FF' : y < 24 ? '#F6E6FF' : '#FFE3F3';
+  },
+  cirque: n => (x, y) => { // un grand chapiteau rayé, un petit, une caravane-guichet
+    const R = n ? [['#FF4FD8', '#A8329F'], ['#D9BDEE', '#A98BD0']] : [['#FF6FC4', '#E0489F'], ['#FFFFFF', '#EADBFA']], sol = 40;
+    for (const [c, top, w, bas, k] of [[27, 7, 24, 20, 7], [77, 17, 13, 26, 5]]) {
+      const dx = x + .5 - c, a = Math.abs(dx), t = (y - top) / (bas - top), lw = 1 + (w - 1) * Math.pow(Math.max(0, Math.min(1, t)), 1.35), i = Math.floor((dx / Math.max(2, lw)) * k + 50);
+      if (y >= top && y < bas && a < lw) return R[i % 2][dx > lw * .4 ? 1 : 0];
+      if (y >= bas && y < bas + 3 && a < w + 1) return y === bas ? '#FFC46B' : (x % 4 < 2 + (bas + 2 - y)) ? '#FFC46B' : R[1][1]; // le lambrequin
+      if (y >= bas + (y < bas + 3 ? 0 : 0) && y < sol && a < w - 2) {
+        const e = w * .24 * (1 - Math.max(0, bas + 8 - y) * .06); // l'entrée et ses rideaux
+        if (y > bas + 4 && a < e) return a > e - 1.5 ? '#FFC46B' : a > e * .5 - (y - bas) * .1 ? (n ? '#7A2380' : '#8E3FB0') : n ? '#FFC46B' : '#4B1A72';
+        return R[Math.floor(dx / w * k + 50) % 2][dx > w * .4 ? 1 : 0];
+      }
+    }
+    if (x >= 53 && x < 63 && y > 27 && y < 41) { if (y < 30) return x % 4 < 2 ? '#4FE3FF' : '#FFFFFF'; if (y > 31 && y < 36 && x > 54 && x < 61) return n ? '#FFD99A' : '#4B1A72'; if (y === 36) return '#FFC46B'; if (y > 38) return Math.hypot(x - 58, y - 41) < 2.6 ? '#2D1A62' : n ? '#241050' : '#6FD9AE'; return n ? '#7A5FB0' : '#D9BDEE'; }
+    if (y >= sol) { const r = Math.abs(x - 28) < 5 + (y - sol) * 1.6; return y === sol && !r ? (n ? '#22A783' : '#A6F0CE') : r ? (hash2(x, y) % 9 === 0 ? (n ? '#8E5BB5' : '#FFFFFF') : n ? '#5B3A93' : '#FFE3C2') : hash2(x, y) % 23 === 0 ? ['#FF4FD8', '#FFC46B', '#4FE3FF'][x % 3] : hash2(x >> 1, y) % 6 === 0 ? (n ? '#0F4D4C' : '#4FCB9C') : n ? '#17705F' : '#6FD9AE'; }
+    if (y > 33 + Math.sin(x * .11) * 3) return n ? '#2D1A62' : '#B8E8DC';
+    if (n) return (x - 88) ** 2 + (y - 7) ** 2 < 13 ? '#FFF7FE' : hash2(x, y) % 43 === 0 ? '#D9BDEE' : y < 11 ? '#110927' : y < 23 ? '#241050' : '#4B1A72';
+    if ((x - 88) ** 2 + (y - 7) ** 2 < 13) return '#FFD99A';
+    return y < 9 ? '#8FF0FF' : y < 18 ? '#BFF6FF' : y < 27 ? '#D9F7FF' : '#FFE3F8';
+  },
+  fabrique: n => (x, y) => { // une fabrique posée sur une mer de nuages, un tapis roulant qui en sort
+    const M = n ? ['#7A5FB0', '#5B3A93', '#3A2476'] : ['#FFD9F4', '#FFB3DC', '#E089BE'], mer = 40 + Math.sin(x * .35) * 1.5 + Math.sin(x * .13 + 1) * 1.5;
+    if (y > mer) return y < mer + 2 ? (n ? '#D9BDEE' : '#FFFFFF') : hash2(x >> 2, y >> 1) % 4 === 0 ? (n ? '#5B3A93' : '#E7DBF7') : n ? '#7A5FB0' : '#F8F1FF';
+    if (x >= 35 && x < 74 && y >= 33 && y < 37) return y === 33 ? (n ? '#4FE3FF' : '#8E5BB5') : y === 36 ? (n ? '#150B31' : '#5B2E96') : n ? '#35206F' : '#A98BD0'; // le tapis
+    if ((x === 46 || x === 58 || x === 70) && y > 36) return n ? '#35206F' : '#A277C8';
+    for (const [c, w, t, k] of [[9, 3, 9, 0], [20, 4, 4, 1], [30, 3, 11, 2]]) { // les cheminées en trompette
+      const f = y < t + 3 ? w + 2.2 - (y - t) * .7 : w, d = x + .5 - c, C = [['#4FE3FF', '#2D9FC5', '#BFF6FF'], ['#FFC46B', '#D98F3E', '#FFE3B0'], ['#B07AF0', '#7A4FC0', '#D9BDEE']][k];
+      if (y >= t && y < 23 && Math.abs(d) < f) return y === t ? '#FFFFFF' : d < -f * .4 ? C[2] : d > f * .35 ? C[1] : C[0]; }
+    if (x >= 3 && x < 37 && y >= 20) { // l'atelier
+      if (y < 22) return y === 20 ? '#FFFFFF' : M[2];
+      const r = Math.hypot(x - 12, y - 30); if (r < 5.5) return r > 4.3 ? (n ? '#FFC46B' : '#8E3FB0') : x === 12 || y === 30 ? (n ? '#E8943A' : '#FFFFFF') : n ? '#FFD99A' : '#8FF0FF'; // la grande vitre
+      if (x > 24 && y > 26) return x === 25 || y === 27 ? (n ? '#FFC46B' : '#8E3FB0') : y > 32 ? (n ? '#201246' : '#5B2E96') : (x + y) % 4 === 0 ? '#FFC46B' : n ? '#201246' : '#7A2380'; // la bouche du tapis
+      if ((x === 20 || x === 22) && (y === 25 || y === 35)) return M[2];
+      return x === 3 ? '#FFFFFF' : x > 34 ? M[2] : y % 7 === 0 ? M[1] : M[0];
+    }
+    if (n) return (x - 84) ** 2 + (y - 9) ** 2 < 17 && (x - 86) ** 2 + (y - 8) ** 2 > 13 ? '#FFF7FE' : hash2(x, y) % 39 === 0 ? '#D9BDEE' : y < 12 ? '#110927' : y < 25 ? '#241050' : '#4B1A72';
+    const l = Math.hypot(x - 84, y - 10); if (l < 5) return l < 3 ? '#FFFFFF' : '#FFD99A';
+    return y < 10 ? '#7FE4FF' : y < 20 ? '#A8ECFF' : y < 30 ? '#CDF5FF' : '#FBE9FF';
+  },
+  marcheFlottant: n => (x, y) => { // des maisons sur pilotis, des palmiers et une large rivière
+    const eau = 26;
+    for (const [hx, w, t, c] of [[3, 15, 14, '#FF8FE6'], [22, 12, 16, '#FFC46B'], [57, 14, 13, '#4FE3FF'], [76, 16, 15, '#B07AF0']]) {
+      const m = hx + (w - 1) / 2, a = Math.abs(x - m), mur = n ? mixHex(c, '#241050', .7) : mixHex(c, '#FFFFFF', .4), b = t - (w / 2 + 2 - a) * .55;
+      if (a <= w / 2 + 2 && y >= b - 1 && y < b + 2 && y <= t + 1) return y < b ? (n ? '#C97F4E' : '#E8A25C') : n ? '#7A3E4E' : '#B5703A'; // le toit de palme
+      if (x < hx || x >= hx + w || y < b) continue;
+      if (y < 23) { for (const fx of [hx + 3, hx + w - 4]) if (Math.abs(x - fx) < 2 && y > t + 2 && y < t + 6) return n ? '#FFD99A' : '#4B1A72'; if (a < 1.5 && y > t + 3) return n ? '#FFC46B' : '#7A2380'; return y % 2 ? mur : mixHex(mur, n ? '#110927' : '#7A2380', .12); }
+    }
+    if (y === 23 && (x > 1 && x < 36 || x > 55 && x < 94)) return n ? '#A98BD0' : '#FFF3DC'; if (y > 23 && y < 29 && (x > 1 && x < 36 || x > 55 && x < 94) && x % 6 === 3) return n ? '#4B2F86' : '#8A4B6A'; // le ponton
+    for (const [px, t] of [[40, 9], [52, 12], [95, 10]]) { const dx = x - px, a = Math.abs(dx); if (a <= 9 && a > 0 && Math.abs(y - t - a * a * .06 + (a % 4 < 2 ? 0 : 1)) < 1.2 || a < 7 && Math.abs(y - t + 2 - a * .1 + (a > 3 ? -a * .3 : 0)) < .9) return n ? '#17705F' : dx < 0 ? '#4FCB9C' : '#22A783'; if (Math.abs(dx - Math.sin(y * .2)) < 1 && y > t && y < eau) return n ? '#5B2E5E' : '#B5703A'; }
+    if (y >= eau) { if (y === eau) return n ? '#7A5FB0' : '#FFFFFF'; return (n ? ['#4B1A72', '#35206F', '#241050'] : ['#8BEBDC', '#6FDCD8', '#55CBD6'])[Math.min(2, (y - eau) / 7 | 0)]; }
+    if (y > 20 + Math.sin(x * .15) * 2) return n ? '#0F4D4C' : '#8BD9BE';
+    if (n) return (x - 47) ** 2 + (y - 5) ** 2 < 10 ? '#FFF7FE' : hash2(x, y) % 41 === 0 ? '#D9BDEE' : y < 8 ? '#110927' : y < 15 ? '#241050' : '#4B1A72';
+    return (x - 47) ** 2 + (y - 5) ** 2 < 10 ? '#FFFFFF' : y < 6 ? '#FFD99A' : y < 11 ? '#FFE3C2' : y < 16 ? '#FFD9E4' : '#FFD9F4';
+  },
+  champignons: n => (x, y) => { // des champignons géants, une maison dans le plus gros
+    const G = n ? ['#17705F', '#0F4D4C', '#22A783'] : ['#6FD9AE', '#4FCB9C', '#A6F0CE'];
+    const sol = 41 + Math.round(1.5 * Math.sin(x * .09 + 1));
+    if (y >= sol) return hash2(x, y) % 31 === 0 ? ['#FF4FD8', '#FFC46B', '#4FE3FF'][x % 3] : y === sol ? G[2] : hash2(x >> 1, y) % 6 === 0 ? G[1] : G[0];
+    const [cx, , , , , , ] = CHAMPIS[2];
+    if ((x - cx) ** 2 / 16 + Math.max(0, 33 - y) ** 2 / 14 <= 1 && y > 29) return x === cx + 2 && y === 36 ? '#FFC46B' : Math.abs(x - cx) > 3 || y < 31 ? (n ? '#4B1A72' : '#7A2380') : n ? '#A8487F' : '#C97F4E'; // la porte ronde
+    for (const wx of [cx - 3, cx + 3]) { const d = Math.max(Math.abs(x - wx), Math.abs(y - 23)); if (d <= 1 && wx > cx) return n ? '#FFD99A' : '#8FF0FF'; if (d === 2 && wx > cx) return n ? '#4B1A72' : '#7A2380'; }
+    for (const [c, top, w, h, p, , k] of [...CHAMPIS].reverse()) {
+      const dx = x + .5 - c, C = (n ? [['#FF4FD8', '#A8329F', '#FF8FE6'], ['#4FE3FF', '#2D7FB5', '#BFF6FF'], ['#B07AF0', '#5B2E96', '#D9BDEE']] : [['#FF6FB8', '#D9489A', '#FFB3DC'], ['#6FDCF2', '#3FAFD0', '#CFF8FF'], ['#B58AE0', '#8E5BB5', '#E0C8F5']])[k];
+      const q = (dx / w) ** 2 + ((top + h - y) / h) ** 2;
+      if (y >= top && y < top + h && q < 1) {
+        for (const [a, b, r] of [[-.5, .62, .17], [.12, .3, .2], [.6, .7, .13], [-.12, .82, .1]]) if (Math.hypot(dx - a * w, (y - top - b * h) * 1.2) < r * w) return n ? '#FFF7FE' : '#FFFFFF';
+        return q > .8 && dx < 0 && y < top + h * .7 ? C[2] : dx > w * .45 || y > top + h - 2 ? C[1] : C[0];
+      }
+      if (y >= top + h && y < top + h + 2 && Math.abs(dx) < w - 1 - (y - top - h) * 3) return (x & 1) ? (n ? '#D9BDEE' : '#FFE9F6') : n ? '#8E5BB5' : '#E7CFF5'; // les lamelles
+      const f = p * (1 + Math.max(0, y - 30) * .02 + (y < top + h + 6 ? .12 : 0));
+      if (y >= top + h && Math.abs(dx) < f) return dx < -f * .55 ? (n ? '#A98BD0' : '#FFFFFF') : dx > f * .4 ? (n ? '#5B3A93' : '#D9BDEE') : n ? '#7A5FB0' : '#F5E6FD';
+    }
+    for (const [c, top, w] of [[8, 22, 7], [33, 19, 9], [51, 24, 8], [70, 21, 8], [90, 17, 9]]) if ((((x - c) / w) ** 2 + ((top + 5 - y) / 5) ** 2 < 1 && y < top + 5) || Math.abs(x - c) < 1.5 && y > top) return n ? '#3A2476' : '#D2B2E9'; // au loin
+    if (y > 33 + Math.sin(x * .2) * 2) return n ? '#2D1A62' : '#B8E8DC';
+    return (n ? ['#110927', '#1B0E3D', '#241050', '#35206F'] : ['#BFF6FF', '#D9F7FF', '#FBE9FF', '#FFD9F4'])[Math.min(3, y / 10 | 0)];
+  },
+  dragon: n => (x, y) => { // un château sur sa colline, des montagnes et une route
+    const col = 35 - 5 * Math.exp(-(((x - 26) / 20) ** 2)) + Math.max(0, x - 60) * .05, M = n ? ['#7A5FB0', '#4B2F86', '#35206F', '#201246'] : ['#FFF7FE', '#EADBFA', '#D2B2E9', '#A277C8'];
+    const R = [['#FF4FD8', '#A8329F', '#FF8FE6'], ['#4FE3FF', '#2D7FB5', '#BFF6FF'], ['#FFC46B', '#C97F4E', '#FFE3B0']];
+    for (const [tx, ty, w, k] of TOURS) {
+      const m = tx + (w - 1) / 2, d = Math.abs(x - m), h = w + 1;
+      if (y >= ty - h && y < ty && d <= (y - ty + h) * .55 + .5) return R[k][x < m - 1 ? 2 : x > m + 1 ? 1 : 0];
+      if (x < tx || x >= tx + w || y < ty || y > col) continue;
+      if (Math.abs(x - m) < 1 && [3, 4, 5, 11, 12, 13].includes(y - ty)) return n ? (y % 2 ? '#FFC46B' : '#FFD99A') : '#7A2380';
+      if (y === ty + 1) return M[3];
+      return y % 4 === 3 && (x + y) % 3 ? M[2] : x === tx ? M[0] : x >= tx + w - 2 ? M[2] : M[1];
+    }
+    if (x >= 9 && x < 42 && y >= 21 && y <= col) { // le rempart crénelé
+      if (y < 23) return x % 4 < 2 ? M[0] : '';
+      const p = Math.hypot(x - 25.5, Math.max(0, 28 - y)); if (p < 3.4 && y > 24) return p > 2.5 ? M[3] : (x + y) % 2 ? (n ? '#110927' : '#4B1A72') : n ? '#C97F4E' : '#A8603F'; // la herse
+      return y === 23 ? M[0] : y % 3 === 0 ? M[2] : (x + (y / 3 | 0) * 2) % 5 === 0 ? M[2] : M[1];
+    }
+    if (y > col) { // la colline, la route, des buissons
+      const r = 25.5 + (y - 31) * 1.4 + Math.sin(y * .5) * 2.5; if (Math.abs(x - r) < 1.4 + (y - 31) * .16) return n ? '#7A5FB0' : '#FFE3B0';
+      return y < col + 1 ? (n ? '#22A783' : '#A6F0CE') : hash2(x, y) % 37 === 0 ? ['#FF4FD8', '#FFC46B', '#FFFFFF'][x % 3] : hash2(x >> 1, y >> 1) % 6 === 0 ? (n ? '#0F4D4C' : '#4FCB9C') : n ? '#17705F' : '#6FD9AE';
+    }
+    const p1 = 12 + Math.abs((x + 200 - 73) % 34 - 17) * -.9 + 14, p = 11 + Math.min(Math.abs(x - 72) * .85, Math.abs(x - 91) * .9 + 5, Math.abs(x - 55) * .9 + 8); // les pics
+    if (y > p) return y < p + 3 + hash2(x, 4) % 3 ? (n ? '#A98BD0' : '#FFFFFF') : (x > 72 && x < 81 || x > 91 || x > 55 && x < 61) ? (n ? '#2D1A62' : '#B58AD6') : n ? '#35206F' : '#C9A6E4';
+    if (n) { const m = (x - 56) ** 2 + (y - 8) ** 2; return m < 17 ? (m < 13 && hash2(x, y) % 6 === 0 ? '#E7CFF5' : '#FFF7FE') : m > 40 && hash2(x, y) % 37 === 0 ? '#D9BDEE' : y < 10 ? '#110927' : y < 20 ? '#241050' : '#4B1A72'; }
+    if ((x - 56) ** 2 + (y - 8) ** 2 < 14) return '#FFD99A';
+    return y < 8 ? '#8FF0FF' : y < 16 ? '#BFF6FF' : y < 24 ? '#D9F7FF' : '#FFD9F4';
+  },
+  orbite: n => (x, y) => { // le noir de l'espace, une lueur sur l'horizon (la Terre tourne : PXANIM.orbite)
+    const h = terreHaut(x) - y; if (h < 1.2) return n ? '#BFF6FF' : '#FFFFFF'; if (h < 3) return n ? '#2D7FB5' : '#8FF0FF'; if (h < 5.5) return n ? '#35206F' : '#7FB0F0';
+    const r = Math.hypot(x - 84, y - 8); // la lune
+    if (r < 5) return Math.hypot(x - 82, y - 7) < 1.3 || Math.hypot(x - 86, y - 10) < 1 ? '#C9A6E4' : x > 85 ? '#D9BDEE' : '#FFF7FE';
+    if (hash2(x, y) % 43 === 0 && r > 7) return ['#FFFFFF', '#BFF6FF', '#FFD99A', '#FF8FE6'][hash2(y, x) % 4];
+    const v = Math.sin(x * .07 + y * .16) + Math.sin(x * .03 - y * .11 + 2); return n ? (v > 1 ? '#241050' : '#110927') : v > 1 ? '#4B1A72' : v > 0 ? '#35206F' : '#2D1A62';
+  },
+  noel: n => (x, y) => { // des maisons sous la neige, un grand sapin et un bonhomme de neige
+    const sol = 39 + Math.round(Math.sin(x * .08) * 1.4), N = n ? ['#D9BDEE', '#A98BD0', '#7A5FB0'] : ['#FFFFFF', '#F1E2FA', '#DCC6F0'];
+    const d = Math.abs(x - 32), k = sapinDemi(y); // le sapin
+    if (y >= 5 && y < 9 && d + Math.abs(y - 7) < 3) return d + Math.abs(y - 7) < 1.5 ? '#FFFFFF' : '#FFC46B';
+    if (d <= k) return (y - 9) % 9 === 8 || y > 37 ? N[d % 3 ? 0 : 1] : (y - 9) % 9 < 2 && y > 12 ? (n ? '#0F4D4C' : '#17705F') : x < 31 ? (n ? '#22A783' : '#4FCB9C') : n ? '#17705F' : '#22A783';
+    if (d < 2 && y > 37 && y < sol + 1) return '#8A4B4A';
+    for (const [cx, cy, r] of [[52, 38, 4.4], [52, 31.5, 3.2]]) { const q = Math.hypot(x - cx, y - cy); if (q < r) return y === 31 && (x === 51 || x === 53) || x === 52 && (y === 36 || y === 39) ? '#2D1A62' : y === 32 && x > 51 && x < 55 ? '#FFA347' : y === 34 ? '#FF4FD8' : x < cx - r * .3 ? N[0] : x > cx + r * .4 ? N[2] : N[1]; }
+    if (y > 25 && y < 29 && Math.abs(x - 52) < (y === 28 ? 4 : 2.5)) return y === 27 ? '#FF4FD8' : n ? '#110927' : '#4B1A72'; // son chapeau
+    for (const [hx, hy, w, c] of NOEL_MAISONS) {
+      const m = hx + (w - 1) / 2, a = Math.abs(x - m), b = hy - (w / 2 + 1 - a) * .85, mur = n ? mixHex(c, '#241050', .62) : mixHex(c, '#FFFFFF', .35);
+      if (x >= hx + w - 4 && x < hx + w - 1 && y > hy - 8 && y < b) return y < hy - 5 ? N[0] : n ? '#7A2380' : '#A8487F';
+      if (a <= w / 2 + 1 && y >= b - 1 && y < b + 2) return N[y < b ? 0 : 1];
+      if (x < hx || x >= hx + w || y < b || y > sol) continue;
+      const F = n ? '#FFD99A' : '#8FF0FF';
+      for (const fx of [hx + 3, hx + w - 4]) { const q = Math.max(Math.abs(x - fx), Math.abs(y - hy - 4)); if (q < 2) return x === fx || y === hy + 4 ? (n ? '#E8943A' : '#FFFFFF') : F; if (y === hy + 6 && Math.abs(x - fx) < 3) return N[0]; }
+      if (a < 1.6 && y > sol - 6) return n ? '#4B1A72' : '#7A2380';
+      if (a < 1.6 && y > hy - 3 && y < hy) return F;
+      return y % 3 === 0 ? mixHex(mur, n ? '#110927' : '#7A2380', .2) : mur;
+    }
+    if (y >= sol) return y === sol ? N[0] : hash2(x, y) % 17 === 0 ? N[0] : hash2(x >> 2, y) % 5 === 0 ? N[2] : N[1];
+    for (const [cx, t] of [[20, 25], [43, 27], [60, 23], [79, 20], [95, 21]]) if (y > t && Math.abs(x - cx) < (y - t) * .42) return (y - t) % 5 < 2 ? N[1] : n ? '#1D4A5E' : '#8BD9BE'; // sapins au loin
+    if (y > 29 + 3 * Math.sin(x * .07 + 2)) return n ? '#4B2F86' : '#E7CFF5';
+    if (n) { const m = Math.hypot(x - 66, y - 9); return m < 5 ? '#FFF7FE' : m < 6.5 ? '#4B2F86' : hash2(x, y) % 41 === 0 ? '#D9BDEE' : y < 9 ? '#110927' : y < 19 ? '#241050' : '#35206F'; }
+    return y < 8 ? '#A8ECFF' : y < 16 ? '#C9F6FF' : y < 24 ? '#E6EFFF' : '#FBE9FF';
+  },
   mer: n => (x, y) => {
     if (x % 5 < 2 && y >= 47 - ((x * 5) % 7 > 3 ? 6 : 3)) return n ? '#22A783' : '#4FE3B0'; // algues
     for (const [fx, fy, c] of [[14, 18, '#FF8FE6'], [70, 30, '#FFC46B'], [44, 10, '#FF4F6D']]) { // poissons
@@ -5289,6 +8405,140 @@ const VIEW_PX = {
     if (n && hash2(x, y) % 47 === 0) return '#FFF7FE';
     return n ? (y < 14 ? '#110927' : y < 28 ? '#241050' : '#35206F') : (y < 14 ? '#D9F7FF' : y < 28 ? '#FBE9FF' : '#E7CFF5');
   },
+  dinosaures: n => { // une vallée préhistorique : volcan, montagnes en brume, jungle, fougère arborescente, frondes au premier plan (diplodocus, petit, ptérosaure, lueurs : PXANIM.dinosaures)
+    const verts = n ? ['#2F4A7A', '#1E2A55', '#2D1A62', '#4FE3B0'] : ['#3FD3A2', '#1D9675', '#8FF0D0', '#A8F7DD'], feuilles = {};
+    const fronde = (x0, y0, L, r, c, tombe = .1) => { for (const d of [-1, 1]) for (let i = 1; i <= L; i++) { const x = x0 + d * i, y = Math.round(y0 - r * i + tombe * i * i); feuilles[x + ',' + y] = c; if (i > 1 && i < L) { feuilles[x + ',' + (y + 1)] = c === 0 ? 1 : c; if (i % 2 && i < L - 1) feuilles[x + ',' + (y + 2)] = 1; } } };
+    for (const y of [4, 5, 6, 7, 8]) feuilles['4,' + y] = 0; fronde(4, 8, 12, .3, 0, .06); fronde(4, 7, 9, .9, 0, .12); fronde(4, 6, 5, 1.3, 0, .25); // la cime que broute le diplodocus
+    for (const [x, y0, k] of [[1, 47, .8], [64, 45, .9], [76, 46, 1.1], [90, 45, 1]]) for (const [d, h] of [[3, 15], [-4, 14], [7, 12], [-8, 11], [11, 7], [-11, 7]]) for (let i = 0; i <= 24; i++) { // les fougères : des frondes en éventail qui retombent, pointe claire
+      const t = i / 24, px = Math.round(x + d * k * t), py = Math.round(y0 - h * k * Math.sin(t * 2.1)); feuilles[px + ',' + py] = t > .86 ? 3 : t > .3 ? 0 : 1; feuilles[px + ',' + (py + 1)] ??= 1;
+    }
+    const jungle = Array.from({ length: 96 }, (_, x) => 29 - Math.round(Math.abs(Math.sin(x * .33)) * 2.4 + Math.abs(Math.sin(x * .12 + 1)) * 2));
+    return (x, y) => {
+      const c = feuilles[x + ',' + y]; if (c !== undefined) return verts[c];
+      if (y > 8 && y < 41 && Math.abs(x - 4) <= (y > 36 ? 2 : 1)) return (y + (x === 4 ? 1 : 0)) % 4 === 0 ? (n ? '#110927' : '#7A2380') : n ? '#2D1A62' : x < 4 ? '#C08A6A' : '#A0607A'; // le tronc écailleux
+      if (n) for (const [lx, ly, lc] of DINO_LUMIERES) { if (y === ly - 3 && Math.abs(x - lx) <= 1 || y === ly - 2 && Math.abs(x - lx) === 1) return lc; if (x === lx && y > ly - 3 && y <= ly) return '#22A783'; } // champignons et fleurs qui luisent
+      if (y >= 38) { // la prairie
+        if (y === 38 && hash2(x, 8) % 3 === 0) return n ? '#2D1A62' : '#22A783';
+        const h = hash2(x, y); if (!n && h % 37 === 0) return ['#FF4FD8', '#FFF7FE', '#FFC46B'][h % 3];
+        return h % 8 === 0 ? (n ? '#2D1A62' : '#4FE3B0') : n ? '#201246' : y > 41 ? '#6FE9BF' : '#8FF0D0';
+      }
+      if (y >= 35) return n ? '#1B0F3C' : y === 35 && hash2(x, 4) % 2 ? '#3FC79A' : '#5FDDB0';
+      if (y >= jungle[x]) return y === jungle[x] ? (n ? '#35206F' : '#8FE8CC') : hash2(x, y) % 7 === 0 ? (n ? '#241050' : '#5FCFAE') : n ? '#150B31' : '#45B894'; // la jungle
+      const v = dinoVolcan(y), dv = x - 58;
+      if (y >= 11 && Math.abs(dv) <= v) { // le volcan et ses coulées
+        if (y === 11) return n ? '#FFC46B' : '#FF8FE6';
+        const l = Math.round(Math.sin(y * .7) * 1.2); if (dv === l || y > 14 && dv === l - Math.round((y - 14) * .6) || y === 12 && Math.abs(dv) < 2) return y % 4 ? '#FF4FD8' : '#FFC46B';
+        return dv > (y - 11) * .3 ? (n ? '#2D1A62' : '#8FA6DB') : dv < -v + 1.6 ? (n ? '#7A2380' : '#F1F4FF') : n ? '#4B1A72' : '#B9CBF0';
+      }
+      const mt = 21 - Math.round(Math.abs((x + 6) % 34 - 17) * -.35 + 5.5 + Math.sin(x * .5) * .8);
+      if (y >= mt + 3) return n ? '#35206F' : y < mt + 5 ? '#E7DDF8' : '#CFE9F3'; // les montagnes en brume
+      const m = (x - 27) ** 2 + (y - 6) ** 2;
+      if (n) return m <= 9 && (x - 29) ** 2 + (y - 5) ** 2 > 6 ? '#FFF7FE' : hash2(x, y) % 29 === 0 ? '#E7CFF5' : y < 7 ? '#110927' : y < 14 ? '#241050' : '#4B1A72';
+      if (m <= 8) return m <= 2 ? '#FFF7FE' : '#FFD99A';
+      return y < 5 ? '#4FE3FF' : y < 10 ? '#8FF0FF' : y < 15 ? '#BFF6FF' : '#FBE9FF';
+    };
+  },
+  cinePleinAir: n => { // une grande toile devant une colline boisée, deux autos rétro et un plaid vus de dos, la cabine du projecteur (film, faisceau, public, vendeur, étoile filante, ballons : PXANIM.cinePleinAir)
+    const [X, Y, L, H] = CINE_ECRAN, colline = x => 24 - Math.round(Math.sin(Math.max(0, Math.min(1, (x - 20) / 76)) * Math.PI) * 9 - Math.sin(x * .2) * .6);
+    const auto = { v: n ? '#35206F' : '#BFF6FF', R: '#FF4FD8', P: '#FFF7FE', k: n ? '#C9A6E4' : '#E7CFF5', w: n ? '#110927' : '#4B1A72' };
+    return (x, y) => {
+      for (const [ax, ay, c, l, s] of CINE_AUTOS) { const k = AUTO_DOS[y - ay]?.[x - ax]; if (k && k !== '.') { if (k === 'R') return c === '#FF4FD8' ? '#FFC46B' : '#FF4FD8'; return auto[k] || (n ? mixHex({ c, l, s }[k], k === 's' ? '#241050' : '#7A2380', .4) : { c, l, s }[k]); } }
+      if (y >= 38 && y <= 42 && x >= 18 - (y - 38) && x <= 39 + (y - 38)) return y === 42 ? (n ? '#4B1A72' : '#C04BB5') : (x + y >> 1) % 3 === 0 ? (n ? '#8E5BB5' : '#FFF7FE') : y % 3 === 0 ? (n ? '#4B1A72' : '#FF8FE6') : n ? '#7A2380' : '#FF4FD8'; // le plaid à carreaux
+      if (y >= 25 && y <= 40 && x >= 63 && x <= 74) { // la cabine du projecteur, son auvent rayé
+        if (y <= 26) return (x >> 1) % 2 ? '#FF4FD8' : n ? '#C9A6E4' : '#FFF7FE';
+        if (x >= 65 && x <= 67 && y >= 27 && y <= 29) return n ? '#FFF7FE' : LINE;
+        if (x >= 70 && x <= 72 && y >= 32) return n ? '#150B31' : '#8E5BB5';
+        return x === 63 || x === 74 ? (n ? '#201246' : '#C9A6E4') : n ? '#35206F' : '#FBE9FF';
+      }
+      if (x >= X - 1 && x <= X + L && y >= Y - 1 && y <= Y + H) { // la toile et son cadre
+        if (x < X || y < Y || x >= X + L || y >= Y + H) return n ? '#7A2380' : '#4B1A72';
+        const a = x - X, b = y - Y; if (n) return '#E7CFF5'; // de jour : une image fixe, claire (soleil et collines)
+        if ((a - 27) ** 2 + (b - 6) ** 2 <= 10) return '#FFE9C7';
+        return b >= 13 + Math.round(Math.sin(a * .25) * 2) ? '#D9F7EC' : b >= 11 - Math.round(Math.sin(a * .16 + 1) * 3) ? '#EBDDF8' : a + b < 7 || a + b > 9 && a + b < 11 ? '#FFFFFF' : '#F4FBFF';
+      }
+      if (y > Y + H && y < 33 && (x === X + 3 || x === X + 4 || x === X + L - 5 || x === X + L - 4 || (y === 28 && x > X + 3 && x < X + L - 4))) return n ? '#150B31' : '#7A2380'; // ses pieds
+      for (let i = 0; i < 8; i++) { const [x0, y0] = CINE_GUIRLANDE[i], [x1, y1] = CINE_GUIRLANDE[i + 1]; if (x >= x0 && x <= x1 && y === Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0))) return n ? '#8E5BB5' : '#7A2380'; } // le fil de la guirlande
+      if (x === 48 && y > 8 && y < 33) return n ? '#150B31' : '#7A2380';
+      if (y >= 30) { const h = hash2(x, y); return y === 30 && h % 2 || h % 9 === 0 ? (n ? '#2D1A62' : '#4FE3B0') : n ? '#201246' : '#8FF0D0'; } // le pré
+      for (const [px, py] of [[2, 19], [54, 13], [60, 11], [79, 9], [86, 11], [92, 15]]) if (y >= py && y < py + 10 && Math.abs(x - px) <= ((y - py) % 4 + (y - py >> 2)) * .8 || x === px && y >= py && y < py + 13) return n ? (x > px ? '#110927' : '#150B31') : x > px ? '#22A783' : '#3FC79A'; // les sapins
+      const c = colline(x);
+      if (y >= c) return y === c ? (n ? '#4B1A72' : '#BFF6DD') : hash2(x, y) % 11 === 0 ? (n ? '#35206F' : '#6FE9BF') : n ? '#2D1A62' : '#7FE6C4'; // la colline
+      if (n) return hash2(x, y) % 31 === 0 ? '#FFF7FE' : y < 5 ? '#110927' : y < 11 ? '#241050' : y < 18 ? '#4B1A72' : '#7A2380';
+      return y < 5 ? '#4FE3FF' : y < 10 ? '#8FF0FF' : y < 16 ? '#BFF6FF' : '#FBE9FF';
+    };
+  },
+  fjord: n => { // un chenal entre deux falaises enneigées, quatre maisons de bois sur pilotis, leur ponton et leur reflet, une cascade fine (fumée, ferry, pêcheur, rides : PXANIM.fjord)
+    const roche = n ? ['#35206F', '#2D1A62', '#201246'] : ['#C9A6E4', '#B58AD6', '#A277C8'], neige = n ? ['#A98BD0', '#7A5FB0'] : ['#FFFFFF', '#E7CFF5'], H = FJORD_CRETE;
+    const maison = (x, y) => { for (const [hx, w, top, c] of FJORD_MAISONS) {
+      const m = hx + (w - 1) / 2, toit = Math.abs(x - m), mur = n ? mixHex(c, '#241050', .72) : c, bas = Math.ceil(top - 1 - ((w + 1) / 2 - toit)); // ligne de toit sous la neige
+      if (x >= hx + w - 2 && x < hx + w && y >= top - 6 && y < bas) return y === top - 6 ? neige[0] : n ? '#150B31' : '#7A2380'; // la cheminée
+      if (toit <= (w + 1) / 2 && y >= bas - 1 && y <= bas + 1 && y <= top) return y < bas + 1 ? neige[y === bas && x > m ? 1 : 0] : n ? '#150B31' : '#7A2380';
+      if (x < hx || x >= hx + w || y < bas || y > 28) continue;
+      const v = (a, b, l, h) => x >= a && x < a + l && y >= b && y < b + h, F = n ? (y % 2 ? '#FFC46B' : '#FFD99A') : '#7A2380';
+      if (v(hx + 2, top + 2, 2, 3) || v(hx + w - 4, top + 2, 2, 3)) return w % 2 || n || y > top + 2 ? F : '#4B1A72';
+      if (y === top + 5 && x > hx && x < hx + w - 1) return n ? '#7A5FB0' : '#FFF7FE'; // l'appui des fenêtres
+      if (v(Math.floor(m), top - 2, w % 2 || 2, 1)) return F;
+      if (x === hx || x === hx + w - 1) return n ? '#7A5FB0' : '#FFF7FE';
+      return y % 2 ? mixHex(mur, n ? '#110927' : '#7A2380', .14) : mur; // les planches
+    } };
+    const decor = (x, y) => {
+      const c = maison(x, y); if (c) return c;
+      const h = H[x];
+      if (y >= h && y < 27) { // les falaises : arête, faces, neige en coulées
+        const pente = H[Math.min(95, x + 2)] - H[Math.max(0, x - 2)], s = pente > 1 ? 1 : 0;
+        if (y - h < 3 + hash2(x >> 1, 9) % 5 - (x > 34 && x < 60 ? 2 : 0)) return neige[s];
+        if (x === 64 || x === 65 && y > 17) return n ? '#4FE3FF' : (x + y) % 3 ? '#4FE3FF' : '#FFFFFF'; // la cascade
+        return hash2(x, y >> 2) % 9 === 0 ? neige[1] : roche[hash2(x >> 1, y >> 3) % 4 === 0 ? 2 : s];
+      }
+      const l = 21 - Math.round(4 * Math.max(0, 1 - Math.abs(x - 49) / 8)); // un sommet au bout du chenal
+      if (y >= l && y < 27) return y < l + 2 ? (n ? '#7A5FB0' : '#FFFFFF') : n ? '#4B1A72' : '#E7CFF5';
+      if (n) { const m = (x - 42) ** 2 + (y - 7) ** 2; return m <= 9 && (x - 44) ** 2 + (y - 6) ** 2 > 6 ? '#FFF7FE' : m > 30 && hash2(x, y) % 29 === 0 ? '#D9BDEE' : y < 6 ? '#110927' : y < 13 ? '#241050' : '#4B1A72'; }
+      const m = (x - 42) ** 2 + (y - 10) ** 2; if (m <= 9) return m <= 3 ? '#FFFFFF' : '#FFD99A';
+      return y < 5 ? '#8FF0FF' : y < 11 ? '#BFF6FF' : y < 17 ? '#D9F7FF' : '#FBE9FF';
+    };
+    return (x, y) => {
+      if (y < 29 && y < 27) return decor(x, y);
+      if (y < 29) { const c = maison(x, y); if (c) return c; }
+      if (x <= 46 && y === 29) return n ? '#7A5FB0' : '#FFF7FE'; // le quai et le ponton
+      if (x <= 46 && y === 30) return n ? '#201246' : '#8A3478';
+      if (x <= 46 && y <= 33 && x % 5 === 1) return n ? '#150B31' : '#7A2380'; // les pilotis
+      const eau = n ? (y < 31 ? '#35206F' : y < 38 ? '#201246' : '#150B31') : y < 31 ? '#BFF6FF' : y < 38 ? '#8FF0FF' : '#6FE9FF';
+      if (y < 32) return x <= 46 && y > 30 ? (n ? '#110927' : '#4FCBE8') : eau;
+      const rx = x + (y % 4 === 1 ? 1 : y % 4 === 3 ? -1 : 0), src = 29 - Math.round((y - 32) * 1.15), c = rx >= 0 && rx < 96 && maison(rx, src); // le reflet, brisé par les rides
+      if (c) return y % 5 === 4 ? eau : mixHex(c, eau, y < 38 ? .4 : .58);
+      if (Math.abs(x - 43 - hash2(y, 5) % 3 + 1) <= 1 + hash2(y, 6) % 2 && y % 2) return n ? '#D9BDEE' : '#FFFFFF';
+      return hash2(x >> 1, y) % 17 === 0 ? (n ? '#35206F' : '#D9F7FF') : eau;
+    };
+  },
+  pirates: n => { // un rocher en forme de crâne dont la bouche est une grotte, la plage, la crique et sa falaise au loin, un palmier (galion, coffre, perroquet, pirate, pieuvre : PXANIM.pirates)
+    const roc = n ? ['#4B1A72', '#35206F', '#201246'] : ['#E7CFF5', '#C9A6E4', '#A277C8'], trou = n ? '#110927' : '#4B1A72';
+    return (x, y) => {
+      const sable = 35 + Math.round(((x - 8) / 13) ** 2 * (x > 8 ? 1 : 0) * .55 + Math.sin(x * .5) * .6), dc = ((x - 9) / 10) ** 2 + ((y - 16) / 9.5) ** 2; // le crâne
+      if (y >= sable) return y === sable && x > 12 ? (n ? '#A98BD0' : '#FFFFFF') : hash2(x, y) % 11 === 0 ? (n ? '#5E3A98' : '#FFB04F') : n ? '#4A2C86' : y === sable + 1 && x > 12 ? '#FFC46B' : '#FFD99A';
+      if (dc <= 1 || y > 20 && x <= 17 - (y > 24 && y < 31 ? 1 : 0)) {
+        const oe = Math.min((x - 5) ** 2 + (y - 16) ** 2 * .9, (x - 13) ** 2 + (y - 16) ** 2 * .9);
+        if (oe <= 6) return n && oe <= 2 ? '#FFC46B' : n && oe <= 4 ? '#A8487F' : trou; // les orbites, éclairées la nuit
+        if (y >= 20 && y <= 22 && Math.abs(x - 9) <= (y - 20) / 2 + .2) return trou;
+        if (y >= 25 && x >= 4 && x <= 14 && !(y === 25 && (x === 4 || x === 14))) return y <= 26 && x % 3 === 0 ? roc[0] : trou; // la grotte et ses dents
+        if (y >= 23 && y <= 25 && x > 15 && dc > 1 && y < 24) return roc[2];
+        if (dc > .72 && x < 9 && y < 14) return n ? '#7A5FB0' : '#FFFFFF';
+        return x > 15 || dc > .8 && x > 11 ? roc[2] : hash2(x >> 1, y >> 1) % 6 === 0 || y > 30 ? roc[1] : roc[0];
+      }
+      const px = 76 - Math.round((y - 8) * .15); // le palmier d'en face
+      if (y > 6 && y < 20 && (x === px || x === px + 1)) return n ? '#150B31' : y % 3 ? '#7A2380' : '#A8487F';
+      const pd = Math.abs(x - 76), pal = (a, b) => { const e = y - Math.round(a + pd * pd / b); return e === 0 || e === 1 && pd % 2 === 1; };
+      if (pd < 9 && pal(6, 11) || pd < 6 && pal(7, 4)) return n ? '#22554F' : y % 2 ? '#22A783' : '#4FE3B0'; // ses palmes
+      const fal = 26 - Math.round(9 * Math.min(1, Math.max(0, (x - 58) / 12)) + (x > 58 ? hash2(x >> 2, 4) % 3 : 0)); // la falaise d'en face
+      if (y >= fal && y < 26) return y < fal + 2 ? (n ? '#22554F' : '#4FE3B0') : roc[1 + (hash2(x >> 1, y >> 2) % 3 === 0)];
+      if (y >= 23) { // la mer
+        if (n && y % 2 && Math.abs(x - 55 + hash2(y, 5) % 3) <= 1 + hash2(y, 6) % 3) return '#D9BDEE';
+        return hash2(x >> 1, y) % 19 === 0 ? (n ? '#4B1A72' : '#BFF6FF') : n ? (y < 28 ? '#241050' : '#110927') : y < 26 ? '#8FF0FF' : y < 32 ? '#4FE3FF' : '#35D0F2';
+      }
+      if (n) { const m = (x - 54) ** 2 + (y - 7) ** 2; return m <= 14 ? (hash2(x, y) % 6 ? '#FFF7FE' : '#E7CFF5') : m > 40 && hash2(x, y) % 31 === 0 ? '#D9BDEE' : y < 7 ? '#110927' : y < 15 ? '#241050' : '#4B1A72'; }
+      const nu = [[24, 17, 7], [31, 16, 5], [56, 9, 6], [62, 8, 5]].some(([a, b, r]) => y <= b && ((x - a) / r) ** 2 + ((y - b) / (r * .55)) ** 2 <= 1); // les nuages
+      return nu ? '#FFFFFF' : y < 6 ? '#8FF0FF' : y < 12 ? '#BFF6FF' : y < 18 ? '#D9F7FF' : '#FBE9FF';
+    };
+  },
 };
 // Vues de la fenêtre
 const VIEWS = {
@@ -5362,6 +8612,51 @@ const VIEWS = {
   rizieres: { name: 'Rizières en terrasses', icon: '🌾', price: 400, desc: 'Des terrasses inondées où une aigrette pêche, la lune s’y reflète la nuit' },
   iles: { name: 'Îles flottantes', icon: '🏝️', price: 450, desc: 'Des îles qui flottent au-dessus des nuages, avec leur cascade' },
   aurore: { name: 'Aurore boréale', icon: '🏔️', price: 400, desc: 'Des montagnes enneigées, et une aurore qui danse la nuit' },
+  dinosaures: { name: 'Vallée des dinosaures', icon: '🦕', price: 450, desc: 'Un diplodocus au long cou broute la cime d\'une fougère géante devant un volcan qui fume ; pendant les pauses, il baisse la tête vers son petit qui trottine ; un ptérosaure traverse toutes les 30 s et à chaque fin de phase ; la nuit, ils dorment blottis, les plantes luisent et le volcan crache des étincelles' },
+  cinePleinAir: { name: 'Ciné en plein air', icon: '🎬', price: 450, desc: 'Un grand écran devant une colline, des autos rétro et deux amis sur un plaid ; le film passe pendant le travail, et pendant les pauses, c\'est l\'entracte avec le vendeur de pop-corn ; toutes les 30 s et à chaque fin de phase, des ballons s\'envolent le jour, une étoile filante passe la nuit' },
+  fjord: { name: 'Village du fjord', icon: '🛥️', price: 450, desc: 'Des maisons de bois colorées sur pilotis et leur reflet, au pied de falaises enneigées ; les cheminées fument, toutes pendant le travail ; un pêcheur s\'installe au bout du ponton pendant les pauses ; un ferry traverse toutes les 30 s et à chaque fin de phase ; la nuit, fenêtres ambrées sur l\'eau' },
+  pirates: { name: 'Crique aux pirates', icon: '🏴‍☠️', price: 450, desc: 'Un galion aux voiles rayées tangue devant un rocher en forme de crâne ; une vigie guette pendant le travail ; pendant les pauses, un pirate creuse et le coffre s\'ouvre ; une pieuvre fait coucou toutes les 30 s et à chaque fin de phase ; la nuit, lanternes et reflets sur la mer sombre' },
+  champignons: { name: 'Champignons géants', icon: '🍄', price: 450, desc: 'Une maison dans un champignon et des spores qui flottent ; la cheminée fume pendant le travail, un lutin danse pendant les pauses et un escargot traverse toutes les 30 s et à chaque fin de phase' },
+  dragon: { name: 'Château au dragon', icon: '🐉', price: 450, desc: 'Un dragon ronfle au pied du château et ouvre un œil pendant les pauses ; il fait un tour en crachant du feu toutes les 30 s et à chaque fin de phase' },
+  orbite: { name: 'En orbite', icon: '👨‍🚀', price: 450, desc: 'La Terre défile sous une station spatiale ; un astronaute sort pendant les pauses et une navette passe toutes les 30 s et à chaque fin de phase ; villes allumées la nuit' },
+  noel: { name: 'Village de Noël', icon: '🎄', price: 450, desc: 'Un grand sapin qui clignote sous la neige ; les cheminées fument pendant le travail, des enfants jouent pendant les pauses et le traîneau passe toutes les 30 s et à chaque fin de phase' },
+  cirque: { name: 'Cirque', icon: '🎪', price: 450, desc: 'Un grand chapiteau rayé ; la musique s\'en échappe pendant le travail, un jongleur et un éléphant font leur numéro pendant les pauses, et l\'homme-canon s\'envole toutes les 30 s et à chaque fin de phase' },
+  fabrique: { name: 'Fabrique de nuages', icon: '☁️', price: 450, desc: 'Des cheminées en trompette soufflent des nuages, plus vite pendant le travail ; un mouton gambade pendant les pauses et un arc-en-ciel sort toutes les 30 s et à chaque fin de phase' },
+  marcheFlottant: { name: 'Marché flottant', icon: '🥭', price: 450, desc: 'Des barques pleines de fruits glissent devant les maisons sur pilotis, plus nombreuses pendant les pauses ; une barque-dragon passe toutes les 30 s et à chaque fin de phase ; reflets et lampions la nuit' },
+  biblioMagique: { name: 'Bibliothèque magique', icon: '📚', price: 450, desc: 'Des livres volent entre les rayons, plus nombreux pendant le travail ; le chat lit, puis dort pendant les pauses ; un hibou apporte une lettre toutes les 30 s et à chaque fin de phase' },
+  sirenes: { name: 'Palais des sirènes', icon: '🧜', price: 450, desc: 'Un palais de coquillages au fond de l\'eau ; des perles brillent pendant le travail, une sirène danse pendant les pauses et des hippocampes passent toutes les 30 s et à chaque fin de phase' },
+  gateaux: { name: 'Pays des gâteaux', icon: '🍰', price: 450, desc: 'Un gâteau à étages au bord d\'une rivière de chocolat ; ses bougies s\'allument pendant le travail, des oursons dansent pendant les pauses et un train en pain d\'épice passe toutes les 30 s et à chaque fin de phase' },
+  jouets: { name: 'Royaume des jouets', icon: '🧸', price: 450, desc: 'Un petit train tourne au pied des châteaux de cubes ; une toupie danse pendant le travail, un clown sort de sa boîte pendant les pauses et un avion mécanique passe toutes les 30 s et à chaque fin de phase' },
+  manoir: { name: 'Manoir hanté', icon: '🎃', price: 450, desc: 'Les fenêtres s\'allument une à une pendant le travail, des fantômes flottent pendant les pauses et une sorcière passe devant la lune toutes les 30 s et à chaque fin de phase' },
+  tournesols: { name: 'Champ de tournesols', icon: '🌻', price: 450, desc: 'Des abeilles butinent pendant le travail, des corbeaux tiennent compagnie à l\'épouvantail pendant les pauses et un tracteur passe toutes les 30 s et à chaque fin de phase' },
+  regate: { name: 'Régate', icon: '⛵', price: 450, desc: 'Les voiliers accélèrent pendant le travail, des dauphins sautent pendant les pauses et une grande voile arc-en-ciel passe toutes les 30 s et à chaque fin de phase' },
+  templeJungle: { name: 'Temple de la jungle', icon: '🐒', price: 450, desc: 'Les torches s\'allument pendant le travail, des singes dansent pendant les pauses et un toucan traverse toutes les 30 s et à chaque fin de phase' },
+  stationSki: { name: 'Station de ski', icon: '⛷️', price: 450, desc: 'Des skieurs descendent la piste pendant le travail, le bonhomme de neige te salue pendant les pauses et la dameuse passe toutes les 30 s et à chaque fin de phase' },
+  karts: { name: 'Course de karts', icon: '🏎️', price: 450, desc: 'Tous les karts entrent en piste pendant le travail, des confettis tombent pendant les pauses et un kart arc-en-ciel passe en trombe toutes les 30 s et à chaque fin de phase' },
+  minuscule: { name: 'Monde minuscule', icon: '🐜', price: 450, desc: 'Le jardin vu par une fourmi : elles portent des miettes pendant le travail, la coccinelle et l\'escargot sortent pendant les pauses et un papillon géant passe toutes les 30 s et à chaque fin de phase' },
+  aquaparc: { name: 'Parc aquatique', icon: '🛟', price: 450, desc: 'Des baigneurs descendent les toboggans pendant le travail, flottent sur leur bouée pendant les pauses et un grand seau se renverse toutes les 30 s et à chaque fin de phase' },
+  quaiMetro: { name: 'Quai du métro', icon: '🚇', price: 450, desc: 'Les voyageurs lisent sur le quai pendant le travail, un musicien joue pendant les pauses et une rame s\'arrête toutes les 30 s et à chaque fin de phase' },
+  chateauSable: { name: 'Château de sable', icon: '🏖️', price: 450, desc: 'Des crabes bâtisseurs portent du sable pendant le travail et dansent pendant les pauses ; une mouette passe avec sa bannière toutes les 30 s et à chaque fin de phase' },
+  rafting: { name: 'Rafting', icon: '🛶', price: 450, desc: 'Les radeaux filent entre les falaises, plus vite pendant le travail ; un ours pêche pendant les pauses et un saumon géant saute toutes les 30 s et à chaque fin de phase' },
+  festival: { name: 'Festival', icon: '🎸', price: 450, desc: 'Le groupe joue sous les projecteurs, la foule lève les bras pendant les pauses et un feu d\'artifice éclate toutes les 30 s et à chaque fin de phase' },
+  bouleNeige: { name: 'Boule à neige', icon: '🔮', price: 450, desc: 'La neige tombe sur un petit village sous verre, un chat sort du cadeau pendant les pauses et la boule est secouée toutes les 30 s et à chaque fin de phase' },
+  tapisSushi: { name: 'Tapis à sushis', icon: '🍣', price: 450, desc: 'Les assiettes défilent, plus vite pendant le travail ; des chats s\'attablent pendant les pauses et un bateau de sushis passe toutes les 30 s et à chaque fin de phase' },
+  soucoupe: { name: 'Soucoupe', icon: '🛸', price: 450, desc: 'Une soucoupe patrouille au-dessus du pré et se pose pendant les pauses ; une vache fait un petit tour dans le rayon toutes les 30 s et à chaque fin de phase' },
+  echiquier: { name: 'Échiquier', icon: '♟️', price: 450, desc: 'Les pièces sautent une par une pendant le travail et dansent pendant les pauses ; la dame traverse le plateau toutes les 30 s et à chaque fin de phase' },
+  laverie: { name: 'Laverie', icon: '🧺', price: 450, desc: 'Les tambours tournent, plus vite pendant le travail ; un chat attend son linge pendant les pauses et les vêtements s\'envolent toutes les 30 s et à chaque fin de phase' },
+  musee: { name: 'Musée', icon: '🦖', price: 450, desc: 'Les visiteurs circulent, un portrait fait des clins d\'œil pendant les pauses et le squelette de dinosaure descend de son socle toutes les 30 s et à chaque fin de phase' },
+  feuArtifice: { name: 'Feu d\'artifice', icon: '🎆', price: 450, desc: 'Un bateau passe pendant le travail, des fusées partent pendant les pauses et le grand bouquet éclate au-dessus de la ville toutes les 30 s et à chaque fin de phase' },
+  bowling: { name: 'Bowling', icon: '🎳', price: 450, desc: 'Les boules roulent, plus vite pendant le travail ; les quilles dansent pendant les pauses et un strike géant fait tout voler toutes les 30 s et à chaque fin de phase' },
+  pizzeria: { name: 'Pizzeria', icon: '🍕', price: 450, desc: 'Le pizzaïolo lance sa pâte, plus vite pendant le travail ; un chat goûte pendant les pauses et une pizza géante jaillit du four toutes les 30 s et à chaque fin de phase' },
+  carnaval: { name: 'Carnaval', icon: '🎭', price: 450, desc: 'Les chars défilent, tout le monde danse pendant les pauses et un chat-ballon géant survole la rue toutes les 30 s et à chaque fin de phase' },
+  montagnesRusses: { name: 'Montagnes russes', icon: '🎢', price: 450, desc: 'Le train file sur le rail, plus vite pendant le travail ; des ballons s\'envolent pendant les pauses et un train-fusée doré passe toutes les 30 s et à chaque fin de phase' },
+  mondeFourmis: { name: 'Fourmilière', icon: '🐜', price: 450, desc: 'Les fourmis portent leurs miettes, plus vite pendant le travail ; c\'est le bal pendant les pauses et un cookie géant arrive toutes les 30 s et à chaque fin de phase' },
+  theatre: { name: 'Théâtre', icon: '🎭', price: 450, desc: 'Le ballet danse pendant le travail ; le rideau se ferme pendant les pauses (un chat s\'installe devant) et une pluie de roses salue les danseuses toutes les 30 s et à chaque fin de phase' },
+  courseEscargots: { name: 'Course d\'escargots', icon: '🐌', price: 450, desc: 'Quatre escargots font la course, un peu plus vite pendant le travail ; goûter de salade pendant les pauses et un escargot-fusée doré toutes les 30 s et à chaque fin de phase' },
+  camionGlaces: { name: 'Camion de glaces', icon: '🍦', price: 450, desc: 'La file avance, plus vite pendant le travail, et chacun repart avec son cornet ; dégustation pendant les pauses et un cornet géant descend en parachute toutes les 30 s et à chaque fin de phase' },
+  salonToilettage: { name: 'Salon de toilettage', icon: '🛁', price: 450, desc: 'Un chien au bain, un chat sous le séchoir et un mouton qui gonfle sous la brosse ; des bulles partout pendant les pauses et un canard géant toutes les 30 s et à chaque fin de phase' },
+  bateauxPapier: { name: 'Bateaux en papier', icon: '⛵', price: 450, desc: 'Des bateaux en papier descendent le ruisseau, plus vite pendant le travail ; lanternes flottantes et grenouilles pendant les pauses et un cygne en papier géant toutes les 30 s et à chaque fin de phase' },
+  cuisineSorciere: { name: 'Cuisine de sorcière', icon: '🧪', price: 450, desc: 'Le chaudron bout, plus fort pendant le travail ; le balai danse et le chat dort pendant les pauses et la potion explose en étoiles toutes les 30 s et à chaque fin de phase' },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
 const EGG_SPOTS = [[5, 90], [26, 96], [33, 74], [72, 97], [90, 93], [9, 66], [93, 64]];
@@ -5378,6 +8673,7 @@ function findEgg(i) {
 }
 const seasonOpts = cur => SEASON_KEYS.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${SEASONS[k].icon} ${SEASONS[k].name}</option>`).join('');
 function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room, decoOn = S.decor.on, pos = S.decoPos, sp = S.species, partner = S.partner, shiny = S.shiny) { // trying : objet affiché à l'essai, sans l'acheter ; sp, partner, shiny : les compagnons d'une chambre d'ami
+  pxRoom(room); pxView(view);
   let on = Object.keys(DECOR).filter(id => decoOn.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
   if (trying && !on.includes(trying)) on = [...on.filter(id => !sameSpot(trying, id)), trying];
   const rug = on.map(id => DECOR[id].rug).find(Boolean);
@@ -6824,7 +10120,7 @@ function renderCompanions() {
     </div></div>`;
 }
 
-let tryRoom = null, tryView = null; // chambre et vue essayées dans la boutique
+let tryRoom = null, roomForme = '', tryView = null; // chambre et vue essayées dans la boutique
 // thèmes, chambres, vues : « ✓ Actif », « Utiliser » ou le prix
 const useBtn = (owned, active, attr, price) => active ? '<span class="owned">✓ Actif</span>' : owned ? `<button class="btn" ${attr}>Utiliser</button>` : buyBtn(attr, price);
 const decorItem = ([id, d]) => (d.lock && !S.decor.owned.includes(id) ? (pv, name) => card(pv, name, `${d.lockIcon || '🎄'} ${d.lock}`, '', 'locked-item') : shopItem)(`<button class="preview-btn ${tryDecor === id ? 'trying' : ''}" data-try-decor="${id}" aria-label="Essayer : ${d.name}">${d.rug ? `<span class="rug-swatch" style="${rugBg(d.rug)}"></span>` : `<span class="thumb">${thumb(d.icon)}</span>`}</button>`,
@@ -6861,9 +10157,11 @@ const SHOP = {
     '<h3 class="slot-title">🎨 Thèmes de couleurs</h3><p class="hint">Clique sur une pastille pour essayer. Le mode nuit reste gratuit (bouton 🌙 en haut).</p><div class="grid">' +
     Object.entries(THEMES).map(([k, t]) => card(`<button class="preview-btn ${tryTheme === k ? 'trying' : ''}" data-try-theme="${k}" aria-label="Essayer le thème ${t.name}"><span class="swatch" style="--r:${t.color}"></span></button>`, t.name, '',
       useBtn(S.themes.includes(k), S.theme === k, `data-theme="${k}"`, t.price))).join('') + '</div>',
-  chambres: () => '<p class="hint">Clique sur une chambre pour l\'essayer dans l\'aperçu.</p><div class="grid">' + Object.entries(ROOMS).map(([k, r]) =>
+  chambres: () => { const L = Object.entries(ROOMS).filter(([, r]) => !roomForme || formeOf(r) === roomForme); pxRooms(L.map(([k]) => k)); return '<p class="hint">Clique sur une chambre pour l\'essayer dans l\'aperçu.</p>' +
+    `<div class="modes" role="group" aria-label="Filtrer par forme">${Object.entries({ '': 'Toutes', ...FORMES }).map(([f, l]) => `<button data-forme="${f}" aria-pressed="${roomForme === f}" class="${roomForme === f ? 'active' : ''}">${l}</button>`).join('')}</div>` +
+    '<div class="grid">' + L.map(([k, r]) =>
     card(`<button class="preview-btn ${tryRoom === k ? 'trying' : ''}" data-try-room="${k}" aria-label="Essayer : ${r.name}"><span class="room-swatch" data-chambre="${k}"><span class="wall"></span><span class="floor"></span></span></button>`,
-      r.name, r.desc, useBtn(S.rooms.includes(k), S.room === k, `data-room="${k}"`, r.price))).join('') + '</div>',
+      r.name, r.desc, useBtn(S.rooms.includes(k), S.room === k, `data-room="${k}"`, r.price))).join('') + '</div>'; },
   vues: () => '<p class="hint">Clique sur une vue pour la voir dans la fenêtre de l\'aperçu.</p><div class="grid">' + Object.entries(VIEWS).map(([k, v]) =>
     card(`<button class="preview-btn ${tryView === k ? 'trying' : ''}" data-try-view="${k}" aria-label="Essayer : ${v.name}"><span class="emoji">${v.icon}</span></button>`,
       v.name, v.desc, useBtn(S.views.includes(k), S.view === k, `data-view="${k}"`, v.price))).join('') + '</div>',
@@ -7129,6 +10427,7 @@ document.addEventListener('click', e => {
   }
   if (ds.tryTheme) { tryTheme = tryTheme === ds.tryTheme ? null : ds.tryTheme; renderHeader(); renderShop(); }
   if (ds.theme) { tryTheme = null; equipOrBuy('themes', 'theme', ds.theme, { ...THEMES[ds.theme], name: `Thème ${THEMES[ds.theme].name}` }); }
+  if ('forme' in ds) { roomForme = ds.forme; renderShop(); }
   if (ds.tryRoom) { tryRoom = tryRoom === ds.tryRoom ? null : ds.tryRoom; renderShop(); }
   if (ds.tryView) { tryView = tryView === ds.tryView ? null : ds.tryView; renderShop(); }
   if (ds.room) { tryRoom = null; equipOrBuy('rooms', 'room', ds.room, ROOMS[ds.room]); }
@@ -7581,12 +10880,12 @@ console.assert(levelOf(0) === 1 && levelOf(99) === 1 && levelOf(100) === 2 && le
 console.assert(eventOf('2026-11-07') === monthEvent('2026-11-07') && eventOf('2026-11-08') === CALM && monthEvent('2026-11-01') !== monthEvent('2026-12-01'), 'événement mensuel');
 console.assert(decayAfter(90, 1) === 67 && decayAfter(90, 2) === 50 && decayAfter(0, 3) === 0 && decayAfter(590, 1) === 500 && decayAfter(500, 3) === 500, 'baisse d\'amitié');
 const perRarity = r => COLL.filter(k => SPECIES[k].rarity === r && SPECIES[k].egg !== false).length;
-console.assert([['commun', 5], ['peuCommun', 5], ['rare', 4], ['epique', 4], ['legendaire', 3], ['mythique', 3]].every(([r, n]) => perRarity(r) === n) && SPECIES.hibou.egg === false, 'compagnons par rareté');
+console.assert([['commun', 12], ['peuCommun', 13], ['rare', 12], ['epique', 11], ['legendaire', 10], ['mythique', 7]].every(([r, n]) => perRarity(r) === n) && SPECIES.hibou.egg === false, 'compagnons par rareté');
 console.assert(Object.keys(EGGS).every(r => RARITY[r]) && Object.values(STREAK_REWARDS).every(r => !r.pet || SPECIES[r.pet]), 'œufs et paliers de série');
 console.assert([1, 2, 3, 6, 7, 29, 30, 400].map(flameTier).join('') === '00112233', 'paliers de la flamme de série');
 console.assert(Object.keys(FONT3).length === 26 && FONT3.A.length === 5, 'police de l\'enseigne');
 console.assert(CAFE_MENU.length * 4 === 96 && [...CAFE_MENU].every(c => c === ' ' || FONT3[c]), 'ardoise du Café : 96 pixels, lettres connues');
-console.assert(COLL.length === 38 && new Set(COLL.filter(k => SPECIES[k].month).map(k => SPECIES[k].month)).size === 12 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
+console.assert(COLL.length === 79 && new Set(COLL.filter(k => SPECIES[k].month).map(k => SPECIES[k].month)).size === 12 && COLL.every(k => !SPECIES[k].month || SPECIES[k].egg === false && SPECIES[k].price) && ACH.length >= 20 && new Set(ACH.map(a => a.id)).size === ACH.length, 'collection et succès');
 console.assert(Object.values(EGGS).every(E => Math.abs(Object.values(E.odds).reduce((a, b) => a + b) - 1) < 1e-9), 'probabilités des œufs');
 console.assert(clampPos(500) === 90 && clampPos(-500) === -90 && clampPos(12.345) === 12.3, 'clampPos');
 console.assert(Object.values(EGGS).every(E => /^([a-zA-Z]{2}){3}$/.test(E.px) && [...E.px].every(ch => PXC[ch])) && SPR.coqHaut.join('').replace(/\./g, '').length + SPR.coqBas.join('').replace(/\./g, '').length < SPR.oeuf.join('').replace(/\./g, '').length, 'œufs en pixels');
@@ -7596,7 +10895,7 @@ console.assert(JSON.stringify(parseCards('#separator:tab\n#html:true\n#tags colu
   && dateIn(0) === today() && dayNum(dateIn(15)) - dayNum(today()) === 15, 'import des fiches et dates');
 console.assert(Object.keys(VIEW_PX).every(k => VIEWS[k]) && Object.keys(DECOR).every(a => Object.keys(DECOR).filter(b => sameSpot(a, b)).every(b => sameSpot(b, a))), 'vues en pixels et emplacements de la déco');
 console.assert([-1, 0, 7, 100, 191].every(u => trainRelief(u, 192, 6, 3, 9, 8, .8) === trainRelief(u + 192 * 3, 192, 6, 3, 9, 8, .8)) && trainRelief(0, 288, 7, 5, 29, 5, .3) >= 29, 'relief du Train de nuit périodique, sans raccord');
-console.assert(Object.keys(ROOM_PX).every(k => ROOMS[k]) && mixHex('#000000', '#FFFFFF', .5) === '#808080' && luma('#FFFFFF') > 254, 'chambres en pixel art et couleurs');
+console.assert(Object.keys(ROOM_PX).every(k => ROOMS[k]) && Object.values(ROOMS).every(r => FORMES[formeOf(r)]) && mixHex('#000000', '#FFFFFF', .5) === '#808080' && luma('#FFFFFF') > 254, 'chambres en pixel art et couleurs');
 console.assert(sandOf(30, 60, 0, true) === .5 && sandOf(0, 0, 90, true) === .5 && sandOf(0, 0, 0, false) === 0 && sandOf(60, 60, 0, false) === 1, 'sablier (sandOf)');
 console.assert(shuffle([1, 2, 3, 4, 5]).sort().join() === '1,2,3,4,5' && shuffle([]).length === 0, 'shuffle garde les cartes');
 console.assert(SEASON_KEYS.every(k => !k || FLAT_PX[`.scene[data-saison=${k}]`]) && Object.values(ROOMS).every(r => !r.html || r.html.includes('class="sd')), 'saisons et chambres complètes');
