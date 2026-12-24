@@ -356,3 +356,24 @@ Sept décos au sol (180 🪙 chacune), dans l'esprit du Chat de Noël. Une seule
 - Les animations des vues ne dépendent plus du minuteur : les scènes « travail » et « pause » passent **au hasard**, même à l'arrêt, avec un fondu entre les deux (30 à 60 s chacune).
 - Ce qui n'arrivait qu'en fin de phase (éruption du volcan, décollage de l'avion, pigeons, pomme, lézard, saut de la grenouille) revient aussi toutes les 30 s.
 - La grande roue et le téléphérique suivent toujours ta séance, et tournent en boucle quand le minuteur est arrêté.
+
+## Lot 49
+
+- **2 compagnons** : Zèbre (rare), Loup des brumes (épique).
+- **4 chambres** : Chaumière (520 🪙), en triangle ; Paquet cadeau (540), en losange ; Plateau de jeu (560), hexagonale ; Phases de la lune (580), ronde.
+- **2 vues** (450 🪙 chacune) : Jeu de plateforme, Piste de danse.
+- **4 accessoires** : lunettes fraise (110 🪙), gilet de sauvetage (120), chapeau de détective (130), corne de licorne (140).
+
+## Lot 50
+
+- **3 anciens compagnons redessinés** : Renard, Flamant rose, Renard des neiges.
+- **4 chambres** : Chapiteau (540 🪙), en triangle ; Pomme géante (540), en forme fantaisie ; Machine à laver (550), ronde ; Derrière la cascade (570), en ogive.
+- **2 vues** (450 🪙 chacune) : Skatepark, Boulangerie.
+- **4 accessoires** : masque de sommeil (80 🪙), coquille d'œuf (90), chapeau burger (130), écharpe serpent (140).
+
+## Lot 51
+
+- **2 compagnons** : Rhinocéros (rare), Dragon de jade (légendaire).
+- **4 chambres** : Grande pizza (520 🪙), en triangle ; Puzzle (550), en forme fantaisie ; Napperon de dentelle (560), en losange ; Couronne de sapin (570), ronde.
+- **2 vues** (450 🪙 chacune) : Match de basket, Serre aux papillons.
+- **4 accessoires** : nez de clown (50 🪙), sushi crevette (110), chapeau sapin (120), plastron de chevalier (170).
