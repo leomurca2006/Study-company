@@ -26,7 +26,7 @@ create policy "créer sa sauvegarde" on public.saves
 create policy "modifier sa sauvegarde" on public.saves
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
--- Droit à l'effacement (RGPD) : bouton « Supprimer mon compte » des Réglages (deleteAccount() dans app.js).
+-- Droit à l'effacement (RGPD) : bouton « Supprimer mon compte » des Réglages (deleteAccount() dans js/sauvegarde.js).
 -- Le joueur connecté supprime son propre compte ; sa sauvegarde part avec (on delete cascade).
 create or replace function public.delete_account() returns void
 language sql security definer set search_path = '' as $$

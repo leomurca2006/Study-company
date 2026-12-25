@@ -1,4 +1,4 @@
-// Vitrine de présentation : chargé APRÈS app.js (mêmes variables globales : S, SPECIES, DECOR, petSVG, pix, pxa, roomHTML…).
+// Vitrine de présentation : chargé APRÈS js/ (mêmes variables globales : S, SPECIES, DECOR, petSVG, pix, pxa, roomHTML…).
 // 1. remplit la sauvegarde de démo : tout est débloqué, avec des révisions d'exemple ;
 // 2. ajoute l'onglet « ✨ Vitrine », qui montre chaque compagnon, accessoire, déco, saison, chambre, vue et animation.
 {

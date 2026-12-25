@@ -1,4 +1,4 @@
-// Vitrine de présentation : chargé AVANT app.js, seulement dans la copie de vitrine/dist (jamais sur le vrai site).
+// Vitrine de présentation : chargé AVANT js/, seulement dans la copie de vitrine/dist (jamais sur le vrai site).
 // Le cadre de l'artefact refuse confirm() et alert() : la démo achète et supprime sans demander.
 window.confirm = () => true;
 window.alert = () => {};

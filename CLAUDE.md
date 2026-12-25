@@ -11,14 +11,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Before changing one of these areas, search the matching file for the feature or function name and read that part, not the whole file:
 
 - `docs/claude/regles-du-jeu.md`: the player's spec, feature by feature (timers, coins, friendship, eggs, collection, break games, expeditions, streak, quests, events, recaps). Keep these rules true.
-- `docs/claude/architecture.md`: `app.js` from top to bottom (static data, state `S`, Supabase account and shared rooms, pets, audio, coins, timer `T`, rendering, decor, events).
+- `docs/claude/architecture.md`: the scripts of `js/`, area by area (static data, state `S`, Supabase account and shared rooms, pets, audio, coins, timer `T`, rendering, decor, events).
 - `docs/claude/css.md`: `style.css` (variables, night and themes, layout, rooms and views, animations).
 
 When a feature changes, update the matching file there. Keep this one short.
 
+## Where things are
+
+Plain `<script>` tags sharing one global scope (no modules: they fail from `file://`). The order in `index.html` matters: code that runs at load may only use files loaded before it; code inside functions can use everything. A new file goes in `index.html` and in `SHELL` of `sw.js`.
+
+| To change | Open |
+|---|---|
+| Balancing numbers, events, missions, quests, streak rewards | `js/donnees.js` |
+| Storage, state `S`, `DEFAULT`, online account | `js/sauvegarde.js` |
+| Eggs: `EGGS`, odds, rarity / opening / sprites | `js/dessins/animaux.js` / `js/ecrans.js` / `js/dessins/deco.js` |
+| Companions (`SPECIES`), accessories (`COSMETICS`) | `js/dessins/animaux.js` |
+| Friendship, journal, speech bubbles | `js/amitie.js` |
+| Decor for sale (`DECOR`), themes | `js/boutique.js` |
+| Sprites `SPR`, seasons | `js/dessins/deco.js` |
+| Characters and scenes used by the animated views | `js/dessins/personnages.js` |
+| Animated items and views (`PXANIM`) | `js/dessins/animations.js` |
+| Rooms (`ROOMS`, `ROOM_PX`, `roomCSS`) | `js/dessins/chambres.js` |
+| Window views (`VIEW_PX`, `VIEWS`) | `js/dessins/vues.js` |
+| Assembled room (`roomHTML`), egg hunt, Mini ville | `js/dessins/scene.js` |
+| Achievements, streak | `js/succes.js` |
+| Sounds | `js/son.js` |
+| Coins, `credit()`, timer `T`, break games, expeditions | `js/minuteur.js` |
+| Header, study tab, statistics | `js/affichage.js` |
+| To-do list, flashcards | `js/fiches.js` |
+| Screens: settings, tutorial, missions, Boutique, Collection, achievements; `buy()`, `renderAll()`, `PALETTE` | `js/ecrans.js` |
+| Click listener (`data-*`), subject / exam / favourite forms | `js/actions.js` |
+| Friends' rooms, shared study room, other forms | `js/salles.js` |
+| Notepad, keyboard, load-time cleaning of `S`, self-checks, startup | `js/demarrage.js` |
+
 ## Key rules
 
-- `app.js` is one very large script: search it, never read it whole. Order: static data, state, pets, audio, coins, timer, rendering, events.
+- The code is in `js/` (see « Where things are »): open only the file you need. The files of `js/dessins/` are huge (up to 310 KB): search them, never read them whole.
 - Balancing numbers live in `CFG`, `LEVELS`, `STREAK_REWARDS` and `EGGS`, never inline.
 - Storage goes only through `store.raw` / `store.set`. A new top-level key of `S` needs a default in `DEFAULT`; changing the shape of a nested key needs migration code.
 - Every coin change goes through `addCoins(n, why)`. Study time becomes rewards only in `credit()`. Purchases go through `buy()`.
@@ -49,16 +77,16 @@ The reference is the latest Boutique items: the rooms (`ROOMS`), the window view
 
 ## Publishing (GitHub Pages, https://leomurca2006.github.io/Study-company/)
 
-- The site calls no third party except Supabase. `index.html` has a Content-Security-Policy `<meta>`: scripts only from `app.js` (no inline scripts or `on…=` handlers), `connect-src` only the Supabase URL (change it with `CLOUD.url`), media/fonts/images from the site (`data:`/`blob:` for the pixel art). Keep new code inside it.
+- The site calls no third party except Supabase. `index.html` has a Content-Security-Policy `<meta>`: scripts only from the site (`js/`, no inline scripts or `on…=` handlers), `connect-src` only the Supabase URL (change it with `CLOUD.url`), media/fonts/images from the site (`data:`/`blob:` for the pixel art). Keep new code inside it.
 - `legal.html` holds the mentions légales (anonymous individual publisher, LCEN) and the privacy policy (what is stored, where, how to export or delete). Update it when the data collected or a third party changes. It is linked from the signup form and the bottom of Réglages.
 - The SEO tags, the share image and the sitemap were removed on purpose (last version in commit `d055c46`).
-- **Appli installable** (PWA): `manifest.webmanifest` (relative URLs, because of the `/Study-company/` sub-path), icons in `icons/` (192, 512 and a maskable 512, the favicon tulip scaled up pixel for pixel on `#FBE9FF`) and `sw.js` at the root. The worker precaches the app shell (index, `app.js`, `style.css`, favicon, font, `legal.html`, manifest, icons) in the cache `chambre-vN`: **bump `CACHE` in `sw.js` on each release** (activate deletes the old caches). Same-origin GETs are network-first (updates arrive as soon as the player is online, each response refreshes the cache) with the cache as offline fallback. `sons/` (≈ 32 MB, Range requests) and other origins (Supabase) are not touched: network only. `app.js` registers it only over http(s) (not `file://`), errors ignored; Réglages shows « 📲 Installer l'appli » only when the browser fires `beforeinstallprompt`. No CSP change was needed (`default-src 'self'` covers the worker and the manifest). The cache holds only the site's own files, not personal data, so `legal.html` is unchanged.
+- **Appli installable** (PWA): `manifest.webmanifest` (relative URLs, because of the `/Study-company/` sub-path), icons in `icons/` (192, 512 and a maskable 512, the favicon tulip scaled up pixel for pixel on `#FBE9FF`) and `sw.js` at the root. The worker precaches the app shell (index, `js/`, `style.css`, favicon, font, `legal.html`, manifest, icons) in the cache `chambre-vN`: **bump `CACHE` in `sw.js` on each release** (activate deletes the old caches). Same-origin GETs are network-first (updates arrive as soon as the player is online, each response refreshes the cache) with the cache as offline fallback. `sons/` (≈ 32 MB, Range requests) and other origins (Supabase) are not touched: network only. `js/demarrage.js` registers it only over http(s) (not `file://`), errors ignored; Réglages shows « 📲 Installer l'appli » only when the browser fires `beforeinstallprompt`. No CSP change was needed (`default-src 'self'` covers the worker and the manifest). The cache holds only the site's own files, not personal data, so `legal.html` is unchanged.
 
 ## Running / checking
 
 - Run: open `index.html` directly in a browser (works from `file://`). The favicon is `favicon.svg`, the pixel tulip (`SPR.tulipe` without its pot).
-- Syntax check: `node --check app.js`
-- There is no test suite. `app.js` ends with `console.assert` self-checks on pure helpers and data integrity (`missionsOf`, `fmt`, `fmtMin`, `levelOf`, `eventOf`, `decayAfter`, collection size and companions per rarity, unique achievement ids, egg odds summing to 1, streak rewards). They only show up in the browser console (see the console-errors command below). Add one when you add a pure helper or change data that has an invariant.
+- Syntax check: `for f in js/*.js js/dessins/*.js; do node --check "$f"; done`
+- There is no test suite. `js/demarrage.js` ends with `console.assert` self-checks on pure helpers and data integrity (`missionsOf`, `fmt`, `fmtMin`, `levelOf`, `eventOf`, `decayAfter`, collection size and companions per rarity, unique achievement ids, egg odds summing to 1, streak rewards). They only show up in the browser console (see the console-errors command below). Add one when you add a pure helper or change data that has an invariant.
 - Visual check (Windows, headless Edge):
   `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --window-size=1200,1000 --virtual-time-budget=3000 --screenshot=<out.png> "file:///C:/Users/leomu/Desktop/projets%20code/Site-Pomodoro/index.html"`
   - Console errors: replace `--screenshot=…` with `--enable-logging=stderr --v=0 --dump-dom` and grep for `CONSOLE`.

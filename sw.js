@@ -1,8 +1,12 @@
 // Service worker de l'appli installable : le site marche hors ligne.
 // Changer CACHE à chaque mise en ligne pour vider l'ancienne copie.
 const CACHE = 'chambre-v49';
-const SHELL = ['./', 'index.html', 'app.js', 'style.css', 'favicon.svg', 'fonts/nunito.woff2', 'legal.html',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
+const SHELL = ['./', 'index.html', 'style.css', 'favicon.svg', 'fonts/nunito.woff2', 'legal.html',
+  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
+  'js/donnees.js', 'js/sauvegarde.js', 'js/dessins/animaux.js', 'js/amitie.js', 'js/dessins/deco.js',
+  'js/dessins/personnages.js', 'js/dessins/animations.js', 'js/boutique.js', 'js/succes.js', 'js/dessins/chambres.js',
+  'js/dessins/vues.js', 'js/dessins/scene.js', 'js/son.js', 'js/minuteur.js', 'js/affichage.js',
+  'js/fiches.js', 'js/ecrans.js', 'js/actions.js', 'js/salles.js', 'js/demarrage.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

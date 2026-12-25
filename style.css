@@ -716,7 +716,7 @@ textarea, .wide-input {
 #settings .card:last-child { grid-column: 1 / -1; }
 
 /* chambres : murs et sol (les éléments .wall/.floor sont sous la déco et les compagnons)
-   douce, bois, neon et grenier sont en pixel art : tuiles dessinées par roomCSS() dans app.js */
+   douce, bois, neon et grenier sont en pixel art : tuiles dessinées par roomCSS() dans js/dessins/chambres.js */
 .wall, .floor { position: absolute; left: 0; right: 0; image-rendering: pixelated; }
 .wall { top: 0; height: 74%; }
 .floor { top: 74%; bottom: 0; }
