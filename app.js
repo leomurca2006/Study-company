@@ -1,5 +1,6 @@
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
+const sansAnim = () => matchMedia('(prefers-reduced-motion: reduce)').matches; // l'appareil demande moins d'animations
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 // ---------- Équilibrage (toutes les valeurs de gains, plafonds et seuils) ----------
@@ -19,6 +20,7 @@ const CFG = {
   cardDays: [0, 1, 3, 7, 15], // fiches : jours avant de revoir une carte de la boîte 0 à 4 (répétition espacée)
   cardImportMax: 2000,  // fiches importées au plus d'un coup (la sauvegarde tient dans le navigateur)
   breakCards: 5,        // fiches à revoir proposées au début d'une pause de pomodoro
+  breathIn: 4, breathOut: 6, // s : respiration guidée de la pause (6 souffles par minute)
   treatPrice: 20,
   tabAway: 20,          // s : onglet quitté pendant le travail au moins ce temps → le compagnon le remarque au retour (sans pénalité)
   favMax: 10,           // chambres préférées enregistrées au plus (Collection)
@@ -1289,14 +1291,15 @@ function fxLevelSoon(sp, lv) { // 2,3 s : la pluie de pièces est finie et le bi
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   fxLevelNext = { sp, lv }; clearTimeout(fxLevelT); fxLevelT = setTimeout(fxLevelTry, 2300);
 }
-function fxLevelTry() { // l'observateur ne répond que page affichée, onglet Réviser ouvert et chambre à l'écran
+const fxLevelTry = () => fxRoomReady(() => { if (fxLevelNext?.sp === S.species) fxLevelPlay(fxLevelNext.lv); fxLevelNext = null; });
+function fxRoomReady(play) { // joue un effet quand la chambre est visible ; l'observateur ne répond que page affichée, onglet Réviser ouvert et chambre à l'écran
   new IntersectionObserver((list, io) => {
     if (!list.at(-1).isIntersecting) return;
     io.disconnect();
+    if (studying() || fxCoinDebrief || $('.fx-coins')) return setTimeout(fxRoomReady, 1000, play); // jamais pendant le travail, ni sous la pluie de pièces
     const dlg = $('dialog[open]:not(#notesDlg)'); // le bloc-notes flottant peut rester ouvert toute la session
-    if (dlg) return dlg.addEventListener('close', () => setTimeout(fxLevelTry, 300), { once: true });
-    if (fxLevelNext?.sp === S.species) fxLevelPlay(fxLevelNext.lv);
-    fxLevelNext = null;
+    if (dlg) return dlg.addEventListener('close', () => setTimeout(fxRoomReady, 300, play), { once: true });
+    play();
   }, { threshold: .5 }).observe($('#scene'));
 }
 function fxLevelPlay(lv) {
@@ -1502,6 +1505,7 @@ SPR.perle = ['.k.', 'kkk', 'PPP', 'PwP', 'PPP', '.P.']; // ampoule de la guirlan
 // petites émotions au-dessus des compagnons (en CSS : --px-coeur, --px-zed, --px-etoile)
 SPR.coeurMini = ['.kk.kk.', 'kPPkPPk', 'kPwPPPk', 'kPPPPPk', '.kPPPk.', '..kPk..', '...k...'];
 SPR.zed = ['CCCCCCC', 'CCCCCCC', '....CC.', '...CC..', '..CC...', '.CC....', 'CCCCCCC', 'CCCCCCC']; // Z épais en cyan néon, lisible le jour comme la nuit
+SPR.baluchon = ['..p.P.......', '..pPP.......', '...Pmm......', '.rpppPmm....', 'rpwppPP.mm..', 'pppppwPP.mm.', 'pwpppppP..mm', 'ppppwpPP...m', '.pppppP.....', '..PPPP......']; // compagnon en expédition (fxExpe)
 SPR.etoile = ['..k..', '.kyk.', 'kyyyk', '.kyk.', '..k..'];
 SPR.bulle = ['..CCCCC..', '.CbbbbbC.', 'CbwwbbbbC', 'CbwbbbbbC', 'CbbbbbbbC', 'CbbbbbbbC', 'CbbbbbbcC', '.CbbbccC.', '..CCCCC..']; // mini-jeu « Bulles » (piégée : swap 'buCPcV')
 SPR.viseur = ['CC...CC', 'C.....C', '.......', '...C...', '.......', 'C.....C', 'CC...CC'];
@@ -2292,6 +2296,198 @@ const NEONS = [
     P.f([84, 120, 214], [89, 164, 89, 146, 92, 141, 92, 134, 97, 134, 97, 141, 100, 146, 100, 164]); P.t([200, 230, 255], [91, 147, .5, 91, 160, .5]); P.f([214, 226, 255], [90, 149, 99, 149, 99, 156, 90, 156]); P.f([150, 190, 90], [64, 155, 72, 155, 72, 164, 64, 164]); P.f(NEON_C.am, [64, 154, 72, 154, 72, 156, 64, 156]); // la bouteille et la canette, au premier plan
   },
 ];
+// vue Nuit néon : six scènes originales de 20 s en pixel art plein ; K = outils, s = secondes depuis le début de la scène (0 à 20)
+const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mele = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), borne = v => Math.max(0, Math.min(1, v));
+const NUIT_C = Object.fromEntries(Object.entries({ n0: '#110927', n1: '#1B0D3D', n2: '#241050', n3: '#4B1A72', n4: '#7A2380', b0: '#150B31', b1: '#201246', b2: '#2D1A62', b3: '#35206F', b4: '#4A2F8C', mg: '#FF4FD8', ro: '#FF8FE6', cy: '#4FE3FF', cl: '#BFF6FF', am: '#FFC46B', ac: '#FFD99A', bl: '#FFF7FE', ve: '#4FE3B0', vf: '#2A7A6E', la: '#E7CFF5', li: '#B690D6', bo: '#8A4B6A', co: '#FF7A6B', pe: '#D99A86' }).map(([k, h]) => [k, rvb(h)]));
+const NUIT_CIEL = [['#110927', '#1B0D3D', '#241050', '#35155F', '#4B1A72', '#621E79', '#7A2380'], ['#35206F', '#4B2A8A', '#6E3A9E', '#9A4BAE', '#C865B8', '#EE86BE', '#FFB49A'], ['#6E5FC0', '#9A78D0', '#C993DC', '#F4B5E8', '#FFC4C8', '#FFD0A6', '#FFE3B0']].map(l => l.map(rvb)); // nuit, crépuscule (de jour), aube
+const NUIT_TULIPE = ['m.M.m', 'mMmMm', 'mmmmm', '.mmm.', '..v..', 'v.v.v', '.vvv.', '..v..'];
+const nuitKit = (A, f, n) => { // f : images écoulées, n : nuit
+  const C = NUIT_C, H = hash2, { sur, rect } = A, { f: poly, t: trait } = neonPlume(A), B = i => n ? C['b' + i] : mele(C['b' + i], [150, 74, 160], .28);
+  const K = { A, C, H, B, n, fr: f, sur, rect, poly, trait,
+    ciel(T, y1, y0 = 0) { const h = (y1 - y0) / T.length; T.forEach((c, i) => { const y = Math.round(y0 + i * h); rect(0, y, 288, Math.ceil(h) + 1, c); if (i) for (let x = 0; x < 288; x++) { if (x % 2) sur(x, y - 1, c); if (x % 4 === 0) sur(x, y - 2, c); } }); },
+    etoiles(N, bas) { for (let i = 0; i < N; i++) { const h = H(i, 5), x = h % 288, y = (h >>> 9) % bas, v = (f + h) % 44; sur(x, y, i % 4 ? C.la : C.cl, v < 5 ? 1 : .5); if (v < 3 && i % 5 === 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) sur(x + a, y + b, C.la, .5); } },
+    halo(x, y, R, c, k, ry = R) { for (let j = -ry; j <= ry; j++) for (let i = -R; i <= R; i++) { const q = Math.hypot(i / R, j / ry); if (q < 1) sur(x + i, y + j, c, k * (q < .35 ? 1 : q < .65 ? .55 : (i + j) & 1 ? .34 : .14)); } }, // lumière en paliers nets
+    disque(x, y, R, c, k) { for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i * i + j * j < R * R + R * .4) sur(x + i, y + j, c, k); },
+    dessin(rows, x, y, pal, z = 1) { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) rect(Math.round(x) + i * z, Math.round(y) + j * z, z, z, pal[ch]); })); },
+    nuage(x, y, w, c, k = 1) { x = Math.round(x); rect(x, y, w, 3, c, k); rect(x + 5, y - 3, w - 16, 3, c, k); rect(x + 10, y - 5, w * .3 | 0, 2, c, k); rect(x + w * .55 | 0, y - 5, w * .16 | 0, 2, c, k); rect(x + 8, y + 3, w - 14, 1, c, k); },
+    tour(x, y, w, bas, c, g, { al = 1, px = 4, py = 5, l = 2, h = 2, d = 6 } = {}) { // une tour ; al : part des fenêtres allumées
+      x = Math.round(x); if (x > 288 || x + w < 0) return;
+      rect(x, y, w, bas - y, c); rect(x, y, 1, bas - y, mele(c, C.mg, .3)); rect(x + w - 2, y, 2, bas - y, mele(c, C.n0, .35)); rect(x, y, w, 1, mele(c, C.la, .3));
+      const m = mele(c, C.n0, .28); for (let j = y + 4, r = 0; j < bas - 2; j += py, r++) for (let i = x + 3, q = 0; i < x + w - 3; i += px, q++) { const z = H(q + g * 37, r + g), on = z % 10 < d && (z >>> 5) % 100 < al * 100 && (z + (f >> 4)) % 41; rect(i, j, l, h, on ? [C.am, C.ac, C.am, C.cy, C.ro][(z >>> 8) % 5] : m); } },
+    enseigne(x, y, w, h, c, g, on = 1) { // une enseigne debout, avec des signes inventés
+      const v = on > 0 && (on >= 1 ? (f + g * 17) % 70 > 2 : (f * 7 + g) % 5 > 2), m = v ? c : mele(C.b1, c, .25); x = Math.round(x);
+      if (v) K.halo(x + (w >> 1), y + (h >>> 1), w + 9, c, .3, (h >>> 1) + 9); rect(x, y, w, h, C.b0); rect(x, y, w, 1, m); rect(x, y + h - 1, w, 1, m); rect(x, y, 1, h, m); rect(x + w - 1, y, 1, h, m);
+      for (let j = y + 3, k = 0; j < y + h - 5; j += 6, k++) for (let b = 0; b < 12; b++) if (H(g * 9 + k, b) % 5 < 3) rect(x + 2 + b % 3 * ((w - 4) / 3), j + (b / 3 | 0), Math.max(1, (w - 4) / 3 | 0), 1, v ? (k % 2 ? C.bl : c) : m); },
+    pluie(N, k, p = .18) { for (let i = 0; i < N; i++) { const h = H(i, 77), y = ((h >>> 4) % 170 + f * (8 + h % 5)) % 170 - 14, x = h % 330 - y * p; for (let j = 0; j < 6; j++) sur(x - j * p, y + j, C.cl, k * (.25 + j * .14)); } },
+    vapeur(x, y, N, h, c, k = .3) { for (let i = 0; i < N; i++) { const q = (f * .018 + i / N) % 1, r = 2 + q * 5 | 0; K.halo(Math.round(x + Math.sin(q * 6 + i * 2) * 4 + q * 5), Math.round(y - q * h), r + 2, c, k * Math.sin(q * Math.PI)); } },
+    reflet(y0, y1, k, c, e = 1, amp = .06) { // le sol mouillé ou l'eau renvoie ce qui est au-dessus de y0
+      const d = A.d; for (let y = y0; y < y1; y++) { const q = y - y0, Y = Math.max(0, y0 - 1 - Math.round(q * e)), dx = Math.round(Math.sin(y * .8 + f * .3) * (.4 + q * amp) + Math.sin(y * .31 - f * .13) * q * amp * .6); for (let x = 0; x < 288; x++) { const o = (Y * 288 + Math.max(0, Math.min(287, x + dx))) * 4; sur(x, y, [d[o], d[o + 1], d[o + 2]]); sur(x, y, c, 1 - k); } } },
+    passant(x, y, sens, i) { // un passant sous son parapluie, pieds en y
+      const [p, m, q] = [[C.mg, C.b4, C.ro], [C.cy, C.bo, C.cl], [C.am, [60, 80, 160], C.ac], [C.ve, C.n4, C.bl], [C.li, [44, 90, 110], C.la]][i % 5], a = f * .75 + i * 2, b = Math.abs(Math.sin(a)) > .7 ? 1 : 0, t = (dx, dy) => [x + dx * sens, y + dy - b], P = l => l.flatMap(([u, v]) => t(u, v)), pas = Math.sin(a) * 4;
+      trait(C.b0, [x, y - 11, 1.3, x + pas * sens, y - 1, 1.1]); trait(C.b1, [x, y - 11, 1.3, x - pas * sens, y - 1, 1.1]); rect(x + pas * sens - 1, y - 1, 3, 1, p); rect(x - pas * sens - 1, y - 1, 3, 1, p);
+      poly(m, P([[-4, -23], [3, -23], [5, -9], [-6, -9]])); poly(mele(m, C.n0, .4), P([[-4, -23], [-2, -23], [-3, -9], [-6, -9]])); trait(C.pe, [...t(0, -26), 2.6, ...t(0, -26), 2.6]); poly(C.b0, P([[-4, -27], [-2, -30], [3, -30], [3, -27], [-1, -27], [-2, -23], [-4, -23]]));
+      trait(m, [...t(1, -20), 1.2, ...t(5, -17), 1.1]); trait(C.la, [...t(5, -17), .5, ...t(5, -37), .5]);
+      poly(p, P([[-9, -31], [-7, -36], [-1, -40], [8, -40], [15, -36], [18, -31]])); poly(q, P([[1, -39], [6, -39], [4, -33], [0, -33]])); poly(mele(p, C.n0, .35), P([[-9, -31], [-7, -33], [16, -33], [18, -31]])); },
+  };
+  return K;
+};
+const NUIT = [
+  (K, s) => { // les toits : la ville s'allume quartier par quartier sous une grande lune
+    const { C, H, B, n, fr, rect, sur, poly, trait } = K, al = d => borne((s - d) / 2.5);
+    K.ciel(NUIT_CIEL[n ? 0 : 1], 120); if (n) K.etoiles(46, 66);
+    K.halo(208, 40, 58, n ? C.mg : C.bl, .3); K.disque(208, 40, 26, C.la); K.disque(204, 37, 21, C.bl, .55); [[198, 30, 5], [216, 46, 7], [201, 50, 3], [220, 28, 3], [208, 38, 2]].forEach(([x, y, r]) => K.disque(x, y, r, C.li, .55));
+    [[30, 24, 56, 1.6], [150, 47, 70, 2.4], [250, 18, 44, 1.2]].forEach(([x, y, w, v]) => K.nuage((x + s * v) % 340 - 30, y, w, n ? [92, 34, 124] : [255, 196, 214], .85));
+    for (let i = 0; i < 24; i++) { const h = H(i, 21), y = 64 + h % 22; K.tour(i * 12.6 - 6, y, 11 + h % 5, 124, mele(B(4), n ? C.n4 : [238, 134, 190], .45), i, { al: al(1 + i * .3), px: 3, py: 4, l: 1, h: 2, d: 5 }); if (h % 3 === 0) rect(i * 12.6 | 0, y - 7, 1, 7, B(4)); }
+    [[-6, 62, 28], [24, 48, 22], [48, 76, 27], [77, 56, 20], [99, 82, 25], [122, 44, 19], [148, 78, 24], [174, 88, 29], [205, 72, 24], [231, 50, 22], [255, 66, 38]].forEach(([x, y, w], i) => { K.tour(x, y, w, 126, B(2 + i % 2), 60 + i, { al: al(4 + (i * 5 % 11) * .7), px: 5, py: 6, l: 3, h: 3 }); if (i % 3 === 1) { rect(x + 6, y - 5, w - 12, 5, B(1)); rect(x + (w >> 1), y - 16, 1, 11, B(1)); if (fr % 14 < 7) { sur(x + (w >> 1), y - 17, C.co); K.halo(x + (w >> 1), y - 17, 4, C.co, .5); } } });
+    [[30, 58, 9, 32, C.mg, 5], [84, 64, 8, 26, C.cy, 7], [127, 78, 8, 26, C.am, 8.5], [237, 60, 9, 38, C.cy, 10], [212, 80, 8, 20, C.mg, 11.5]].forEach(([x, y, w, h, c, d], i) => K.enseigne(x, y, w, h, c, i + 1, (s - d) * 1.2));
+    { const x = Math.round(318 - s * 19), y = 26 + Math.round(Math.sin(s * .8) * 2), D = mele(C.b4, C.li, .35); // le dirigeable à la tulipe
+      poly(D, [x, y + 9, x + 6, y + 3, x + 18, y, x + 38, y, x + 50, y + 3, x + 57, y + 9, x + 50, y + 15, x + 38, y + 18, x + 18, y + 18, x + 6, y + 15]); poly(mele(D, C.n0, .4), [x + 3, y + 12, x + 54, y + 12, x + 48, y + 16, x + 38, y + 18, x + 18, y + 18, x + 8, y + 16]); poly(mele(D, C.bl, .35), [x + 12, y + 3, x + 19, y + 1, x + 37, y + 1, x + 42, y + 3]);
+      poly(C.n4, [x + 50, y + 5, x + 62, y - 2, x + 62, y + 5, x + 57, y + 9, x + 62, y + 13, x + 62, y + 20, x + 50, y + 13]); rect(x + 22, y + 18, 16, 4, C.b1); for (let i = 0; i < 4; i++) rect(x + 24 + i * 4, y + 19, 2, 2, C.am);
+      K.halo(x + 28, y + 9, 13, C.mg, .4); K.dessin(NUIT_TULIPE, x + 21, y + 1, { m: C.mg, M: C.ro, v: C.ve }, 2); if (fr % 10 < 5) sur(x, y + 9, C.bl); }
+    // les toits du premier plan
+    rect(0, 116, 118, 28, B(1)); rect(0, 114, 120, 3, B(3)); rect(0, 114, 120, 1, C.li, .7); rect(118, 126, 170, 18, C.b0); rect(116, 124, 172, 3, B(2)); rect(116, 124, 172, 1, C.mg, .5);
+    for (let x = 4; x < 112; x += 9) rect(x + (x % 2), 121 + x % 3 * 7, 6, 1, B(2)); for (const [x, y] of [[126, 131], [160, 137], [206, 133], [250, 138]]) rect(x, y, 14, 1, B(1));
+    rect(18, 90, 27, 20, C.bo); for (let x = 18; x < 45; x += 4) rect(x, 90, 1, 20, mele(C.bo, C.n0, .4)); rect(18, 95, 27, 1, C.b1); rect(18, 104, 27, 1, C.b1); poly(mele(C.bo, C.n0, .35), [15, 90, 31, 81, 48, 90]); trait(C.b0, [21, 110, .8, 19, 116, .8]); trait(C.b0, [42, 110, .8, 44, 116, .8]); rect(18, 91, 2, 18, C.ro, .4); // le réservoir
+    rect(66, 104, 18, 11, B(3)); rect(68, 106, 9, 7, C.b0); for (let i = 0; i < 4; i++) sur(72 + Math.round(Math.cos(fr * .7 + i * 1.57) * 2.4), 109 + Math.round(Math.sin(fr * .7 + i * 1.57) * 2.4), C.li); K.vapeur(80, 102, 4, 30, C.la, .22);
+    trait(C.b0, [100, 92, .6, 100, 115, .6]); trait(C.li, [100, 95, .4, 160, 101, .4, 214, 96, .4]); trait(C.b0, [214, 92, .6, 214, 125, .6]); // la corde à linge
+    [[110, C.mg, 9, 12], [124, C.la, 11, 9], [158, C.cy, 8, 13], [172, C.am, 10, 10], [190, C.ro, 9, 12]].forEach(([x, c, w, h], i) => { const y = Math.round(96 + 5 * Math.sin((x - 100) / 114 * Math.PI)); for (let j = 0; j < h; j++) rect(x + Math.round(Math.sin(fr * .22 + i + j * .25) * j * .16), y + j, w, 1, j > h - 3 ? mele(c, C.n0, .3) : mele(c, C.b2, .25)); });
+    poly(C.b1, [234, 124, 240, 108, 268, 108, 274, 124]); const v = al(7); poly(mele(C.b2, C.am, .15 + v * .8), [238, 122, 243, 110, 253, 110, 253, 122]); poly(mele(C.b2, C.ac, .15 + v * .8), [255, 122, 255, 110, 265, 110, 270, 122]); if (v) K.halo(254, 114, 26, C.am, .28 * v, 16); // la verrière
+    for (const [x, d] of [[12, 3], [36, 9], [74, 5], [96, 12]]) { const v = al(d); rect(x - 1, 121, 14, 17, C.b0); rect(x, 122, 12, 15, mele(C.b2, C.am, v * .75)); rect(x, 122, 12, 4, mele(C.b2, C.ac, v * .9)); rect(x + 6, 122, 1, 15, C.b0); rect(x, 129, 12, 1, C.b0); rect(x - 2, 138, 16, 2, B(3)); if (v) K.halo(x + 6, 130, 13, C.am, .2 * v); }
+    for (let i = 0; i < 5; i++) { const x = 130 + i * 17, c = [C.mg, C.cy, C.am, C.ro, C.mg][i]; K.halo(x + 4, 121, 9, c, .3); K.dessin(NUIT_TULIPE, x + 2 + Math.round(Math.sin(fr * .09 + i) * .6), 117, { m: c, M: C.bl, v: C.ve }); rect(x, 125, 9, 5, C.bo); rect(x, 125, 9, 1, mele(C.bo, C.ac, .4)); }
+    rect(118, 134, 170, 1, B(2)); for (let i = 0; i < 12; i++) { const x = 122 + i * 14, y = 134 + Math.round(3 * Math.sin(i * 1.57 + .8)), v = s > 9 + i * .15, c = [C.am, C.mg, C.cy][i % 3]; if (v) K.halo(x, y + 2, 6, c, .4); rect(x - 1, y + 1, 3, 3, v ? ((fr >> 2) + i) % 7 ? c : C.bl : C.b3); }
+    K.dessin(CHAT_TOIT, 50, 101, { b: C.b0, y: C.am }); trait(C.b0, [60, 113, 1, 63 + Math.round(Math.sin(fr * .18) * 1.5), 108, .8]);
+  },
+  (K, s) => { // le marché de nuit : trois étals, des lanternes, des passants sous leurs parapluies
+    const { C, H, B, fr, rect, sur, poly, trait } = K;
+    rect(0, 0, 288, 118, B(1)); for (let k = 0; k < 6; k++) { const x = k * 50 - 8; rect(x, 0, 48, 108, B(k % 2 ? 2 : 1)); rect(x, 0, 1, 108, B(3)); rect(x + 46, 0, 4, 108, C.b0); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const h = H(k * 2 + i, j + 40), on = h % 3 && (h + (fr >> 5)) % 9; rect(x + 7 + i * 19, 4 + j * 26, 14, 16, C.b0); rect(x + 8 + i * 19, 5 + j * 26, 12, 14, on ? mele(C.b2, h % 2 ? C.am : C.ro, .55) : C.b2); rect(x + 13 + i * 19, 5 + j * 26, 1, 14, C.b0); rect(x + 8 + i * 19, 11 + j * 26, 12, 1, C.b0); if (on && h % 5 === 0) K.dessin(CHAT_TOIT.slice(0, 9), x + 9 + i * 19, 10 + j * 26, { b: C.b0, y: C.am }); rect(x + 6 + i * 19, 20 + j * 26, 16, 2, B(3)); } }
+    K.enseigne(92, 8, 10, 40, C.cy, 21); K.enseigne(190, 4, 10, 44, C.mg, 24); K.enseigne(4, 14, 9, 30, C.ve, 27); K.enseigne(276, 10, 9, 34, C.am, 29);
+    for (const [y0, d, r] of [[20, 0, 0], [33, 60, 1]]) { let a = null; for (let x = 0; x <= 288; x += 4) { const u = ((x + d) % 96) / 96, y = y0 + Math.sin(u * Math.PI) * 9; if (a) trait(C.b0, [a[0], a[1], .5, x, y, .5]); a = [x, y]; } for (let x = 12 + r * 14; x < 288; x += 30) { const u = ((x + d) % 96) / 96, y = Math.round(y0 + Math.sin(u * Math.PI) * 9), o = Math.round(Math.sin(fr * .12 + x) * .8), c = [C.co, C.am, C.mg][(x / 30 | 0) % 3]; K.halo(x + o, y + 6, 12, c, .32); poly(c, [x + o - 3, y + 2, x + o + 3, y + 2, x + o + 5, y + 5, x + o + 5, y + 8, x + o + 3, y + 11, x + o - 3, y + 11, x + o - 5, y + 8, x + o - 5, y + 5]); rect(x + o - 1, y + 3, 2, 7, C.ac); rect(x + o - 2, y + 1, 4, 1, C.b0); rect(x + o, y + 11, 1, 3, c); } }
+    rect(0, 108, 288, 10, mele(B(3), C.am, .12)); for (let x = -4; x < 288; x += 16) { rect(x, 112, 1, 6, B(2)); rect(x + 8, 108, 1, 4, B(2)); } rect(0, 112, 288, 1, B(2)); rect(0, 117, 288, 1, C.li, .5);
+    [[12, C.mg, 0], [105, C.cy, 1], [200, C.am, 2]].forEach(([x, c, k]) => { const w = 76, X = x + 38; // un étal : lumière chaude, marchand, comptoir, auvent
+      rect(x + 3, 66, w - 6, 28, mele(C.bo, C.am, .5)); rect(x + 3, 66, w - 6, 5, mele(C.bo, C.n0, .3)); rect(x + 3, 80, w - 6, 1, mele(C.bo, C.n0, .2)); for (let i = 0; i < 9; i++) { const h = H(i, k + 60); rect(x + 7 + i * 7, 80 - 3 - h % 3, 4, 3 + h % 3, [C.ve, C.co, C.cl, C.ro, C.n4][h % 5]); }
+      const g = Math.round(Math.sin(fr * .25 + k * 2)), M = [[236, 230, 250], C.ve, C.ro][k]; poly(M, [X - 8, 96, X - 7, 85, X - 3, 82, X + 4, 82, X + 8, 85, X + 9, 96]); trait(C.pe, [X + g * .5, 77, 4, X + g * .5, 78, 3.6]); poly([C.bl, C.b0, C.n4][k], [X - 5, 75, X - 4, 70, X + 4, 70, X + 5, 75]); if (!k) poly(C.bl, [X - 6, 71, X - 4, 66, X + 4, 66, X + 6, 71]); sur(X - 2 + g, 78, C.b0); sur(X + 2 + g, 78, C.b0); trait(M, [X + 7, 87, 1.6, X + 12 + g, 91, 1.5]); trait(C.pe, [X + 13 + g, 91, 1.4, X + 13 + g, 91, 1.4]);
+      rect(x, 94, w, 14, mele(C.bo, C.b1, .35)); for (let i = 0; i < w; i += 6) rect(x + i, 96, 1, 12, mele(C.bo, C.n0, .5)); rect(x - 1, 93, w + 2, 2, mele(C.bo, C.ac, .5));
+      if (k === 0) for (let i = 0; i < 4; i++) { const u = x + 8 + i * 17 - (i > 1 ? 0 : 0); [[0, 0], [4, 0], [8, 0], [2, -3], [6, -3], [4, -6]].forEach(([a, b]) => K.disque(u + a, 90 + b, 2, [C.co, C.am, C.ve, C.mg][i])); }
+      if (k === 1) { rect(x + 9, 84, 18, 9, C.li); rect(x + 9, 84, 18, 2, C.la); rect(x + 7, 86, 2, 2, C.la); rect(x + 27, 86, 2, 2, C.la); for (let i = 0; i < 3; i++) { poly([C.mg, C.cl, C.co][i], [x + 54 + i * 7 - 3, 89, x + 54 + i * 7 + 3, 89, x + 54 + i * 7 + 2, 93, x + 54 + i * 7 - 2, 93]); } K.vapeur(x + 18, 82, 6, 44, C.bl, .4); }
+      if (k === 2) for (let i = 0; i < 6; i++) { const u = x + 5 + i * 12, m = [C.mg, C.am, C.cy][i % 3]; if (i === 3) continue; rect(u, 88, 7, 5, C.b3); K.dessin(NUIT_TULIPE, u + 1, 80, { m, M: C.bl, v: C.ve }); }
+      for (const u of [x, x + w - 2]) rect(u, 60, 2, 48, mele(C.bo, C.n0, .3)); poly(c, [x + 2, 50, x + w - 2, 50, x + w + 4, 64, x - 4, 64]); for (let i = 0; i < 6; i++) poly(C.bl, [x + 2 + i * 12.6, 50, x + 8 + i * 12.6, 50, x + 6.5 + i * 13.4, 64, x - 1 + i * 13.4, 64]); for (let i = 0; i < 12; i++) K.disque(x - 1 + i * 7, 65, 3, i % 2 ? c : C.bl); poly(C.n0, [x + 2, 50, x + w - 2, 50, x + w - 1, 53, x + 1, 53], .25);
+      K.halo(X, 80, 46, C.am, .16, 26); });
+    K.dessin(CHAT_TOIT, 88, 104, { b: C.b0, y: C.ve }); sur(94, 117, C.cl);
+    [[0, 1, 13, -30], [1, -1, 11, 300], [2, 1, 9, -120], [3, -1, 14, 420], [4, 1, 12, -190]].forEach(([i, d, v, x]) => K.passant(Math.round(x + d * v * s), 118, d, i));
+    K.reflet(118, 144, .62, C.n2, 2.6, .03); for (let i = 0; i < 26; i++) { const h = H(i, 90 + (fr >> 2) % 7), q = fr % 4; sur(h % 288 - q, 119 + (h >>> 9) % 25, C.cl, .5 - q * .1); sur(h % 288 + q, 119 + (h >>> 9) % 25, C.cl, .5 - q * .1); }
+    K.pluie(70, .5);
+  },
+  (K, s) => { // le tram aérien : il glisse sur son câble, la ville défile derrière lui
+    const { C, H, B, n, fr, rect, sur, poly, trait } = K, b = Math.round(Math.sin(fr * .11) * 1.4), X = 72, Y = 40 + b;
+    K.ciel(NUIT_CIEL[n ? 0 : 1], 146); if (n) K.etoiles(34, 40);
+    { const x = Math.round(252 - s * 1.5), y = 62, R = 34; K.halo(x, y, 52, C.mg, .22); for (let a = 0; a < 48; a++) { const q = a / 48 * 6.283; sur(x + Math.cos(q) * R, y + Math.sin(q) * R, C.li); sur(x + Math.cos(q) * (R - 3), y + Math.sin(q) * (R - 3), B(4)); } for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283 + fr * .012, a = x + Math.cos(q) * R, u = y + Math.sin(q) * R, c = [C.mg, C.cy, C.am][i % 3]; trait(mele(B(4), C.li, .3), [x, y, .4, a, u, .4]); rect(Math.round(a) - 2, Math.round(u), 5, 4, c); rect(Math.round(a) - 1, Math.round(u) + 1, 3, 1, C.bl); } K.disque(x, y, 3, C.ro); trait(B(4), [x, y, 1, x - 16, 118, 1.2]); trait(B(4), [x, y, 1, x + 16, 118, 1.2]); } // la grande roue
+    for (const [v, w, y0, dy, c, o] of [[4, 15, 78, 20, mele(B(4), n ? C.n4 : [238, 134, 190], .4), { px: 3, py: 4, l: 1, h: 2, d: 5 }], [13, 27, 62, 34, B(3), { px: 5, py: 6, l: 3, h: 3 }]]) { const S = s * v + 400; for (let i = Math.floor(S / w) - 1; i * w - S < 290; i++) { const h = H(i, w), y = y0 + h % dy; K.tour(i * w - S, y, w - 1 - h % 4, 146, c, i, o); if (w > 20 && h % 4 === 1) K.enseigne(i * w - S + 7, y + 8, 9, 30, [C.mg, C.cy, C.am, C.ve][(h >>> 6) % 4], i); if (w > 20 && h % 4 === 2) { const x = Math.round(i * w - S + 11); rect(x, y - 9, 1, 9, B(2)); if (fr % 14 < 7) K.halo(x, y - 10, 4, C.co, .7); } } }
+    for (let x = 0; x < 288; x += 2) for (const [y, k] of [[122, .25], [129, .45], [136, .7]]) rect(x, y + Math.round(Math.sin(x * .05 + s + y) * 2), 2, 12, n ? C.n4 : C.ro, k * .5); // la brume entre les tours
+    trait(C.b0, [0, 16, .9, 144, 20 + b * .5, .9]); trait(C.b0, [144, 20 + b * .5, .9, 288, 14, .9]); trait(C.li, [0, 15, .4, 144, 19 + b * .5, .4]); trait(C.li, [144, 19 + b * .5, .4, 288, 13, .4]);
+    { const x = Math.round(330 - (s * 40 + 60) % 420); rect(x - 3, 0, 8, 144, C.b0); rect(x - 3, 0, 1, 144, C.mg, .6); for (let y = 24; y < 144; y += 12) { trait(B(3), [x - 2, y, .5, x + 4, y + 10, .5]); } rect(x - 14, 10, 30, 4, C.b0); rect(x - 14, 10, 30, 1, C.li, .6); if (fr % 8 < 4) { K.halo(x + 1, 6, 8, C.co, .6); rect(x, 5, 3, 3, C.co); } } // un pylône passe
+    // le tram
+    trait(C.b0, [144, 19 + b * .5, 1.2, 144, Y - 4, 1.6]); rect(134, 17 + Math.round(b * .5), 21, 4, C.b0); K.disque(137, 18 + Math.round(b * .5), 2, C.li); K.disque(151, 18 + Math.round(b * .5), 2, C.li);
+    K.halo(144, Y + 30, 96, C.am, .2, 44); poly(C.b0, [X + 4, Y - 5, X + 140, Y - 5, X + 148, Y + 6, X - 4, Y + 6]); poly(C.n3, [X + 8, Y - 4, X + 136, Y - 4, X + 143, Y + 3, X + 1, Y + 3]); rect(X + 10, Y - 4, 124, 1, C.ro, .7); rect(X + 34, Y - 8, 30, 4, C.b1); rect(X + 88, Y - 8, 22, 4, C.b1);
+    poly(C.b0, [X - 4, Y + 5, X + 148, Y + 5, X + 152, Y + 14, X + 152, Y + 52, X + 144, Y + 64, X, Y + 64, X - 8, Y + 52, X - 8, Y + 14]); poly(C.n4, [X - 3, Y + 6, X + 147, Y + 6, X + 151, Y + 14, X + 151, Y + 51, X + 143, Y + 63, X + 1, Y + 63, X - 7, Y + 51, X - 7, Y + 14]); poly(mele(C.n4, C.n0, .4), [X - 6, Y + 53, X + 150, Y + 53, X + 143, Y + 63, X + 1, Y + 63]);
+    rect(X - 6, Y + 44, 156, 4, C.am); rect(X - 6, Y + 44, 156, 1, C.ac); rect(X - 6, Y + 49, 156, 1, C.ro); rect(X - 2, Y + 7, 148, 1, C.ro, .7);
+    [[X - 4, 32], [X + 31, 32], [X + 81, 32], [X + 116, 32]].forEach(([x, w], i) => { const c = mele(C.am, C.bo, .32); rect(x - 1, Y + 10, w + 2, 31, C.b0); rect(x, Y + 11, w, 29, c); rect(x, Y + 11, w, 5, C.ac); rect(x, Y + 32, w, 8, mele(c, C.b2, .45)); for (let j = 0; j < 20; j++) { const u = (H(j, i) % w), z = ((fr * 2 + H(j, i + 9)) % 30); if (j < 3) rect(x + (u + w * 9 - fr) % w, Y + 17 + j * 4, 1, 10, C.bl, .16); } });
+    rect(X + 66, Y + 8, 12, 50, C.b0); rect(X + 67, Y + 9, 5, 48, mele(C.n4, C.mg, .25)); rect(X + 73, Y + 9, 4, 48, mele(C.n4, C.mg, .25)); rect(X + 68, Y + 12, 3, 26, C.ac); rect(X + 74, Y + 12, 2, 26, C.ac); // la porte
+    const tete = (x, y, h, c, d = 0) => { trait(c, [x, y + 14, 4.6, x, y + 18, 5.4]); trait(C.pe, [x + d, y + 5, 3.4, x + d, y + 6, 3.2]); K.disque(x, y + 3, 4, h); rect(x + (d > 0 ? 1 : d < 0 ? -4 : -3), y + 4, d ? 4 : 7, 3, C.pe); if (d) sur(x + d * 3, y + 5, C.b0); };
+    tete(X + 9, Y + 17, C.b0, C.cy, 1); rect(X + 15, Y + 32, 7, 5, C.bl); rect(X + 18, Y + 32, 1, 5, C.li); // une lectrice
+    tete(X + 42, Y + 16, C.n3, C.ve, 1); K.dessin(NUIT_TULIPE, X + 50, Y + 25, { m: C.mg, M: C.bl, v: C.vf }, 1); K.dessin(NUIT_TULIPE, X + 54, Y + 28, { m: C.cy, M: C.bl, v: C.vf }, 1); // un bouquet
+    tete(X + 91, Y + 17, C.co, C.b3, -1); { const u = Math.sin(fr * .3) > .6 ? 1 : 0; tete(X + 104, Y + 23, C.am, C.mg, 1); trait(C.mg, [X + 107, Y + 38, 1, X + 111, Y + 31 - u, 1]); }
+    K.dessin(CHAT_TOIT.slice(0, 11), X + 125, Y + 27, { b: C.b0, y: C.ve }); rect(X + 116, Y + 38, 32, 3, C.b0);
+    for (const x of [X - 4, X + 31, X + 81, X + 116]) for (let j = 0; j < 14; j++) for (const d of [4, 5, 13]) sur(x + d + (14 - j) * .8, Y + 13 + j * 1.8, C.bl, .3); // reflet des vitres
+    K.halo(X + 153, Y + 54, 22, C.ac, .6, 12); rect(X + 146, Y + 52, 6, 5, C.bl); for (let i = 0; i < 60; i++) for (let j = -Math.ceil(i * .22); j <= i * .22; j++) sur(X + 153 + i, Y + 54 + j + i * .12, C.ac, .3 * (1 - i / 60)); rect(X - 8, Y + 53, 3, 4, C.co); K.halo(X - 7, Y + 55, 9, C.co, .5);
+    for (const x of [X + 20, X + 52, X + 96, X + 128]) { rect(x - 3, Y + 64, 7, 2, C.b0); rect(x - 2, Y + 65, 5, 1, C.cy); K.halo(x, Y + 67, 9, C.cy, .4, 6); }
+    { const p = (s + 3) % 9, x = Math.round(330 - p * 170), g = (s + 3) / 9 | 0; if (x > -70) { rect(x, 0, 58, 144, C.n0); rect(x, 0, 2, 144, C.mg, .6); rect(x + 55, 0, 3, 144, C.b1); // une tour toute proche
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 2; i++) { const h = H(i + g * 7, j + 3), u = x + 7 + i * 25, v = 6 + j * 29, c = h % 4 ? [C.am, C.ro, C.ac][h % 3] : C.b2; rect(u, v, 19, 20, C.b0); rect(u + 1, v + 1, 17, 18, mele(C.b1, c, .6)); rect(u + 1, v + 1, 17, 4, mele(C.b1, c, .8)); if (h % 5 === 1) K.dessin(CHAT_TOIT.slice(0, 9), u + 4, v + 10, { b: C.b0, y: C.am }); if (h % 5 === 2) K.dessin(NUIT_TULIPE, u + 7, v + 11, { m: C.mg, M: C.bl, v: C.vf }); if (h % 5 === 3) { K.disque(u + 9, v + 9, 3, C.b0); rect(u + 5, v + 12, 9, 7, C.b0); } rect(u + 9, v + 1, 1, 18, C.b0, .6); rect(u - 1, v + 20, 21, 2, C.b3); } } }
+    K.pluie(46, .4, .5);
+  },
+  (K, s) => { // le canal : un pont, des enseignes dans l'eau, une barque et des tulipes-lanternes
+    const { C, H, B, n, fr, rect, sur, poly, trait } = K, E = 86;
+    K.ciel(NUIT_CIEL[n ? 0 : 1], E); if (n) K.etoiles(30, 40); K.halo(150, 22, 34, n ? C.la : C.bl, .25); K.disque(150, 22, 11, C.la); K.disque(154, 20, 10, NUIT_CIEL[n ? 0 : 1][1]); // un croissant
+    for (let i = 0; i < 12; i++) { const h = H(i, 31); K.tour(92 + i * 9, 40 + h % 18, 8 + h % 4, E, mele(B(4), n ? C.n4 : [238, 134, 190], .4), i + 90, { px: 3, py: 4, l: 1, h: 2, d: 6 }); }
+    [[-4, 20, 34, 3, C.bo], [30, 34, 30, 2, C.n3], [60, 14, 28, 3, C.b4], [206, 28, 30, 3, C.n3], [236, 12, 26, 2, C.bo], [262, 32, 30, 3, C.b4]].forEach(([x, y, w, b, t], i) => { // les maisons du quai
+      rect(x, y, w, E - y, B(b)); rect(x + w - 3, y, 3, E - y, B(1)); poly(mele(t, C.n0, .15), [x - 3, y + 1, x + 4, y - 9, x + w - 4, y - 9, x + w + 3, y + 1]); for (let k = 0; k < w; k += 5) trait(mele(t, C.n0, .45), [x + 4 + k * .8, y - 8, .4, x + k, y, .4]); rect(x - 3, y, w + 6, 2, mele(t, C.li, .4));
+      for (let j = y + 8, r = 0; j < E - 16; j += 15, r++) for (let k = 0; k < 2; k++) { const h = H(i * 4 + k, r + 70), on = h % 4 && (h + (fr >> 5)) % 11, u = x + 4 + k * (w > 28 ? 14 : 12); rect(u - 1, j - 1, 10, 10, C.b0); rect(u, j, 8, 8, on ? [C.am, C.ac, C.ro][h % 3] : C.b1); rect(u + 4, j, 1, 8, C.b0, .7); if (on && h % 3 === 0) K.disque(u + 2, j + 6, 1, C.b0); rect(u - 2, j + 9, 12, 1, mele(C.bo, C.li, .3)); if (h % 5 < 2) for (let q = 0; q < 5; q++) sur(u - 1 + q * 2, j + 8, q % 2 ? C.mg : C.ve); }
+      rect(x + 6, E - 11, 8, 11, C.b0); rect(x + 7, E - 10, 6, 10, mele(C.b2, C.am, .6)); });
+    K.enseigne(22, 30, 9, 34, C.mg, 41); K.enseigne(80, 26, 9, 32, C.cy, 43); K.enseigne(206, 38, 9, 30, C.am, 45); K.enseigne(254, 22, 10, 36, C.ve, 47);
+    rect(0, E - 4, 98, 4, mele(B(3), C.li, .25)); rect(196, E - 4, 92, 4, mele(B(3), C.li, .25)); rect(0, E - 4, 98, 1, C.li); rect(196, E - 4, 92, 1, C.li); for (let x = 3; x < 288; x += 11) if (x < 96 || x > 196) rect(x, E - 3, 1, 3, B(1));
+    for (let x = 88; x <= 204; x++) { const q = (x - 146) / 58, y = Math.round(62 + q * q * 20), a = Math.abs(x - 146) < 42 ? Math.round(E - Math.sqrt(1 - ((x - 146) / 42) ** 2) * 17) : E; rect(x, y, 1, Math.max(0, a - y), mele(C.bo, C.b2, .35)); rect(x, y, 1, 2, C.li); if (a < E) rect(x, a - 1, 1, 1, C.b0); if (x % 7 === 0) rect(x, y - 8, 1, 8, C.b0); rect(x, y - 8, 1, 1, C.b0); if ((x + 3) % 9 === 0) rect(x, y + 3, 1, Math.max(0, Math.min(8, a - y - 4)), mele(C.bo, C.n0, .35)); }
+    for (const x of [98, 122, 170, 194]) { const q = (x - 146) / 58, y = Math.round(62 + q * q * 20); rect(x, y - 17, 1, 17, C.b0); K.halo(x, y - 18, 11, C.am, .5); rect(x - 2, y - 21, 5, 5, C.ac); rect(x - 2, y - 22, 5, 1, C.b0); rect(x - 2, y - 16, 5, 1, C.b0); }
+    { const x = Math.round(84 + (s * 5) % 124), q = (x - 146) / 58; if (Math.abs(q) < 1) K.passant(x, Math.round(62 + q * q * 20), 1, 1); }
+    K.reflet(E, 144, .66, n ? C.n1 : C.n3, 1.25, .018);
+    for (let i = 0; i < 34; i++) { const h = H(i, 12), y = E + 3 + (h >>> 9) % 54, x = (h % 320 + fr * (.1 + (y - E) * .006)) % 320 - 16, l = 3 + ((y - E) >> 3) + h % 4; if ((fr + h) % 26 < 18) rect(Math.round(x), y, l, 1, [C.cl, C.ro, C.ac][h % 3], .35); }
+    for (let i = 0; i < 9; i++) { const h = H(i, 55), y = 98 + i * 5 % 40, z = y > 118 ? 2 : 1, x = Math.round((h % 330 + s * (2 + z * 1.6)) % 330 - 20), o = Math.round(Math.sin(fr * .14 + i * 2) * .8), c = [C.mg, C.am, C.cy][i % 3]; K.halo(x + 3 * z, y - 4 * z + o, 9 * z, c, .4); K.dessin(NUIT_TULIPE.slice(0, 4), x + z * .5, y - 7 * z + o, { m: c, M: C.bl }, z); rect(x - z, y - 3 * z + o, 8 * z, z, C.bo); rect(x, y - 2 * z + o, 6 * z, z, mele(C.bo, C.n0, .4)); for (let k = 1; k < 4; k++) rect(x + 1 + (fr + k + i >> 2) % 2, y + o + k * 2 - z, 5 * z - k, 1, c, .55 - k * .12); } // les tulipes-lanternes
+    { const x = Math.round(316 - s * 19), y = 116 + Math.round(Math.sin(fr * .16) * 1), r = Math.sin(fr * .28) * 6, M = mele(C.bo, C.n0, .2); // la barque
+      poly(M, [x - 6, y - 4, x + 4, y + 7, x + 62, y + 7, x + 74, y - 6, x + 62, y - 1, x + 6, y - 1]); trait(mele(C.bo, C.ac, .5), [x - 6, y - 4, .7, x + 6, y, .7, x + 62, y, .7, x + 74, y - 6, .7]); poly(mele(M, C.n0, .4), [x + 2, y + 4, x + 64, y + 4, x + 62, y + 8, x + 4, y + 8]);
+      poly(C.b0, [x + 26, y, x + 26, y - 12, x + 30, y - 17, x + 46, y - 17, x + 50, y - 12, x + 50, y]); rect(x + 28, y - 11, 20, 11, mele(C.am, C.bo, .25)); poly(C.n4, [x + 23, y - 11, x + 29, y - 19, x + 47, y - 19, x + 53, y - 11]); trait(C.ro, [x + 24, y - 11, .4, x + 52, y - 11, .4]); K.dessin(CHAT_TOIT.slice(0, 10), x + 32, y - 10, { b: C.b0, y: C.am });
+      trait(C.b3, [x + 62, y - 1, 2.2, x + 61, y - 13, 2.6]); trait(C.cy, [x + 61, y - 6, 2.4, x + 60, y - 14, 2.6]); trait(C.pe, [x + 60, y - 20, 2.8, x + 60, y - 20, 2.8]); poly(C.am, [x + 53, y - 21, x + 60, y - 27, x + 67, y - 21]); trait(C.li, [x + 56 + r * .3, y - 26, .7, x + 70 + r, y + 14, .8]); trait(C.pe, [x + 60, y - 13, 1.1, x + 58 + r * .3, y - 16, 1.1]);
+      rect(x - 4, y - 19, 1, 16, C.b0); rect(x - 4, y - 19, 6, 1, C.b0); K.halo(x + 2, y - 14, 16, C.am, .5); rect(x, y - 17, 5, 6, C.am); rect(x + 1, y - 16, 3, 4, C.bl); for (let k = 0; k < 9; k++) rect(x + 2 + Math.round(Math.sin(k + fr * .4) * 2) - 2, y + 9 + k * 2, 5, 1, C.am, .6 - k * .06); for (let k = 0; k < 14; k++) rect(x + 70 + k * 3, y + 6 + (k + (fr >> 1)) % 3, 2, 1, C.cl, .5 - k * .03); rect(x + 2, y + 8, 60, 2, C.n0, .5); }
+    for (let i = 0; i < 9; i++) { const l = 26 + H(i, 3) % 34; for (let j = 0; j < l; j++) { const x = -2 + i * 7 + Math.sin(j * .07 + fr * .06 + i) * j * .1, c = mele(C.vf, C.n0, .45 - j / l * .3); sur(x, j, c); if (j % 3 === 0) { sur(x + 1, j + 1, c); sur(x - 1, j, mele(c, C.ve, .3)); } } } rect(0, 0, 66, 3, mele(C.vf, C.n0, .5)); // le saule
+  },
+  (K, s) => { // la serre sur le toit : les tulipes lumineuses s'ouvrent sous la pluie
+    const { C, H, B, n, fr, rect, sur, poly, trait } = K;
+    K.ciel(NUIT_CIEL[n ? 0 : 1], 112); for (let i = 0; i < 16; i++) { const h = H(i, 71); K.tour(i * 19 - 8, 46 + h % 34, 16 + h % 5, 116, mele(B(3), n ? C.n4 : [238, 134, 190], .28), i + 130, { px: 4, py: 5, l: 2, h: 2, d: 5 }); } K.pluie(60, .4);
+    rect(0, 0, 288, 116, C.cy, .05); for (let i = 0; i < 26; i++) { const h = H(i, 81), v = (fr * (.25 + h % 5 * .12) + (h >>> 5) % 130) % 130, x = h % 288; for (let j = 0; j < 7; j++) sur(x + Math.round(Math.sin((v - j) * .2 + i) * 1.2), v - j, C.cl, .5 - j * .06); sur(x + Math.round(Math.sin(v * .2 + i) * 1.2), v + 1, C.bl, .8); } // les gouttes sur le verre
+    const F = mele(B(4), C.li, .25), G = C.b1; for (let i = 0; i <= 8; i++) { const x = i * 36, y = Math.round(16 + ((x - 144) / 144) ** 2 * 26); rect(x - 1, y, 3, 118 - y, G); rect(x - 1, y, 1, 118 - y, F); } for (const [y0, k] of [[14, 26], [0, 22]]) { let a = null; for (let x = 0; x <= 288; x += 6) { const y = y0 + 2 + ((x - 144) / 144) ** 2 * k; if (a) { trait(G, [a[0], a[1], 1.5, x, y, 1.5]); trait(F, [a[0], a[1] - 1, .5, x, y - 1, .5]); } a = [x, y]; } } for (let i = 1; i < 8; i++) { const x = i * 36, q = ((x - 144) / 144) ** 2; trait(G, [x, 2 + q * 22, 1, x, 16 + q * 26, 1]); } rect(0, 84, 288, 2, G); rect(0, 84, 288, 1, F);
+    for (const [x, l, c] of [[54, 34, C.am], [126, 26, C.ro], [198, 26, C.am], [252, 34, C.ro]]) { const o = Math.round(Math.sin(fr * .07 + x)); rect(x, 18, 1, l - 18, C.b0); K.halo(x + o, l + 4, 20, c, .3); poly(C.b0, [x + o - 5, l + 2, x + o - 2, l - 2, x + o + 3, l - 2, x + o + 6, l + 2]); rect(x + o - 2, l + 2, 5, 3, C.bl); }
+    rect(0, 112, 288, 32, C.b0); rect(0, 112, 288, 3, mele(C.bo, C.b2, .3)); rect(0, 112, 288, 1, C.li, .6); for (let x = 0; x < 288; x += 24) { rect(x, 115, 23, 15, mele(C.bo, C.b1, .5)); rect(x, 115, 23, 1, mele(C.bo, C.ac, .25)); rect(x + 11, 116, 1, 14, C.b1); } rect(0, 130, 288, 14, C.n0); rect(0, 130, 288, 1, C.b3);
+    const tulipe = (x, y, z, c, o, i) => { // o : 0 = bouton, 1 = ouverte
+      const v = Math.sin(fr * .07 + i) * 2, X = x + v, Y = y - 38 * z, w = (7 + o * 5) * z, h = 15 * z, L = mele(c, C.bl, .45), D = mele(c, C.n3, .4), V = mele(C.vf, C.ve, .2 + o * .35);
+      if (o > .15) K.halo(Math.round(X), Math.round(Y), Math.round(34 * z), c, .5 * o); trait(V, [x, 113, 1.1 * z, x + v * .3, y - 18 * z, z, X, Y + h * .6, .9 * z]);
+      poly(V, [x, 113, x - 9 * z, y - 12 * z, x - 11 * z, y - 25 * z, x - 5 * z, y - 14 * z]); poly(mele(V, C.n0, .3), [x, 113, x + 8 * z, y - 9 * z, x + 12 * z, y - 21 * z, x + 5 * z, y - 11 * z]);
+      poly(D, [X - w * .55, Y - h * .55 - o * 2, X, Y - h * .8, X + w * .55, Y - h * .55 - o * 2, X + w * .5, Y + 2, X - w * .5, Y + 2]); if (o > .4) { K.halo(Math.round(X), Math.round(Y - h * .35), Math.round(7 * z), C.ac, .9 * o); for (const d of [-2, 0, 2]) rect(X + d * z, Y - h * (.5 + (d ? 0 : .12)), 1, h * .4, C.am); }
+      poly(c, [X - w, Y - h * (.55 + (1 - o) * .2), X - w * .35, Y - h * .1, X, Y + h * .62, X - w * .55, Y + h * .5, X - w * .95, Y + h * .08]); poly(mele(c, C.n3, .18), [X + w, Y - h * (.55 + (1 - o) * .2), X + w * .35, Y - h * .1, X, Y + h * .62, X + w * .55, Y + h * .5, X + w * .95, Y + h * .08]); poly(mele(c, C.bl, .16), [X, Y - h * (.72 - o * .3), X + w * .52, Y + h * .05, X + w * .3, Y + h * .5, X, Y + h * .64, X - w * .3, Y + h * .5, X - w * .52, Y + h * .05]);
+      trait(L, [X - w * .82, Y - h * .28, .5, X - w * .78, Y + h * .1, .5]); trait(L, [X - w * .1, Y - h * .2, .5, X - w * .16, Y + h * .25, .5]);
+      if (o > .8) for (let k = 0; k < 4; k++) { const q = (fr * .012 + k / 4 + i * .13) % 1; sur(X + Math.sin(q * 7 + k * 2) * 8 * z, Y - h - q * 34, k % 2 ? C.ac : L, Math.sin(q * 3.14)); } };
+    [[18, .9, C.am, 9], [44, 1.15, C.mg, 3], [76, .85, C.cy, 6], [104, 1.25, C.ro, 1], [131, .8, C.am, 7.5], [168, 1.3, C.mg, 2], [200, .9, C.cy, 5], [228, 1.15, C.am, 4], [262, 1, C.ro, 8]].forEach(([x, z, c, d], i) => tulipe(x, 114, z, c, borne((s - d) / 4), i));
+    K.reflet(131, 144, .5, C.n0, 3.4, .05);
+    { const x = Math.round(-30 + s * 17), y = 138, b = fr % 4 < 2 ? 0 : 1, k = Math.sin(fr * .2) > -.2; // le petit robot jardinier
+      poly(C.la, [x, y - 18 + b, x + 18, y - 18 + b, x + 20, y - 4, x - 2, y - 4]); rect(x + 15, y - 17 + b, 3, 13, C.li); rect(x + 5, y - 15 + b, 11, 6, C.b0); rect(x + 8, y - 13 + b, 2, (fr % 40) < 3 ? 1 : 3, C.cy); rect(x + 12, y - 13 + b, 2, (fr % 40) < 3 ? 1 : 3, C.cy); rect(x + 1, y - 7, 16, 1, C.mg); K.disque(x + 3, y - 2, 3, C.b3); K.disque(x + 14, y - 2, 3, C.b3); sur(x + 3 + Math.round(Math.cos(fr) * 1.6), y - 2 + Math.round(Math.sin(fr) * 1.6), C.li); sur(x + 14 + Math.round(Math.cos(fr) * 1.6), y - 2 + Math.round(Math.sin(fr) * 1.6), C.li);
+      rect(x + 8, y - 24 + b, 1, 6, C.li); K.dessin(NUIT_TULIPE.slice(0, 4), x + 6, y - 28 + b, { m: C.mg, M: C.ro }); trait(C.li, [x + 18, y - 12, 1, x + 26, y - 20, 1, x + 30, y - 20, 1]); poly(C.ve, [x + 27, y - 23, x + 35, y - 21, x + 34, y - 14, x + 27, y - 14]); trait(C.ve, [x + 34, y - 17, .7, x + 39, y - 22, .7]); if (k) for (let j = 0; j < 7; j++) sur(x + 40 + j * .7 + (fr + j) % 2, y - 22 + ((fr * 2 + j * 3) % 14), C.cl, .9); K.halo(x + 9, y, 16, C.cy, .3, 5); }
+    for (const [i, c] of [[0, C.ro], [1, C.cl], [2, C.ac]]) { const q = fr * .045 + i * 2.1, x = Math.round(144 + Math.sin(q) * (70 + i * 24)), y = Math.round(56 + Math.sin(q * 2.3) * 14 + i * 6), a = fr % 4 < 2; rect(x, y, 1, 3, C.b0); if (a) { rect(x - 3, y - 2, 3, 3, c); rect(x + 1, y - 2, 3, 3, c); rect(x - 2, y + 1, 2, 2, mele(c, C.mg, .3)); rect(x + 1, y + 1, 2, 2, mele(c, C.mg, .3)); } else { rect(x - 1, y - 2, 1, 4, c); rect(x + 1, y - 2, 1, 4, c); } } // des papillons
+  },
+  (K, s) => { // l'aube : les néons s'éteignent un à un, le ciel passe au rose
+    const { C, H, B, n, fr, rect, sur, poly, trait } = K, p = borne((s - 1) / 13), N = NUIT_CIEL[n ? 0 : 1], T = N.map((c, i) => mele(c, NUIT_CIEL[2][i], borne(p * 1.5 - (6 - i) * .08))), b = (c, k = 1) => mele(c, [214, 140, 190], p * .5 * k), al = 1 - borne(p * 1.25);
+    K.ciel(T, 108); if (n && p < .7) for (let i = 0; i < 40; i++) { const h = H(i, 5); if (h % 100 > p * 140) sur(h % 288, (h >>> 9) % 50, C.la, .8 - p); }
+    { const y = Math.round(118 - p * 58); K.halo(92, y, 74, C.ac, .1 + p * .45); K.disque(92, y, 19, mele(C.co, C.ac, p)); K.disque(92, y - 2, 15, mele(C.am, C.bl, p * .8)); for (let j = 0; j < 4; j++) rect(74, y + 5 + j * 4, 38, 1, T[5], .7); }
+    [[20, 22, 62, 1.1], [180, 34, 78, 1.6], [110, 14, 50, .8], [250, 48, 60, 2]].forEach(([x, y, w, v]) => K.nuage((x + s * v) % 340 - 30, y, w, mele(n ? [92, 34, 124] : [200, 110, 190], [255, 226, 214], p), .85));
+    for (let i = 0; i < 26; i++) { const h = H(i, 121), y = 70 + h % 20; K.tour(i * 11.6 - 6, y, 10 + h % 5, 128, b(mele(B(4), C.n4, .3), 1.3), i + 160, { al, px: 3, py: 4, l: 1, h: 2, d: 6 }); } for (let y = 84; y < 118; y++) for (let x = y % 2; x < 288; x += 2) if (H(x >> 3, y) % 50 < y - 84) sur(x, y, T[6], .3 + p * .2); // la brume
+    [[-8, 72, 34], [27, 58, 22], [50, 86, 24], [112, 82, 26], [139, 62, 23], [163, 80, 28], [192, 48, 24], [217, 74, 26], [244, 60, 22], [267, 80, 30]].forEach(([x, y, w], i) => { K.tour(x, y, w, 130, b(B(2 + i % 2)), 190 + i, { al, px: 5, py: 6, l: 3, h: 3 }); if (p > .2) rect(x < 92 ? x + w - 1 : x, y + 1, 2, 128 - y, C.ac, (p - .2) * .8); if (i % 4 === 1) { rect(x + (w >> 1), y - 13, 1, 13, b(B(1))); } });
+    [[32, 66, 9, 32, C.mg, 3], [120, 88, 9, 26, C.cy, 5], [146, 70, 9, 34, C.am, 7], [198, 56, 10, 38, C.mg, 9], [224, 82, 9, 26, C.ve, 6], [250, 68, 9, 32, C.cy, 11]].forEach(([x, y, w, h, c, d], i) => { const r = d - s; K.enseigne(x, y, w, h, c, i + 61, r > .8 ? 1 : r > 0 ? .5 : 0); });
+    for (let i = 0; i < 7; i++) { const x = Math.round(-40 + s * 17 - i * 11 - (i % 2) * 4), y = Math.round(44 - s * .9 + Math.abs(i - 3) * 4 + Math.sin(fr * .1 + i)), a = (fr + i * 2) % 6 < 3 ? -2 : 1; if (p > .1) { trait(C.b1, [x - 4, y + a, .5, x, y, .6, x + 4, y + a, .5]); } } // les oiseaux
+    const S = b(B(1), .7); rect(0, 116, 288, 28, S); rect(0, 116, 288, 3, b(B(4), 1)); rect(0, 116, 288, 1, mele(C.li, C.ac, p)); K.reflet(119, 144, .5, S, 1.5, .02); // le fleuve
+    for (let i = 0; i < 26; i++) { const h = H(i, 141), y = 121 + (h >>> 9) % 22; if ((fr + h) % 24 < 16) rect((h % 320 + fr * .12) % 320 - 16, y, 3 + ((y - 119) >> 3) + h % 4, 1, i % 3 ? mele(C.li, C.ac, p) : C.bl, .4); }
+  },
+];
+const NUIT_DEVANT = { 5: (K, s) => { // posés à l'intérieur, sur le rebord : dessinés devant le cadre de la fenêtre
+  const { C, fr, rect, sur, poly, trait } = K, p = borne((s - 1) / 13), o = borne((p - .3) * 1.8), v = Math.sin(fr * .06) * 2, x = 226, X = x + v, Y = 74, w = 13 + o * 8;
+  K.halo(Math.round(X), Y, 42, C.mg, .32 * (1 - p * .5)); // la tulipe de la serre
+  trait(C.vf, [x, 122, 2, x + v * .3, 102, 1.7, X, Y + 14, 1.5]); poly(mele(C.vf, C.ve, .35), [x - 1, 123, x - 18, 105, x - 22, 82, x - 9, 102]); poly(C.vf, [x + 1, 123, x + 17, 108, x + 23, 89, x + 9, 106]);
+  poly(mele(C.mg, C.n3, .4), [X - w * .5, Y - 15, X, Y - 20, X + w * .5, Y - 15, X + w * .5, Y + 4, X - w * .5, Y + 4]); if (o > .4) K.halo(Math.round(X), Y - 9, 11, C.ac, .8 * o);
+  poly(C.mg, [X - w, Y - 18 + o * 4, X - w * .35, Y - 3, X, Y + 17, X - w * .55, Y + 14, X - w * .95, Y + 3]); poly(mele(C.mg, C.n3, .2), [X + w, Y - 18 + o * 4, X + w * .35, Y - 3, X, Y + 17, X + w * .55, Y + 14, X + w * .95, Y + 3]); poly(C.ro, [X, Y - 18 + o * 9, X + w * .52, Y + 1, X + w * .3, Y + 14, X, Y + 17, X - w * .3, Y + 14, X - w * .52, Y + 1]); trait(C.bl, [X - w * .8, Y - 6, .7, X - w * .76, Y + 3, .7]); trait(mele(C.ro, C.bl, .6), [X - 3, Y - 5, .7, X - 4, Y + 5, .7]);
+  poly(C.bo, [x - 17, 125, x + 17, 125, x + 13, 144, x - 13, 144]); poly(mele(C.bo, C.n0, .3), [x + 8, 125, x + 17, 125, x + 13, 144, x + 6, 144]); rect(x - 19, 121, 38, 5, mele(C.bo, C.ac, .3)); rect(x - 19, 121, 38, 1, mele(C.bo, C.ac, .6)); rect(x - 14, 128, 3, 13, C.ro, .35);
+  const a = u => 8 + (u - 8) * 1.4, e = u => 144 - (117 - u) * 1.4, q = Math.sin(fr * .08) > 0 ? 1 : 0, c = mele(C.b0, C.n3, p * .45), l = mele(C.li, C.ac, p), forme = (co, P) => poly(co, P.map((u, i) => i % 2 ? e(u) : a(u))); // le chat dort sur son coussin
+  forme(C.n4, [8, 117, 11, 112, 46, 112, 49, 117]); rect(a(11), e(112), 49, 1, C.ro); forme(c, [13, 113, 14, 107 - q, 18, 103 - q, 27, 102 - q, 34, 105, 38, 113]); K.disque(Math.round(a(37)), Math.round(e(109)), 6, c); for (const [u, z] of [[33, 1], [41.4, -1]]) { forme(c, [u - z * .6, 108, u, 99, u + z * 4.4, 105]); forme(C.li, [u + z * .7, 105, u + z * .7, 101.6, u + z * 2.6, 104.4]); }
+  trait(l, [a(15), e(106 - q), .6, a(19), e(102 - q), .6, a(27), e(101 - q), .6, a(32), e(103), .6]); rect(a(35) - 1, e(109), 3, 1, l); rect(a(39), e(109), 3, 1, l); rect(a(37.4), e(110.6), 2, 1, C.mg); trait(mele(c, C.li, .3), [a(14), e(112), 1.5, a(22), e(113), 1.4, a(30), e(112), 1.1]);
+  for (let i = 0; i < 2; i++) { const z = (fr + i * 24) % 48; if (z < 36) K.dessin(['zzzz', '..z.', '.z..', 'zzzz'], 60 + z * .3, 118 - z * .6, { z: mele(C.bl, C.n3, p * .5) }); }
+  rect(106, 132, 12, 12, C.la); rect(115, 132, 3, 12, C.li); rect(106, 132, 12, 2, C.bo); rect(118, 134, 4, 2, C.la); rect(120, 134, 2, 7, C.la); rect(118, 139, 4, 2, C.la); K.dessin(['m.m', 'mmm', '.v.', '.v.'], 109, 136, { m: C.mg, v: C.vf }); K.vapeur(112, 130, 4, 26, C.bl, .4); // une tasse
+} };
+const vitre = A => { // rend la toile transparente : seul ce qu'on y dessine couvre la fenêtre
+  const d = A.d.fill(0); A.sur = (x, y, c, k = 1) => { x = Math.floor(x); y = Math.floor(y); if (!neonDans(x, y, 0, 0, 288, 144)) return; const o = (y * 288 + x) * 4, u = d[o + 3] ? k : 1; for (let j = 0; j < 3; j++) d[o + j] += (c[j] - d[o + j]) * u; d[o + 3] = Math.max(d[o + 3], k * 255); };
+  A.rect = (x, y, w, h, c, k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) A.sur(x + i, y + j, c, k); }; return A;
+};
+const nuitFilm = (g, f, n, devant) => { // six scènes de 20 s ; la suivante tombe en averse, colonne par colonne ; devant : le calque posé sur le cadre de la fenêtre
+  const ms = PXA.still ? 13000 : Date.now() % 120000, i = Math.floor(ms / 20000), t = ms % 20000 / 1000 + 1.6, p = (t - 20) / 1.6, L = devant ? NUIT_DEVANT : NUIT; // chaque scène commence pendant l'averse de la précédente
+  if (!L[i] && !(p > 0 && L[(i + 1) % 6])) return;
+  const scene = (k, s) => { const A = toile(NUIT_C.n0); if (devant) vitre(A); L[k]?.(nuitKit(A, f, n), s); return A; };
+  const A = scene(i, t); if (p <= 0) return A.pose(g);
+  const B = scene((i + 1) % 6, p * 1.6);
+  for (let x = 0; x < 288; x += 3) { const h = Math.min(144, Math.floor((p * 1.5 - hash2(x, 3) % 50 / 100) * 150)); for (let y = 0; y < h; y++) { const o = (y * 288 + x) * 4; A.d.set(B.d.subarray(o, o + 12), o); } if (h < 144 && !devant) for (let j = 0; j < 12; j++) A.rect(x + 1, h - j, 1, 1, j < 3 ? NUIT_C.bl : NUIT_C.cy, 1 - j * .08); }
+  A.pose(g);
+};
 const vueEvent = ms => { const t = (Date.now() - phaseAt) / ms; return t < 1 ? t : Date.now() % 30000 / ms; }; // événement d'une vue : à chaque fin de phase, sinon toutes les 30 s ; joué tant que < 1
 const vueCycle = ms => Math.floor((ms + 13000) / 30000); // les scènes d'une vue changent 17 s après chaque tranche de 30 s : jamais pendant un événement (16 s au plus)
 const vueTirage = w => (w + hash2(w >> 1, 48)) % 2 ? 'work' : 'pause'; // au hasard, mais les deux passent dans chaque paire de tranches (60 s de suite au plus)
@@ -2439,6 +2635,19 @@ const PIRATE_PERROQUET = { pose: ['.rr.', 'crer', '.rrb', '..rb', '...j'], vol: 
 const PIRATE_COFFRE = { ferme: ['.bbbbb.', 'bbbbbbb', 'dddkddd', 'bbbbbbb', 'bbbbbbb'], ouvert: ['.bbbbb.', 'bkkkkkb', 'kdddddk', 'dddkddd', 'bbbbbbb', 'bbbbbbb'] }; // b bois, d or, k ombre et serrure
 console.assert(GALION.length > 60 && GALION.every(([x, y, l, c]) => x + l <= 35 && y < 28 && GALION_J[c] && GALION_N[c]) && [...Object.values(PIRATE_CREUSE), ...Object.values(PIRATE_PERROQUET), ...Object.values(PIRATE_COFFRE)].every(s => s.every(r => r.length === s[0].length)), 'vue Pirates : le galion et ses lutins');
 const PXANIM = {
+  souffle: { w: 84, h: 84, draw(g, f, n) { // respiration guidée : le halo s'ouvre quand on inspire, se referme quand on expire
+    const { up, open } = breathPos(performance.now() - breathAt), R = 19 + (PXA.still ? 11 : open * 21), bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const [bord, vif, doux] = n ? ['#4FE3FF', '#BFF6FF', 'rgba(79, 227, 255, .34)'] : ['#4FE3FF', '#FFF7FE', 'rgba(79, 227, 255, .42)'];
+    for (let y = 0; y < 84; y++) for (let x = 0; x < 84; x++) {
+      const d = Math.hypot(x - 41.5, y - 41.5);
+      if (d >= R - 2 && d < R) g.p(x, y, x + y < 76 && d >= R - 1 ? vif : bord);
+      else if (d < R && (d / R) ** 2.2 * 15 > bayer[y % 4 * 4 + x % 4]) g.p(x, y, doux); // trame de plus en plus serrée vers le bord
+    }
+    if (!PXA.still) for (let i = 0; i < 10; i++) { // l'air entre ou sort
+      const a = i * .628 + i % 3 * .2, q = (f * .05 + i * .37) % 1, r = R + 2 + (up ? 1 - q : q) * 12;
+      if (r < 41) g.rect(41.5 + Math.cos(a) * r, 41.5 + Math.sin(a) * r, 1 + i % 2, 1 + i % 2, i % 3 ? bord : '#FF8FE6');
+    }
+  } },
   cheminee: { w: 20, h: 18, draw(g, f) { // le feu danse : chaque colonne de flamme monte et descend à son rythme
     g.spr('cheminee', 0, 0); g.rect(6, 6, 8, 8, '#150B31');
     [2, 4, 6, 7, 7, 5, 4, 2].forEach((b, i) => {
@@ -4192,6 +4401,8 @@ const PXANIM = {
       if (Math.abs(e) < .1) A.car(x * 4, y * 4, [[255, 196, 107], [255, 79, 216], [79, 227, 255]][h % 3], .9 - Math.abs(e) * 5, h + f, .3); }
     A.pose(g);
   } },
+  nuitNeon: { w: 288, h: 144, fill: true, draw: (g, f, n) => nuitFilm(g, f, n) },
+  nuitNeonDevant: { w: 288, h: 144, fill: true, draw: (g, f, n) => nuitFilm(g, f, n, true) },
   noel: { w: 96, h: 48, fill: true, draw(g, f, n) { // il neige, le sapin clignote, les cheminées fument pendant le travail, des enfants autour du sapin pendant les pauses ; le traîneau traverse le ciel
     for (let y = 13; y < 37; y += 4) { const k = Math.floor(sapinDemi(y)) - 1; for (let i = -k; i <= k; i += 3) { const j = i + (y >> 2) % 2; if (Math.abs(j) > k) continue; const c = ['#FF4FD8', '#FFC46B', '#4FE3FF', '#FF8FE6'][(j + y + 100) & 3], on = ((f >> 2) + j + y) % 5; g.p(32 + j, y + (Math.abs(j) > k / 2 ? 0 : 1), on ? c : '#FFFFFF'); if (n && !on) g.halo(32 + j, y, 2, 'rgba(255, 196, 107, .4)'); } }
     if (n) { g.halo(32, 7, 6, 'rgba(255, 217, 154, .35)'); NOEL_MAISONS.forEach(([x, y, w]) => [x + 3, x + w - 4].forEach(a => g.halo(a, y + 4, 4, 'rgba(255, 196, 107, .22)'))); }
@@ -4920,14 +5131,14 @@ function checkIn() {
   const r = STREAK_REWARDS[st.cur];
   if (r) { grant(r, `Série de ${st.cur} jours`); toast(`🔥 ${st.cur} jours de série ! 🎁 ${rewardText(r)}`); }
   else toast(`🔥 Journée validée : ${st.cur} j de série`);
-  save(); renderAll(); fxFlame(st.cur);
+  save(); renderAll(); fxFlame(st.cur, st.cur > 1 && missed > 0);
 }
 // Posée à côté de #scene et pas dans le badge : renderTimer() réécrit son texte à chaque tick, et .scene couperait ce qui dépasse
-function fxFlame(days) {
+function fxFlame(days, gel) { // gel : un gel de série vient de servir, la flamme sort d'un bloc de glace
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !$('#streakBadge').offsetParent) return;
   const i = flameTier(days), [, h, embers] = FLAME_TIERS[i], w = Math.round(h * .85) | 1, N = 6; // N images côte à côte, qui bouclent
   const tongues = [[0, 1, .32], [.24, .62, .2], [-.25, .7, .2], [.36, .4, .13]].slice(0, i + 1); // langues : décalage, hauteur, demi-largeur ; une de plus par palier
-  const img = pxURL(w * N, h, (X, y) => {
+  const flamme = (X, y) => {
     const a = Math.floor(X / w) / N * 2 * Math.PI, x = X % w - (w - 1) / 2, up = h - y - .5 - (2 * x / w) ** 2 * h * .16; // up = hauteur au-dessus d'une base arrondie
     let c = null, best = 0;
     tongues.forEach(([dx, th, r], k) => {
@@ -4939,15 +5150,35 @@ function fxFlame(days) {
       best = q + 1; c = d < 1 || up < 1 ? PXC.P : !k && q > .5 ? PXC.w : q > .25 ? PXC.y : PXC.o;
     });
     return c;
-  });
+  }, img = pxURL(w * N, h, flamme);
   const fx = document.createElement('div');
   fx.className = 'fx-flame'; fx.setAttribute('aria-hidden', 'true');
   fx.style.cssText = `--w:${w};--h:${h}`;
   fx.innerHTML = '<div class="fx-flame-fire"><i></i></div>' + Array.from({ length: embers }, (_, k) =>
     `<b style="--x:${Math.round((Math.random() - .5) * w)};--d:${(.15 + k * .75 / embers).toFixed(2)}s;background:${[PXC.o, PXC.y, PXC.P][k % 3]}"></b>`).join('');
   fx.querySelector('i').style.backgroundImage = img;
+  if (gel) { // 3 images côte à côte : le bloc entier, une fente, puis plusieurs ; il éclate et la flamme démarre
+    const W = w + 6, H = h + 5, fige = { [PXC.P]: '#C9A6E4', [PXC.o]: '#F4B5E8', [PXC.y]: '#FFB8EE', [PXC.w]: '#FFF7FE' }, zig = y => [0, 1, 2, 1, 0, -1, -2, -1][y & 7];
+    const glace = document.createElement('div'); glace.className = 'fx-glace';
+    glace.style.cssText = `--w:${W};--h:${H}`;
+    glace.style.backgroundImage = pxURL(W * 3, H, (X, y) => {
+      const n = X / W | 0, x = X % W, r = W - 1 - x, b = H - 1 - y, bord = Math.min(x, r, y, b);
+      if (x + y < 2 || r + y < 2 || x + b < 1 || r + b < 1) return null; // coins cassés
+      if (n && y < H * .62 && x === Math.round(W * .36) + zig(y) || n > 1 && (y > H * .3 && x === Math.round(W * .66) - zig(y + 2) || y === Math.round(H * .55) + (zig(x) >> 1) && x > W * .3)) return '#7A2380';
+      if (!bord) return x && y ? '#4FE3FF' : '#8FF0FF';
+      if (x > 1 && y > 1 && (x + y === 6 || x + y === 7 || x + y === 10) && x < 9) return '#FFF7FE'; // reflet
+      const c = flamme(Math.max(0, Math.min(w - 1, x - 3)), y - 3); // la flamme prise dedans
+      return y > 2 && b > 1 && c ? fige[c] : x + y > (W + H) * .62 ? '#8FF0FF' : '#BFF6FF';
+    });
+    fx.classList.add('gel');
+    fx.append(glace, ...Array.from({ length: 12 }, (_, k) => {
+      const e = document.createElement('u'), a = k / 12 * 2 * Math.PI;
+      e.style.cssText = `--x:${Math.round(Math.cos(a) * W * (.8 + k % 3 * .3))};--y:${Math.round(Math.sin(a) * H * .5 - H * .5)};--s:${2 + k % 3};background:${['#8FF0FF', '#BFF6FF', '#4FE3FF', '#FFF7FE'][k % 4]}`;
+      return e;
+    }));
+  }
   $('#scene').before(fx);
-  setTimeout(() => fx.remove(), 1700);
+  setTimeout(() => fx.remove(), gel ? 2700 : 1700);
 }
 function checkAch() { // appelé à chaque rendu : débloque succès et accessoires d'amitié
   const lv = maxLevel(), before = S.ach.length + S.owned.length;
@@ -9228,6 +9459,7 @@ const VIEWS = {
   serrePapillons: { name: 'Serre aux papillons', icon: '🦋', price: 450, desc: 'Des papillons volent autour d\'une fontaine, puis se posent sur les fleurs à d’autres moments ; un papillon géant traverse la serre toutes les 30 s et à chaque fin de phase' },
   lune: { name: 'Sur la Lune', icon: '🌙', price: 10000, desc: 'La Terre en petits caractères lumineux et deux amis assis sur la Lune ; l’un s’envole en poussière dorée toutes les 30 s et à chaque fin de phase, puis revient' },
   neons: { name: 'Derniers néons', icon: '🌆', price: 10000, desc: 'Un petit film en caractères lumineux : la ville, le métro, les faisceaux, la rue à l’arbre rose, la fusée devant la Lune et la chambre. Six scènes de 10 s qui se défont l’une dans l’autre' },
+  nuitNeon: { name: 'Nuit néon', icon: '🌇', price: 10000, devant: 'nuitNeonDevant', desc: 'Un film en pixel art de deux minutes : les toits, le marché de nuit, le tram aérien, le canal, la serre aux tulipes et l’aube. Six scènes de 20 s, le ciel est rose le jour' },
 };
 // Pâques : 3 œufs cachés chaque jour à des places tirées de la date, 5 pièces chacun
 const EGG_SPOTS = [[5, 90], [26, 96], [33, 74], [72, 97], [90, 93], [9, 66], [93, 64]];
@@ -9254,7 +9486,7 @@ function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S
   const floor = id => /bottom:/.test(DECOR[id].html), at = p => p ? ` style="translate:${p[0]}% ${p[1]}%"` : '',
     deco = list => list.map(id => DECOR[id].html ? `<div class="dk" data-dk="${id}"${at(pos[id])}>${DECOR[id].html}</div>` : '').join('');
   return `<div class="wall"></div><div class="floor"></div>${rug ? `<div class="rug" style="${rugBg(rug)}"></div>` : ''}
-    <div class="window">${VIEWS[view].html?.() ?? `<div class="sky v-${view}">${pxa(view)}</div>`}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div></div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
+    <div class="window">${VIEWS[view].html?.() ?? `<div class="sky v-${view}">${pxa(view)}</div>`}<div class="rain"${VIEWS[view].rain ? ` style="--rain:${VIEWS[view].rain}"` : ''}></div><div class="frame"></div>${VIEWS[view].devant ? pxa(VIEWS[view].devant) : ''}</div>${SEASONS[season].base}${!season && ROOMS[room].html || ''}
     ${deco(on.filter(id => !floor(id)))}${petsHTML(sp, partner, eqMain, eqPartner, shiny)}${deco(on.filter(floor))}${season === 'paques' ? eggHunt() : ''}
     <select class="season-pick" data-season-pick aria-label="Saison de la chambre">${seasonOpts(season)}</select>`;
 }
@@ -9655,6 +9887,122 @@ function fxWave(phase) {
   }
   fxWaveId = setTimeout(() => w.remove(), 1900);
 }
+// Série de pomodoros terminée : feux d'artifice en pixels dans la chambre, les compagnons dansent (classe .fete)
+const FEUX = [[0, .2, .3, 0], [.35, .8, .24, 1], [.75, .34, .16, 2], [1.05, .68, .36, 3], [1.35, .12, .2, 1], [1.5, .9, .42, 2], [1.75, .5, .3, 0, true]]; // départ en s, x et y (part de la scène), couleurs, cœur ?
+const FEUX_COUL = [['#FF4FD8', '#7A2380', '#FF8FE6'], ['#4FE3FF', '#8E5BB5', '#BFF6FF'], ['#FFC46B', '#E8943A', '#FFD99A'], ['#4FE3B0', '#22A783', '#B8F5E0']]; // vive, puis la seconde : foncée le jour, pâle la nuit
+function feuPixels(p, t, [at, fx, fy, coul, coeur], W, H, nuit) { // une fusée à l'instant t : p(x, y, taille, couleur)
+  const x0 = fx * W, y0 = fy * H, u = t - at - .4, [vif, fonce, pale] = FEUX_COUL[coul], second = nuit ? pale : fonce;
+  if (t < at || u > 1.2) return;
+  if (u < 0) { // elle monte en ralentissant, avec sa traîne
+    for (let k = 0; k < 5; k++) { const q = Math.max(0, u / .4 + 1 - k * .06); p(x0 + (k + (t * 20 | 0)) % 2 * (k > 1), H * .92 + (y0 - H * .92) * (1 - (1 - q) ** 2), k ? 1 : 2, k > 2 ? '#E8943A' : k ? '#FFC46B' : vif); }
+    return;
+  }
+  const R = H * (coeur ? .29 : .25), g = 1 - Math.exp(-4.5 * u), tombe = u * u * H * .12, N = coeur ? 48 : 54;
+  if (u < .1) for (const [a, b] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [4, 0], [-4, 0], [0, 4], [0, -4]]) p(x0 + a, y0 + b, 2, '#FFF7FE');
+  for (let i = 0; i < N; i++) {
+    const h = hash2(i, coul + at * 20), a = i / N * 2 * Math.PI, rang = coeur ? 0 : i % 3; // trois couronnes
+    if (u > .75 && (h + (t * 16 | 0)) % 3 === 0 || u > .9 + h % 30 / 100) continue; // les étincelles clignotent puis s'éteignent
+    const [dx, dy] = coeur ? [Math.sin(a) ** 3, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16] : [Math.cos(a), Math.sin(a)];
+    const r = R * (coeur ? 1 : [.9 + h % 20 / 100, .62, .34][rang]), n = coeur ? 2 : 5 - rang;
+    for (let k = n; k >= 0; k--) { // la traîne, du bout vers l'étincelle ; elle se raccourcit en ralentissant
+      const v = g - k * (.02 + .075 * (1 - g)); if (v < 0 || k && u > .8) continue;
+      p(x0 + dx * r * v, y0 + dy * r * v + tombe * (1 - k * .06), k || u > .85 ? 1 : 2, k > 1 || rang === 1 ? second : vif);
+    }
+  }
+}
+function fxSerie() {
+  if (sansAnim()) return;
+  if (fxLevelNext || fxLevelEl) return setTimeout(fxRoomReady, 700, fxSerie); // le niveau d'amitié gagné passe d'abord
+  const sc = $('#scene'), cv = document.createElement('canvas'), H = cv.height = 120, W = cv.width = Math.round(H * sc.clientWidth / sc.clientHeight), t0 = performance.now(); let avant = 0;
+  cv.className = 'fx-serie'; cv.setAttribute('aria-hidden', 'true');
+  sc.querySelector('.room').after(cv); sc.classList.add('fete'); // à côté de .room, que renderAll() reconstruit ; sous le minuteur
+  const g = pxCtx(cv), image = now => {
+    const t = (now - t0) / 1000;
+    if (t > 3.4) { cv.remove(); return sc.classList.remove('fete'); }
+    requestAnimationFrame(image);
+    if (now - avant < 45) return; // 20 images/s suffisent au pixel art
+    avant = now; g.clear(); FEUX.forEach(b => feuPixels((x, y, s, c) => g.rect(x, y, s, s, c), t, b, W, H, S.night));
+  };
+  requestAnimationFrame(image);
+}
+// Expédition : le compagnon traverse la chambre avec son baluchon et salue le compagnon actif ; au retour, dans l'autre sens
+let fxExpeNext = null; // voyage à montrer à la prochaine visite de la chambre { sp, back, coins } ; envoyé puis rappelé avant : seul le retour se joue
+function fxExpeSoon(v) {
+  if (sansAnim()) return;
+  if (!fxExpeNext) fxRoomReady(fxExpe);
+  fxExpeNext = v;
+}
+async function fxExpe() {
+  const { sp, back, coins } = fxExpeNext; fxExpeNext = null;
+  if (sp === S.species) return; // rentré, puis choisi comme compagnon actif : il est déjà là
+  const sc = $('#scene'), el = document.createElement('div');
+  el.className = `fx-expe marche${back ? ' retour' : ''}`; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div>${petSVG(sp)}${pix('baluchon', 3)}</div>`;
+  sc.querySelector('.room').after(el);
+  const L = sc.clientWidth, w = el.offsetWidth, pet = $('#scene .pet.main').getBoundingClientRect(), x = pet.left - sc.getBoundingClientRect().left;
+  const halte = Math.max(0, Math.min(L - w, back ? x + pet.width * .95 : x - w * .95)), [de, a] = back ? [L + w * .4, -w * 1.4] : [-w * 1.4, L + w * .4];
+  const va = (d, f, easing) => el.animate([{ translate: `${d}px` }, { translate: `${f}px` }], { duration: 500 + Math.abs(f - d) * 900 / (L / 2), easing, fill: 'forwards' }).finished;
+  await va(de, halte, 'ease-out');
+  el.classList.remove('marche'); el.classList.add('salut');
+  const p = $('#scene .pet.main'); p.classList.add('anim-calin'); setTimeout(() => p.classList.remove('anim-calin'), 1300);
+  if (coins) { // le butin saute du baluchon
+    el.insertAdjacentHTML('beforeend', `<span>${pix('piece', 2)}</span>`.repeat(3));
+    el.querySelectorAll('span').forEach((c, i) => c.animate([{ translate: '0 0', opacity: 1, easing: 'ease-out' }, { translate: `${(i - 1) * 1.1}em -2.6em`, offset: .45, easing: 'ease-in' }, { translate: `${(i - 1) * 1.8}em -.4em`, opacity: 1, offset: .9 }, { translate: `${(i - 1) * 1.8}em -.4em`, opacity: 0 }], { duration: 800, delay: 150 + i * 90, fill: 'both' }));
+  }
+  await new Promise(r => setTimeout(r, coins ? 1200 : 900));
+  el.classList.remove('salut'); el.classList.add('marche');
+  await va(halte, a, 'ease-in'); el.remove();
+}
+// Mission ou quête réclamée : les pièces jaillissent du bouton et volent jusqu'à la bourse, dont le compteur monte à chaque arrivée
+let fxPayAir = 0; // pièces déjà dans S.coins mais encore en vol, retirées du compteur affiché
+function fxPay(btn, total) { // avant renderAll() : le bouton « Réclamer » est encore là
+  if (sansAnim()) return;
+  const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(btn), [X, Y] = mid($('.coins'));
+  const n = Math.min(16, 6 + Math.round(total / 10)), box = document.createElement('div');
+  box.className = 'fx-pay'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${x}px;top:${y}px">${pix('piece', 2 + i % 2)}</i>`).join('');
+  document.body.append(box); fxPayAir += total;
+  [...box.children].forEach((c, i) => {
+    const a = i / n * 2 * Math.PI, r = 34 + i % 3 * 16, part = Math.round(total * (i + 1) / n) - Math.round(total * i / n); // les parts font exactement le total
+    c.firstChild.animate([{ scale: '1 1' }, { scale: '.2 1' }], { duration: 170 + i % 4 * 30, iterations: Infinity, direction: 'alternate' });
+    c.animate([{ transform: 'translate(-50%, -50%) scale(.3)', easing: 'ease-out' }, { transform: `translate(calc(${Math.cos(a) * r}px - 50%), calc(${Math.sin(a) * r}px - 50%))`, offset: .3, easing: 'cubic-bezier(.6, 0, .8, .6)' },
+      { transform: `translate(calc(${X - x}px - 50%), calc(${Y - y}px - 50%)) scale(.7)` }], { duration: 850, delay: i * 40, fill: 'both' }).onfinish = () => {
+      fxPayAir -= part; fxCoinCount(fxCoinAir); c.remove(); if (!box.children.length) box.remove();
+      $('.coins').animate([{ transform: `scale(${box.children.length ? 1.1 : 1.2})` }, { transform: 'none' }], { duration: box.children.length ? 110 : 300, easing: 'ease-out' });
+    };
+  });
+}
+// Respiration guidée de la pause : halo derrière le compagnon (PXANIM.souffle), qui gonfle avec lui ; sa bulle donne le rythme
+let breathAt = 0, breathT = 0; // début (performance.now), 0 = arrêtée ; minuterie du prochain changement
+const breathPos = (ms, a = CFG.breathIn * 1000, b = CFG.breathOut * 1000) => { // up : on inspire ; open : ouverture du halo, de 0 à 1 ; left : ms avant de changer
+  const t = ms % (a + b), up = t < a, s = (1 - Math.cos((up ? t / a : (t - a) / b) * Math.PI)) / 2;
+  return { up, open: up ? s : 1 - s, left: (up ? a : a + b) - t };
+};
+{ const s = ms => { const { up, open, left } = breathPos(ms, 4000, 6000); return `${up} ${open.toFixed(2)} ${left}`; };
+  console.assert(s(0) === 'true 0.00 4000' && s(2000) === 'true 0.50 2000' && s(4000) === 'false 1.00 6000' && s(7000) === 'false 0.50 3000' && s(10000) === s(0), 'breathPos'); }
+function breathStep() {
+  const { up, left } = breathPos(performance.now() - breathAt);
+  bubble = up ? 'Inspire…' : 'Expire…'; renderTimer();
+  breathT = setTimeout(breathStep, left + 5); // + 5 : jamais juste avant le changement
+}
+function breathPlace() { // renderCompanions() l'appelle après avoir redessiné la chambre
+  $('#scene .fx-souffle')?.remove();
+  if (!breathAt) return;
+  $('#scene .pet.main').insertAdjacentHTML('beforebegin', `<span class="fx-souffle">${pxa('souffle')}</span>`);
+  if (sansAnim()) return; // le halo reste fixe, la bulle donne quand même le rythme
+  $$('#scene .pet svg').forEach(p => { // remplace « il s'étire » (stretch) tant que ça dure
+    p.animate([{ transform: 'none', easing: 'ease-in-out' }, { transform: 'scale(1.07, 1.1)', offset: CFG.breathIn / (CFG.breathIn + CFG.breathOut), easing: 'ease-in-out' }, { transform: 'none' }],
+      { id: 'souffle', duration: (CFG.breathIn + CFG.breathOut) * 1000, iterations: Infinity }).currentTime = performance.now() - breathAt;
+  });
+}
+function breathToggle(on = !breathAt) {
+  clearTimeout(breathT); breathAt = on ? performance.now() : 0;
+  $$('#scene .pet svg').forEach(p => p.getAnimations().forEach(a => a.id === 'souffle' && a.cancel()));
+  $('#scene').classList.toggle('souffle', on); $('#bubble').setAttribute('aria-live', on ? 'polite' : 'off');
+  $('#breathBtn').textContent = on ? '🌬️ Arrêter' : '🌬️ Respirer';
+  breathPlace(); PXA.sync();
+  if (on) breathStep(); else { say(T.phase === 'work' ? 'idle' : 'pause'); renderTimer(); }
+}
 function start() {
   if (T.running) return pause();
   if (T.pausedAt) { chargePause(); T.pauseSec = pauseTotal(); T.pausedAt = 0; }
@@ -9692,7 +10040,7 @@ function phaseEnd() {
     if (T.mode !== 'pomodoro') setPhase('work');
     else if (++T.count >= S.cfg.rounds) { // tous les pomodoros choisis sont faits : la série s'arrête là
       dayStats().pomos++; if (!T.paid) dayStats().cleanSeries++; T.count = 0; setPhase('work');
-      toast(`🎉 Tes ${S.cfg.rounds} pomodoros sont terminés, bravo !`);
+      toast(`🎉 Tes ${S.cfg.rounds} pomodoros sont terminés, bravo !`); fxRoomReady(fxSerie);
     } else { dayStats().pomos++; setPhase(T.count % 4 ? 'short' : 'long'); next = S.cfg.auto; }
     notify('Session terminée ! Pause bien méritée 🌼');
   } else { setPhase('work'); next = S.cfg.auto; notify(next ? 'Fin de la pause, c\'est reparti 🍅' : 'Fin de la pause. On s\'y remet quand tu veux 🍅'); }
@@ -9921,7 +10269,7 @@ function endFocus(full) { // fin d'une session de concentration : gains, histori
 }
 // Pluie de pièces : elle tombe du haut de l'écran, puis le bilan. fxCoinAir = pièces déjà dans S.coins mais encore en l'air, retirées du compteur affiché
 let fxCoinAir = 0, fxCoinDebrief = null; // session dont le bilan attend la fin de la pluie
-function fxCoinCount(air) { fxCoinAir = air; $('#coins').textContent = Math.max(0, S.coins - air); }
+function fxCoinCount(air) { fxCoinAir = air; $('#coins').textContent = Math.max(0, S.coins - air - fxPayAir); }
 function fxCoinStart(n, session) {
   if (session) fxCoinDebrief = session;
   if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return fxCoinEnd();
@@ -9988,6 +10336,7 @@ function showToast() {
 }
 
 function renderTimer() {
+  if (breathAt && T.phase === 'work') return breathToggle(false); // la pause est finie : la respiration s'arrête et rappelle renderTimer()
   const chrono = T.mode === 'chrono';
   const shown = chrono ? T.elapsed : T.left;
   const ratio = chrono ? (T.elapsed % 3600) / 3600 : 1 - T.left / (T.total || 1);
@@ -10010,7 +10359,7 @@ function renderTimer() {
   $('#stopBtn').disabled = T.phase === 'work' && !T.started;
   $('#treatBtn').disabled = studying || S.coins < CFG.treatPrice;
   $('#breakCardsBtn').hidden = T.phase === 'work' || !breakIds.length;
-  $('#gameBtn').hidden = T.phase === 'work';
+  $('#gameBtn').hidden = $('#breathBtn').hidden = T.phase === 'work';
   if (T.phase === 'work' && $('#gameDlg').open) $('#gameDlg').close(); // la pause est finie (ou passée) : le mini-jeu se ferme
   $('#subjectSelect').disabled = $('#goalInput').disabled = T.started && T.phase === 'work';
   const label = T.phase !== 'work' ? 'Pause' : S.subjects.find(s => s.id == T.sub)?.name || 'Révision';
@@ -10404,6 +10753,21 @@ function renderDeck() {
   $('#deckTyped')?.focus();
 }
 let editId = null; // fiche ouverte dans #cardDlg
+// Fiche notée : apprise, elle s'envole ; ratée, elle s'écarte et repasse sous le paquet. Une copie bouge (position fixe : la fenêtre ne défile pas), la suivante est déjà là
+function fxCard(ok) {
+  const old = $('#deckBody .flipcard'), r = old.getBoundingClientRect(), c = old.cloneNode(true);
+  renderDeck();
+  if (sansAnim()) return;
+  const next = $('#deckBody .flipcard'), n = next?.getBoundingClientRect(), y = n ? n.top - r.top : 0;
+  c.classList.add('fx-card', ok ? 'ok' : 'ko'); c.inert = true; c.removeAttribute('data-deck-flip');
+  c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  $('#deckDlg').append(c);
+  const dessous = { translate: `0 ${y + 12}px`, rotate: '0deg', scale: .92, zIndex: -1 };
+  c.animate(ok ? [{ translate: '0 0', rotate: '0deg', opacity: 1, easing: 'cubic-bezier(.3, 0, .8, .5)' }, { translate: '0 -18px', rotate: '-2deg', opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { translate: '70% -130%', rotate: '16deg', scale: .7, opacity: 0 }]
+    : next ? [{ translate: '0 0', rotate: '0deg', scale: 1, zIndex: 2, easing: 'ease-out' }, { translate: `-58% ${y + 18}px`, rotate: '-7deg', scale: .96, zIndex: 2, offset: .45 }, { translate: `-58% ${y + 18}px`, rotate: '-7deg', scale: .96, zIndex: -1, offset: .46, easing: 'ease-in-out' }, dessous]
+    : [{ translate: '0 0', opacity: 1 }, { translate: '0 40px', scale: .9, opacity: 0 }], { duration: ok ? 520 : 620, fill: 'both' }).onfinish = () => c.remove(); // dernière fiche ratée : plus de paquet, elle s'efface
+  next?.firstElementChild.animate([{ scale: .92, translate: '0 12px' }, { scale: 1, translate: '0 0' }], { duration: 260, easing: 'ease-out' });
+}
 function openCard(id) { // depuis « Mes fiches » ou pendant une révision
   const c = S.cards.find(x => x.id === id); editId = id;
   $('#editSub').innerHTML = $('#cardSub').innerHTML; $('#editSub').value = subOf(c) || '';
@@ -10455,7 +10819,7 @@ function exportSave() {
 async function roomPhoto() {
   const W = 900, H = 648, k = 2, sc = $('#scene'), src = sc.querySelector('.room'), room = src.cloneNode(true);
   try {
-    room.querySelectorAll('.season-pick, .fx-level').forEach(e => e.remove());
+    room.querySelectorAll('.season-pick, .fx-level, .fx-souffle').forEach(e => e.remove());
     const cvs = src.querySelectorAll('canvas'); // objets animés et mini ville : leur image du moment
     room.querySelectorAll('canvas').forEach((c, i) => {
       const img = new Image(); img.src = cvs[i].toDataURL(); img.className = c.className; img.style.cssText = c.style.cssText;
@@ -10628,13 +10992,13 @@ function expeBack() {
   if (r.souvenir && !S.decor.owned.includes('boussole')) { S.decor.owned.push('boussole'); got.push('un souvenir : la Boussole (Boutique › Décor)'); }
   else if (r.souvenir) { addCoins(CFG.expeSpare, `${why} (souvenir)`); got.push(`+${CFG.expeSpare} 🪙 de souvenir`); }
   toast(got.length ? `🧭 ${nameOf(e.sp)} est rentré·e : ${got.join(' · ')}` : `🧭 ${nameOf(e.sp)} est rentré·e les mains vides (il faut au moins ${CFG.expeMinMin} min de révision)`);
-  say('expe'); save(); renderAll();
+  say('expe'); save(); renderAll(); fxExpeSoon({ sp: e.sp, back: true, coins: r.coins });
 }
 
 function renderCompanions() {
   $$('.scene:not(.friend-room)').forEach(s => s.classList.toggle('has-partner', S.partner));
   $('#scene').dataset.chambre = S.room; $('#scene').dataset.saison = S.season;
-  $('#scene .room').innerHTML = roomHTML(); fxLevelPlace();
+  $('#scene .room').innerHTML = roomHTML(); fxLevelPlace(); breathPlace();
   VILLE.sync(); PXA.sync();
   const sel = selPet(), owned = S.pets.includes(sel), pvPartner = S.partner || preview === 'pingouine';
   $('#bigStage').classList.toggle('has-partner', pvPartner);
@@ -10845,6 +11209,7 @@ document.addEventListener('click', e => {
   if (b.id === 'startBtn') start();
   if (b.id === 'pipBtn') togglePip();
   if (b.id === 'gameBtn') openGame(); // le choix du jeu
+  if (b.id === 'breathBtn') breathToggle();
   if (b.id === 'gameAgain') openGame(gameKind);
   if (ds.game) openGame(ds.game);
   if (ds.pair) flipCard(+ds.pair);
@@ -10948,7 +11313,7 @@ document.addEventListener('click', e => {
     if (ds.deckMark === 'ko') { c.box = 0; c.due = today(); deck.ko.push(c.id); } // ratée : elle revient tout de suite
     else { deck.ok++; if (isDue(c)) { c.box = Math.min(c.box + 1, 4); c.due = dateIn(CFG.cardDays[c.box]); } } // réussie en avance : rien ne change
     c[ds.deckMark] = (c[ds.deckMark] || 0) + 1; // c.ok / c.ko : stats de mémorisation (révision libre comprise)
-    dayStats().cards++; deck.i++; deck.flip = false; save(); renderDeck(); renderMissions();
+    dayStats().cards++; deck.i++; deck.flip = false; save(); fxCard(ds.deckMark === 'ok'); renderMissions();
   }
   if ('deckShuffle' in ds) { deck.ids = [...deck.ids.slice(0, deck.i), ...shuffle(deck.ids.slice(deck.i))]; deck.flip = false; renderDeck(); toast('🔀 Cartes mélangées'); }
   if ('deckFace' in ds) { deck.back = !deck.back; deck.flip = false; renderDeck(); }
@@ -11024,7 +11389,7 @@ document.addEventListener('click', e => {
   }
   if (ds.expe && !S.expe && S.pets.includes(ds.expe) && ds.expe !== S.species) {
     S.expe = { sp: ds.expe, min: 0, from: today() };
-    toast(`🧭 ${nameOf(ds.expe)} part en expédition : chaque minute de révision fait avancer son voyage`); save(); renderAll();
+    toast(`🧭 ${nameOf(ds.expe)} part en expédition : chaque minute de révision fait avancer son voyage`); save(); renderAll(); fxExpeSoon({ sp: ds.expe });
   }
   if ('expeBack' in ds && S.expe) expeBack();
   if ('partner' in ds && !S.partner) {
@@ -11059,14 +11424,14 @@ document.addEventListener('click', e => {
     if (d.claimed.includes(m.id)) return;
     const gain = m.reward * (eventOf(today()).missionMult || 1);
     addCoins(gain, `Mission : ${m.text}`); d.claimed.push(m.id);
-    toast(`Mission accomplie ! +${gain} 🪙`); save(); renderAll();
+    fxPay(b, gain); toast(`Mission accomplie ! +${gain} 🪙`); save(); renderAll();
   }
   if (ds.advent) openAdvent(+ds.advent);
   if ('questClaim' in ds) {
     const wk = mondayOf(today());
     if (S.quest?.week === wk && S.quest.claimed || questDone(questOf(wk), S.sessions, wk).includes(false)) return;
     S.quest = { week: wk, claimed: true }; S.questsDone++; S.boosts++;
-    addCoins(CFG.questReward, 'Quête de la semaine');
+    addCoins(CFG.questReward, 'Quête de la semaine'); fxPay(b, CFG.questReward);
     toast(`🗺️ Quête de la semaine réussie ! +${CFG.questReward} 🪙 et 1 accélérateur d'œuf ⚡`); save(); renderAll();
   }
   if (ds.del) {
@@ -11510,6 +11875,7 @@ console.assert(JSON.stringify(cleanPos({ etagere: [200, 5], inconnu: [1, 1], pla
 console.assert([SOUNDS, AMBIANCES].every(o => Object.keys(o).join() === Object.keys(DEFAULT.vol).join()), 'chaque son a un volume par défaut et une fiche en boutique');
 console.assert(LUNE_AMIS.every(([r]) => r.every(l => l.length === r[0].length && [...l].every(c => c === '.' || LUNE_PAL[c]))), 'vue Sur la Lune : dessins des deux amis');
 console.assert(NEONS.length === 6, 'vue Derniers néons : six scènes de 10 s');
+console.assert(NUIT.length === 6 && NUIT_CIEL.every(l => l.length === 7), 'vue Nuit néon : six scènes de 20 s, trois ciels de sept bandes');
 const viewOf = v => v === 'port' ? 'phare' : v; // l'ancienne vue « Port et phare » est remplacée par « Phare »
 S.views = [...new Set(S.views.map(viewOf))]; S.view = viewOf(S.view); S.favRooms.forEach?.(p => { if (p) p.view = viewOf(p.view); });
 console.assert([...Array(50).keys()].every(k => vueTirage(2 * k) !== vueTirage(2 * k + 1)), 'vues : les deux scènes passent dans chaque paire de tranches');

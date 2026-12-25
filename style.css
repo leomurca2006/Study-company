@@ -60,10 +60,10 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 }
 .coins { border-color: var(--butter); }
 /* pluie de pièces (fxCoinFly) : chaque pièce part juste au-dessus de l'écran */
-.fx-coins { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
-.fx-coins i { position: absolute; top: -40px; line-height: 0; }
-.fx-coins svg { border-radius: 50%; }
-body.night .fx-coins svg { box-shadow: 0 0 10px #FFC46B; }
+.fx-coins, .fx-pay { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; } /* .fx-pay (fxPay) : les pièces d'une mission volent vers la bourse */
+:is(.fx-coins, .fx-pay) i { position: absolute; top: -40px; line-height: 0; }
+:is(.fx-coins, .fx-pay) svg { border-radius: 50%; }
+body.night :is(.fx-coins, .fx-pay) svg { box-shadow: 0 0 10px #FFC46B; }
 .event {
   margin-top: .4rem; margin-bottom: .4rem; width: calc(100% - 2rem); padding: .55rem 1rem;
   background: var(--card); border-radius: 16px; border: 2px dashed var(--pink-d);
@@ -279,6 +279,26 @@ body.pip { display: grid; place-items: center; text-align: center; overflow: hid
 .fx-wave canvas { position: absolute; inset: 0 auto auto 0; width: var(--fx-wave-w); height: 100%; image-rendering: pixelated; transform: translateX(-100%); animation: fx-wave-sweep 1.2s linear both; }
 .fx-wave i { position: absolute; width: 4px; height: 4px; background: #FFF7FE; box-shadow: 4px 0, -4px 0, 0 4px, 0 -4px; opacity: 0; animation: fx-wave-spark .55s steps(4) both; }
 .fx-wave i:nth-of-type(3n) { box-shadow: 4px 0, -4px 0, 0 4px, 0 -4px, 8px 0, -8px 0, 0 8px, 0 -8px; }
+/* série de pomodoros terminée (fxSerie) : feux d'artifice sur la chambre, compagnons qui dansent */
+.fx-serie { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+body.night .fx-serie { filter: drop-shadow(0 0 6px rgba(255, 143, 230, .7)); }
+.scene.fete .pet svg { animation: dance .85s ease-in-out 4; }
+.scene.fete .pet.partner svg { animation-direction: reverse; }
+/* départ et retour d'expédition (fxExpe) : devant la chambre, à la même échelle que ses compagnons */
+.fx-expe { position: absolute; left: 0; bottom: calc(10px * var(--z, 1)); width: 5.4em; font-size: calc(var(--fs, 35.2px) * var(--z, 1)); pointer-events: none; }
+.fx-expe > div { position: relative; transform-origin: 50% 100%; }
+.fx-expe > div > svg:first-child { display: block; width: 100%; }
+.fx-expe > div > .px { position: absolute; left: -.7em; top: 1.9em; }
+.fx-expe.retour > div > .px { left: auto; right: -.7em; transform: scaleX(-1); }
+.fx-expe > span { position: absolute; left: calc(50% - .6em); top: 1.4em; opacity: 0; }
+.fx-expe > span svg { border-radius: 50%; }
+.fx-expe.marche > div { animation: fx-expe-pas .44s ease-in-out infinite; }
+.fx-expe.salut > div { animation: hop .42s ease-in-out 2; }
+@keyframes fx-expe-pas { 0%, 100% { transform: rotate(-4deg); } 25%, 75% { transform: translateY(-.28em); } 50% { transform: rotate(4deg); } }
+/* respiration guidée (breathPlace) : halo derrière le compagnon, bulle plus grande */
+.fx-souffle { position: absolute; left: var(--px); bottom: calc(24px + 3.3em); transform: translate(-50%, 50%); pointer-events: none; }
+body.night .fx-souffle { filter: drop-shadow(0 0 .25em rgba(79, 227, 255, .7)); }
+.scene.souffle .bubble { font-size: 1.15rem; }
 @keyframes fx-wave-sweep { from { transform: translateX(-100%); } to { transform: translateX(var(--fx-wave-end)); } }
 @keyframes fx-wave-spark { 0% { opacity: 0; transform: scale(.5); } 25% { opacity: 1; transform: none; } 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 .badge { position: absolute; top: 12px; left: 12px; background: #fffc; color: var(--btn-ink); border-radius: 999px; padding: .2rem .6rem; font-weight: 800; font-size: .85rem; border: 2px solid transparent; font-family: inherit; cursor: default; }
@@ -290,9 +310,21 @@ body.night .badge.todo { box-shadow: 0 0 10px rgba(255, 79, 216, .6); }
 .fx-flame { --u: 3px; position: relative; z-index: 4; height: 0; pointer-events: none; }
 body.focus .fx-flame { --u: 2px; } /* la scène touche presque le haut de la page */
 .fx-flame > * { position: absolute; left: 31px; top: 24px; }
-.fx-flame-fire { width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin: calc(var(--h) * var(--u) * -1) 0 0 calc(var(--w) * var(--u) / -2); overflow: hidden; transform-origin: 50% 100%; animation: fx-flame-burn 1.5s ease-out both; }
+.fx-flame-fire { width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin: calc(var(--h) * var(--u) * -1) 0 0 calc(var(--w) * var(--u) / -2); overflow: hidden; transform-origin: 50% 100%; animation: fx-flame-burn 1.5s ease-out var(--go, 0s) both; }
 .fx-flame i { display: block; width: 600%; height: 100%; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; animation: fx-flame-flick .5s steps(6) infinite; }
-.fx-flame b { width: var(--u); height: var(--u); margin-top: calc(var(--h) * var(--u) * -.5); opacity: 0; animation: fx-flame-ember .75s ease-out var(--d); }
+.fx-flame b { width: var(--u); height: var(--u); margin-top: calc(var(--h) * var(--u) * -.5); opacity: 0; animation: fx-flame-ember .75s ease-out calc(var(--go, 0s) + var(--d)); }
+/* gel de série utilisé : un bloc de glace se fend, éclate, puis la flamme part (--go) */
+.fx-flame.gel { --go: 1s; }
+.fx-glace { width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin: calc((var(--h) - 2) * var(--u) * -1) 0 0 calc(var(--w) * var(--u) / -2); background: 0 0 / 300% 100% no-repeat; image-rendering: pixelated; animation: fx-glace 1s both; }
+body.night .fx-glace { filter: drop-shadow(0 0 8px #4FE3FF); }
+.fx-flame u { width: calc(var(--s) * var(--u)); height: calc(var(--s) * var(--u)); margin-top: calc(var(--h) * var(--u) * -.5); opacity: 0; animation: fx-glace-eclat .7s ease-out var(--go); }
+@keyframes fx-glace {
+  0% { transform: scale(.6); opacity: 0; background-position: 0 0; } 14% { transform: scale(1.06); opacity: 1; } 22%, 39% { transform: none; }
+  40% { background-position: 0 0; animation-timing-function: step-end; } 40.1% { background-position: 50% 0; transform: translateX(calc(var(--u) * -1)); } 45% { transform: translateX(var(--u)); } 50% { transform: none; }
+  69% { background-position: 50% 0; animation-timing-function: step-end; } 69.1% { background-position: 100% 0; transform: translateX(var(--u)); } 74% { transform: translateX(calc(var(--u) * -1)); } 79% { transform: translateX(var(--u)); } 84% { transform: none; }
+  99% { opacity: 1; background-position: 100% 0; animation-timing-function: step-end; } 100% { opacity: 0; background-position: 100% 0; }
+}
+@keyframes fx-glace-eclat { 0% { transform: translateX(calc(var(--x) * var(--u) * .3)); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u) + 26px)); opacity: 0; } }
 @keyframes fx-flame-burn { 0% { transform: scale(.3, 0); opacity: 0; } 14% { transform: scale(1.1, 1.12); opacity: 1; } 24%, 72% { transform: none; opacity: 1; } 100% { transform: scale(.4, .1); opacity: 0; } }
 @keyframes fx-flame-flick { to { transform: translateX(-100%); } }
 @keyframes fx-flame-ember { 0% { transform: translateX(calc(var(--x) * var(--u) * .4)); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(calc(var(--x) * var(--u)), calc(var(--h) * var(--u) * -.5 - 22px)); opacity: 0; } }
@@ -634,6 +666,7 @@ body.night .memo-bar { border-color: #4B1A72; box-shadow: 0 0 8px rgba(79, 227, 
   position: absolute; inset: 0; display: grid; place-content: safe center; gap: .6rem; padding: 1.2rem; border-radius: 20px; overflow: auto;
   border: 2px solid var(--line); backface-visibility: hidden; font-size: 1.25rem; font-weight: 800; color: var(--btn-ink); overflow-wrap: anywhere; white-space: pre-line; /* fiches importées : retours à la ligne, textes longs */
 }
+.fx-card { position: fixed; z-index: 2; pointer-events: none; } /* copie de la fiche notée (fxCard) */
 .flipcard .front { background: #FBE9FF; box-shadow: 0 6px 0 var(--shadow); }
 .flipcard .back { background: #D9F7FF; box-shadow: 0 6px 0 var(--shadow); transform: rotateY(180deg); }
 .flipcard small { font-size: .75rem; color: #7A2380; text-transform: uppercase; letter-spacing: .06em; }
