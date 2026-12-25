@@ -1767,7 +1767,7 @@ const PXANIM = {
   } },
   nuitNeon: { w: 288, h: 144, fill: true, draw: (g, f, n) => nuitFilm(g, f, n) },
   ruelleNeon: { w: 288, h: 195, fill: true, draw(g, f, n) { // chambre Ruelle néon : les deux côtés et la rue bougent ; le milieu est transparent, pour laisser voir la fenêtre
-    const A = ruelle(f, n); for (let y = 0; y < 144; y++) for (let x = 62; x < 226; x++) A.d[(y * 288 + x) * 4 + 3] = 0; A.pose(g);
+    const A = ruelle(f, n); for (let y = 0; y < 144; y++) for (let x = 60; x < 228; x++) A.d[(y * 288 + x) * 4 + 3] = 0; A.pose(g);
   } },
   nuitNeonDevant: { w: 288, h: 144, fill: true, draw: (g, f, n) => nuitFilm(g, f, n, true) },
   noel: { w: 96, h: 48, fill: true, draw(g, f, n) { // il neige, le sapin clignote, les cheminées fument pendant le travail, des enfants autour du sapin pendant les pauses ; le traîneau traverse le ciel
