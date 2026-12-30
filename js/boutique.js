@@ -16,7 +16,7 @@ const DECOR = {
   rideaux:     { name: 'Rideaux roses', icon: 'rideau', price: 300, html: '<div class="d curtain l"></div><div class="d curtain r"></div>' },
   poster:      { spot: 'murG', name: 'Poster lune', icon: 'lune', price: 130, html: `<span class="d poster">${pix('lune')}</span>` },
   lampe:       { name: 'Lanterne', icon: 'lanterne', price: 160, html: `<span class="d hang" style="right:auto;left:16%">${lit(pix('lanterne'), 'lantern')}</span>` },
-  // spot = emplacement : un seul objet par emplacement est affiché (voir sameSpot), comme pour les tapis
+  // spot = endroit de départ (il règle l'animation de pose) : plusieurs objets peuvent le partager, le joueur les déplace
   tourneDisque:{ spot: 'bureau', name: 'Tourne-disque', icon: 'tourneDisque', price: 180, html: desk(pxa('tourneDisque')) },
   ordi:        { spot: 'bureau', name: 'Ordinateur rétro', icon: 'ordi', price: 220, html: desk(pxa('ordi')) },
   lampeBureau: { spot: 'bureau', name: 'Lampe de bureau', icon: 'lampeBureau', price: 130, html: desk(pxa('lampeBureau')) },

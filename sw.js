@@ -1,6 +1,6 @@
 // Service worker de l'appli installable : le site marche hors ligne.
 // Changer CACHE à chaque mise en ligne pour vider l'ancienne copie.
-const CACHE = 'chambre-v49';
+const CACHE = 'chambre-v50';
 const SHELL = ['./', 'index.html', 'style.css', 'favicon.svg', 'fonts/nunito.woff2', 'legal.html',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
   'js/donnees.js', 'js/sauvegarde.js', 'js/dessins/animaux.js', 'js/amitie.js', 'js/dessins/deco.js',

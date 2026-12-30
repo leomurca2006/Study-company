@@ -15,7 +15,7 @@ const seasonOpts = cur => SEASON_KEYS.map(k => `<option value="${k}"${k === cur 
 function roomHTML(trying, eqMain = S.equip, eqPartner = S.partnerEquip, view = S.view, season = S.season, room = S.room, decoOn = S.decor.on, pos = S.decoPos, sp = S.species, partner = S.partner, shiny = S.shiny) { // trying : objet affiché à l'essai, sans l'acheter ; sp, partner, shiny : les compagnons d'une chambre d'ami
   pxRoom(room); pxView(view);
   let on = Object.keys(DECOR).filter(id => decoOn.includes(id) && (!DECOR[id].season || DECOR[id].season === season));
-  if (trying && !on.includes(trying)) on = [...on.filter(id => !sameSpot(trying, id)), trying];
+  if (trying && !on.includes(trying)) on = [...on.filter(id => !(DECOR[trying].rug && DECOR[id].rug)), trying];
   const rug = on.map(id => DECOR[id].rug).find(Boolean);
   // le tapis est posé sur le sol, sous tout le reste ; les objets posés au sol (placés avec bottom:) sont plus près de nous
   // que les compagnons, donc dessinés devant eux : un compagnon ne cache jamais le nounours ou le bocal

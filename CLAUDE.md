@@ -54,7 +54,7 @@ Plain `<script>` tags sharing one global scope (no modules: they fail from `file
 - Clicks are handled by one delegated listener on `data-*` attributes, so clickable things must be `<button>`s.
 - `renderTimer()` runs every tick: keep it cheap.
 - MP3 sounds play through a plain `<audio>`, never WebAudio (silent from `file://`).
-- A new decor item goes in an existing `spot`, so the room never overlaps.
+- A new decor item starts in an existing `spot`. Items may overlap there: the player moves them by hand. Only rugs replace each other.
 - Nunito is the only font, served by the site.
 
 ## Design direction (applies to everything new)

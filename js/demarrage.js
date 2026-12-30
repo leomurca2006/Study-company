@@ -140,7 +140,7 @@ console.assert(Object.values(DECOR).every(d => d.rug || SPR[d.icon]) && Object.v
 console.assert(JSON.stringify(parseCards('#separator:tab\n#html:true\n#tags column:3\nQ1\tR<br>1\ttag\n"a;b"\tc &amp; d\n')) === JSON.stringify([{ q: 'Q1', a: 'R\n1' }, { q: 'a;b', a: 'c & d' }])
   && JSON.stringify(parseCards('Question;Réponse\r\n"x ""y""";z\r\nseule\n')) === JSON.stringify([{ q: 'x "y"', a: 'z' }])
   && dateIn(0) === today() && dayNum(dateIn(15)) - dayNum(today()) === 15, 'import des fiches et dates');
-console.assert(Object.keys(VIEW_PX).every(k => VIEWS[k]) && Object.keys(DECOR).every(a => Object.keys(DECOR).filter(b => sameSpot(a, b)).every(b => sameSpot(b, a))), 'vues en pixels et emplacements de la déco');
+console.assert(Object.keys(VIEW_PX).every(k => VIEWS[k]), 'vues en pixels');
 console.assert([-1, 0, 7, 100, 191].every(u => trainRelief(u, 192, 6, 3, 9, 8, .8) === trainRelief(u + 192 * 3, 192, 6, 3, 9, 8, .8)) && trainRelief(0, 288, 7, 5, 29, 5, .3) >= 29, 'relief du Train de nuit périodique, sans raccord');
 console.assert(Object.keys(ROOM_PX).every(k => ROOMS[k]) && Object.values(ROOMS).every(r => FORMES[formeOf(r)]) && mixHex('#000000', '#FFFFFF', .5) === '#808080' && luma('#FFFFFF') > 254, 'chambres en pixel art et couleurs');
 console.assert(sandOf(30, 60, 0, true) === .5 && sandOf(0, 0, 90, true) === .5 && sandOf(0, 0, 0, false) === 0 && sandOf(60, 60, 0, false) === 1, 'sablier (sandOf)');

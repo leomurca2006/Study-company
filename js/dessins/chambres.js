@@ -186,7 +186,6 @@ const ROOMS = {
 // forme du toit, pour le filtre de la Boutique ; une chambre sans `forme` a un mur plein
 const FORMES = { carre: '⬜ Carré', triangle: '🔺 Triangle', rond: '🟣 Rond', losange: '🔷 Losange', ogive: '⛪ Ogive', hexagone: '🐝 Hexagone', fantaisie: '✨ Fantaisie' };
 const formeOf = r => r.forme || 'carre';
-const sameSpot = (a, b) => a !== b && !!(DECOR[a].rug && DECOR[b].rug || DECOR[a].spot && DECOR[a].spot === DECOR[b].spot); // deux objets qui iraient au même endroit
 // Pixel art des chambres : chaque tuile est dessinée au chargement (t(x, y) = couleur d'un pixel) puis répétée en CSS.
 // Un pixel vaut PX_EM, comme les dessins de la déco (k = 3), donc tout grandit avec la pièce.
 const PX_EM = 3 / 16;

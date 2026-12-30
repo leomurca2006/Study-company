@@ -220,9 +220,7 @@ document.addEventListener('click', e => {
       if (d.lock || !buy(d.price, d.name)) return; // exclusif : seulement par le Calendrier de l'Avent
       S.decor.owned.push(id); fxDropQ.push(id); toast(`${d.name} acheté !`);
     } else if (S.decor.on.includes(id)) { S.decor.on = S.decor.on.filter(x => x !== id); save(); return renderAll(); }
-    const gone = S.decor.on.filter(x => sameSpot(id, x)); // un seul tapis, un seul objet par emplacement
-    if (gone.length && !d.rug) toast(`🔁 ${d.name} prend la place de : ${gone.map(x => DECOR[x].name).join(', ')}`);
-    S.decor.on = S.decor.on.filter(x => !gone.includes(x));
+    if (d.rug) S.decor.on = S.decor.on.filter(x => !DECOR[x].rug); // un seul tapis (il ne se déplace pas) ; les autres objets se posent tous
     S.decor.on.push(id); save(); renderAll();
   }
 
